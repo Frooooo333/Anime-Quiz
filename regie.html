@@ -30,12 +30,8 @@
   .p-btns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .board-6col { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .col-box { background: #000000; border: 1px solid #27272a; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .q-btn { width: 100%; padding: 9px 6px; font-size: 13px; background: #121215; color: #fbbf24; border: 1px solid #3f3f46; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .q-btn { width: 100%; padding: 10px 6px; font-size: 14px; background: #121215; color: #fbbf24; border: 1px solid #3f3f46; }
   .q-btn.used { background: #050507; color: #52525b; border-color: #18181b; text-decoration: line-through; }
-  .gm-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
-  .gm-tag { font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 800; text-transform: uppercase; }
-  .tag-media { background: rgba(34, 211, 238, 0.16); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.4); }
-  .tag-audio { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.5); }
   .modal-bar { background: #09090b; border: 2px solid #fbbf24; border-radius: 10px; padding: 14px; margin-bottom: 14px; display: none; flex-direction: column; gap: 12px; }
   .modal-bar.open { display: flex; }
   .gm-active-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
@@ -72,7 +68,7 @@
   <div class="modal-bar" id="modalBar">
     <div class="gm-active-top">
       <div>
-        <div style="font-size:11px;color:#fbbf24;font-weight:700;">AKTIVE FRAGE (NUR GAME MASTER SIEHT LÖSUNG &amp; MEDIEN-INFO):</div>
+        <div style="font-size:11px;color:#fbbf24;font-weight:700;">AKTIVE FRAGE (NUR GAME MASTER SIEHT LÖSUNG):</div>
         <div class="gm-qa-box">
           <div class="gm-q-line" id="modalPreview"></div>
           <div class="gm-a-line" id="gmAnswerPreview"></div>
@@ -584,27 +580,7 @@
       (cat.questions || []).forEach((q, qIdx) => {
         const btn = document.createElement('button');
         btn.className = 'q-btn' + (q.used ? ' used' : '');
-
-        const topTxt = document.createElement('div');
-        topTxt.textContent = `${q.points} Pkt`;
-        btn.appendChild(topTxt);
-
-        const tags = document.createElement('div');
-        tags.className = 'gm-tags';
-        if (q.mediaType === 'image' || q.mediaType === 'video') {
-          const m = document.createElement('span');
-          m.className = 'gm-tag tag-media';
-          m.textContent = q.mediaType === 'video' ? 'VID' : 'IMG';
-          tags.appendChild(m);
-        }
-        if (q.audioSrc) {
-          const a = document.createElement('span');
-          a.className = 'gm-tag tag-audio';
-          a.textContent = 'TON';
-          tags.appendChild(a);
-        }
-        if (tags.childNodes.length) btn.appendChild(tags);
-
+        btn.textContent = `${q.points} Pkt`;
         btn.onclick = () => openQ(cIdx, qIdx);
         btn.oncontextmenu = (e) => { e.preventDefault(); toggleUsedDirect(cIdx, qIdx); };
         col.appendChild(btn);
