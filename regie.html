@@ -85,12 +85,26 @@
 
   <div class="top-grid">
     <div class="card">
-      <h2>Show & Raum</h2>
+      <h2>Show, Raum & Facecam</h2>
       <div class="inputs-2">
         <div><label>Titel</label><input id="inTitle" oninput="saveMeta()"></div>
         <div><label>Runde</label><input id="inRound" oninput="saveMeta()"></div>
         <div><label>Moderator</label><input id="inHost" oninput="saveMeta()"></div>
         <div><label>Raum-Code</label><input id="inRoom" onchange="switchRoom(this.value)"></div>
+        <div>
+          <label>Facecam-Platz</label>
+          <select id="selCamEnabled" onchange="saveFacecam()">
+            <option value="true">Platz reserviert (an)</option>
+            <option value="false">Vollbild ohne Platz (aus)</option>
+          </select>
+        </div>
+        <div>
+          <label>Facecam-Ecke</label>
+          <select id="selCamPos" onchange="saveFacecam()">
+            <option value="bottom-right">Unten rechts</option>
+            <option value="top-right">Oben rechts</option>
+          </select>
+        </div>
       </div>
       <div style="display:flex;gap:6px;margin-top:8px;">
         <button class="b-gray" onclick="resetUsed()">Fragen aktiv</button>
@@ -157,6 +171,7 @@
     activePlayer: 0,
     timerSeconds: 20,
     timer: { total: 20, remaining: 20, running: false },
+    facecam: { enabled: true, position: 'bottom-right' },
     lastEffect: null,
     players: [
       { name: 'TEILNEHMER 1', score: 0, eliminated: false },
@@ -212,6 +227,7 @@
   function normalizeState(raw) {
     const base = JSON.parse(JSON.stringify(defaultState));
     const merged = { ...base, ...raw };
+    merged.facecam = { ...base.facecam, ...(raw.facecam || {}) };
     merged.players = Array.isArray(raw.players) ? raw.players : base.players;
     merged.categories = Array.isArray(raw.categories)
       ? raw.categories.map((c, ci) => ({
@@ -263,6 +279,15 @@
   function setEffect(s, sound, flash = null) {
     s.lastEffect = { id: Date.now() + '_' + Math.random().toString(36).slice(2, 7), sound, flash };
   }
+
+  window.saveFacecam = function() {
+    const s = structuredClone(state);
+    s.facecam = {
+      enabled: document.getElementById('selCamEnabled').value === 'true',
+      position: document.getElementById('selCamPos').value
+    };
+    pushState(s);
+  };
 
   window.setTimerDuration = function() {
     const val = Math.max(5, Math.min(180, parseInt(document.getElementById('inTimerSec').value, 10) || 20));
@@ -395,10 +420,6 @@
     if (!state.modal) return;
     const s = structuredClone(state);
     s.modal.showAnswer = !s.modal.showAnswer;
-    if (s.modal.showAnswer) {
-      if (s.timer) s.timer.running = false;
-      setEffect(s, 'reveal', null);
-    }
     pushState(s);
   };
 
@@ -418,8 +439,7 @@
     pushState(s);
   };
 
-  window.toggleUsed = function(e, cIdx, qIdx) {
-    e.preventDefault();
+  window.toggleUsedDirect = function(cIdx, qIdx) {
     const s = structuredClone(state);
     s.categories[cIdx].questions[qIdx].used = !s.categories[cIdx].questions[qIdx].used;
     pushState(s);
@@ -427,240 +447,215 @@
 
   window.resetUsed = function() {
     const s = structuredClone(state);
-    s.categories.forEach(c => c.questions.forEach(q => q.used = false));
+    s.categories.forEach((c) => c.questions.forEach((q) => { q.used = false; }));
     s.modal = null;
-    if (s.timer) s.timer.running = false;
     pushState(s);
   };
 
   window.resetAll = function() {
-    if (!confirm('Wirklich den gesamten Raum zurücksetzen?')) return;
-    pushState(JSON.parse(JSON.stringify(defaultState)), true);
+    if (!confirm('Wirklich kompletten Raum zurücksetzen?')) return;
+    const fresh = JSON.parse(JSON.stringify(defaultState));
+    pushState(fresh, true);
   };
 
-  function addAnswerField(cIdx, qIdx) {
+  window.updateCatName = function(cIdx, val) {
+    const s = structuredClone(state);
+    s.categories[cIdx].name = val;
+    pushState(s);
+  };
+
+  window.updateQField = function(cIdx, qIdx, field, val) {
+    const s = structuredClone(state);
+    s.categories[cIdx].questions[qIdx][field] = val;
+    pushState(s);
+  };
+
+  window.updateAnswerItem = function(cIdx, qIdx, aIdx, val) {
+    const s = structuredClone(state);
+    s.categories[cIdx].questions[qIdx].answers[aIdx] = val;
+    pushState(s);
+  };
+
+  window.addAnswerItem = function(cIdx, qIdx) {
     const s = structuredClone(state);
     s.categories[cIdx].questions[qIdx].answers.push('');
     pushState(s, true);
-  }
+  };
 
-  function removeAnswerField(cIdx, qIdx, aIdx) {
+  window.removeAnswerItem = function(cIdx, qIdx, aIdx) {
     const s = structuredClone(state);
-    const arr = s.categories[cIdx].questions[qIdx].answers;
-    if (arr.length > 1) {
-      arr.splice(aIdx, 1);
-      pushState(s, true);
-    }
-  }
+    const list = s.categories[cIdx].questions[qIdx].answers;
+    if (list.length > 1) list.splice(aIdx, 1);
+    else list[0] = '';
+    pushState(s, true);
+  };
 
   function renderLive() {
-    const s = state;
-    const t = s.timer || { total: s.timerSeconds || 20, remaining: s.timerSeconds || 20, running: false };
-    document.getElementById('regieTimerDisplay').textContent = `${Math.ceil(t.remaining)}s ${t.running ? '▶ LÄUFT' : '⏸ BEREIT'}`;
-    if (document.activeElement !== document.getElementById('inTimerSec')) {
-      document.getElementById('inTimerSec').value = s.timerSeconds || t.total || 20;
-    }
+    if (document.activeElement?.id !== 'inTitle') document.getElementById('inTitle').value = state.title || '';
+    if (document.activeElement?.id !== 'inRound') document.getElementById('inRound').value = state.round || '';
+    if (document.activeElement?.id !== 'inHost') document.getElementById('inHost').value = state.host || '';
+    if (document.activeElement?.id !== 'inTimerSec') document.getElementById('inTimerSec').value = state.timerSeconds || 20;
+    document.getElementById('selCamEnabled').value = String(state.facecam?.enabled !== false);
+    document.getElementById('selCamPos').value = state.facecam?.position || 'bottom-right';
 
-    const btnT = document.getElementById('btnTimerToggle');
-    btnT.textContent = t.running ? '⏸ Zeit pausieren' : '▶ Zeit starten';
-    btnT.className = t.running ? 'b-amber' : 'b-cyan';
+    const rem = Math.ceil(state.timer?.remaining ?? state.timerSeconds ?? 20);
+    const running = !!state.timer?.running;
+    document.getElementById('regieTimerDisplay').textContent = `${rem}s (${running ? 'LÄUFT' : 'BEREIT'})`;
+    document.getElementById('btnTimerToggle').textContent = running ? '⏸ Zeit pause' : '▶ Zeit starten';
 
-    const bar = document.getElementById('modalBar');
-    if (s.modal) {
-      const q = s.categories[s.modal.cIdx].questions[s.modal.qIdx];
-      document.getElementById('modalPreview').textContent = `${s.categories[s.modal.cIdx].name} (${q.points} Pkt): ${q.question}`;
-      const hasMedia = q.mediaType && q.mediaType !== 'none' && q.mediaSrc;
-      const hasAudio = Boolean(q.audioSrc);
-      const hasAnsVid = Boolean(q.answerVideoSrc);
-      document.getElementById('btnAudioPlay').style.display = hasAudio ? 'inline-block' : 'none';
-      document.getElementById('btnAudioPause').style.display = hasAudio ? 'inline-block' : 'none';
-      document.getElementById('btnAnsVidPlay').style.display = hasAnsVid ? 'inline-block' : 'none';
-      document.getElementById('btnAnsVidPause').style.display = hasAnsVid ? 'inline-block' : 'none';
-
-      const blurBtn = document.getElementById('btnToggleBlur');
-      const statusEl = document.getElementById('blurStatusText');
-      if (!hasMedia) {
-        blurBtn.style.display = 'none';
-        statusEl.textContent = t.running ? 'Zeit läuft...' : 'Bereit für „▶ Zeit starten“.';
-      } else {
-        blurBtn.style.display = 'inline-block';
-        statusEl.textContent = s.modal.unblurred ? 'Medium ist SCHARF.' : 'Medium ist VERPIXELT.';
-        blurBtn.textContent = s.modal.unblurred ? 'Wieder verpixeln' : 'Blur lösen';
-      }
-      bar.classList.add('open');
-    } else {
-      bar.classList.remove('open');
-    }
-
-    const pPanel = document.getElementById('playersPanel');
-    pPanel.innerHTML = '';
-    s.players.forEach((p, i) => {
+    const playersPanel = document.getElementById('playersPanel');
+    playersPanel.innerHTML = '';
+    (state.players || []).forEach((p, i) => {
       const div = document.createElement('div');
-      div.className = 'p-item' + (i === s.activePlayer ? ' active' : '');
+      div.className = 'p-item' + (i === state.activePlayer ? ' active' : '');
       div.innerHTML = `
-        <input value="${p.name}" onfocus="isEditingText=true" onblur="isEditingText=false" onchange="renamePlayer(${i}, this.value)">
-        <div style="font-size:12px;color:#fbbf24;margin-top:4px;font-weight:700;">${p.score} Pkt ${p.eliminated ? '· RAUS' : ''}</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input value="${p.name || ''}" oninput="renamePlayer(${i}, this.value)" onfocus="isEditingText=true" onblur="isEditingText=false" style="font-weight:700;">
+          <span style="font-weight:800;color:#34d399;min-width:44px;text-align:right;">${p.score ?? 0}</span>
+        </div>
         <div class="p-btns">
-          <button class="b-cyan" onclick="setActivePlayer(${i})">Dran</button>
+          <button class="${i === state.activePlayer ? 'b-green' : 'b-gray'}" onclick="setActivePlayer(${i})">Am Zug</button>
           <button class="b-green" onclick="addScore(${i}, 10)">+10</button>
-          <button class="b-green" onclick="addScore(${i}, 20)">+20</button>
-          <button class="b-green" onclick="addScore(${i}, 30)">+30</button>
-          <button class="b-green" onclick="addScore(${i}, 50)">+50</button>
-          <button class="b-gray" onclick="addScore(${i}, -10)">-10</button>
-          <button class="b-red" onclick="toggleElim(${i})">${p.eliminated ? 'Rein' : 'Raus'}</button>
+          <button class="b-red" onclick="addScore(${i}, -10)">-10</button>
+          <button class="b-gray" onclick="toggleElim(${i})">${p.eliminated ? 'Reaktivieren' : 'Out'}</button>
         </div>
       `;
-      pPanel.appendChild(div);
+      playersPanel.appendChild(div);
     });
 
-    const bPanel = document.getElementById('boardPanel');
-    bPanel.innerHTML = '';
-    s.categories.forEach((cat, cIdx) => {
+    const boardPanel = document.getElementById('boardPanel');
+    boardPanel.innerHTML = '';
+    (state.categories || []).forEach((cat, cIdx) => {
       const col = document.createElement('div');
       col.className = 'col-box';
-      col.innerHTML = `<div style="font-size:12px;font-weight:700;text-align:center;color:#10b981;">${cat.name}</div>`;
-      cat.questions.forEach((q, qIdx) => {
+      const title = document.createElement('div');
+      title.style.cssText = 'font-size:12px;font-weight:800;color:#fde68a;text-align:center;padding:4px;';
+      title.textContent = cat.name || `KATEGORIE ${cIdx + 1}`;
+      col.appendChild(title);
+
+      (cat.questions || []).forEach((q, qIdx) => {
         const btn = document.createElement('button');
         btn.className = 'q-btn' + (q.used ? ' used' : '');
-        btn.textContent = `${q.points}`;
+        btn.textContent = `${q.points} Pkt`;
         btn.onclick = () => openQ(cIdx, qIdx);
-        btn.oncontextmenu = (e) => toggleUsed(e, cIdx, qIdx);
+        btn.oncontextmenu = (e) => { e.preventDefault(); toggleUsedDirect(cIdx, qIdx); };
         col.appendChild(btn);
       });
-      bPanel.appendChild(col);
+      boardPanel.appendChild(col);
     });
+
+    const modalBar = document.getElementById('modalBar');
+    if (state.modal) {
+      const q = state.categories?.[state.modal.cIdx]?.questions?.[state.modal.qIdx];
+      modalBar.classList.add('open');
+      document.getElementById('modalPreview').textContent = `${q?.points ?? ''} Pkt – ${q?.question ?? ''}`;
+      document.getElementById('blurStatusText').textContent = state.modal.unblurred ? 'Blur gelöst (scharf)' : 'Blur aktiv';
+      document.getElementById('btnToggleBlur').textContent = state.modal.unblurred ? 'Blur aktivieren' : 'Blur lösen';
+      const hasAnsVid = !!(q && q.answerVideoSrc);
+      document.getElementById('btnAnsVidPlay').style.display = hasAnsVid ? 'inline-block' : 'none';
+      document.getElementById('btnAnsVidPause').style.display = hasAnsVid ? 'inline-block' : 'none';
+    } else {
+      modalBar.classList.remove('open');
+    }
   }
 
   function renderEditor() {
-    const s = state;
-    document.getElementById('inTitle').value = s.title;
-    document.getElementById('inRound').value = s.round;
-    document.getElementById('inHost').value = s.host;
-
-    const ePanel = document.getElementById('editorPanel');
-    ePanel.innerHTML = '';
-    s.categories.forEach((cat, cIdx) => {
+    const editorPanel = document.getElementById('editorPanel');
+    editorPanel.innerHTML = '';
+    (state.categories || []).forEach((cat, cIdx) => {
       const col = document.createElement('div');
       col.className = 'col-box';
 
-      const cInp = document.createElement('input');
-      cInp.value = cat.name;
-      cInp.style.fontWeight = '700';
-      cInp.onfocus = () => isEditingText = true;
-      cInp.onblur = () => isEditingText = false;
-      cInp.onchange = (e) => {
-        const st = structuredClone(state);
-        st.categories[cIdx].name = e.target.value;
-        pushState(st);
-      };
-      col.appendChild(cInp);
+      const catIn = document.createElement('input');
+      catIn.value = cat.name || '';
+      catIn.placeholder = `Kategorie ${cIdx + 1}`;
+      catIn.style.fontWeight = '800';
+      catIn.onfocus = () => { isEditingText = true; };
+      catIn.onblur = () => { isEditingText = false; };
+      catIn.oninput = (e) => updateCatName(cIdx, e.target.value);
+      col.appendChild(catIn);
 
-      cat.questions.forEach((q, qIdx) => {
+      (cat.questions || []).forEach((q, qIdx) => {
         const box = document.createElement('div');
         box.className = 'q-edit';
-        box.innerHTML = `<label>${q.points} Pkt · Frage</label>`;
 
-        const qArea = document.createElement('textarea');
-        qArea.rows = 2;
-        qArea.value = q.question;
-        qArea.onfocus = () => isEditingText = true;
-        qArea.onblur = () => isEditingText = false;
-        qArea.onchange = (e) => {
-          const st = structuredClone(state);
-          st.categories[cIdx].questions[qIdx].question = e.target.value;
-          pushState(st);
-        };
-        box.appendChild(qArea);
+        const qLabel = document.createElement('div');
+        qLabel.style.cssText = 'font-size:11px;font-weight:800;color:#fbbf24;';
+        qLabel.textContent = `${q.points} Punkte`;
+        box.appendChild(qLabel);
 
-        const aHdr = document.createElement('div');
-        aHdr.style.display = 'flex';
-        aHdr.style.justifyContent = 'space-between';
-        aHdr.innerHTML = `<label style="margin:0;">Antworten</label>`;
-        const addBtn = document.createElement('button');
-        addBtn.className = 'b-green';
-        addBtn.style.padding = '2px 7px';
-        addBtn.style.fontSize = '10px';
-        addBtn.textContent = '+';
-        addBtn.onclick = () => addAnswerField(cIdx, qIdx);
-        aHdr.appendChild(addBtn);
-        box.appendChild(aHdr);
+        const qText = document.createElement('textarea');
+        qText.rows = 2;
+        qText.value = q.question || '';
+        qText.placeholder = 'Fragetext';
+        qText.onfocus = () => { isEditingText = true; };
+        qText.onblur = () => { isEditingText = false; };
+        qText.oninput = (e) => updateQField(cIdx, qIdx, 'question', e.target.value);
+        box.appendChild(qText);
 
-        q.answers.forEach((ansVal, aIdx) => {
+        (q.answers || ['']).forEach((ans, aIdx) => {
           const row = document.createElement('div');
           row.className = 'ans-row';
-          const aInp = document.createElement('input');
-          aInp.value = ansVal;
-          aInp.onfocus = () => isEditingText = true;
-          aInp.onblur = () => isEditingText = false;
-          aInp.onchange = (e) => {
-            const st = structuredClone(state);
-            st.categories[cIdx].questions[qIdx].answers[aIdx] = e.target.value;
-            pushState(st);
-          };
-          row.appendChild(aInp);
-          if (q.answers.length > 1) {
-            const delBtn = document.createElement('button');
-            delBtn.className = 'b-red';
-            delBtn.textContent = '×';
-            delBtn.onclick = () => removeAnswerField(cIdx, qIdx, aIdx);
-            row.appendChild(delBtn);
-          }
+          const ansIn = document.createElement('input');
+          ansIn.value = ans;
+          ansIn.placeholder = `Antwort ${aIdx + 1}`;
+          ansIn.onfocus = () => { isEditingText = true; };
+          ansIn.onblur = () => { isEditingText = false; };
+          ansIn.oninput = (e) => updateAnswerItem(cIdx, qIdx, aIdx, e.target.value);
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'b-gray';
+          delBtn.textContent = '✕';
+          delBtn.onclick = () => removeAnswerItem(cIdx, qIdx, aIdx);
+
+          row.appendChild(ansIn);
+          row.appendChild(delBtn);
           box.appendChild(row);
         });
 
-        const mSel = document.createElement('select');
-        mSel.innerHTML = `
+        const addAnsBtn = document.createElement('button');
+        addAnsBtn.className = 'b-gray';
+        addAnsBtn.textContent = '+ Antwort';
+        addAnsBtn.onclick = () => addAnswerItem(cIdx, qIdx);
+        box.appendChild(addAnsBtn);
+
+        const mediaSel = document.createElement('select');
+        mediaSel.innerHTML = `
           <option value="none" ${q.mediaType === 'none' ? 'selected' : ''}>Kein Bild/Video</option>
           <option value="image" ${q.mediaType === 'image' ? 'selected' : ''}>Foto / Bild</option>
           <option value="video" ${q.mediaType === 'video' ? 'selected' : ''}>Video</option>
         `;
-        mSel.onchange = (e) => {
-          const st = structuredClone(state);
-          st.categories[cIdx].questions[qIdx].mediaType = e.target.value;
-          pushState(st);
-        };
-        box.appendChild(mSel);
+        mediaSel.onchange = (e) => updateQField(cIdx, qIdx, 'mediaType', e.target.value);
+        box.appendChild(mediaSel);
 
-        const urlInp = document.createElement('input');
-        urlInp.placeholder = 'Bild/Video-URL (z.B. media/bild.png)';
-        urlInp.value = q.mediaSrc || '';
-        urlInp.onfocus = () => isEditingText = true;
-        urlInp.onblur = () => isEditingText = false;
-        urlInp.onchange = (e) => {
-          const st = structuredClone(state);
-          st.categories[cIdx].questions[qIdx].mediaSrc = e.target.value.trim();
-          pushState(st);
-        };
-        box.appendChild(urlInp);
+        const mediaSrc = document.createElement('input');
+        mediaSrc.value = q.mediaSrc || '';
+        mediaSrc.placeholder = 'Bild/Video-URL (z. B. media/bild.png)';
+        mediaSrc.onfocus = () => { isEditingText = true; };
+        mediaSrc.onblur = () => { isEditingText = false; };
+        mediaSrc.oninput = (e) => updateQField(cIdx, qIdx, 'mediaSrc', e.target.value);
+        box.appendChild(mediaSrc);
 
-        const auUrl = document.createElement('input');
-        auUrl.placeholder = 'Audio-URL (z.B. media/sound.mp3)';
-        auUrl.value = q.audioSrc || '';
-        auUrl.onfocus = () => isEditingText = true;
-        auUrl.onblur = () => isEditingText = false;
-        auUrl.onchange = (e) => {
-          const st = structuredClone(state);
-          st.categories[cIdx].questions[qIdx].audioSrc = e.target.value.trim();
-          pushState(st);
-        };
-        box.appendChild(auUrl);
+        const audioSrc = document.createElement('input');
+        audioSrc.value = q.audioSrc || '';
+        audioSrc.placeholder = 'Audio-URL (z. B. media/sound.mp3)';
+        audioSrc.onfocus = () => { isEditingText = true; };
+        audioSrc.onblur = () => { isEditingText = false; };
+        audioSrc.oninput = (e) => updateQField(cIdx, qIdx, 'audioSrc', e.target.value);
+        box.appendChild(audioSrc);
 
-        const avUrl = document.createElement('input');
-        avUrl.placeholder = 'Lösungs-Video-URL (optional)';
-        avUrl.value = q.answerVideoSrc || '';
-        avUrl.onfocus = () => isEditingText = true;
-        avUrl.onblur = () => isEditingText = false;
-        avUrl.onchange = (e) => {
-          const st = structuredClone(state);
-          st.categories[cIdx].questions[qIdx].answerVideoSrc = e.target.value.trim();
-          pushState(st);
-        };
-        box.appendChild(avUrl);
+        const ansVidSrc = document.createElement('input');
+        ansVidSrc.value = q.answerVideoSrc || '';
+        ansVidSrc.placeholder = 'Lösungs-Video-URL (z. B. media/loesung.mp4)';
+        ansVidSrc.onfocus = () => { isEditingText = true; };
+        ansVidSrc.onblur = () => { isEditingText = false; };
+        ansVidSrc.oninput = (e) => updateQField(cIdx, qIdx, 'answerVideoSrc', e.target.value);
+        box.appendChild(ansVidSrc);
 
         col.appendChild(box);
       });
 
-      ePanel.appendChild(col);
+      editorPanel.appendChild(col);
     });
   }
 </script>
