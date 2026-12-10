@@ -133,7 +133,7 @@
     line-height: 1.1;
   }
 
-  /* 6-Spalten Spielbrett (ohne Medien-Badges für Spieler) */
+  /* 6-Spalten Spielbrett */
   .board {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -490,9 +490,7 @@
   let lastEffectId = null;
   let lastAudioCmdId = null;
   let lastAnsVidCmdId = null;
-  let audioCtx = null;
 
-  /* Sound-Effekte laufen nur im Game-Master-Tab (regie.html), nicht in der Spieler-Ansicht */
   function playTone(_) {}
 
   function triggerFlash(kind) {
