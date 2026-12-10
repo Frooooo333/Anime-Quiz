@@ -5,87 +5,339 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quiz Show Live</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Chakra+Petch:wght@700&display=swap');
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { min-height: 100vh; background: radial-gradient(circle at 65% 0%, #141122 0%, #000000 68%); font-family: 'Space Grotesk', sans-serif; color: #fafafa; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .title-box { background: #0c0c10; border: 1.5px solid #27272a; border-bottom: 2.5px solid #f59e0b; border-radius: 14px; padding: 12px 24px; flex: 1; }
-  .title-main { font-family: 'Chakra Petch', sans-serif; font-size: clamp(24px, 3.5vw, 40px); text-transform: uppercase; }
-  .title-round { font-size: 13px; font-weight: 700; color: #f59e0b; letter-spacing: 2px; margin-top: 4px; }
-  .turn-box { background: #0c0c10; border: 1.5px solid #27272a; border-right: 3px solid #10b981; border-radius: 14px; padding: 12px 22px; min-width: 220px; text-align: center; }
-  .turn-sub { font-size: 11px; font-weight: 700; color: #10b981; letter-spacing: 2px; }
-  .turn-val { font-size: 22px; font-weight: 700; margin-top: 3px; text-transform: uppercase; }
-  .quiz-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-  .cat-header-tile { background: #101015; border: 1.5px solid #3f3f46; border-top: 3px solid #10b981; border-radius: 10px; padding: 10px; text-align: center; font-weight: 700; font-size: clamp(11px, 1.3vw, 16px); text-transform: uppercase; }
-  .point-tile { background: #14141b; border: 1.5px solid #2e2e36; border-radius: 10px; padding: 18px 8px; text-align: center; font-family: 'Chakra Petch', sans-serif; font-size: clamp(20px, 2.5vw, 32px); color: #fbbf24; }
-  .point-tile.used { background: #050507; border-style: dashed; color: rgba(113,113,122,0.28); text-decoration: line-through; }
-  .players-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .player-slot { border-radius: 12px; border: 2px solid #27272a; background: #0c0c10; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
-  .player-slot.active { border-color: #10b981; box-shadow: 0 0 22px rgba(16,185,129,0.3); }
-  .player-slot.eliminated { opacity: 0.5; border-color: rgba(239,68,68,0.5); }
-  .slot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .slot-pts { color: #fbbf24; font-family: 'Chakra Petch', sans-serif; font-size: 18px; }
-  .slot-name { font-size: clamp(15px, 1.8vw, 22px); font-weight: 700; text-transform: uppercase; }
-  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
-  .b-turn { background: #10b981; color: #022c22; }
-  .b-out { background: #dc2626; color: #fff; }
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: none; padding: 24px; align-items: center; justify-content: center; z-index: 50; }
-  .modal-backdrop.open { display: flex; }
-  .modal-box { width: min(1200px, 100%); max-height: 92vh; overflow-y: auto; background: #0e0e13; border: 2px solid #3f3f46; border-top: 4px solid #fbbf24; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #27272a; padding-bottom: 12px; }
-  .modal-q-body { font-size: clamp(22px, 3vw, 38px); font-weight: 700; text-align: center; line-height: 1.25; }
-  .modal-media-wrap { max-width: 640px; max-height: 360px; margin: 0 auto; border-radius: 12px; overflow: hidden; display: none; position: relative; border: 2px solid #27272a; }
-  .modal-media-wrap.has-media { display: flex; justify-content: center; align-items: center; }
-  .media-el { max-width: 100%; max-height: 350px; object-fit: contain; filter: blur(26px); transition: filter 0.45s ease; }
-  .modal-media-wrap.unblurred .media-el { filter: blur(0); }
-  .modal-a-box { background: #064e3b; border: 1.5px solid #10b981; border-radius: 12px; padding: 16px; text-align: center; display: none; }
-  .modal-a-box.show { display: block; }
-  .modal-a-chip { display: inline-block; background: #022c22; border: 1px solid #34d399; padding: 6px 14px; border-radius: 8px; font-size: 20px; font-weight: 700; margin: 4px; }
-  @media (max-width: 900px) {
-    .quiz-board { grid-template-columns: repeat(3, 1fr); }
-    .players-strip { grid-template-columns: repeat(2, 1fr); }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  :root {
+    --cam-w: 280px;
+    --cam-h: 175px;
+    --gap: 14px;
+  }
+  body {
+    background: radial-gradient(circle at 50% 0%, #17152b 0%, #050508 65%, #000000 100%);
+    color: #fafafa;
+    min-height: 100vh;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+
+  /* Platz rechts reservieren, damit Facecam das Brett nie überdeckt */
+  .stage-shell {
+    min-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-right: calc(var(--cam-w) + 18px);
+    transition: padding-right 0.2s ease;
+  }
+  body.cam-hidden .stage-shell {
+    padding-right: 0;
+  }
+
+  /* Header */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .show-title-box {
+    background: rgba(12, 12, 18, 0.9);
+    border: 1.5px solid #fbbf24;
+    border-radius: 14px;
+    padding: 10px 20px;
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.12);
+  }
+  .show-title { font-size: 24px; font-weight: 900; letter-spacing: 1px; color: #fff; }
+  .show-sub { font-size: 12px; color: #fbbf24; font-weight: 700; letter-spacing: 1.5px; margin-top: 2px; }
+
+  .turn-banner {
+    background: rgba(12, 12, 18, 0.92);
+    border: 2px solid #10b981;
+    border-radius: 14px;
+    padding: 10px 20px;
+    text-align: right;
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
+  }
+  .turn-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #34d399; font-weight: 800; }
+  .turn-name { font-size: 22px; font-weight: 900; color: #ffffff; }
+
+  /* Hauptbereich: Spielbrett links, Spieler-Spalte rechts */
+  .main-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 250px;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    align-content: stretch;
+  }
+  .col {
+    background: rgba(10, 10, 16, 0.85);
+    border: 1px solid #27272a;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cat-header {
+    background: linear-gradient(180deg, #1f1d36 0%, #11111a 100%);
+    border: 1px solid #3f3f46;
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    color: #fde68a;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .q-card {
+    flex: 1;
+    min-height: 76px;
+    background: linear-gradient(180deg, #161622 0%, #0b0b10 100%);
+    border: 1.5px solid #fbbf24;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    color: #fbbf24;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+  .q-card.used {
+    background: #070709;
+    border-color: #1f1f24;
+    color: #3f3f46;
+    opacity: 0.45;
+  }
+
+  /* Spieler rechts neben dem Brett (genug Platz über der Facecam) */
+  .players-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .p-card {
+    background: rgba(12, 12, 18, 0.9);
+    border: 1.5px solid #27272a;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .p-card.active {
+    border-color: #10b981;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.22);
+    background: rgba(16, 185, 129, 0.08);
+  }
+  .p-card.elim {
+    opacity: 0.38;
+    filter: grayscale(1);
+  }
+  .p-name { font-size: 15px; font-weight: 800; color: #f4f4f5; }
+  .p-score { font-size: 22px; font-weight: 900; color: #34d399; font-variant-numeric: tabular-nums; }
+
+  /* Fester Facecam-Slot (bleibt auch bei geöffneter Frage sichtbar & frei) */
+  .facecam-slot {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    width: var(--cam-w);
+    height: var(--cam-h);
+    border: 2px dashed rgba(251, 191, 36, 0.55);
+    border-radius: 14px;
+    background: rgba(8, 8, 13, 0.72);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    pointer-events: none;
+  }
+  .facecam-slot.top-right {
+    top: 16px;
+    bottom: auto;
+  }
+  body.cam-hidden .facecam-slot {
+    display: none;
+  }
+  .cam-tag {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: rgba(251, 191, 36, 0.8);
+    text-transform: uppercase;
+  }
+  .cam-sub {
+    font-size: 10px;
+    color: rgba(161, 161, 170, 0.75);
+  }
+
+  /* Fragen-Modal: lässt rechts Platz für die Facecam */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    padding-right: calc(var(--cam-w) + 34px);
+    z-index: 40;
+  }
+  body.cam-hidden .modal-backdrop {
+    padding-right: 20px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 980px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #0b0b12;
+    border: 2px solid #fbbf24;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+  }
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .modal-meta { font-size: 13px; font-weight: 800; color: #fbbf24; letter-spacing: 1px; }
+  .timer-pill {
+    background: #111827;
+    border: 1.5px solid #22d3ee;
+    color: #22d3ee;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+  .q-text {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.35;
+    margin-bottom: 18px;
+    color: #ffffff;
+  }
+  .media-box {
+    margin-bottom: 18px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid #27272a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-height: 360px;
+  }
+  .media-box img, .media-box video {
+    max-width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    transition: filter 0.35s ease;
+  }
+  .blurred {
+    filter: blur(22px) brightness(0.8);
+  }
+  .answers-box {
+    display: none;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1.5px solid #10b981;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .answers-box.visible { display: block; }
+  .answers-title { font-size: 12px; font-weight: 800; color: #34d399; letter-spacing: 1px; margin-bottom: 8px; }
+  .ans-item { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+
+  /* Flash-Effekt bei Richtig/Falsch */
+  .flash-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 50;
+    transition: opacity 0.25s ease;
+  }
+  .flash-overlay.correct { background: rgba(16, 185, 129, 0.28); opacity: 1; }
+  .flash-overlay.wrong { background: rgba(239, 68, 68, 0.28); opacity: 1; }
+
+  @media (max-width: 960px) {
+    .stage-shell { padding-right: 0; }
+    .modal-backdrop { padding-right: 16px; }
+    .facecam-slot { display: none; }
+    .main-grid { grid-template-columns: 1fr; }
+    .board { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
 </head>
 <body>
 
-<div class="top-bar">
-  <div class="title-box">
-    <div class="title-main" id="titleText">QUIZ SHOW</div>
-    <div class="title-round" id="roundText">RUNDE 1</div>
-  </div>
-  <div class="turn-box">
-    <div class="turn-sub">AM ZUG</div>
-    <div class="turn-val" id="turnText">TEILNEHMER 1</div>
-  </div>
+<div class="flash-overlay" id="flashOverlay"></div>
+
+<div class="facecam-slot" id="facecamSlot">
+  <div class="cam-tag">FACECAM-BEREICH</div>
+  <div class="cam-sub">Freie Zone (auch bei Fragen)</div>
 </div>
 
-<div class="quiz-board" id="quizBoard"></div>
-<div class="players-strip" id="playersStrip"></div>
+<div class="stage-shell">
+  <div class="top-bar">
+    <div class="show-title-box">
+      <div class="show-title" id="showTitle">ANIME QUIZ SHOW</div>
+      <div class="show-sub" id="showRound">RUNDE 1</div>
+    </div>
+    <div class="turn-banner">
+      <div class="turn-label">AM ZUG</div>
+      <div class="turn-name" id="activePlayerName">TEILNEHMER 1</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="board" id="board"></div>
+    <div class="players-col" id="playersList"></div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal-box">
-    <div class="modal-header">
-      <div style="font-size:20px;font-weight:700;color:#10b981;" id="modalCatTitle">KATEGORIE</div>
-      <div style="display:flex;gap:10px;align-items:center;">
-        <div style="font-size:20px;font-weight:700;color:#22d3ee;" id="modalTimerText">20s</div>
-        <div style="font-size:20px;font-weight:700;color:#fbbf24;" id="modalPtsBadge">10 PKT</div>
+    <div class="modal-top">
+      <div class="modal-meta" id="modalMeta">KATEGORIE • 10 PUNKTE</div>
+      <div class="timer-pill" id="modalTimer">20s</div>
+    </div>
+    <div class="q-text" id="modalQuestion"></div>
+    <div class="media-box" id="modalMedia" style="display:none;"></div>
+    <audio id="qAudio" preload="auto"></audio>
+    <div class="answers-box" id="answersBox">
+      <div class="answers-title">ANTWORT</div>
+      <div id="answersList"></div>
+      <div id="answerVideoWrap" style="margin-top:12px;display:none;">
+        <video id="answerVideo" controls style="width:100%;max-height:320px;border-radius:10px;background:#000;"></video>
       </div>
-    </div>
-    <div class="modal-q-body" id="modalQBody">Frage</div>
-    <div class="modal-media-wrap" id="modalMediaWrap">
-      <img id="modalImg" class="media-el" style="display:none;" alt="Frage Bild">
-      <video id="modalVideo" class="media-el" style="display:none;" autoplay loop muted playsinline></video>
-    </div>
-    <div class="modal-a-box" id="modalABox">
-      <div style="font-size:12px;font-weight:700;color:#6ee7b7;letter-spacing:2px;">RICHTIGE ANTWORT</div>
-      <div id="modalAList" style="margin-top:8px;"></div>
-      <video id="modalAVideo" style="display:none;max-width:100%;max-height:260px;margin:12px auto 0;border-radius:10px;" playsinline controls></video>
     </div>
   </div>
 </div>
-
-<audio id="questionAudioPlayer" preload="auto"></audio>
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -107,146 +359,194 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
+  const roomRef = ref(db, `rooms/${roomId}`);
+
+  let lastEffectId = null;
   let lastAudioCmdId = null;
   let lastAnsVidCmdId = null;
+  let audioCtx = null;
 
-  onValue(ref(db, `rooms/${roomId}`), (snap) => {
-    const s = snap.val();
-    if (!s) return;
-    render(s);
-  });
+  function playTone(type) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
 
-  function render(s) {
-    document.getElementById('titleText').textContent = s.title || 'QUIZ SHOW';
-    document.getElementById('roundText').textContent = s.round || 'RUNDE 1';
-    const curP = (s.players || [])[s.activePlayer];
-    document.getElementById('turnText').textContent = curP ? curP.name : '-';
-
-    const board = document.getElementById('quizBoard');
-    board.innerHTML = '';
-    (s.categories || []).forEach(cat => {
-      const h = document.createElement('div');
-      h.className = 'cat-header-tile';
-      h.textContent = cat.name;
-      board.appendChild(h);
-    });
-    for (let qIdx = 0; qIdx < 4; qIdx++) {
-      for (let cIdx = 0; cIdx < 6; cIdx++) {
-        const q = s.categories?.[cIdx]?.questions?.[qIdx];
-        if (!q) continue;
-        const tile = document.createElement('div');
-        tile.className = 'point-tile' + (q.used ? ' used' : '');
-        tile.textContent = q.points;
-        board.appendChild(tile);
+      if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now); osc.stop(now + 0.45);
+      } else if (type === 'wrong' || type === 'timeout') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(125, now + 0.35);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.start(now); osc.stop(now + 0.38);
+      } else if (type === 'tick') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now); osc.stop(now + 0.08);
+      } else if (type === 'open') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.14);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now); osc.stop(now + 0.16);
       }
-    }
+    } catch (_) {}
+  }
 
-    const pStrip = document.getElementById('playersStrip');
-    pStrip.innerHTML = '';
-    (s.players || []).forEach((p, idx) => {
-      const slot = document.createElement('div');
-      let cls = 'player-slot';
-      if (idx === s.activePlayer && !p.eliminated) cls += ' active';
-      if (p.eliminated) cls += ' eliminated';
-      slot.className = cls;
-      slot.innerHTML = `
-        <div class="slot-top">
-          <span class="slot-pts">${p.score} PKT</span>
-          <div>
-            ${idx === s.activePlayer && !p.eliminated ? '<span class="badge b-turn">DRAN</span>' : ''}
-            ${p.eliminated ? '<span class="badge b-out">RAUS</span>' : ''}
-          </div>
-        </div>
-        <div class="slot-name">${p.name}</div>
-      `;
-      pStrip.appendChild(slot);
-    });
-
-    const t = s.timer || { remaining: 20 };
-    document.getElementById('modalTimerText').textContent = `${Math.max(0, Math.ceil(t.remaining))}s`;
-
-    const backdrop = document.getElementById('modalBackdrop');
-    const audioEl = document.getElementById('questionAudioPlayer');
-
-    if (s.modal) {
-      const cat = s.categories[s.modal.cIdx];
-      const q = cat.questions[s.modal.qIdx];
-      document.getElementById('modalCatTitle').textContent = cat.name;
-      document.getElementById('modalPtsBadge').textContent = `${q.points} PKT`;
-      document.getElementById('modalQBody').textContent = q.question;
-
-      const mediaWrap = document.getElementById('modalMediaWrap');
-      const imgEl = document.getElementById('modalImg');
-      const vidEl = document.getElementById('modalVideo');
-      const hasMedia = q.mediaType && q.mediaType !== 'none' && q.mediaSrc;
-      if (hasMedia) {
-        mediaWrap.classList.add('has-media');
-        mediaWrap.classList.toggle('unblurred', Boolean(s.modal.unblurred));
-        if (q.mediaType === 'image') {
-          imgEl.style.display = 'block';
-          vidEl.style.display = 'none';
-          if (imgEl.src !== q.mediaSrc) imgEl.src = q.mediaSrc;
-        } else {
-          vidEl.style.display = 'block';
-          imgEl.style.display = 'none';
-          if (vidEl.src !== q.mediaSrc) vidEl.src = q.mediaSrc;
-          vidEl.muted = !s.modal.unblurred;
-          vidEl.play().catch(() => {});
-        }
-      } else {
-        mediaWrap.classList.remove('has-media', 'unblurred');
-        imgEl.style.display = 'none';
-        vidEl.style.display = 'none';
-        vidEl.pause();
-      }
-
-      if (q.audioSrc) {
-        if (audioEl.src !== q.audioSrc) audioEl.src = q.audioSrc;
-        if (s.modal.audioCmd && s.modal.audioCmd.id !== lastAudioCmdId) {
-          lastAudioCmdId = s.modal.audioCmd.id;
-          if (s.modal.audioCmd.action === 'play') audioEl.play().catch(() => {});
-          if (s.modal.audioCmd.action === 'pause') audioEl.pause();
-        }
-      } else {
-        audioEl.pause();
-      }
-
-      const aBox = document.getElementById('modalABox');
-      const aList = document.getElementById('modalAList');
-      const aVid = document.getElementById('modalAVideo');
-      if (s.modal.showAnswer) {
-        aBox.classList.add('show');
-        aList.innerHTML = '';
-        (q.answers || []).filter(Boolean).forEach(ans => {
-          const chip = document.createElement('span');
-          chip.className = 'modal-a-chip';
-          chip.textContent = ans;
-          aList.appendChild(chip);
-        });
-        if (q.answerVideoSrc) {
-          aVid.style.display = 'block';
-          if (aVid.src !== q.answerVideoSrc) aVid.src = q.answerVideoSrc;
-          if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id !== lastAnsVidCmdId) {
-            lastAnsVidCmdId = s.modal.answerVideoCmd.id;
-            if (s.modal.answerVideoCmd.action === 'play') aVid.play().catch(() => {});
-            if (s.modal.answerVideoCmd.action === 'pause') aVid.pause();
-          }
-        } else {
-          aVid.style.display = 'none';
-          aVid.pause();
-        }
-      } else {
-        aBox.classList.remove('show');
-        aVid.style.display = 'none';
-        aVid.pause();
-      }
-
-      backdrop.classList.add('open');
-    } else {
-      backdrop.classList.remove('open');
-      audioEl.pause();
+  function triggerFlash(kind) {
+    const el = document.getElementById('flashOverlay');
+    el.className = 'flash-overlay';
+    if (kind) {
+      void el.offsetWidth;
+      el.classList.add(kind);
+      setTimeout(() => { el.className = 'flash-overlay'; }, 420);
     }
   }
+
+  function renderFacecamConfig(cam) {
+    const cfg = cam || { enabled: true, position: 'bottom-right' };
+    document.body.classList.toggle('cam-hidden', cfg.enabled === false);
+    const slot = document.getElementById('facecamSlot');
+    slot.classList.toggle('top-right', cfg.position === 'top-right');
+  }
+
+  function renderBoard(s) {
+    document.getElementById('showTitle').textContent = s.title || 'ANIME QUIZ SHOW';
+    document.getElementById('showRound').textContent = s.round || 'RUNDE 1';
+
+    const activeP = (s.players && s.players[s.activePlayer]) || { name: 'TEILNEHMER 1' };
+    document.getElementById('activePlayerName').textContent = activeP.eliminated ? `${activeP.name} (OUT)` : activeP.name;
+
+    const boardEl = document.getElementById('board');
+    boardEl.innerHTML = '';
+    (s.categories || []).forEach((cat) => {
+      const col = document.createElement('div');
+      col.className = 'col';
+      const head = document.createElement('div');
+      head.className = 'cat-header';
+      head.textContent = cat.name || 'KATEGORIE';
+      col.appendChild(head);
+
+      (cat.questions || []).forEach((q) => {
+        const card = document.createElement('div');
+        card.className = 'q-card' + (q.used ? ' used' : '');
+        card.textContent = q.points;
+        col.appendChild(card);
+      });
+      boardEl.appendChild(col);
+    });
+
+    const playersEl = document.getElementById('playersList');
+    playersEl.innerHTML = '';
+    (s.players || []).forEach((p, idx) => {
+      const item = document.createElement('div');
+      item.className = 'p-card' + (idx === s.activePlayer ? ' active' : '') + (p.eliminated ? ' elim' : '');
+      item.innerHTML = `
+        <div class="p-name">${p.name || `TEILNEHMER ${idx + 1}`}</div>
+        <div class="p-score">${p.score ?? 0}</div>
+      `;
+      playersEl.appendChild(item);
+    });
+  }
+
+  function renderModal(s) {
+    const backdrop = document.getElementById('modalBackdrop');
+    const qAudio = document.getElementById('qAudio');
+    const ansVideo = document.getElementById('answerVideo');
+
+    if (!s.modal) {
+      backdrop.classList.remove('open');
+      qAudio.pause();
+      ansVideo.pause();
+      return;
+    }
+
+    const cat = s.categories?.[s.modal.cIdx];
+    const q = cat?.questions?.[s.modal.qIdx];
+    if (!q) {
+      backdrop.classList.remove('open');
+      return;
+    }
+
+    backdrop.classList.add('open');
+    document.getElementById('modalMeta').textContent = `${cat.name || 'KATEGORIE'} • ${q.points} PUNKTE`;
+    document.getElementById('modalQuestion').textContent = q.question || '';
+
+    const rem = Math.ceil(s.timer?.remaining ?? s.timerSeconds ?? 20);
+    document.getElementById('modalTimer').textContent = `${rem}s`;
+
+    const mediaBox = document.getElementById('modalMedia');
+    const blurClass = s.modal.unblurred ? '' : 'blurred';
+    if (q.mediaType === 'image' && q.mediaSrc) {
+      mediaBox.style.display = 'flex';
+      mediaBox.innerHTML = `<img src="${q.mediaSrc}" class="${blurClass}" alt="Fragenbild">`;
+    } else if (q.mediaType === 'video' && q.mediaSrc) {
+      mediaBox.style.display = 'flex';
+      mediaBox.innerHTML = `<video src="${q.mediaSrc}" class="${blurClass}" controls playsinline></video>`;
+    } else {
+      mediaBox.style.display = 'none';
+      mediaBox.innerHTML = '';
+    }
+
+    if (q.audioSrc && qAudio.getAttribute('src') !== q.audioSrc) {
+      qAudio.setAttribute('src', q.audioSrc);
+    }
+    if (s.modal.audioCmd && s.modal.audioCmd.id !== lastAudioCmdId) {
+      lastAudioCmdId = s.modal.audioCmd.id;
+      if (s.modal.audioCmd.action === 'play') qAudio.play().catch(() => {});
+      if (s.modal.audioCmd.action === 'pause') qAudio.pause();
+    }
+
+    const ansBox = document.getElementById('answersBox');
+    const ansList = document.getElementById('answersList');
+    ansBox.classList.toggle('visible', !!s.modal.showAnswer);
+    ansList.innerHTML = (q.answers || []).filter(Boolean).map((a) => `<div class="ans-item">✔ ${a}</div>`).join('');
+
+    const ansVidWrap = document.getElementById('answerVideoWrap');
+    if (q.answerVideoSrc) {
+      ansVidWrap.style.display = 'block';
+      if (ansVideo.getAttribute('src') !== q.answerVideoSrc) {
+        ansVideo.setAttribute('src', q.answerVideoSrc);
+      }
+      if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id !== lastAnsVidCmdId) {
+        lastAnsVidCmdId = s.modal.answerVideoCmd.id;
+        if (s.modal.answerVideoCmd.action === 'play') ansVideo.play().catch(() => {});
+        if (s.modal.answerVideoCmd.action === 'pause') ansVideo.pause();
+      }
+    } else {
+      ansVidWrap.style.display = 'none';
+      ansVideo.pause();
+    }
+  }
+
+  onValue(roomRef, (snap) => {
+    const s = snap.val();
+    if (!s) return;
+    renderFacecamConfig(s.facecam);
+    renderBoard(s);
+    renderModal(s);
+
+    if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
+      lastEffectId = s.lastEffect.id;
+      if (s.lastEffect.sound) playTone(s.lastEffect.sound);
+      if (s.lastEffect.flash) triggerFlash(s.lastEffect.flash);
+    }
+  });
 </script>
 </body>
 </html>
