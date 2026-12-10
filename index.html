@@ -103,9 +103,15 @@
     margin-top: 8px;
   }
 
+  .right-stack {
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
   .turn-card {
-    width: 240px;
-    height: 112px;
+    height: 108px;
     background: rgba(10, 10, 15, 0.95);
     border: 2px solid #10b981;
     border-radius: 14px;
@@ -131,6 +137,60 @@
     text-transform: uppercase;
     color: #ffffff;
     line-height: 1.1;
+  }
+
+  /* Immer erreichbarer Lautstärke-Kasten oben rechts */
+  .top-vol-card {
+    background: rgba(10, 10, 15, 0.95);
+    border: 1.5px solid #a855f7;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .top-vol-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #e9d5ff;
+  }
+  .top-vol-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="range"].vol-slider {
+    flex: 1;
+    accent-color: #a855f7;
+    cursor: pointer;
+    height: 6px;
+  }
+  .vol-pct {
+    min-width: 42px;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 900;
+    color: #22d3ee;
+    font-variant-numeric: tabular-nums;
+  }
+  .mute-btn {
+    background: #18181b;
+    border: 1px solid #3f3f46;
+    color: #fafafa;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mute-btn:hover {
+    border-color: #a855f7;
   }
 
   /* 6-Spalten Spielbrett */
@@ -344,11 +404,11 @@
     line-height: 1.3;
   }
 
-  /* Großer Audio-Player unter der Frage mit eigener Lautstärke */
+  /* Großer Audio-Player unter der Frage */
   .audio-player-card {
     display: none;
     width: 100%;
-    max-width: 840px;
+    max-width: 860px;
     background: rgba(15, 15, 25, 0.98);
     border: 2px solid #a855f7;
     border-radius: 18px;
@@ -358,7 +418,7 @@
   .audio-player-card.visible {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
   .audio-player-top {
     display: flex;
@@ -440,58 +500,14 @@
     background: linear-gradient(90deg, #a855f7 0%, #22d3ee 100%);
     transition: width 0.2s linear;
   }
-  .audio-volume-bar {
+  .modal-vol-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
     background: rgba(0, 0, 0, 0.45);
     border: 1px solid #27272a;
     border-radius: 12px;
     padding: 10px 14px;
-    flex-wrap: wrap;
-  }
-  .vol-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex: 1;
-    min-width: 240px;
-  }
-  .vol-label {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: #d4d4d8;
-    white-space: nowrap;
-  }
-  input[type="range"].vol-slider {
-    flex: 1;
-    accent-color: #a855f7;
-    cursor: pointer;
-    height: 6px;
-  }
-  .vol-pct {
-    min-width: 48px;
-    text-align: right;
-    font-size: 13px;
-    font-weight: 900;
-    color: #22d3ee;
-    font-variant-numeric: tabular-nums;
-  }
-  .mute-btn {
-    background: #18181b;
-    border: 1px solid #3f3f46;
-    color: #fafafa;
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .mute-btn:hover {
-    border-color: #a855f7;
   }
 
   .q-media-wrap {
@@ -519,7 +535,7 @@
     border: 1.5px solid #10b981;
     border-radius: 12px;
     padding: 16px 22px;
-    max-width: 840px;
+    max-width: 860px;
     width: 100%;
   }
   .q-answers.show {
@@ -573,9 +589,21 @@
       <div class="show-title" id="showTitle">ANIME QUIZ</div>
       <div class="show-round" id="showRound">RUNDE 1</div>
     </div>
-    <div class="turn-card">
-      <div class="turn-sub">AM ZUG</div>
-      <div class="turn-player" id="turnPlayer">FRO</div>
+    <div class="right-stack">
+      <div class="turn-card">
+        <div class="turn-sub">AM ZUG</div>
+        <div class="turn-player" id="turnPlayer">FRO</div>
+      </div>
+      <div class="top-vol-card">
+        <div class="top-vol-head">
+          <span>DEINE LAUTSTÄRKE</span>
+          <span class="vol-pct" id="topVolPct">80%</span>
+        </div>
+        <div class="top-vol-controls">
+          <input type="range" class="vol-slider sync-vol-slider" min="0" max="100" value="80">
+          <button type="button" class="mute-btn sync-mute-btn">🔇 Stumm</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -625,13 +653,11 @@
           <span id="mAudioDuration">0:00</span>
         </div>
 
-        <div class="audio-volume-bar">
-          <div class="vol-left">
-            <span class="vol-label">Eigene Lautstärke:</span>
-            <input type="range" class="vol-slider" id="mVolSlider" min="0" max="100" value="80">
-            <span class="vol-pct" id="mVolPct">80%</span>
-          </div>
-          <button type="button" class="mute-btn" id="mMuteBtn">🔇 Stumm</button>
+        <div class="modal-vol-row">
+          <span style="font-size:12px;font-weight:800;color:#d4d4d8;white-space:nowrap;">Lautstärke:</span>
+          <input type="range" class="vol-slider sync-vol-slider" min="0" max="100" value="80">
+          <span class="vol-pct" id="modalVolPct">80%</span>
+          <button type="button" class="mute-btn sync-mute-btn">🔇 Stumm</button>
         </div>
       </div>
 
@@ -684,42 +710,48 @@
   const audioCurEl = document.getElementById('mAudioCurrent');
   const audioDurEl = document.getElementById('mAudioDuration');
   const audioFillEl = document.getElementById('mAudioFill');
-  const volSliderEl = document.getElementById('mVolSlider');
-  const volPctEl = document.getElementById('mVolPct');
-  const muteBtnEl = document.getElementById('mMuteBtn');
+  const topVolPctEl = document.getElementById('topVolPct');
+  const modalVolPctEl = document.getElementById('modalVolPct');
+  const volSliders = Array.from(document.querySelectorAll('.sync-vol-slider'));
+  const muteBtns = Array.from(document.querySelectorAll('.sync-mute-btn'));
 
-  /* Lokale Lautstärke pro Gerät/Browser speichern */
   const savedVol = parseInt(localStorage.getItem('quiz_local_volume') || '80', 10);
   const initialVol = isNaN(savedVol) ? 80 : Math.max(0, Math.min(100, savedVol));
   let previousNonZeroVol = initialVol > 0 ? initialVol : 80;
 
   function applyLocalVolume(pct) {
     const clamped = Math.max(0, Math.min(100, pct));
-    volSliderEl.value = String(clamped);
-    volPctEl.textContent = `${clamped}%`;
+    volSliders.forEach((sl) => { sl.value = String(clamped); });
+    topVolPctEl.textContent = `${clamped}%`;
+    modalVolPctEl.textContent = `${clamped}%`;
     localStorage.setItem('quiz_local_volume', String(clamped));
     const gain = clamped / 100;
     qAudioEl.volume = gain;
     ansVideoEl.volume = gain;
-    muteBtnEl.textContent = clamped === 0 ? '🔊 Ton an' : '🔇 Stumm';
+    const btnLabel = clamped === 0 ? '🔊 Ton an' : '🔇 Stumm';
+    muteBtns.forEach((b) => { b.textContent = btnLabel; });
   }
 
   applyLocalVolume(initialVol);
 
-  volSliderEl.addEventListener('input', () => {
-    const val = parseInt(volSliderEl.value, 10) || 0;
-    if (val > 0) previousNonZeroVol = val;
-    applyLocalVolume(val);
+  volSliders.forEach((sl) => {
+    sl.addEventListener('input', () => {
+      const val = parseInt(sl.value, 10) || 0;
+      if (val > 0) previousNonZeroVol = val;
+      applyLocalVolume(val);
+    });
   });
 
-  muteBtnEl.addEventListener('click', () => {
-    const cur = parseInt(volSliderEl.value, 10) || 0;
-    if (cur === 0) {
-      applyLocalVolume(previousNonZeroVol || 80);
-    } else {
-      previousNonZeroVol = cur;
-      applyLocalVolume(0);
-    }
+  muteBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cur = parseInt(volSliders[0]?.value || '80', 10) || 0;
+      if (cur === 0) {
+        applyLocalVolume(previousNonZeroVol || 80);
+      } else {
+        previousNonZeroVol = cur;
+        applyLocalVolume(0);
+      }
+    });
   });
 
   function formatTime(sec) {
@@ -923,5 +955,4 @@
   });
 </script>
 </body>
-</html>
 </html>
