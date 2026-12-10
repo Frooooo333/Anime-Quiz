@@ -276,6 +276,13 @@
     align-items: center;
     gap: 16px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .q-head-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
   }
   .q-cat-title {
     font-size: 16px;
@@ -283,6 +290,24 @@
     letter-spacing: 1.4px;
     text-transform: uppercase;
     color: #10b981;
+  }
+  .audio-clue-badge {
+    display: none;
+    background: rgba(168, 85, 247, 0.18);
+    border: 1.5px solid #a855f7;
+    color: #e9d5ff;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
+  }
+  .audio-clue-badge.active {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .q-badges {
     display: flex;
@@ -436,7 +461,10 @@
   <div class="q-modal-panel">
     <div>
       <div class="q-head">
-        <div class="q-cat-title" id="mCat">KATEGORIE</div>
+        <div class="q-head-left">
+          <div class="q-cat-title" id="mCat">KATEGORIE</div>
+          <div class="audio-clue-badge" id="mAudioBadge">🔊 TON ERKENNEN</div>
+        </div>
         <div class="q-badges">
           <div class="q-timer-box" id="mTimer">⏱ 20 s</div>
           <div class="q-pts-box" id="mPts">10 PUNKTE</div>
@@ -558,9 +586,11 @@
     const overlay = document.getElementById('modalOverlay');
     const qAudio = document.getElementById('mAudio');
     const ansVideo = document.getElementById('mAnsVideo');
+    const audioBadge = document.getElementById('mAudioBadge');
 
     if (!s.modal) {
       overlay.classList.remove('open');
+      audioBadge.classList.remove('active');
       qAudio.pause();
       ansVideo.pause();
       return;
@@ -570,11 +600,13 @@
     const q = cat?.questions?.[s.modal.qIdx];
     if (!q) {
       overlay.classList.remove('open');
+      audioBadge.classList.remove('active');
       return;
     }
 
     overlay.classList.add('open');
     document.getElementById('mCat').textContent = cat.name || 'KATEGORIE';
+    audioBadge.classList.toggle('active', !!(q.audioSrc && q.audioSrc.trim()));
     document.getElementById('mPts').textContent = `${q.points} PUNKTE`;
 
     const total = Math.max(1, s.timer?.total ?? s.timerSeconds ?? 20);
