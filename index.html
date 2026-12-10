@@ -258,7 +258,7 @@
     background: #08080c;
     border: 2px solid #f59e0b;
     border-radius: 16px;
-    padding: 22px 28px;
+    padding: 24px 32px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -334,73 +334,74 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 22px;
+    gap: 28px;
   }
   .q-prompt {
-    font-size: 38px;
+    font-size: 40px;
     font-weight: 800;
     color: #ffffff;
-    max-width: 900px;
+    max-width: 960px;
     line-height: 1.3;
   }
 
-  /* Sichtbare Audio-Player-Anzeige im großen Fragen-Fenster */
+  /* Großer Audio-Player unter der Frage mit eigener Lautstärke */
   .audio-player-card {
     display: none;
     width: 100%;
-    max-width: 620px;
-    background: rgba(16, 16, 26, 0.96);
-    border: 1.5px solid #a855f7;
-    border-radius: 14px;
-    padding: 16px 20px;
-    box-shadow: 0 0 28px rgba(168, 85, 247, 0.2);
+    max-width: 840px;
+    background: rgba(15, 15, 25, 0.98);
+    border: 2px solid #a855f7;
+    border-radius: 18px;
+    padding: 22px 26px;
+    box-shadow: 0 0 34px rgba(168, 85, 247, 0.24);
   }
   .audio-player-card.visible {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 18px;
   }
   .audio-player-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
+    flex-wrap: wrap;
   }
   .audio-player-title {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 14px;
+    gap: 14px;
+    font-size: 18px;
     font-weight: 900;
-    letter-spacing: 1.1px;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
     color: #f3e8ff;
   }
   .audio-state-pill {
     background: rgba(168, 85, 247, 0.18);
-    border: 1px solid #a855f7;
+    border: 1.5px solid #a855f7;
     color: #e9d5ff;
     border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 11px;
+    padding: 6px 14px;
+    font-size: 12px;
     font-weight: 900;
-    letter-spacing: 1px;
+    letter-spacing: 1.1px;
     text-transform: uppercase;
   }
   .audio-state-pill.playing {
-    background: rgba(16, 185, 129, 0.2);
+    background: rgba(16, 185, 129, 0.22);
     border-color: #10b981;
     color: #6ee7b7;
   }
   .eq-bars {
     display: flex;
     align-items: flex-end;
-    gap: 4px;
-    height: 22px;
+    gap: 5px;
+    height: 30px;
   }
   .eq-bar {
-    width: 5px;
-    height: 7px;
+    width: 7px;
+    height: 9px;
     border-radius: 999px;
     background: #a855f7;
     transition: height 0.2s ease;
@@ -412,22 +413,23 @@
   .audio-player-card.playing .eq-bar:nth-child(2) { animation-delay: 0.15s; }
   .audio-player-card.playing .eq-bar:nth-child(3) { animation-delay: 0.3s; }
   .audio-player-card.playing .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+  .audio-player-card.playing .eq-bar:nth-child(5) { animation-delay: 0.6s; }
   @keyframes eqBounce {
-    0%, 100% { height: 6px; }
-    50% { height: 22px; }
+    0%, 100% { height: 8px; }
+    50% { height: 30px; }
   }
   .audio-progress-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 12px;
+    gap: 14px;
+    font-size: 14px;
     font-weight: 800;
-    color: #d4d4d8;
+    color: #e4e4e7;
     font-variant-numeric: tabular-nums;
   }
   .audio-track {
     flex: 1;
-    height: 7px;
+    height: 11px;
     background: #1f1f29;
     border-radius: 999px;
     overflow: hidden;
@@ -437,6 +439,59 @@
     width: 0%;
     background: linear-gradient(90deg, #a855f7 0%, #22d3ee 100%);
     transition: width 0.2s linear;
+  }
+  .audio-volume-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+  }
+  .vol-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 240px;
+  }
+  .vol-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #d4d4d8;
+    white-space: nowrap;
+  }
+  input[type="range"].vol-slider {
+    flex: 1;
+    accent-color: #a855f7;
+    cursor: pointer;
+    height: 6px;
+  }
+  .vol-pct {
+    min-width: 48px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 900;
+    color: #22d3ee;
+    font-variant-numeric: tabular-nums;
+  }
+  .mute-btn {
+    background: #18181b;
+    border: 1px solid #3f3f46;
+    color: #fafafa;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mute-btn:hover {
+    border-color: #a855f7;
   }
 
   .q-media-wrap {
@@ -464,7 +519,7 @@
     border: 1.5px solid #10b981;
     border-radius: 12px;
     padding: 16px 22px;
-    max-width: 820px;
+    max-width: 840px;
     width: 100%;
   }
   .q-answers.show {
@@ -555,17 +610,28 @@
               <span class="eq-bar"></span>
               <span class="eq-bar"></span>
               <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
             </div>
             <span>TON ERKENNEN • AUDIO-PLAYER</span>
           </div>
           <span class="audio-state-pill" id="mAudioState">BEREIT</span>
         </div>
+
         <div class="audio-progress-row">
           <span id="mAudioCurrent">0:00</span>
           <div class="audio-track">
             <div class="audio-fill" id="mAudioFill"></div>
           </div>
           <span id="mAudioDuration">0:00</span>
+        </div>
+
+        <div class="audio-volume-bar">
+          <div class="vol-left">
+            <span class="vol-label">Eigene Lautstärke:</span>
+            <input type="range" class="vol-slider" id="mVolSlider" min="0" max="100" value="80">
+            <span class="vol-pct" id="mVolPct">80%</span>
+          </div>
+          <button type="button" class="mute-btn" id="mMuteBtn">🔇 Stumm</button>
         </div>
       </div>
 
@@ -612,11 +678,49 @@
   let lastAnsVidCmdId = null;
 
   const qAudioEl = document.getElementById('mAudio');
+  const ansVideoEl = document.getElementById('mAnsVideo');
   const audioCardEl = document.getElementById('mAudioPlayerCard');
   const audioStateEl = document.getElementById('mAudioState');
   const audioCurEl = document.getElementById('mAudioCurrent');
   const audioDurEl = document.getElementById('mAudioDuration');
   const audioFillEl = document.getElementById('mAudioFill');
+  const volSliderEl = document.getElementById('mVolSlider');
+  const volPctEl = document.getElementById('mVolPct');
+  const muteBtnEl = document.getElementById('mMuteBtn');
+
+  /* Lokale Lautstärke pro Gerät/Browser speichern */
+  const savedVol = parseInt(localStorage.getItem('quiz_local_volume') || '80', 10);
+  const initialVol = isNaN(savedVol) ? 80 : Math.max(0, Math.min(100, savedVol));
+  let previousNonZeroVol = initialVol > 0 ? initialVol : 80;
+
+  function applyLocalVolume(pct) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    volSliderEl.value = String(clamped);
+    volPctEl.textContent = `${clamped}%`;
+    localStorage.setItem('quiz_local_volume', String(clamped));
+    const gain = clamped / 100;
+    qAudioEl.volume = gain;
+    ansVideoEl.volume = gain;
+    muteBtnEl.textContent = clamped === 0 ? '🔊 Ton an' : '🔇 Stumm';
+  }
+
+  applyLocalVolume(initialVol);
+
+  volSliderEl.addEventListener('input', () => {
+    const val = parseInt(volSliderEl.value, 10) || 0;
+    if (val > 0) previousNonZeroVol = val;
+    applyLocalVolume(val);
+  });
+
+  muteBtnEl.addEventListener('click', () => {
+    const cur = parseInt(volSliderEl.value, 10) || 0;
+    if (cur === 0) {
+      applyLocalVolume(previousNonZeroVol || 80);
+    } else {
+      previousNonZeroVol = cur;
+      applyLocalVolume(0);
+    }
+  });
 
   function formatTime(sec) {
     if (!isFinite(sec) || sec < 0) return '0:00';
@@ -717,14 +821,13 @@
 
   function renderModal(s) {
     const overlay = document.getElementById('modalOverlay');
-    const ansVideo = document.getElementById('mAnsVideo');
 
     if (!s.modal) {
       overlay.classList.remove('open');
       audioCardEl.classList.remove('visible');
       qAudioEl.pause();
       qAudioEl.currentTime = 0;
-      ansVideo.pause();
+      ansVideoEl.pause();
       syncAudioPlayerUI();
       return;
     }
@@ -738,7 +841,8 @@
     }
 
     overlay.classList.add('open');
-    document.getElementById('mCat').textContent = cat.name || 'KATEGORIE';
+    const catName = cat.name || 'KATEGORIE';
+    document.getElementById('mCat').textContent = catName;
     document.getElementById('mPts').textContent = `${q.points} PUNKTE`;
 
     const total = Math.max(1, s.timer?.total ?? s.timerSeconds ?? 20);
@@ -749,12 +853,15 @@
 
     document.getElementById('mPrompt').textContent = q.question || '';
 
-    const hasAudio = !!(q.audioSrc && q.audioSrc.trim());
-    audioCardEl.classList.toggle('visible', hasAudio);
-    if (hasAudio && qAudioEl.getAttribute('src') !== q.audioSrc) {
+    const hasAudioSrc = !!(q.audioSrc && q.audioSrc.trim());
+    const isIntroCat = catName.toUpperCase().includes('INTRO');
+    const showAudioCard = hasAudioSrc || isIntroCat;
+
+    audioCardEl.classList.toggle('visible', showAudioCard);
+    if (hasAudioSrc && qAudioEl.getAttribute('src') !== q.audioSrc) {
       qAudioEl.setAttribute('src', q.audioSrc);
       qAudioEl.load();
-    } else if (!hasAudio) {
+    } else if (!hasAudioSrc) {
       qAudioEl.pause();
       qAudioEl.removeAttribute('src');
     }
@@ -787,17 +894,17 @@
     const ansVidWrap = document.getElementById('mAnsVideoWrap');
     if (q.answerVideoSrc) {
       ansVidWrap.style.display = 'block';
-      if (ansVideo.getAttribute('src') !== q.answerVideoSrc) {
-        ansVideo.setAttribute('src', q.answerVideoSrc);
+      if (ansVideoEl.getAttribute('src') !== q.answerVideoSrc) {
+        ansVideoEl.setAttribute('src', q.answerVideoSrc);
       }
       if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id !== lastAnsVidCmdId) {
         lastAnsVidCmdId = s.modal.answerVideoCmd.id;
-        if (s.modal.answerVideoCmd.action === 'play') ansVideo.play().catch(() => {});
-        if (s.modal.answerVideoCmd.action === 'pause') ansVideo.pause();
+        if (s.modal.answerVideoCmd.action === 'play') ansVideoEl.play().catch(() => {});
+        if (s.modal.answerVideoCmd.action === 'pause') ansVideoEl.pause();
       }
     } else {
       ansVidWrap.style.display = 'none';
-      ansVideo.pause();
+      ansVideoEl.pause();
     }
   }
 
@@ -816,4 +923,5 @@
   });
 </script>
 </body>
+</html>
 </html>
