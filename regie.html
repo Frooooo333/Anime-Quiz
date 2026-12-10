@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Regie (Multiplayer Admin)</title>
+<title>Quiz Regie (Game Master)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: #000000; color: #fafafa; padding: 16px; max-width: 1580px; margin: 0 auto; }
@@ -30,10 +30,18 @@
   .p-btns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .board-6col { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .col-box { background: #000000; border: 1px solid #27272a; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .q-btn { width: 100%; padding: 10px 6px; font-size: 14px; background: #121215; color: #fbbf24; border: 1px solid #3f3f46; }
+  .q-btn { width: 100%; padding: 9px 6px; font-size: 13px; background: #121215; color: #fbbf24; border: 1px solid #3f3f46; display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .q-btn.used { background: #050507; color: #52525b; border-color: #18181b; text-decoration: line-through; }
-  .modal-bar { background: #09090b; border: 2px solid #fbbf24; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; display: none; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .gm-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .gm-tag { font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 800; text-transform: uppercase; }
+  .tag-media { background: rgba(34, 211, 238, 0.16); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.4); }
+  .tag-audio { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.5); }
+  .modal-bar { background: #09090b; border: 2px solid #fbbf24; border-radius: 10px; padding: 14px; margin-bottom: 14px; display: none; flex-direction: column; gap: 12px; }
   .modal-bar.open { display: flex; }
+  .gm-active-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+  .gm-qa-box { background: #000000; border: 1px solid #27272a; border-radius: 8px; padding: 10px 12px; margin-top: 6px; }
+  .gm-q-line { font-size: 15px; font-weight: 800; color: #ffffff; }
+  .gm-a-line { font-size: 13px; font-weight: 700; color: #34d399; margin-top: 6px; }
   .q-edit { background: #09090b; border: 1px solid #27272a; border-radius: 8px; padding: 8px; margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
   .timer-readout { font-size: 26px; font-weight: 800; color: #22d3ee; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
   .auto-note { font-size: 11px; color: #a1a1aa; line-height: 1.4; margin-top: 6px; }
@@ -46,7 +54,7 @@
 <body>
 
 <div id="loginGate">
-  <h2 style="margin-bottom:8px;">Admin-Login</h2>
+  <h2 style="margin-bottom:8px;">Game-Master-Login</h2>
   <p style="font-size:12px;color:#a1a1aa;margin-bottom:12px;">Gib das Regie-Passwort ein, um den Raum zu steuern.</p>
   <input type="password" id="passInput" placeholder="Passwort" style="margin-bottom:10px;">
   <button class="b-amber" style="width:100%;" onclick="checkLogin()">Regie öffnen</button>
@@ -54,7 +62,7 @@
 
 <div id="appContent">
   <div class="top-header-bar">
-    <h1>QUIZ REGIE (LIVE MULTIPLAYER)</h1>
+    <h1>QUIZ REGIE (GAME MASTER)</h1>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <span class="admin-chip" id="roomBadge">RAUM: default</span>
       <button class="b-cyan" onclick="copyPlayerLink()">Spieler-Link kopieren</button>
@@ -62,10 +70,15 @@
   </div>
 
   <div class="modal-bar" id="modalBar">
-    <div>
-      <div style="font-size:11px;color:#fbbf24;font-weight:700;">AKTIVE FRAGE LIVE:</div>
-      <div id="modalPreview" style="font-size:15px;font-weight:700;"></div>
-      <div id="blurStatusText" style="font-size:12px;color:#a1a1aa;margin-top:2px;"></div>
+    <div class="gm-active-top">
+      <div>
+        <div style="font-size:11px;color:#fbbf24;font-weight:700;">AKTIVE FRAGE (NUR GAME MASTER SIEHT LÖSUNG &amp; MEDIEN-INFO):</div>
+        <div class="gm-qa-box">
+          <div class="gm-q-line" id="modalPreview"></div>
+          <div class="gm-a-line" id="gmAnswerPreview"></div>
+          <div id="blurStatusText" style="font-size:12px;color:#a1a1aa;margin-top:4px;"></div>
+        </div>
+      </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <button class="b-cyan" id="btnTimerToggle" onclick="toggleTimer()">▶ Zeit starten</button>
@@ -75,17 +88,17 @@
       <button class="b-amber" id="btnToggleBlur" onclick="toggleBlur()">Blur lösen</button>
       <button class="b-green" onclick="markCorrect()">✔ Richtig (+Punkte)</button>
       <button class="b-red" onclick="markWrong()">✖ Falsch</button>
-      <button class="b-purple" onclick="toggleAns()">Antworten zeigen</button>
+      <button class="b-purple" onclick="toggleAns()">Antworten bei Spielern zeigen</button>
       <button class="b-green" id="btnAnsVidPlay" style="display:none;" onclick="sendAnswerVideoCmd('play')">🎬 Lösungs-Video</button>
       <button class="b-gray" id="btnAnsVidPause" style="display:none;" onclick="sendAnswerVideoCmd('pause')">⏸ Video Pause</button>
-      <button class="b-cyan" onclick="closeAndGrey()">Schließen & ausgrauen</button>
+      <button class="b-cyan" onclick="closeAndGrey()">Schließen &amp; ausgrauen</button>
       <button class="b-gray" onclick="closeOnly()">Nur schließen</button>
     </div>
   </div>
 
   <div class="top-grid">
     <div class="card">
-      <h2>Show & Facecam</h2>
+      <h2>Show &amp; Facecam</h2>
       <div class="inputs-2">
         <div><label>Titel</label><input id="inTitle" oninput="saveMeta()"></div>
         <div><label>Runde</label><input id="inRound" oninput="saveMeta()"></div>
@@ -193,6 +206,44 @@
   let roomRef = null;
   let isEditingText = false;
   let lastWholeSecond = null;
+  let audioCtx = null;
+
+  function playGmTone(type) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now); osc.stop(now + 0.42);
+      } else if (type === 'wrong' || type === 'timeout') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(125, now + 0.35);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.start(now); osc.stop(now + 0.36);
+      } else if (type === 'tick') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now); osc.stop(now + 0.08);
+      }
+    } catch (_) {}
+  }
+
+  let lastPlayedEffectId = null;
 
   function initFirebase() {
     const app = initializeApp(firebaseConfig);
@@ -211,6 +262,10 @@
       } else {
         state = JSON.parse(JSON.stringify(defaultState));
         set(roomRef, state);
+      }
+      if (state.lastEffect && state.lastEffect.id !== lastPlayedEffectId) {
+        lastPlayedEffectId = state.lastEffect.id;
+        if (state.lastEffect.sound) playGmTone(state.lastEffect.sound);
       }
       renderLive();
       if (!isEditingText) renderEditor();
@@ -529,7 +584,27 @@
       (cat.questions || []).forEach((q, qIdx) => {
         const btn = document.createElement('button');
         btn.className = 'q-btn' + (q.used ? ' used' : '');
-        btn.textContent = `${q.points} Pkt`;
+
+        const topTxt = document.createElement('div');
+        topTxt.textContent = `${q.points} Pkt`;
+        btn.appendChild(topTxt);
+
+        const tags = document.createElement('div');
+        tags.className = 'gm-tags';
+        if (q.mediaType === 'image' || q.mediaType === 'video') {
+          const m = document.createElement('span');
+          m.className = 'gm-tag tag-media';
+          m.textContent = q.mediaType === 'video' ? 'VID' : 'IMG';
+          tags.appendChild(m);
+        }
+        if (q.audioSrc) {
+          const a = document.createElement('span');
+          a.className = 'gm-tag tag-audio';
+          a.textContent = 'TON';
+          tags.appendChild(a);
+        }
+        if (tags.childNodes.length) btn.appendChild(tags);
+
         btn.onclick = () => openQ(cIdx, qIdx);
         btn.oncontextmenu = (e) => { e.preventDefault(); toggleUsedDirect(cIdx, qIdx); };
         col.appendChild(btn);
@@ -542,6 +617,8 @@
       const q = state.categories?.[state.modal.cIdx]?.questions?.[state.modal.qIdx];
       modalBar.classList.add('open');
       document.getElementById('modalPreview').textContent = `${q?.points ?? ''} Pkt – ${q?.question ?? ''}`;
+      const ansStr = (q?.answers || []).filter(Boolean).join(' / ') || '–';
+      document.getElementById('gmAnswerPreview').textContent = `Lösung (GM): ${ansStr}`;
       document.getElementById('blurStatusText').textContent = state.modal.unblurred ? 'Blur gelöst (scharf)' : 'Blur aktiv';
       document.getElementById('btnToggleBlur').textContent = state.modal.unblurred ? 'Blur aktivieren' : 'Blur lösen';
       const hasAnsVid = !!(q && q.answerVideoSrc);
