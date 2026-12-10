@@ -85,24 +85,17 @@
 
   <div class="top-grid">
     <div class="card">
-      <h2>Show, Raum & Facecam</h2>
+      <h2>Show & Facecam</h2>
       <div class="inputs-2">
         <div><label>Titel</label><input id="inTitle" oninput="saveMeta()"></div>
         <div><label>Runde</label><input id="inRound" oninput="saveMeta()"></div>
-        <div><label>Moderator</label><input id="inHost" oninput="saveMeta()"></div>
+        <div><label>Facecam-Name</label><input id="inCamLabel" oninput="saveFacecam()"></div>
         <div><label>Raum-Code</label><input id="inRoom" onchange="switchRoom(this.value)"></div>
-        <div>
-          <label>Facecam-Platz</label>
+        <div style="grid-column: span 2;">
+          <label>Facecam-Box oben links</label>
           <select id="selCamEnabled" onchange="saveFacecam()">
-            <option value="true">Platz reserviert (an)</option>
-            <option value="false">Vollbild ohne Platz (aus)</option>
-          </select>
-        </div>
-        <div>
-          <label>Facecam-Ecke</label>
-          <select id="selCamPos" onchange="saveFacecam()">
-            <option value="bottom-right">Unten rechts</option>
-            <option value="top-right">Oben rechts</option>
+            <option value="true">Sichtbar (Platz reserviert)</option>
+            <option value="false">Ausgeblendet</option>
           </select>
         </div>
       </div>
@@ -165,19 +158,19 @@
   let roomId = (params.get('room') || 'default').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'default';
 
   const defaultState = {
-    title: 'ANIME QUIZ SHOW',
+    title: 'ANIME QUIZ',
     round: 'RUNDE 1',
-    host: 'MODERATOR',
+    host: 'MALCOLM',
     activePlayer: 0,
     timerSeconds: 20,
     timer: { total: 20, remaining: 20, running: false },
-    facecam: { enabled: true, position: 'bottom-right' },
+    facecam: { enabled: true, label: 'MALCOLM' },
     lastEffect: null,
     players: [
-      { name: 'TEILNEHMER 1', score: 0, eliminated: false },
-      { name: 'TEILNEHMER 2', score: 0, eliminated: false },
-      { name: 'TEILNEHMER 3', score: 0, eliminated: false },
-      { name: 'TEILNEHMER 4', score: 0, eliminated: false }
+      { name: 'NUTELLA', score: 0, eliminated: false },
+      { name: 'FRO', score: 0, eliminated: false },
+      { name: 'MALCOLM', score: 0, eliminated: false },
+      { name: 'MINA', score: 0, eliminated: false }
     ],
     categories: Array.from({ length: 6 }, (_, cIdx) => ({
       name: `KATEGORIE ${cIdx + 1}`,
@@ -282,9 +275,11 @@
 
   window.saveFacecam = function() {
     const s = structuredClone(state);
+    const label = document.getElementById('inCamLabel').value;
+    s.host = label;
     s.facecam = {
       enabled: document.getElementById('selCamEnabled').value === 'true',
-      position: document.getElementById('selCamPos').value
+      label
     };
     pushState(s);
   };
@@ -335,7 +330,6 @@
     const s = structuredClone(state);
     s.title = document.getElementById('inTitle').value;
     s.round = document.getElementById('inRound').value;
-    s.host = document.getElementById('inHost').value;
     pushState(s);
   };
 
@@ -493,10 +487,9 @@
   function renderLive() {
     if (document.activeElement?.id !== 'inTitle') document.getElementById('inTitle').value = state.title || '';
     if (document.activeElement?.id !== 'inRound') document.getElementById('inRound').value = state.round || '';
-    if (document.activeElement?.id !== 'inHost') document.getElementById('inHost').value = state.host || '';
+    if (document.activeElement?.id !== 'inCamLabel') document.getElementById('inCamLabel').value = state.facecam?.label ?? state.host ?? '';
     if (document.activeElement?.id !== 'inTimerSec') document.getElementById('inTimerSec').value = state.timerSeconds || 20;
     document.getElementById('selCamEnabled').value = String(state.facecam?.enabled !== false);
-    document.getElementById('selCamPos').value = state.facecam?.position || 'bottom-right';
 
     const rem = Math.ceil(state.timer?.remaining ?? state.timerSeconds ?? 20);
     const running = !!state.timer?.running;
