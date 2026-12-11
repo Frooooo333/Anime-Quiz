@@ -14,6 +14,47 @@
     overflow-x: hidden;
   }
 
+  .admin-lock-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+  }
+  .admin-lock-overlay.unlocked { display: none; }
+  .admin-lock-box {
+    width: 100%;
+    max-width: 420px;
+    background: #0b0a14;
+    border: 2px solid #a855f7;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.35);
+  }
+  .admin-lock-box h2 {
+    font-size: 20px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    color: #ffffff;
+  }
+  .admin-lock-box p {
+    font-size: 13px;
+    color: #a1a1aa;
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .admin-lock-error {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #f87171;
+    min-height: 16px;
+  }
+
   .top-header {
     display: flex;
     align-items: center;
@@ -267,12 +308,27 @@
 </head>
 <body>
 
+<!-- Admin Zugangscode Sperre -->
+<div class="admin-lock-overlay" id="adminLockOverlay">
+  <div class="admin-lock-box">
+    <h2>🔐 Admin-Zugang</h2>
+    <p>Bitte gib den Regie-/Admin-Code ein, um Räume zu erstellen und die Show zu steuern.</p>
+    <label for="adminCodeInput">Zugangscode</label>
+    <input type="password" id="adminCodeInput" placeholder="Code eingeben..." autocomplete="off">
+    <div class="admin-lock-error" id="adminLockError"></div>
+    <div class="row" style="margin-top:14px;">
+      <button type="button" class="btn green" id="adminUnlockBtn">🔓 Entsperren</button>
+    </div>
+  </div>
+</div>
+
 <div class="top-header">
   <div class="top-title"><span>🎛️ QUIZ REGIE</span> • GAME MASTER</div>
   <div class="row">
     <span class="pill" id="roomLabel">Raum: default</span>
     <button type="button" class="btn purple" id="testCatBtn">🖼️ Bild / Katze testen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
+    <button type="button" class="btn red" id="lockAdminBtn">🔒 Sperren</button>
   </div>
 </div>
 
@@ -477,6 +533,46 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getDatabase, ref, onValue, set, update, get } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+  const ADMIN_ACCESS_CODE = "1234";
+  const ADMIN_AUTH_KEY = "quiz_regie_unlocked";
+
+  const lockOverlay = document.getElementById('adminLockOverlay');
+  const adminCodeInput = document.getElementById('adminCodeInput');
+  const adminLockError = document.getElementById('adminLockError');
+
+  function syncAdminLockUI() {
+    const unlocked = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+    lockOverlay.classList.toggle('unlocked', unlocked);
+    if (!unlocked) {
+      adminCodeInput.value = '';
+      adminLockError.textContent = '';
+      setTimeout(() => adminCodeInput.focus(), 50);
+    }
+  }
+
+  function tryUnlockAdmin() {
+    if (adminCodeInput.value === ADMIN_ACCESS_CODE) {
+      sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+      syncAdminLockUI();
+    } else {
+      adminLockError.textContent = "Falscher Zugangscode.";
+      adminCodeInput.select();
+    }
+  }
+
+  document.getElementById('adminUnlockBtn').addEventListener('click', tryUnlockAdmin);
+  adminCodeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      tryUnlockAdmin();
+    }
+  });
+  document.getElementById('lockAdminBtn').addEventListener('click', () => {
+    sessionStorage.removeItem(ADMIN_AUTH_KEY);
+    syncAdminLockUI();
+  });
+  syncAdminLockUI();
 
   const firebaseConfig = {
     apiKey: "AIzaSyAU7dtiAr9KDQmhdRH-cjR6tnDG8kLvTcw",
@@ -1031,5 +1127,4 @@
   switchToRoom(roomId, true);
 </script>
 </body>
-</html>
 </html>
