@@ -265,6 +265,59 @@
     margin-bottom: 10px;
   }
 
+  .cam-preview-wrap {
+    margin-top: 12px;
+    background: rgba(18, 15, 32, 0.9);
+    border: 1.5px solid #7c3aed;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .cam-preview-box {
+    width: 240px;
+    height: 142px;
+    border-radius: 10px;
+    border: 1.5px solid #a855f7;
+    background: #060609;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cam-preview-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .cam-preview-box video.active { display: block; }
+  .cam-preview-box video.mirrored { transform: scaleX(-1); }
+  .cam-placeholder {
+    font-size: 12px;
+    font-weight: 700;
+    color: #a1a1aa;
+    text-align: center;
+    padding: 10px;
+  }
+  .cam-preview-box video.active + .cam-placeholder { display: none; }
+  .cam-meta {
+    flex: 1;
+    min-width: 200px;
+    font-size: 12px;
+    color: #d4d4d8;
+    line-height: 1.45;
+  }
+  .cam-err {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #f87171;
+    min-height: 16px;
+  }
+
   .img-preview-box {
     margin-top: 10px;
     display: flex;
@@ -326,6 +379,7 @@
   <div class="top-title"><span>🎛️ QUIZ REGIE</span> • GAME MASTER</div>
   <div class="row">
     <span class="pill" id="roomLabel">Raum: default</span>
+    <span class="pill" id="camStatusPill">📷 Cam: Aus</span>
     <button type="button" class="btn purple" id="testCatBtn">🖼️ Bild / Katze testen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
     <button type="button" class="btn red" id="lockAdminBtn">🔒 Sperren</button>
@@ -457,11 +511,34 @@
         <input id="camLabelInput" placeholder="MALCOLM">
       </div>
       <div style="width:160px">
-        <label>Facecam</label>
+        <label>Facecam-Box</label>
         <select id="camEnabledSelect">
           <option value="true">Sichtbar</option>
           <option value="false">Ausgeblendet</option>
         </select>
+      </div>
+    </div>
+
+    <label>Host-Kamera verbinden</label>
+    <div class="row">
+      <select id="camDeviceSelect" style="flex:1;min-width:200px;">
+        <option value="">Kamera wird gesucht...</option>
+      </select>
+      <button type="button" class="btn" id="refreshCamsBtn">🔄 Kameras laden</button>
+      <button type="button" class="btn green" id="startCamBtn">📷 Kamera starten</button>
+      <button type="button" class="btn red" id="stopCamBtn">⏹ Stoppen</button>
+      <button type="button" class="btn purple" id="mirrorCamBtn">↔ Spiegeln: An</button>
+    </div>
+
+    <div class="cam-preview-wrap">
+      <div class="cam-preview-box">
+        <video id="regieCamVideo" autoplay playsinline muted class="mirrored"></video>
+        <div class="cam-placeholder" id="regieCamPlaceholder">Keine Kamera verbunden</div>
+      </div>
+      <div class="cam-meta">
+        <strong>Live-Vorschau Host-Kamera:</strong><br>
+        Starte hier deine Kamera – das Bild wird direkt in der Show-Ansicht (<code>index.html</code>) im Facecam-Rahmen oben links angezeigt.
+        <div class="cam-err" id="camErrorMsg"></div>
       </div>
     </div>
 
@@ -602,6 +679,140 @@
   let selQ = 0;
   let timerInterval = null;
 
+  // Host-Kamera Verwaltung
+  const camDeviceSelect = document.getElementById('camDeviceSelect');
+  const regieCamVideo = document.getElementById('regieCamVideo');
+  const regieCamPlaceholder = document.getElementById('regieCamPlaceholder');
+  const camStatusPill = document.getElementById('camStatusPill');
+  const camErrorMsg = document.getElementById('camErrorMsg');
+  const mirrorCamBtn = document.getElementById('mirrorCamBtn');
+
+  let camStream = null;
+  let camMirrored = localStorage.getItem('quiz_cam_mirrored') !== 'false';
+  let selectedCamId = localStorage.getItem('quiz_cam_device_id') || '';
+
+  function syncMirrorUI() {
+    regieCamVideo.classList.toggle('mirrored', camMirrored);
+    mirrorCamBtn.textContent = `↔ Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
+    localStorage.setItem('quiz_cam_mirrored', String(camMirrored));
+    if (state) {
+      update(roomRef, {
+        facecam: {
+          ...(state.facecam || {}),
+          mirrored: camMirrored
+        }
+      });
+    }
+  }
+  regieCamVideo.classList.toggle('mirrored', camMirrored);
+  mirrorCamBtn.textContent = `↔ Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
+
+  async function refreshCameraDevices() {
+    camErrorMsg.textContent = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+      camDeviceSelect.innerHTML = '<option value="">Kamera-API nicht verfügbar</option>';
+      return;
+    }
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter((d) => d.kind === 'videoinput');
+      if (cams.length === 0) {
+        camDeviceSelect.innerHTML = '<option value="">Keine Kamera gefunden</option>';
+        return;
+      }
+      camDeviceSelect.innerHTML = cams.map((c, i) => {
+        const label = c.label || `Kamera ${i + 1}`;
+        return `<option value="${c.deviceId}">${label}</option>`;
+      }).join('');
+      if (selectedCamId && cams.some((c) => c.deviceId === selectedCamId)) {
+        camDeviceSelect.value = selectedCamId;
+      } else {
+        selectedCamId = cams[0].deviceId;
+        camDeviceSelect.value = selectedCamId;
+      }
+    } catch {
+      camErrorMsg.textContent = 'Kameras konnten nicht aufgelistet werden.';
+    }
+  }
+
+  async function startHostCamera() {
+    camErrorMsg.textContent = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      camErrorMsg.textContent = 'Browser unterstützt getUserMedia nicht (nutze localhost oder HTTPS).';
+      return;
+    }
+    stopHostCamera(false);
+    const devId = camDeviceSelect.value || selectedCamId;
+    const videoConstraint = devId
+      ? { deviceId: { exact: devId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+      : { width: { ideal: 1280 }, height: { ideal: 720 } };
+
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
+      selectedCamId = devId;
+      localStorage.setItem('quiz_cam_device_id', selectedCamId);
+      regieCamVideo.srcObject = camStream;
+      regieCamVideo.classList.add('active');
+      regieCamPlaceholder.style.display = 'none';
+      camStatusPill.textContent = '📷 Cam: Live';
+      camStatusPill.style.borderColor = '#10b981';
+      camStatusPill.style.color = '#6ee7b7';
+
+      await refreshCameraDevices();
+      if (state) {
+        await update(roomRef, {
+          facecam: {
+            enabled: document.getElementById('camEnabledSelect').value === 'true',
+            label: document.getElementById('camLabelInput').value.trim() || state.host || 'MALCOLM',
+            camActive: true,
+            mirrored: camMirrored,
+            camId: Date.now()
+          }
+        });
+      }
+    } catch (err) {
+      camErrorMsg.textContent = 'Kamera-Zugriff verweigert oder Kamera belegt. Bitte Browser-Berechtigung prüfen.';
+    }
+  }
+
+  function stopHostCamera(updateDb = true) {
+    if (camStream) {
+      camStream.getTracks().forEach((t) => t.stop());
+      camStream = null;
+    }
+    regieCamVideo.srcObject = null;
+    regieCamVideo.classList.remove('active');
+    regieCamPlaceholder.style.display = 'block';
+    camStatusPill.textContent = '📷 Cam: Aus';
+    camStatusPill.style.borderColor = '#7c3aed';
+    camStatusPill.style.color = '#e9d5ff';
+
+    if (updateDb && state) {
+      update(roomRef, {
+        facecam: {
+          ...(state.facecam || {}),
+          camActive: false,
+          camId: Date.now()
+        }
+      });
+    }
+  }
+
+  document.getElementById('refreshCamsBtn').addEventListener('click', refreshCameraDevices);
+  document.getElementById('startCamBtn').addEventListener('click', startHostCamera);
+  document.getElementById('stopCamBtn').addEventListener('click', () => stopHostCamera(true));
+  mirrorCamBtn.addEventListener('click', () => {
+    camMirrored = !camMirrored;
+    syncMirrorUI();
+  });
+  camDeviceSelect.addEventListener('change', () => {
+    selectedCamId = camDeviceSelect.value;
+    localStorage.setItem('quiz_cam_device_id', selectedCamId);
+    if (camStream) startHostCamera();
+  });
+  window.addEventListener('beforeunload', () => stopHostCamera(false));
+  refreshCameraDevices();
+
   const roomCodeInput = document.getElementById('roomCodeInput');
   const roomStatusEl = document.getElementById('roomStatus');
 
@@ -613,7 +824,7 @@
       title: 'ANIME QUIZ',
       round: 'RUNDE 1',
       host: 'MALCOLM',
-      facecam: { enabled: true, label: 'MALCOLM' },
+      facecam: { enabled: true, label: 'MALCOLM', camActive: false, mirrored: camMirrored },
       catImage: '',
       activePlayer: 0,
       players: [
@@ -795,7 +1006,19 @@
     const label = document.getElementById('camLabelInput').value.trim() || 'MALCOLM';
     const enabled = document.getElementById('camEnabledSelect').value === 'true';
     const catImage = document.getElementById('catImageInput').value.trim();
-    update(roomRef, { title, round, host: label, facecam: { enabled, label }, catImage });
+    update(roomRef, {
+      title,
+      round,
+      host: label,
+      facecam: {
+        ...(state.facecam || {}),
+        enabled,
+        label,
+        camActive: !!camStream,
+        mirrored: camMirrored
+      },
+      catImage
+    });
   });
 
   document.getElementById('resetBoardBtn').addEventListener('click', () => {
@@ -1130,5 +1353,7 @@
 
   switchToRoom(roomId, true);
 </script>
+</body>
+</html>
 </body>
 </html>
