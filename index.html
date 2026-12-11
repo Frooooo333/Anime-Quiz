@@ -37,7 +37,17 @@
     border-radius: 12px;
     background: #060609;
     box-shadow: 0 0 26px rgba(139, 92, 246, 0.25);
+    overflow: hidden;
+    position: relative;
   }
+  .cam-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .cam-video.active { display: block; }
+  .cam-video.mirrored { transform: scaleX(-1); }
   .cam-label-box {
     border: 1.5px solid #7c3aed;
     border-radius: 8px;
@@ -313,10 +323,6 @@
     border-radius: 10px;
     padding: 10px 12px;
     font-size: 14px;
-  }
-  .login-box select option:disabled {
-    color: #71717a;
-    background: #090810;
   }
   .login-actions {
     display: flex;
@@ -847,7 +853,9 @@
 </div>
 
 <div class="cam-dock" id="camDock">
-  <div class="cam-frame"></div>
+  <div class="cam-frame">
+    <video id="showCamVideo" class="cam-video mirrored" autoplay playsinline muted></video>
+  </div>
   <div class="cam-label-box" id="camLabel">MALCOLM</div>
 </div>
 
@@ -1043,6 +1051,48 @@
   let lastAnsVidCmdId = null;
   let lastCatCmdId = undefined;
   let ansVideoRevealedByCmd = false;
+
+  // Show-Kamera
+  const showCamVideo = document.getElementById('showCamVideo');
+  let showCamStream = null;
+  let lastCamStateKey = '';
+
+  async function syncShowCamera(cam) {
+    const active = cam?.enabled !== false && !!cam?.camActive;
+    const mirrored = cam?.mirrored !== false;
+    showCamVideo.classList.toggle('mirrored', mirrored);
+
+    const key = `${active ? '1' : '0'}_${cam?.camId || ''}`;
+    if (key === lastCamStateKey) return;
+    lastCamStateKey = key;
+
+    if (!active) {
+      if (showCamStream) {
+        showCamStream.getTracks().forEach((t) => t.stop());
+        showCamStream = null;
+      }
+      showCamVideo.srcObject = null;
+      showCamVideo.classList.remove('active');
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    try {
+      if (showCamStream) {
+        showCamStream.getTracks().forEach((t) => t.stop());
+        showCamStream = null;
+      }
+      const savedDevId = localStorage.getItem('quiz_cam_device_id') || '';
+      const constraint = savedDevId
+        ? { video: { deviceId: { exact: savedDevId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }
+        : { video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+      showCamStream = await navigator.mediaDevices.getUserMedia(constraint);
+      showCamVideo.srcObject = showCamStream;
+      showCamVideo.classList.add('active');
+    } catch {
+      showCamVideo.classList.remove('active');
+    }
+  }
 
   const loginOverlay = document.getElementById('loginOverlay');
   const loginRoomInput = document.getElementById('loginRoomInput');
@@ -1427,6 +1477,7 @@
     const cam = s.facecam || { enabled: true, label: s.host || 'MALCOLM' };
     document.body.classList.toggle('cam-hidden', cam.enabled === false);
     document.getElementById('camLabel').textContent = cam.label || s.host || 'MALCOLM';
+    syncShowCamera(cam);
   }
 
   function renderSessionBadge(s) {
