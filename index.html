@@ -101,7 +101,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: 265px;
+    width: 270px;
   }
   .turn-card {
     width: 100%;
@@ -151,9 +151,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .player-session-tag.assigned {
-    color: #34d399;
-  }
+  .player-session-tag.assigned { color: #34d399; }
   .mini-btn {
     background: rgba(124, 58, 237, 0.3);
     border: 1px solid #a855f7;
@@ -228,9 +226,7 @@
     border-color: #10b981;
     box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
   }
-  .player-card.mine {
-    border-style: dashed;
-  }
+  .player-card.mine { border-style: dashed; }
   .player-card.elim { opacity: 0.35; filter: grayscale(1); }
   .p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .pts-pill {
@@ -273,11 +269,10 @@
     margin-top: 8px;
   }
 
-  /* Login Overlay */
   .login-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.84);
+    background: rgba(0, 0, 0, 0.88);
     display: none;
     align-items: center;
     justify-content: center;
@@ -292,7 +287,7 @@
     border: 2px solid #a855f7;
     border-radius: 16px;
     padding: 24px;
-    box-shadow: 0 0 40px rgba(168, 85, 247, 0.3);
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.35);
   }
   .login-box h2 {
     font-size: 20px;
@@ -318,6 +313,10 @@
     border-radius: 10px;
     padding: 10px 12px;
     font-size: 14px;
+  }
+  .login-box select option:disabled {
+    color: #71717a;
+    background: #090810;
   }
   .login-actions {
     display: flex;
@@ -479,7 +478,6 @@
   }
   .choice-card.correct-choice .choice-letter { background: #10b981; color: #052e16; }
 
-  /* Spieler-Antwort-Box direkt im Show-Modal */
   .player-answer-box {
     width: 100%;
     max-width: 860px;
@@ -529,6 +527,7 @@
     white-space: nowrap;
   }
   .send-ans-btn:hover { background: #34d399; }
+  .send-ans-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .player-answer-status {
     margin-top: 6px;
     font-size: 12px;
@@ -874,28 +873,24 @@
   <div class="players-row" id="playersRow"></div>
 </div>
 
-<!-- Spieler-Anmelde-Dialog -->
+<!-- Zwingender Spieler-Anmelde-Dialog beim Start -->
 <div class="login-overlay" id="loginOverlay">
   <div class="login-box">
-    <h2>🎮 Spieler-Anmeldung</h2>
+    <h2>🎮 Raum & Spieler-Anmeldung</h2>
+    <label>Raum-Code</label>
+    <input id="loginRoomInput" placeholder="z. B. default" maxlength="32">
+
     <label>Dein Name</label>
     <input id="loginNameInput" placeholder="Name eingeben..." maxlength="24">
 
     <label>Spielerplatz wählen</label>
-    <select id="loginSlotSelect">
-      <option value="auto">Automatisch freien Platz zuweisen</option>
-      <option value="0">Spieler 1</option>
-      <option value="1">Spieler 2</option>
-      <option value="2">Spieler 3</option>
-      <option value="3">Spieler 4</option>
-    </select>
+    <select id="loginSlotSelect"></select>
 
-    <div id="loginError" style="margin-top:8px;font-size:12px;font-weight:800;color:#f87171;"></div>
+    <div id="loginError" style="margin-top:8px;font-size:12px;font-weight:800;color:#f87171;min-height:16px;"></div>
 
     <div class="login-actions">
-      <button type="button" class="send-ans-btn" id="confirmLoginBtn">✅ Platz übernehmen</button>
+      <button type="button" class="send-ans-btn" id="confirmLoginBtn">✅ Beitreten & Platz übernehmen</button>
       <button type="button" class="mini-btn" id="leaveSlotBtn" style="display:none;padding:10px 14px;">Platz freigeben</button>
-      <button type="button" class="mini-btn" id="closeLoginBtn" style="padding:10px 14px;">Schließen</button>
     </div>
   </div>
 </div>
@@ -924,7 +919,7 @@
       <div class="player-answer-box" id="mPlayerAnswerBox">
         <div class="player-answer-top">
           <span id="mPlayerIdentity">Bitte anmelden, um eine Antwort abzugeben.</span>
-          <button type="button" class="mini-btn" id="modalLoginBtn">Spieler wählen</button>
+          <button type="button" class="mini-btn" id="modalLoginBtn">Spieler wechseln</button>
         </div>
         <div class="player-answer-row" id="mPlayerAnswerForm">
           <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Deine Antwort eintippen..." autocomplete="off">
@@ -986,7 +981,7 @@
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-  import { getDatabase, ref, onValue, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+  import { getDatabase, ref, onValue, update, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
   const firebaseConfig = {
     apiKey: "AIzaSyAU7dtiAr9KDQmhdRH-cjR6tnDG8kLvTcw",
@@ -999,18 +994,49 @@
     measurementId: "G-6C1ME2PJK2"
   };
 
+  function sanitizeRoom(raw) {
+    return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'default';
+  }
+
+  function getOrCreateSessionId() {
+    const key = 'quiz_client_session_id';
+    let id = sessionStorage.getItem(key);
+    if (!id) {
+      id = 'sess_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      sessionStorage.setItem(key, id);
+    }
+    return id;
+  }
+
+  function normalizePlayers(rawPlayers) {
+    const out = [];
+    for (let i = 0; i < 4; i++) {
+      const p = Array.isArray(rawPlayers) ? rawPlayers[i] : rawPlayers?.[i] ?? rawPlayers?.[String(i)];
+      out.push({
+        name: p?.name ?? `SPIELER ${i + 1}`,
+        score: p?.score ?? 0,
+        eliminated: !!p?.eliminated,
+        claimed: !!p?.claimed,
+        ownerId: p?.ownerId ?? null
+      });
+    }
+    return out;
+  }
+
+  const mySessionId = getOrCreateSessionId();
   const params = new URLSearchParams(location.search);
-  const roomId = (params.get('room') || 'default').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'default';
-  const slotStorageKey = `quiz_player_slot_${roomId}`;
+  let roomId = sanitizeRoom(params.get('room') || 'default');
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  const roomRef = ref(db, `rooms/${roomId}`);
+  let roomRef = ref(db, `rooms/${roomId}`);
+  let unsubscribeRoom = null;
 
   let latestState = null;
-  let mySlot = sessionStorage.getItem(slotStorageKey);
-  mySlot = mySlot !== null && mySlot !== '' ? parseInt(mySlot, 10) : null;
+  let roomSynced = false;
+  let mySlot = null;
   let activeModalKey = '';
+  let isClaiming = false;
 
   let lastEffectId = null;
   let lastAudioCmdId = null;
@@ -1019,20 +1045,73 @@
   let ansVideoRevealedByCmd = false;
 
   const loginOverlay = document.getElementById('loginOverlay');
+  const loginRoomInput = document.getElementById('loginRoomInput');
   const loginNameInput = document.getElementById('loginNameInput');
   const loginSlotSelect = document.getElementById('loginSlotSelect');
   const loginError = document.getElementById('loginError');
   const leaveSlotBtn = document.getElementById('leaveSlotBtn');
+  const confirmLoginBtn = document.getElementById('confirmLoginBtn');
+
+  function loadStoredSlot(code) {
+    const raw = sessionStorage.getItem(`quiz_player_slot_${code}`);
+    return raw !== null && raw !== '' ? parseInt(raw, 10) : null;
+  }
+
+  function saveStoredSlot(code, slot) {
+    if (slot === null || slot === undefined) {
+      sessionStorage.removeItem(`quiz_player_slot_${code}`);
+    } else {
+      sessionStorage.setItem(`quiz_player_slot_${code}`, String(slot));
+    }
+  }
+
+  function ownsSlot(playerObj, idx) {
+    if (!playerObj || !playerObj.claimed) return false;
+    if (playerObj.ownerId) return playerObj.ownerId === mySessionId;
+    return idx === mySlot;
+  }
+
+  function isSlotTakenByOther(playersList, idx) {
+    const p = playersList?.[idx];
+    if (!p || !p.claimed) return false;
+    if (ownsSlot(p, idx)) return false;
+    return true;
+  }
+
+  function rebuildSlotOptions(rawPlayers, preferredValue) {
+    const list = normalizePlayers(rawPlayers);
+    const hasAnyFree = list.some((_, i) => !isSlotTakenByOther(list, i));
+    const opts = [`<option value="auto" ${!hasAnyFree ? 'disabled' : ''}>Automatisch freien Platz zuweisen${!hasAnyFree ? ' (Alle belegt)' : ''}</option>`];
+    list.forEach((p, i) => {
+      const taken = isSlotTakenByOther(list, i);
+      const isMine = ownsSlot(p, i);
+      let label = `Spieler ${i + 1}`;
+      if (isMine) label = `Spieler ${i + 1} (${p.name}) – Dein Platz`;
+      else if (taken) label = `Spieler ${i + 1} (${p.name}) – Belegt`;
+      opts.push(`<option value="${i}" ${taken ? 'disabled' : ''}>${label}</option>`);
+    });
+    loginSlotSelect.innerHTML = opts.join('');
+    if (preferredValue !== undefined && preferredValue !== null) {
+      const opt = loginSlotSelect.querySelector(`option[value="${preferredValue}"]`);
+      if (opt && !opt.disabled) {
+        loginSlotSelect.value = String(preferredValue);
+        return;
+      }
+    }
+    loginSlotSelect.value = hasAnyFree ? 'auto' : '';
+  }
 
   function openLoginDialog() {
     loginError.textContent = '';
-    if (mySlot !== null && latestState?.players?.[mySlot]) {
-      loginNameInput.value = latestState.players[mySlot].name || '';
-      loginSlotSelect.value = String(mySlot);
+    loginRoomInput.value = roomId;
+    const list = normalizePlayers(latestState?.players);
+    if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
+      loginNameInput.value = list[mySlot].name || '';
+      rebuildSlotOptions(list, String(mySlot));
       leaveSlotBtn.style.display = 'inline-block';
     } else {
       loginNameInput.value = '';
-      loginSlotSelect.value = 'auto';
+      rebuildSlotOptions(list, 'auto');
       leaveSlotBtn.style.display = 'none';
     }
     loginOverlay.classList.add('open');
@@ -1041,47 +1120,178 @@
 
   document.getElementById('openLoginBtn').addEventListener('click', openLoginDialog);
   document.getElementById('modalLoginBtn').addEventListener('click', openLoginDialog);
-  document.getElementById('closeLoginBtn').addEventListener('click', () => loginOverlay.classList.remove('open'));
 
-  function findFreeSlot(players, preferred) {
-    const list = players || [];
-    if (preferred !== null && preferred !== undefined && !isNaN(preferred)) {
-      return Math.max(0, Math.min(list.length - 1, preferred));
+  function subscribeToRoom(targetCode) {
+    const clean = sanitizeRoom(targetCode);
+    if (unsubscribeRoom) {
+      unsubscribeRoom();
+      unsubscribeRoom = null;
     }
-    for (let i = 0; i < list.length; i++) {
-      if (!list[i]?.claimed) return i;
-    }
-    return 0;
+    roomId = clean;
+    roomSynced = false;
+    mySlot = loadStoredSlot(clean);
+    roomRef = ref(db, `rooms/${clean}`);
+
+    const url = new URL(location.href);
+    url.searchParams.set('room', clean);
+    history.replaceState(null, '', url.toString());
+
+    unsubscribeRoom = onValue(roomRef, (snap) => {
+      roomSynced = true;
+      const s = snap.val();
+      if (!s) {
+        latestState = null;
+        if (loginOverlay.classList.contains('open')) {
+          rebuildSlotOptions(null, loginSlotSelect.value);
+        }
+        maybePromptLogin();
+        return;
+      }
+      latestState = s;
+      const list = normalizePlayers(s.players);
+
+      if (mySlot !== null && !ownsSlot(list[mySlot], mySlot)) {
+        mySlot = null;
+        saveStoredSlot(clean, null);
+      }
+
+      renderAll(s);
+      if (loginOverlay.classList.contains('open')) {
+        rebuildSlotOptions(list, loginSlotSelect.value);
+      }
+
+      if (lastCatCmdId === undefined) {
+        lastCatCmdId = s.catTrigger || null;
+      } else if (s.catTrigger && s.catTrigger !== lastCatCmdId) {
+        lastCatCmdId = s.catTrigger;
+        showCatForFiveSeconds();
+      }
+
+      if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
+        lastEffectId = s.lastEffect.id;
+        if (s.lastEffect.flash) triggerFlash(s.lastEffect.flash);
+      }
+    });
   }
 
-  document.getElementById('confirmLoginBtn').addEventListener('click', () => {
-    if (!latestState) return;
+  async function attemptClaimSlot(targetRoom, name, selValue) {
+    if (isClaiming) return;
+    isClaiming = true;
+    confirmLoginBtn.disabled = true;
+    loginError.textContent = '';
+
+    try {
+      const playersRef = ref(db, `rooms/${targetRoom}/players`);
+      let assignedSlot = null;
+      let errorMsg = '';
+
+      const txResult = await runTransaction(playersRef, (currentPlayers) => {
+        if (!currentPlayers) {
+          errorMsg = `Raum "${targetRoom}" existiert noch nicht.`;
+          return currentPlayers;
+        }
+
+        const list = normalizePlayers(currentPlayers);
+        const isFreeForMe = (p, idx) => !p.claimed || ownsSlot(p, idx);
+
+        let chosenIdx = null;
+        if (selValue === 'auto') {
+          for (let i = 0; i < list.length; i++) {
+            if (isFreeForMe(list[i], i)) {
+              chosenIdx = i;
+              break;
+            }
+          }
+          if (chosenIdx === null) {
+            errorMsg = 'Alle 4 Spielerplätze sind bereits belegt.';
+            return currentPlayers;
+          }
+        } else {
+          const parsed = parseInt(selValue, 10);
+          if (isNaN(parsed) || parsed < 0 || parsed >= list.length) {
+            errorMsg = 'Ungültiger Spielerplatz.';
+            return currentPlayers;
+          }
+          if (!isFreeForMe(list[parsed], parsed)) {
+            errorMsg = `Spieler ${parsed + 1} (${list[parsed].name}) ist bereits belegt und kann nicht übernommen werden.`;
+            return currentPlayers;
+          }
+          chosenIdx = parsed;
+        }
+
+        for (let i = 0; i < list.length; i++) {
+          if (i !== chosenIdx && ownsSlot(list[i], i)) {
+            list[i] = {
+              ...list[i],
+              claimed: false,
+              ownerId: null
+            };
+          }
+        }
+
+        list[chosenIdx] = {
+          ...list[chosenIdx],
+          name,
+          claimed: true,
+          ownerId: mySessionId,
+          eliminated: false
+        };
+        assignedSlot = chosenIdx;
+        return list;
+      });
+
+      if (!txResult.committed || assignedSlot === null) {
+        loginError.textContent = errorMsg || 'Platz konnte nicht zugewiesen werden.';
+        rebuildSlotOptions(latestState?.players, 'auto');
+        return;
+      }
+
+      mySlot = assignedSlot;
+      saveStoredSlot(targetRoom, mySlot);
+      loginOverlay.classList.remove('open');
+      if (latestState) renderAll(latestState);
+    } catch (err) {
+      loginError.textContent = 'Fehler beim Verbinden mit dem Raum.';
+    } finally {
+      isClaiming = false;
+      confirmLoginBtn.disabled = false;
+    }
+  }
+
+  confirmLoginBtn.addEventListener('click', () => {
+    const targetRoom = sanitizeRoom(loginRoomInput.value || roomId);
     const name = loginNameInput.value.trim();
     if (!name) {
       loginError.textContent = 'Bitte gib deinen Namen ein.';
       return;
     }
-    const sel = loginSlotSelect.value;
-    const slot = sel === 'auto' ? findFreeSlot(latestState.players, null) : findFreeSlot(latestState.players, parseInt(sel, 10));
-    mySlot = slot;
-    sessionStorage.setItem(slotStorageKey, String(mySlot));
-    update(ref(db, `rooms/${roomId}/players/${mySlot}`), {
-      name,
-      claimed: true,
-      eliminated: false
-    });
-    loginOverlay.classList.remove('open');
-    if (latestState) renderAll(latestState);
+    if (targetRoom !== roomId) {
+      subscribeToRoom(targetRoom);
+      loginError.textContent = `Wechsle zu Raum "${targetRoom}"... Bitte kurz erneut klicken.`;
+      return;
+    }
+    if (!latestState) {
+      loginError.textContent = `Raum "${targetRoom}" nicht gefunden. Bitte Raum-Code prüfen.`;
+      return;
+    }
+    attemptClaimSlot(targetRoom, name, loginSlotSelect.value);
   });
 
-  leaveSlotBtn.addEventListener('click', () => {
-    if (mySlot !== null && latestState?.players?.[mySlot]) {
-      update(ref(db, `rooms/${roomId}/players/${mySlot}`), { claimed: false });
+  leaveSlotBtn.addEventListener('click', async () => {
+    if (mySlot !== null && latestState?.players) {
+      const slotToFree = mySlot;
+      await runTransaction(ref(db, `rooms/${roomId}/players/${slotToFree}`), (p) => {
+        if (!p) return p;
+        if (!p.claimed || !p.ownerId || p.ownerId === mySessionId) {
+          return { ...p, claimed: false, ownerId: null };
+        }
+        return p;
+      });
     }
     mySlot = null;
-    sessionStorage.removeItem(slotStorageKey);
-    loginOverlay.classList.remove('open');
+    saveStoredSlot(roomId, null);
     if (latestState) renderAll(latestState);
+    openLoginDialog();
   });
 
   const playerAnsInput = document.getElementById('mPlayerAnswerInput');
@@ -1089,7 +1299,8 @@
 
   function submitPlayerAnswer(value) {
     if (!latestState?.modal) return;
-    if (mySlot === null) {
+    const list = normalizePlayers(latestState?.players);
+    if (mySlot === null || !ownsSlot(list[mySlot], mySlot)) {
       openLoginDialog();
       return;
     }
@@ -1221,13 +1432,14 @@
   function renderSessionBadge(s) {
     const tag = document.getElementById('sessionTag');
     const btn = document.getElementById('openLoginBtn');
-    if (mySlot !== null && s.players?.[mySlot]) {
-      const p = s.players[mySlot];
-      tag.textContent = `Spieler ${mySlot + 1}: ${p.name}`;
+    const list = normalizePlayers(s.players);
+    if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
+      const p = list[mySlot];
+      tag.textContent = `[${roomId}] Spieler ${mySlot + 1}: ${p.name}`;
       tag.classList.add('assigned');
       btn.textContent = 'Wechseln';
     } else {
-      tag.textContent = 'Nicht angemeldet';
+      tag.textContent = `[${roomId}] Nicht angemeldet`;
       tag.classList.remove('assigned');
       btn.textContent = 'Anmelden';
     }
@@ -1237,7 +1449,8 @@
     document.getElementById('showTitle').textContent = s.title || 'ANIME QUIZ';
     document.getElementById('showRound').textContent = s.round || 'RUNDE 1';
 
-    const activeP = (s.players && s.players[s.activePlayer]) || { name: 'FRO' };
+    const list = normalizePlayers(s.players);
+    const activeP = list[s.activePlayer] || { name: 'FRO' };
     document.getElementById('turnPlayer').textContent = activeP.eliminated ? `${activeP.name} (OUT)` : activeP.name;
 
     const boardEl = document.getElementById('board');
@@ -1260,9 +1473,9 @@
 
     const playersRow = document.getElementById('playersRow');
     playersRow.innerHTML = '';
-    (s.players || []).forEach((p, idx) => {
+    list.forEach((p, idx) => {
       const isTurn = idx === s.activePlayer;
-      const isMine = idx === mySlot;
+      const isMine = idx === mySlot && ownsSlot(p, idx);
       const card = document.createElement('div');
       card.className = 'player-card' + (isTurn ? ' active' : '') + (isMine ? ' mine' : '') + (p.eliminated ? ' elim' : '');
       card.innerHTML = `
@@ -1371,8 +1584,9 @@
       choicesGrid.innerHTML = '';
     }
 
-    if (mySlot !== null && s.players?.[mySlot]) {
-      const me = s.players[mySlot];
+    const list = normalizePlayers(s.players);
+    if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
+      const me = list[mySlot];
       if (me.eliminated) {
         idLabel.textContent = `${me.name} (Spieler ${mySlot + 1}) – ausgeschieden`;
         ansFormWrap.style.display = 'none';
@@ -1381,7 +1595,7 @@
         ansFormWrap.style.display = 'flex';
       }
     } else {
-      idLabel.textContent = 'Noch kein Spielerplatz zugewiesen – bitte anmelden, um deine Antwort zu senden.';
+      idLabel.textContent = 'Noch kein Spielerplatz zugewiesen – bitte anmelden.';
       ansFormWrap.style.display = 'none';
     }
     ansBoxWrap.style.display = 'block';
@@ -1389,7 +1603,7 @@
     if (isAllPlay) {
       const guesses = s.modal.guesses || {};
       const winners = s.modal.winners || {};
-      const activePlayers = (s.players || [])
+      const activePlayers = list
         .map((p, idx) => ({ p, idx }))
         .filter(({ p }) => !p.eliminated);
 
@@ -1487,34 +1701,25 @@
     }
   }
 
+  function maybePromptLogin() {
+    if (!roomSynced) return;
+    const list = normalizePlayers(latestState?.players);
+    const hasValidSlot = mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot);
+    if (!hasValidSlot && !loginOverlay.classList.contains('open')) {
+      openLoginDialog();
+    }
+  }
+
   function renderAll(s) {
     renderCam(s);
     renderCatImage(s);
     renderSessionBadge(s);
     renderMain(s);
     renderModal(s);
+    maybePromptLogin();
   }
 
-  onValue(roomRef, (snap) => {
-    const s = snap.val();
-    if (!s) return;
-    latestState = s;
-    renderAll(s);
-
-    if (lastCatCmdId === undefined) {
-      lastCatCmdId = s.catTrigger || null;
-    } else if (s.catTrigger && s.catTrigger !== lastCatCmdId) {
-      lastCatCmdId = s.catTrigger;
-      showCatForFiveSeconds();
-    }
-
-    if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
-      lastEffectId = s.lastEffect.id;
-      if (s.lastEffect.flash) triggerFlash(s.lastEffect.flash);
-    }
-  });
+  subscribeToRoom(roomId);
 </script>
-</body>
-</html>
 </body>
 </html>
