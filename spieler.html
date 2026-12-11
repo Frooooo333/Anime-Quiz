@@ -28,7 +28,6 @@
     box-shadow: 0 0 28px rgba(139, 92, 246, 0.16);
   }
   .card.gold { border-color: #f59e0b; box-shadow: 0 0 28px rgba(245, 158, 11, 0.16); }
-  .card.green { border-color: #10b981; box-shadow: 0 0 28px rgba(16, 185, 129, 0.16); }
 
   .head {
     display: flex;
@@ -255,8 +254,7 @@
   function findFreeSlot(players, preferred) {
     const list = players || [];
     if (preferred !== null && preferred !== undefined && !isNaN(preferred)) {
-      const idx = Math.max(0, Math.min(list.length - 1, preferred));
-      return idx;
+      return Math.max(0, Math.min(list.length - 1, preferred));
     }
     for (let i = 0; i < list.length; i++) {
       if (!list[i]?.claimed) return i;
