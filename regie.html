@@ -6,148 +6,200 @@
 <title>Quiz Regie (Game Master)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: #000000; color: #fafafa; padding: 16px; max-width: 1580px; margin: 0 auto; }
-  .top-header-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-  h1 { font-size: 20px; color: #fbbf24; }
-  .admin-chip { background: #18181b; border: 1.5px solid #10b981; color: #34d399; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-  h2 { font-size: 13px; color: #10b981; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
-  .card { background: #09090b; border: 1px solid #27272a; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-  .top-grid { display: grid; grid-template-columns: 1fr 1fr 1.8fr; gap: 14px; }
-  .inputs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  label { font-size: 11px; color: #a1a1aa; display: block; margin-bottom: 3px; }
-  input, textarea, select { width: 100%; background: #000000; color: #fff; border: 1px solid #27272a; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
-  input:focus, textarea:focus, select:focus { outline: none; border-color: #fbbf24; }
-  button { cursor: pointer; border: none; border-radius: 6px; padding: 7px 11px; font-weight: 700; font-size: 12px; }
-  .b-amber { background: #fbbf24; color: #09090b; }
-  .b-green { background: #10b981; color: #022c22; }
-  .b-red { background: #ef4444; color: #fff; }
-  .b-gray { background: #27272a; color: #e4e4e7; }
-  .b-cyan { background: #22d3ee; color: #083344; }
-  .b-purple { background: #a855f7; color: #fff; }
-  .players-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .p-item { background: #000000; border: 1px solid #27272a; border-radius: 8px; padding: 8px; }
-  .p-item.active { border-color: #10b981; }
-  .p-btns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-  .board-6col { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  .col-box { background: #000000; border: 1px solid #27272a; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .q-btn { width: 100%; padding: 10px 6px; font-size: 14px; background: #121215; color: #fbbf24; border: 1px solid #3f3f46; }
-  .q-btn.used { background: #050507; color: #52525b; border-color: #18181b; text-decoration: line-through; }
-  .modal-bar { background: #09090b; border: 2px solid #fbbf24; border-radius: 10px; padding: 14px; margin-bottom: 14px; display: none; flex-direction: column; gap: 12px; }
-  .modal-bar.open { display: flex; }
-  .gm-active-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
-  .gm-qa-box { background: #000000; border: 1px solid #27272a; border-radius: 8px; padding: 10px 12px; margin-top: 6px; }
-  .gm-q-line { font-size: 15px; font-weight: 800; color: #ffffff; }
-  .gm-a-line { font-size: 13px; font-weight: 700; color: #34d399; margin-top: 6px; }
-  .q-edit { background: #09090b; border: 1px solid #27272a; border-radius: 8px; padding: 8px; margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
-  .timer-readout { font-size: 26px; font-weight: 800; color: #22d3ee; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
-  .auto-note { font-size: 11px; color: #a1a1aa; line-height: 1.4; margin-top: 6px; }
-  .ans-row { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; }
-  .ans-row button { padding: 4px 7px; font-size: 11px; }
-  #loginGate { max-width: 380px; margin: 80px auto; background: #09090b; border: 1px solid #27272a; border-radius: 12px; padding: 20px; }
-  #appContent { display: none; }
+  body { background: #09090b; color: #fafafa; padding: 18px; }
+  h1 { font-size: 20px; font-weight: 800; color: #fbbf24; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: 390px 1fr; gap: 16px; }
+  .card { background: #121216; border: 1px solid #27272a; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.9px; color: #a1a1aa; margin-bottom: 10px; }
+  label { display: block; font-size: 11px; color: #a1a1aa; margin: 8px 0 3px; }
+  input, select, textarea { width: 100%; background: #18181b; border: 1px solid #3f3f46; color: #fff; border-radius: 8px; padding: 7px 9px; font-size: 13px; }
+  textarea { min-height: 54px; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .btn { background: #27272a; color: #fff; border: 1px solid #3f3f46; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: #3f3f46; }
+  .btn.green { background: #065f46; border-color: #10b981; }
+  .btn.red { background: #7f1d1d; border-color: #ef4444; }
+  .btn.gold { background: #78350f; border-color: #f59e0b; }
+  .btn.blue { background: #1e3a8a; border-color: #3b82f6; }
+  .btn.purple { background: #4c1d95; border-color: #8b5cf6; }
+  .board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .cat-input { font-weight: 800; text-align: center; background: #1e1b2e; border-color: #4c1d95; }
+  .q-btn { background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 10px 6px; color: #fbbf24; font-weight: 900; font-size: 15px; cursor: pointer; text-align: center; }
+  .q-btn.used { opacity: 0.45; text-decoration: line-through; }
+  .q-btn.editing { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+  .q-tag { display: block; font-size: 10px; font-weight: 700; color: #34d399; margin-top: 2px; }
+  .player-row { display: grid; grid-template-columns: 1fr 78px auto auto auto; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #18181b; border: 1px solid #3f3f46; }
+  .all-play-box { background: #16161e; border: 1px solid #f59e0b; border-radius: 10px; padding: 10px; margin-top: 10px; }
+  .all-play-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+  @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } .board { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
+<h1>
+  <span>🎛️ QUIZ REGIE (GAME MASTER)</span>
+  <span class="row">
+    <span class="pill" id="roomLabel">Room: default</span>
+    <button class="btn purple" id="testCatBtn">🐱 Katze testen</button>
+    <button class="btn blue" id="openShowBtn">📺 Show-Fenster öffnen</button>
+  </span>
+</h1>
 
-<div id="loginGate">
-  <h2 style="margin-bottom:8px;">Game-Master-Login</h2>
-  <p style="font-size:12px;color:#a1a1aa;margin-bottom:12px;">Gib das Regie-Passwort ein, um den Raum zu steuern.</p>
-  <input type="password" id="passInput" placeholder="Passwort" style="margin-bottom:10px;">
-  <button class="b-amber" style="width:100%;" onclick="checkLogin()">Regie öffnen</button>
-</div>
-
-<div id="appContent">
-  <div class="top-header-bar">
-    <h1>QUIZ REGIE (GAME MASTER)</h1>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <span class="admin-chip" id="roomBadge">RAUM: default</span>
-      <button class="b-cyan" onclick="copyPlayerLink()">Spieler-Link kopieren</button>
-    </div>
-  </div>
-
-  <div class="modal-bar" id="modalBar">
-    <div class="gm-active-top">
-      <div>
-        <div style="font-size:11px;color:#fbbf24;font-weight:700;">AKTIVE FRAGE (NUR GAME MASTER SIEHT LÖSUNG):</div>
-        <div class="gm-qa-box">
-          <div class="gm-q-line" id="modalPreview"></div>
-          <div class="gm-a-line" id="gmAnswerPreview"></div>
-          <div id="blurStatusText" style="font-size:12px;color:#a1a1aa;margin-top:4px;"></div>
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>Show & Facecam</h2>
+      <div class="row">
+        <div style="flex:1">
+          <label>Show-Titel</label>
+          <input id="titleInput" placeholder="ANIME QUIZ">
+        </div>
+        <div style="width:130px">
+          <label>Runde</label>
+          <input id="roundInput" placeholder="RUNDE 1">
         </div>
       </div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <button class="b-cyan" id="btnTimerToggle" onclick="toggleTimer()">▶ Zeit starten</button>
-      <button class="b-gray" onclick="resetTimer()">↺ Zeit reset</button>
-      <button class="b-purple" id="btnAudioPlay" onclick="sendAudioCmd('play')">🔊 Ton abspielen</button>
-      <button class="b-gray" id="btnAudioPause" onclick="sendAudioCmd('pause')">⏸ Ton Pause</button>
-      <button class="b-amber" id="btnToggleBlur" onclick="toggleBlur()">Blur lösen</button>
-      <button class="b-green" onclick="markCorrect()">✔ Richtig (+Punkte)</button>
-      <button class="b-red" onclick="markWrong()">✖ Falsch</button>
-      <button class="b-purple" onclick="toggleAns()">Antworten bei Spielern zeigen</button>
-      <button class="b-green" id="btnAnsVidPlay" style="display:none;" onclick="sendAnswerVideoCmd('play')">🎬 Lösungs-Video</button>
-      <button class="b-gray" id="btnAnsVidPause" style="display:none;" onclick="sendAnswerVideoCmd('pause')">⏸ Video Pause</button>
-      <button class="b-cyan" onclick="closeAndGrey()">Schließen &amp; ausgrauen</button>
-      <button class="b-gray" onclick="closeOnly()">Nur schließen</button>
-    </div>
-  </div>
-
-  <div class="top-grid">
-    <div class="card">
-      <h2>Show &amp; Facecam</h2>
-      <div class="inputs-2">
-        <div><label>Titel</label><input id="inTitle" oninput="saveMeta()"></div>
-        <div><label>Runde</label><input id="inRound" oninput="saveMeta()"></div>
-        <div><label>Facecam-Name</label><input id="inCamLabel" oninput="saveFacecam()"></div>
-        <div><label>Raum-Code</label><input id="inRoom" onchange="switchRoom(this.value)"></div>
-        <div style="grid-column: span 2;">
-          <label>Facecam-Box oben links</label>
-          <select id="selCamEnabled" onchange="saveFacecam()">
-            <option value="true">Sichtbar (Platz reserviert)</option>
+      <div class="row">
+        <div style="flex:1">
+          <label>Facecam-Name</label>
+          <input id="camLabelInput" placeholder="MALCOLM">
+        </div>
+        <div style="width:130px">
+          <label>Facecam</label>
+          <select id="camEnabledSelect">
+            <option value="true">Sichtbar</option>
             <option value="false">Ausgeblendet</option>
           </select>
         </div>
       </div>
-      <div style="display:flex;gap:6px;margin-top:8px;">
-        <button class="b-gray" onclick="resetUsed()">Fragen aktiv</button>
-        <button class="b-red" onclick="resetAll()">Reset</button>
+      <div class="row" style="margin-top:10px">
+        <button class="btn green" id="saveShowBtn">Speichern</button>
+        <button class="btn red" id="resetBoardBtn">Alle Felder zurücksetzen</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>Manueller Timer</h2>
-      <div class="timer-readout" id="regieTimerDisplay">20s (BEREIT)</div>
-      <div style="display:flex;gap:8px;align-items:flex-end;">
-        <div style="max-width:110px;">
-          <label>Sekunden</label>
-          <input type="number" id="inTimerSec" min="5" max="180" value="20" onchange="setTimerDuration()">
+      <h2>Teilnehmer & Punkte</h2>
+      <div id="playersList"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
+        <button class="btn green" id="fxCorrectBtn">✔ Richtig-Effekt</button>
+        <button class="btn red" id="fxWrongBtn">✖ Falsch-Effekt</button>
+      </div>
+    </div>
+
+    <div class="card" id="liveModalCard" style="display:none; border-color:#f59e0b;">
+      <h2>Offene Frage steuern</h2>
+      <div id="liveModalInfo" style="font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:8px;"></div>
+      <div class="row" style="flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn green" id="timerStartBtn">▶ Timer</button>
+        <button class="btn" id="timerPauseBtn">⏸ Pause</button>
+        <button class="btn" id="timerResetBtn">↺ Reset</button>
+        <button class="btn purple" id="unblurBtn">👁 Entpixeln</button>
+        <button class="btn gold" id="showAnsBtn">💡 Antwort zeigen</button>
+      </div>
+      <div class="row" style="flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn blue" id="audioPlayBtn">🔊 Ton Play</button>
+        <button class="btn" id="audioPauseBtn">🔇 Ton Pause</button>
+        <button class="btn blue" id="ansVidPlayBtn">🎬 Lösungs-Video Play</button>
+        <button class="btn" id="ansVidPauseBtn">⏸ Video Pause</button>
+      </div>
+
+      <!-- Steuerung für "Alle Spieler antworten" -->
+      <div class="all-play-box" id="allPlayBox" style="display:none;">
+        <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:0.8px;margin-bottom:6px;">
+          👥 ALLE SPIELER ANTWORTEN (MEHRERE GEWINNER MÖGLICH)
         </div>
-        <button class="b-cyan" onclick="toggleTimer()">▶ Start / Pause</button>
-        <button class="b-gray" onclick="resetTimer()">Reset</button>
+        <div id="allPlayPlayersList"></div>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap;">
+          <button class="btn green" id="awardWinnersBtn">🏆 Punkte an alle Gewinner vergeben</button>
+        </div>
       </div>
-      <div class="auto-note">Startet erst bei Klick auf „▶ Zeit starten“.</div>
-    </div>
 
+      <div class="row" style="flex-wrap:wrap;margin-top:10px;">
+        <button class="btn green" id="awardActiveBtn">✔ Aktiver Spieler richtig (+Punkte)</button>
+        <button class="btn red" id="closeModalBtn">✖ Frage schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
     <div class="card">
-      <h2>4 Teilnehmer</h2>
-      <div class="players-grid" id="playersPanel"></div>
+      <h2>Spielbrett (Klick = Frage öffnen / bearbeiten)</h2>
+      <div class="board" id="board"></div>
     </div>
-  </div>
 
-  <div class="card">
-    <h2>Spielbrett (Linksklick = Öffnen | Rechtsklick = Ausgrauen)</h2>
-    <div class="board-6col" id="boardPanel"></div>
-  </div>
+    <div class="card" id="editorCard">
+      <h2>Fragen-Editor</h2>
+      <div id="editorHint" style="font-size:12px;color:#a1a1aa;margin-bottom:6px;">Wähle oben ein Feld auf dem Spielbrett aus.</div>
+      <div id="editorForm" style="display:none;">
+        <div class="row">
+          <div style="width:110px">
+            <label>Punkte</label>
+            <input type="number" id="edPoints" step="10">
+          </div>
+          <div style="width:120px">
+            <label>Timer (Sek.)</label>
+            <input type="number" id="edTimer" value="20">
+          </div>
+          <div style="flex:1">
+            <label>Frage-Modus</label>
+            <select id="edMode">
+              <option value="single">Normal (1 Spieler dran)</option>
+              <option value="all">Alle Spieler antworten (Schätzen / Mehrere Gewinner)</option>
+            </select>
+          </div>
+        </div>
 
-  <div class="card">
-    <h2>Fragen-Editor</h2>
-    <div class="board-6col" id="editorPanel"></div>
+        <label>Fragetext</label>
+        <textarea id="edQuestion" placeholder="z. B. Wie viele Folgen hat Naruto?"></textarea>
+
+        <label>Antwortmöglichkeiten (optional – eine pro Zeile, leer lassen für freie Antwort)</label>
+        <textarea id="edOptions" placeholder="A) 220&#10;B) 500&#10;C) 720&#10;D) 1000"></textarea>
+
+        <label>Richtige Antwort(en) (eine pro Zeile)</label>
+        <textarea id="edAnswers" placeholder="A) 220"></textarea>
+
+        <div class="row">
+          <div style="width:150px">
+            <label>Bild / Video Typ</label>
+            <select id="edMediaType">
+              <option value="">Keins</option>
+              <option value="image">Bild (verpixelt)</option>
+              <option value="video">Video (verpixelt)</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <label>Bild- oder Video-URL</label>
+            <input id="edMediaSrc" placeholder="media/bild.png">
+          </div>
+        </div>
+
+        <div class="row">
+          <div style="flex:1">
+            <label>Audio-URL (für Ton / Intro erkennen)</label>
+            <input id="edAudioSrc" placeholder="media/intro.mp3">
+          </div>
+          <div style="flex:1">
+            <label>Lösungs-Video-URL (optional)</label>
+            <input id="edAnsVideoSrc" placeholder="media/loesung.mp4">
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;flex-wrap:wrap;">
+          <button class="btn green" id="saveQuestionBtn">💾 Frage speichern</button>
+          <button class="btn gold" id="openQuestionBtn">📺 Frage für Spieler öffnen</button>
+          <button class="btn" id="toggleUsedBtn">✔/✖ Als gespielt markieren</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-  import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+  import { getDatabase, ref, onValue, set, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
   const firebaseConfig = {
     apiKey: "AIzaSyAU7dtiAr9KDQmhdRH-cjR6tnDG8kLvTcw",
@@ -160,550 +212,398 @@
     measurementId: "G-6C1ME2PJK2"
   };
 
-  const ADMIN_PASS = "quiz123";
-  const POINT_VALUES = [10, 20, 30, 50];
-
   const params = new URLSearchParams(location.search);
-  let roomId = (params.get('room') || 'default').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'default';
+  const roomId = (params.get('room') || 'default').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'default';
+  document.getElementById('roomLabel').textContent = `Room: ${roomId}`;
 
-  const defaultState = {
-    title: 'ANIME QUIZ',
-    round: 'RUNDE 1',
-    host: 'MALCOLM',
-    activePlayer: 0,
-    timerSeconds: 20,
-    timer: { total: 20, remaining: 20, running: false },
-    facecam: { enabled: true, label: 'MALCOLM' },
-    lastEffect: null,
-    players: [
-      { name: 'NUTELLA', score: 0, eliminated: false },
-      { name: 'FRO', score: 0, eliminated: false },
-      { name: 'MALCOLM', score: 0, eliminated: false },
-      { name: 'MINA', score: 0, eliminated: false }
-    ],
-    categories: Array.from({ length: 6 }, (_, cIdx) => ({
-      name: `KATEGORIE ${cIdx + 1}`,
-      questions: POINT_VALUES.map((pts, qIdx) => ({
-        points: pts,
-        question: `Frage ${qIdx + 1} (${pts} Pkt)`,
-        answers: [`Antwort ${qIdx + 1}`],
-        mediaType: 'none',
-        mediaSrc: '',
-        answerVideoSrc: '',
-        audioSrc: '',
-        used: false
-      }))
-    })),
-    modal: null
-  };
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const roomRef = ref(db, `rooms/${roomId}`);
 
-  let state = JSON.parse(JSON.stringify(defaultState));
-  let db = null;
-  let roomRef = null;
-  let isEditingText = false;
-  let lastWholeSecond = null;
-  let audioCtx = null;
+  let state = null;
+  let selC = 0;
+  let selQ = 0;
+  let timerInterval = null;
 
-  function playGmTone(type) {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      if (type === 'correct') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.1);
-        osc.frequency.setValueAtTime(783.99, now + 0.2);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-        osc.start(now); osc.stop(now + 0.42);
-      } else if (type === 'wrong' || type === 'timeout') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(210, now);
-        osc.frequency.linearRampToValueAtTime(125, now + 0.35);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-        osc.start(now); osc.stop(now + 0.36);
-      } else if (type === 'tick') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, now);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now); osc.stop(now + 0.08);
-      }
-    } catch (_) {}
-  }
-
-  let lastPlayedEffectId = null;
-
-  function initFirebase() {
-    const app = initializeApp(firebaseConfig);
-    db = getDatabase(app);
-    bindRoom();
-  }
-
-  function bindRoom() {
-    document.getElementById('roomBadge').textContent = `RAUM: ${roomId}`;
-    document.getElementById('inRoom').value = roomId;
-    roomRef = ref(db, `rooms/${roomId}`);
-    onValue(roomRef, (snap) => {
-      const val = snap.val();
-      if (val) {
-        state = normalizeState(val);
-      } else {
-        state = JSON.parse(JSON.stringify(defaultState));
-        set(roomRef, state);
-      }
-      if (state.lastEffect && state.lastEffect.id !== lastPlayedEffectId) {
-        lastPlayedEffectId = state.lastEffect.id;
-        if (state.lastEffect.sound) playGmTone(state.lastEffect.sound);
-      }
-      renderLive();
-      if (!isEditingText) renderEditor();
-    });
-  }
-
-  function normalizeState(raw) {
-    const base = JSON.parse(JSON.stringify(defaultState));
-    const merged = { ...base, ...raw };
-    merged.facecam = { ...base.facecam, ...(raw.facecam || {}) };
-    merged.players = Array.isArray(raw.players) ? raw.players : base.players;
-    merged.categories = Array.isArray(raw.categories)
-      ? raw.categories.map((c, ci) => ({
-          name: c.name || `KATEGORIE ${ci + 1}`,
-          questions: Array.isArray(c.questions)
-            ? c.questions.map((q, qi) => ({
-                ...base.categories[ci].questions[qi],
-                ...q,
-                answers: Array.isArray(q.answers) && q.answers.length ? q.answers : ['']
-              }))
-            : base.categories[ci].questions
+  function createDefaultState() {
+    const defaultCats = ['INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'SCHÄTZFRAGEN', 'ANIME MIX'];
+    const pts = [10, 20, 30, 50];
+    return {
+      title: 'ANIME QUIZ',
+      round: 'RUNDE 1',
+      host: 'MALCOLM',
+      facecam: { enabled: true, label: 'MALCOLM' },
+      activePlayer: 0,
+      players: [
+        { name: 'FRO', score: 0, eliminated: false },
+        { name: 'SPIELER 2', score: 0, eliminated: false },
+        { name: 'SPIELER 3', score: 0, eliminated: false },
+        { name: 'SPIELER 4', score: 0, eliminated: false }
+      ],
+      categories: defaultCats.map((name) => ({
+        name,
+        questions: pts.map((p) => ({
+          points: p,
+          timer: 20,
+          mode: 'single',
+          question: '',
+          options: [],
+          answers: [''],
+          mediaType: '',
+          mediaSrc: '',
+          audioSrc: '',
+          answerVideoSrc: '',
+          used: false
         }))
-      : base.categories;
-    return merged;
-  }
-
-  function pushState(nextState, forceEditor = false) {
-    state = nextState;
-    if (roomRef) set(roomRef, state);
-    renderLive();
-    if (forceEditor) renderEditor();
-  }
-
-  window.checkLogin = function() {
-    const val = document.getElementById('passInput').value;
-    if (val === ADMIN_PASS) {
-      document.getElementById('loginGate').style.display = 'none';
-      document.getElementById('appContent').style.display = 'block';
-      initFirebase();
-    } else {
-      alert('Falsches Passwort.');
-    }
-  };
-
-  window.copyPlayerLink = function() {
-    const url = new URL('./index.html', location.href);
-    url.searchParams.set('room', roomId);
-    navigator.clipboard.writeText(url.toString());
-    alert('Spieler-Link kopiert:\n' + url.toString());
-  };
-
-  window.switchRoom = function(newRoom) {
-    const clean = (newRoom || 'default').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'default';
-    const url = new URL(location.href);
-    url.searchParams.set('room', clean);
-    location.href = url.toString();
-  };
-
-  function setEffect(s, sound, flash = null) {
-    s.lastEffect = { id: Date.now() + '_' + Math.random().toString(36).slice(2, 7), sound, flash };
-  }
-
-  window.saveFacecam = function() {
-    const s = structuredClone(state);
-    const label = document.getElementById('inCamLabel').value;
-    s.host = label;
-    s.facecam = {
-      enabled: document.getElementById('selCamEnabled').value === 'true',
-      label
+      })),
+      modal: null
     };
-    pushState(s);
-  };
-
-  window.setTimerDuration = function() {
-    const val = Math.max(5, Math.min(180, parseInt(document.getElementById('inTimerSec').value, 10) || 20));
-    const s = structuredClone(state);
-    s.timerSeconds = val;
-    s.timer = { total: val, remaining: val, running: false };
-    pushState(s);
-  };
-
-  window.toggleTimer = function() {
-    const s = structuredClone(state);
-    if (!s.timer) s.timer = { total: s.timerSeconds || 20, remaining: s.timerSeconds || 20, running: false };
-    if (s.timer.remaining <= 0) s.timer.remaining = s.timer.total;
-    s.timer.running = !s.timer.running;
-    pushState(s);
-  };
-
-  window.resetTimer = function() {
-    const s = structuredClone(state);
-    const total = s.timerSeconds || 20;
-    lastWholeSecond = null;
-    s.timer = { total, remaining: total, running: false };
-    pushState(s);
-  };
-
-  setInterval(() => {
-    if (!roomRef || !state.timer || !state.timer.running || !state.modal) return;
-    const s = structuredClone(state);
-    s.timer.remaining = Math.max(0, +(s.timer.remaining - 0.25).toFixed(2));
-    const whole = Math.ceil(s.timer.remaining);
-    if (whole !== lastWholeSecond) {
-      lastWholeSecond = whole;
-      if (whole <= 5 && whole > 0) setEffect(s, 'tick', null);
-    }
-    if (s.timer.remaining <= 0) {
-      s.timer.running = false;
-      s.modal.showAnswer = true;
-      s.modal.unblurred = true;
-      setEffect(s, 'timeout', 'wrong');
-    }
-    pushState(s);
-  }, 250);
-
-  window.saveMeta = function() {
-    const s = structuredClone(state);
-    s.title = document.getElementById('inTitle').value;
-    s.round = document.getElementById('inRound').value;
-    pushState(s);
-  };
-
-  window.setActivePlayer = function(i) {
-    const s = structuredClone(state);
-    s.activePlayer = i;
-    pushState(s);
-  };
-
-  window.addScore = function(i, d) {
-    const s = structuredClone(state);
-    s.players[i].score += d;
-    setEffect(s, d > 0 ? 'points_up' : 'points_down', null);
-    pushState(s);
-  };
-
-  window.toggleElim = function(i) {
-    const s = structuredClone(state);
-    s.players[i].eliminated = !s.players[i].eliminated;
-    pushState(s);
-  };
-
-  window.renamePlayer = function(i, val) {
-    const s = structuredClone(state);
-    s.players[i].name = val;
-    pushState(s);
-  };
-
-  window.openQ = function(cIdx, qIdx) {
-    const s = structuredClone(state);
-    const total = s.timerSeconds || 20;
-    lastWholeSecond = null;
-    s.modal = { cIdx, qIdx, showAnswer: false, unblurred: false, audioCmd: null, answerVideoCmd: null };
-    s.timer = { total, remaining: total, running: false };
-    setEffect(s, 'open', null);
-    pushState(s);
-  };
-
-  window.sendAudioCmd = function(action) {
-    if (!state.modal) return;
-    const s = structuredClone(state);
-    s.modal.audioCmd = { id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), action };
-    pushState(s);
-  };
-
-  window.sendAnswerVideoCmd = function(action) {
-    if (!state.modal) return;
-    const s = structuredClone(state);
-    s.modal.showAnswer = true;
-    s.modal.answerVideoCmd = { id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), action };
-    pushState(s);
-  };
-
-  window.toggleBlur = function() {
-    if (!state.modal) return;
-    const s = structuredClone(state);
-    s.modal.unblurred = !s.modal.unblurred;
-    if (s.modal.unblurred) setEffect(s, 'reveal', null);
-    pushState(s);
-  };
-
-  window.markCorrect = function() {
-    if (!state.modal) return;
-    const s = structuredClone(state);
-    const q = s.categories[s.modal.cIdx].questions[s.modal.qIdx];
-    if (s.players[s.activePlayer]) s.players[s.activePlayer].score += q.points;
-    s.modal.showAnswer = true;
-    s.modal.unblurred = true;
-    if (s.timer) s.timer.running = false;
-    setEffect(s, 'correct', 'correct');
-    pushState(s);
-  };
-
-  window.markWrong = function() {
-    const s = structuredClone(state);
-    if (s.timer) s.timer.running = false;
-    setEffect(s, 'wrong', 'wrong');
-    pushState(s);
-  };
-
-  window.toggleAns = function() {
-    if (!state.modal) return;
-    const s = structuredClone(state);
-    s.modal.showAnswer = !s.modal.showAnswer;
-    pushState(s);
-  };
-
-  window.closeAndGrey = function() {
-    if (!state.modal) return;
-    const s = structuredClone(state);
-    s.categories[s.modal.cIdx].questions[s.modal.qIdx].used = true;
-    s.modal = null;
-    if (s.timer) s.timer.running = false;
-    pushState(s);
-  };
-
-  window.closeOnly = function() {
-    const s = structuredClone(state);
-    s.modal = null;
-    if (s.timer) s.timer.running = false;
-    pushState(s);
-  };
-
-  window.toggleUsedDirect = function(cIdx, qIdx) {
-    const s = structuredClone(state);
-    s.categories[cIdx].questions[qIdx].used = !s.categories[cIdx].questions[qIdx].used;
-    pushState(s);
-  };
-
-  window.resetUsed = function() {
-    const s = structuredClone(state);
-    s.categories.forEach((c) => c.questions.forEach((q) => { q.used = false; }));
-    s.modal = null;
-    pushState(s);
-  };
-
-  window.resetAll = function() {
-    if (!confirm('Wirklich kompletten Raum zurücksetzen?')) return;
-    const fresh = JSON.parse(JSON.stringify(defaultState));
-    pushState(fresh, true);
-  };
-
-  window.updateCatName = function(cIdx, val) {
-    const s = structuredClone(state);
-    s.categories[cIdx].name = val;
-    pushState(s);
-  };
-
-  window.updateQField = function(cIdx, qIdx, field, val) {
-    const s = structuredClone(state);
-    s.categories[cIdx].questions[qIdx][field] = val;
-    pushState(s);
-  };
-
-  window.updateAnswerItem = function(cIdx, qIdx, aIdx, val) {
-    const s = structuredClone(state);
-    s.categories[cIdx].questions[qIdx].answers[aIdx] = val;
-    pushState(s);
-  };
-
-  window.addAnswerItem = function(cIdx, qIdx) {
-    const s = structuredClone(state);
-    s.categories[cIdx].questions[qIdx].answers.push('');
-    pushState(s, true);
-  };
-
-  window.removeAnswerItem = function(cIdx, qIdx, aIdx) {
-    const s = structuredClone(state);
-    const list = s.categories[cIdx].questions[qIdx].answers;
-    if (list.length > 1) list.splice(aIdx, 1);
-    else list[0] = '';
-    pushState(s, true);
-  };
-
-  function renderLive() {
-    if (document.activeElement?.id !== 'inTitle') document.getElementById('inTitle').value = state.title || '';
-    if (document.activeElement?.id !== 'inRound') document.getElementById('inRound').value = state.round || '';
-    if (document.activeElement?.id !== 'inCamLabel') document.getElementById('inCamLabel').value = state.facecam?.label ?? state.host ?? '';
-    if (document.activeElement?.id !== 'inTimerSec') document.getElementById('inTimerSec').value = state.timerSeconds || 20;
-    document.getElementById('selCamEnabled').value = String(state.facecam?.enabled !== false);
-
-    const rem = Math.ceil(state.timer?.remaining ?? state.timerSeconds ?? 20);
-    const running = !!state.timer?.running;
-    document.getElementById('regieTimerDisplay').textContent = `${rem}s (${running ? 'LÄUFT' : 'BEREIT'})`;
-    document.getElementById('btnTimerToggle').textContent = running ? '⏸ Zeit pause' : '▶ Zeit starten';
-
-    const playersPanel = document.getElementById('playersPanel');
-    playersPanel.innerHTML = '';
-    (state.players || []).forEach((p, i) => {
-      const div = document.createElement('div');
-      div.className = 'p-item' + (i === state.activePlayer ? ' active' : '');
-      div.innerHTML = `
-        <div style="display:flex;gap:6px;align-items:center;">
-          <input value="${p.name || ''}" oninput="renamePlayer(${i}, this.value)" onfocus="isEditingText=true" onblur="isEditingText=false" style="font-weight:700;">
-          <span style="font-weight:800;color:#34d399;min-width:44px;text-align:right;">${p.score ?? 0}</span>
-        </div>
-        <div class="p-btns">
-          <button class="${i === state.activePlayer ? 'b-green' : 'b-gray'}" onclick="setActivePlayer(${i})">Am Zug</button>
-          <button class="b-green" onclick="addScore(${i}, 10)">+10</button>
-          <button class="b-red" onclick="addScore(${i}, -10)">-10</button>
-          <button class="b-gray" onclick="toggleElim(${i})">${p.eliminated ? 'Reaktivieren' : 'Out'}</button>
-        </div>
-      `;
-      playersPanel.appendChild(div);
-    });
-
-    const boardPanel = document.getElementById('boardPanel');
-    boardPanel.innerHTML = '';
-    (state.categories || []).forEach((cat, cIdx) => {
-      const col = document.createElement('div');
-      col.className = 'col-box';
-      const title = document.createElement('div');
-      title.style.cssText = 'font-size:12px;font-weight:800;color:#fde68a;text-align:center;padding:4px;';
-      title.textContent = cat.name || `KATEGORIE ${cIdx + 1}`;
-      col.appendChild(title);
-
-      (cat.questions || []).forEach((q, qIdx) => {
-        const btn = document.createElement('button');
-        btn.className = 'q-btn' + (q.used ? ' used' : '');
-        btn.textContent = `${q.points} Pkt`;
-        btn.onclick = () => openQ(cIdx, qIdx);
-        btn.oncontextmenu = (e) => { e.preventDefault(); toggleUsedDirect(cIdx, qIdx); };
-        col.appendChild(btn);
-      });
-      boardPanel.appendChild(col);
-    });
-
-    const modalBar = document.getElementById('modalBar');
-    if (state.modal) {
-      const q = state.categories?.[state.modal.cIdx]?.questions?.[state.modal.qIdx];
-      modalBar.classList.add('open');
-      document.getElementById('modalPreview').textContent = `${q?.points ?? ''} Pkt – ${q?.question ?? ''}`;
-      const ansStr = (q?.answers || []).filter(Boolean).join(' / ') || '–';
-      document.getElementById('gmAnswerPreview').textContent = `Lösung (GM): ${ansStr}`;
-      document.getElementById('blurStatusText').textContent = state.modal.unblurred ? 'Blur gelöst (scharf)' : 'Blur aktiv';
-      document.getElementById('btnToggleBlur').textContent = state.modal.unblurred ? 'Blur aktivieren' : 'Blur lösen';
-      const hasAnsVid = !!(q && q.answerVideoSrc);
-      document.getElementById('btnAnsVidPlay').style.display = hasAnsVid ? 'inline-block' : 'none';
-      document.getElementById('btnAnsVidPause').style.display = hasAnsVid ? 'inline-block' : 'none';
-    } else {
-      modalBar.classList.remove('open');
-    }
   }
 
-  function renderEditor() {
-    const editorPanel = document.getElementById('editorPanel');
-    editorPanel.innerHTML = '';
+  document.getElementById('openShowBtn').addEventListener('click', () => {
+    window.open(`index.html?room=${encodeURIComponent(roomId)}`, '_blank');
+  });
+
+  document.getElementById('testCatBtn').addEventListener('click', () => {
+    update(roomRef, { catTrigger: Date.now() });
+  });
+
+  document.getElementById('saveShowBtn').addEventListener('click', () => {
+    if (!state) return;
+    const title = document.getElementById('titleInput').value.trim() || 'ANIME QUIZ';
+    const round = document.getElementById('roundInput').value.trim() || 'RUNDE 1';
+    const label = document.getElementById('camLabelInput').value.trim() || 'MALCOLM';
+    const enabled = document.getElementById('camEnabledSelect').value === 'true';
+    update(roomRef, { title, round, host: label, facecam: { enabled, label } });
+  });
+
+  document.getElementById('resetBoardBtn').addEventListener('click', () => {
+    if (!state) return;
+    const cats = (state.categories || []).map((c) => ({
+      ...c,
+      questions: (c.questions || []).map((q) => ({ ...q, used: false }))
+    }));
+    update(roomRef, { categories: cats, modal: null });
+  });
+
+  document.getElementById('nextTurnBtn').addEventListener('click', () => {
+    if (!state || !state.players?.length) return;
+    let next = (state.activePlayer + 1) % state.players.length;
+    for (let i = 0; i < state.players.length; i++) {
+      if (!state.players[next].eliminated) break;
+      next = (next + 1) % state.players.length;
+    }
+    update(roomRef, { activePlayer: next });
+  });
+
+  document.getElementById('fxCorrectBtn').addEventListener('click', () => {
+    update(roomRef, { lastEffect: { id: Date.now(), flash: 'correct' } });
+  });
+
+  document.getElementById('fxWrongBtn').addEventListener('click', () => {
+    update(roomRef, { lastEffect: { id: Date.now(), flash: 'wrong' } });
+  });
+
+  function loadEditor(cIdx, qIdx) {
+    selC = cIdx;
+    selQ = qIdx;
+    const cat = state?.categories?.[cIdx];
+    const q = cat?.questions?.[qIdx];
+    if (!q) return;
+    document.getElementById('editorHint').textContent = `Bearbeite: ${cat.name} – ${q.points} Punkte`;
+    document.getElementById('editorForm').style.display = 'block';
+    document.getElementById('edPoints').value = q.points ?? 10;
+    document.getElementById('edTimer').value = q.timer ?? 20;
+    document.getElementById('edMode').value = q.mode || 'single';
+    document.getElementById('edQuestion').value = q.question || '';
+    document.getElementById('edOptions').value = (q.options || []).join('\n');
+    document.getElementById('edAnswers').value = (q.answers || []).join('\n');
+    document.getElementById('edMediaType').value = q.mediaType || '';
+    document.getElementById('edMediaSrc').value = q.mediaSrc || '';
+    document.getElementById('edAudioSrc').value = q.audioSrc || '';
+    document.getElementById('edAnsVideoSrc').value = q.answerVideoSrc || '';
+    renderBoard();
+  }
+
+  function collectEditorQuestion() {
+    const prev = state.categories[selC].questions[selQ];
+    return {
+      ...prev,
+      points: parseInt(document.getElementById('edPoints').value, 10) || 10,
+      timer: Math.max(5, parseInt(document.getElementById('edTimer').value, 10) || 20),
+      mode: document.getElementById('edMode').value || 'single',
+      question: document.getElementById('edQuestion').value,
+      options: document.getElementById('edOptions').value.split('\n').map((s) => s.trim()).filter(Boolean),
+      answers: document.getElementById('edAnswers').value.split('\n').map((s) => s.trim()).filter(Boolean),
+      mediaType: document.getElementById('edMediaType').value,
+      mediaSrc: document.getElementById('edMediaSrc').value.trim(),
+      audioSrc: document.getElementById('edAudioSrc').value.trim(),
+      answerVideoSrc: document.getElementById('edAnsVideoSrc').value.trim()
+    };
+  }
+
+  document.getElementById('saveQuestionBtn').addEventListener('click', () => {
+    if (!state) return;
+    const updatedQ = collectEditorQuestion();
+    update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), updatedQ);
+  });
+
+  document.getElementById('openQuestionBtn').addEventListener('click', () => {
+    if (!state) return;
+    const updatedQ = collectEditorQuestion();
+    const tSec = updatedQ.timer || 20;
+    update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), updatedQ);
+    update(roomRef, {
+      modal: {
+        cIdx: selC,
+        qIdx: selQ,
+        unblurred: false,
+        showAnswer: false,
+        guesses: {},
+        winners: {}
+      },
+      timer: { total: tSec, remaining: tSec, running: false }
+    });
+  });
+
+  document.getElementById('toggleUsedBtn').addEventListener('click', () => {
+    if (!state) return;
+    const cur = !!state.categories[selC].questions[selQ].used;
+    update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), { used: !cur });
+  });
+
+  /* Timer-Steuerung */
+  function startLocalTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (!state?.timer?.running) return;
+      const nextRem = Math.max(0, (state.timer.remaining || 0) - 0.5);
+      update(ref(db, `rooms/${roomId}/timer`), {
+        remaining: nextRem,
+        running: nextRem > 0
+      });
+    }, 500);
+  }
+  startLocalTimer();
+
+  document.getElementById('timerStartBtn').addEventListener('click', () => {
+    if (!state?.timer) return;
+    update(ref(db, `rooms/${roomId}/timer`), { running: true });
+  });
+  document.getElementById('timerPauseBtn').addEventListener('click', () => {
+    if (!state?.timer) return;
+    update(ref(db, `rooms/${roomId}/timer`), { running: false });
+  });
+  document.getElementById('timerResetBtn').addEventListener('click', () => {
+    if (!state?.timer) return;
+    update(ref(db, `rooms/${roomId}/timer`), { remaining: state.timer.total || 20, running: false });
+  });
+
+  document.getElementById('unblurBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    update(ref(db, `rooms/${roomId}/modal`), { unblurred: !state.modal.unblurred });
+  });
+  document.getElementById('showAnsBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    update(ref(db, `rooms/${roomId}/modal`), { showAnswer: !state.modal.showAnswer, unblurred: true });
+  });
+
+  document.getElementById('audioPlayBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    update(ref(db, `rooms/${roomId}/modal`), { audioCmd: { id: Date.now(), action: 'play' } });
+  });
+  document.getElementById('audioPauseBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    update(ref(db, `rooms/${roomId}/modal`), { audioCmd: { id: Date.now(), action: 'pause' } });
+  });
+  document.getElementById('ansVidPlayBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    update(ref(db, `rooms/${roomId}/modal`), { answerVideoCmd: { id: Date.now(), action: 'play' } });
+  });
+  document.getElementById('ansVidPauseBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    update(ref(db, `rooms/${roomId}/modal`), { answerVideoCmd: { id: Date.now(), action: 'pause' } });
+  });
+
+  document.getElementById('awardActiveBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    const { cIdx, qIdx } = state.modal;
+    const q = state.categories?.[cIdx]?.questions?.[qIdx];
+    const pIdx = state.activePlayer ?? 0;
+    if (!q || !state.players?.[pIdx]) return;
+    const newScore = (state.players[pIdx].score || 0) + (q.points || 0);
+    update(ref(db, `rooms/${roomId}/players/${pIdx}`), { score: newScore });
+    update(ref(db, `rooms/${roomId}/categories/${cIdx}/questions/${qIdx}`), { used: true });
+    update(roomRef, { lastEffect: { id: Date.now(), flash: 'correct' } });
+  });
+
+  document.getElementById('awardWinnersBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    const { cIdx, qIdx } = state.modal;
+    const q = state.categories?.[cIdx]?.questions?.[qIdx];
+    if (!q) return;
+    const winners = state.modal.winners || {};
+    const pts = q.points || 0;
+    const updatedPlayers = (state.players || []).map((p, idx) =>
+      winners[idx] ? { ...p, score: (p.score || 0) + pts } : p
+    );
+    update(roomRef, {
+      players: updatedPlayers,
+      lastEffect: { id: Date.now(), flash: 'correct' }
+    });
+    update(ref(db, `rooms/${roomId}/categories/${cIdx}/questions/${qIdx}`), { used: true });
+  });
+
+  document.getElementById('closeModalBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    const { cIdx, qIdx } = state.modal;
+    update(ref(db, `rooms/${roomId}/categories/${cIdx}/questions/${qIdx}`), { used: true });
+    update(roomRef, { modal: null, timer: { total: 20, remaining: 20, running: false } });
+  });
+
+  function renderPlayers() {
+    const wrap = document.getElementById('playersList');
+    wrap.innerHTML = '';
+    (state.players || []).forEach((p, idx) => {
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      row.innerHTML = `
+        <input value="${p.name || ''}" data-idx="${idx}" class="p-name-in">
+        <input type="number" value="${p.score ?? 0}" data-idx="${idx}" class="p-score-in">
+        <button class="btn ${idx === state.activePlayer ? 'green' : ''}" data-turn="${idx}">Dran</button>
+        <button class="btn ${p.eliminated ? 'red' : ''}" data-elim="${idx}">${p.eliminated ? 'OUT' : 'Aktiv'}</button>
+      `;
+      wrap.appendChild(row);
+    });
+
+    wrap.querySelectorAll('.p-name-in').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const i = parseInt(inp.dataset.idx, 10);
+        update(ref(db, `rooms/${roomId}/players/${i}`), { name: inp.value.trim() || `SPIELER ${i + 1}` });
+      });
+    });
+    wrap.querySelectorAll('.p-score-in').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const i = parseInt(inp.dataset.idx, 10);
+        update(ref(db, `rooms/${roomId}/players/${i}`), { score: parseInt(inp.value, 10) || 0 });
+      });
+    });
+    wrap.querySelectorAll('[data-turn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        update(roomRef, { activePlayer: parseInt(btn.dataset.turn, 10) });
+      });
+    });
+    wrap.querySelectorAll('[data-elim]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.elim, 10);
+        update(ref(db, `rooms/${roomId}/players/${i}`), { eliminated: !state.players[i].eliminated });
+      });
+    });
+  }
+
+  function renderBoard() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
     (state.categories || []).forEach((cat, cIdx) => {
       const col = document.createElement('div');
-      col.className = 'col-box';
+      col.className = 'col';
 
       const catIn = document.createElement('input');
+      catIn.className = 'cat-input';
       catIn.value = cat.name || '';
-      catIn.placeholder = `Kategorie ${cIdx + 1}`;
-      catIn.style.fontWeight = '800';
-      catIn.onfocus = () => { isEditingText = true; };
-      catIn.onblur = () => { isEditingText = false; };
-      catIn.oninput = (e) => updateCatName(cIdx, e.target.value);
+      catIn.addEventListener('change', () => {
+        update(ref(db, `rooms/${roomId}/categories/${cIdx}`), { name: catIn.value.trim() || 'KATEGORIE' });
+      });
       col.appendChild(catIn);
 
       (cat.questions || []).forEach((q, qIdx) => {
-        const box = document.createElement('div');
-        box.className = 'q-edit';
-
-        const qLabel = document.createElement('div');
-        qLabel.style.cssText = 'font-size:11px;font-weight:800;color:#fbbf24;';
-        qLabel.textContent = `${q.points} Punkte`;
-        box.appendChild(qLabel);
-
-        const qText = document.createElement('textarea');
-        qText.rows = 2;
-        qText.value = q.question || '';
-        qText.placeholder = 'Fragetext';
-        qText.onfocus = () => { isEditingText = true; };
-        qText.onblur = () => { isEditingText = false; };
-        qText.oninput = (e) => updateQField(cIdx, qIdx, 'question', e.target.value);
-        box.appendChild(qText);
-
-        (q.answers || ['']).forEach((ans, aIdx) => {
-          const row = document.createElement('div');
-          row.className = 'ans-row';
-          const ansIn = document.createElement('input');
-          ansIn.value = ans;
-          ansIn.placeholder = `Antwort ${aIdx + 1}`;
-          ansIn.onfocus = () => { isEditingText = true; };
-          ansIn.onblur = () => { isEditingText = false; };
-          ansIn.oninput = (e) => updateAnswerItem(cIdx, qIdx, aIdx, e.target.value);
-
-          const delBtn = document.createElement('button');
-          delBtn.className = 'b-gray';
-          delBtn.textContent = '✕';
-          delBtn.onclick = () => removeAnswerItem(cIdx, qIdx, aIdx);
-
-          row.appendChild(ansIn);
-          row.appendChild(delBtn);
-          box.appendChild(row);
-        });
-
-        const addAnsBtn = document.createElement('button');
-        addAnsBtn.className = 'b-gray';
-        addAnsBtn.textContent = '+ Antwort';
-        addAnsBtn.onclick = () => addAnswerItem(cIdx, qIdx);
-        box.appendChild(addAnsBtn);
-
-        const mediaSel = document.createElement('select');
-        mediaSel.innerHTML = `
-          <option value="none" ${q.mediaType === 'none' ? 'selected' : ''}>Kein Bild/Video</option>
-          <option value="image" ${q.mediaType === 'image' ? 'selected' : ''}>Foto / Bild</option>
-          <option value="video" ${q.mediaType === 'video' ? 'selected' : ''}>Video</option>
-        `;
-        mediaSel.onchange = (e) => updateQField(cIdx, qIdx, 'mediaType', e.target.value);
-        box.appendChild(mediaSel);
-
-        const mediaSrc = document.createElement('input');
-        mediaSrc.value = q.mediaSrc || '';
-        mediaSrc.placeholder = 'Bild/Video-URL (z. B. media/bild.png)';
-        mediaSrc.onfocus = () => { isEditingText = true; };
-        mediaSrc.onblur = () => { isEditingText = false; };
-        mediaSrc.oninput = (e) => updateQField(cIdx, qIdx, 'mediaSrc', e.target.value);
-        box.appendChild(mediaSrc);
-
-        const audioSrc = document.createElement('input');
-        audioSrc.value = q.audioSrc || '';
-        audioSrc.placeholder = 'Audio-URL (z. B. media/sound.mp3)';
-        audioSrc.onfocus = () => { isEditingText = true; };
-        audioSrc.onblur = () => { isEditingText = false; };
-        audioSrc.oninput = (e) => updateQField(cIdx, qIdx, 'audioSrc', e.target.value);
-        box.appendChild(audioSrc);
-
-        const ansVidSrc = document.createElement('input');
-        ansVidSrc.value = q.answerVideoSrc || '';
-        ansVidSrc.placeholder = 'Lösungs-Video-URL (z. B. media/loesung.mp4)';
-        ansVidSrc.onfocus = () => { isEditingText = true; };
-        ansVidSrc.onblur = () => { isEditingText = false; };
-        ansVidSrc.oninput = (e) => updateQField(cIdx, qIdx, 'answerVideoSrc', e.target.value);
-        box.appendChild(ansVidSrc);
-
-        col.appendChild(box);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'q-btn' + (q.used ? ' used' : '') + (selC === cIdx && selQ === qIdx ? ' editing' : '');
+        const tags = [];
+        if (q.mode === 'all') tags.push('👥 ALLE');
+        if (q.options?.length) tags.push(`${q.options.length} OPT`);
+        if (q.audioSrc) tags.push('🔊');
+        btn.innerHTML = `${q.points}${tags.length ? `<span class="q-tag">${tags.join(' • ')}</span>` : ''}`;
+        btn.addEventListener('click', () => loadEditor(cIdx, qIdx));
+        col.appendChild(btn);
       });
 
-      editorPanel.appendChild(col);
+      board.appendChild(col);
     });
   }
+
+  function renderLiveModalControls() {
+    const card = document.getElementById('liveModalCard');
+    const allBox = document.getElementById('allPlayBox');
+    if (!state?.modal) {
+      card.style.display = 'none';
+      return;
+    }
+    const { cIdx, qIdx } = state.modal;
+    const cat = state.categories?.[cIdx];
+    const q = cat?.questions?.[qIdx];
+    if (!q) {
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = 'block';
+    document.getElementById('liveModalInfo').textContent = `${cat.name} • ${q.points} Pkt (${q.mode === 'all' ? 'Alle antworten' : '1 Spieler'})`;
+
+    if (q.mode === 'all') {
+      allBox.style.display = 'block';
+      const list = document.getElementById('allPlayPlayersList');
+      list.innerHTML = '';
+      const guesses = state.modal.guesses || {};
+      const winners = state.modal.winners || {};
+      (state.players || []).forEach((p, idx) => {
+        if (p.eliminated) return;
+        const row = document.createElement('div');
+        row.className = 'all-play-row';
+        const isWin = !!winners[idx];
+        row.innerHTML = `
+          <span style="font-size:12px;font-weight:800;">${p.name}</span>
+          <input placeholder="Antwort / Schätzung..." value="${guesses[idx] || ''}" data-gidx="${idx}">
+          <button type="button" class="btn ${isWin ? 'green' : ''}" data-widx="${idx}">${isWin ? '🏆 Gewinner' : 'Markieren'}</button>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('[data-gidx]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const idx = inp.dataset.gidx;
+          update(ref(db, `rooms/${roomId}/modal/guesses`), { [idx]: inp.value });
+        });
+      });
+      list.querySelectorAll('[data-widx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = btn.dataset.widx;
+          const cur = !!(state.modal.winners && state.modal.winners[idx]);
+          update(ref(db, `rooms/${roomId}/modal/winners`), { [idx]: !cur });
+        });
+      });
+    } else {
+      allBox.style.display = 'none';
+    }
+  }
+
+  onValue(roomRef, (snap) => {
+    const val = snap.val();
+    if (!val) {
+      const init = createDefaultState();
+      set(roomRef, init);
+      return;
+    }
+    state = val;
+    document.getElementById('titleInput').value = state.title || '';
+    document.getElementById('roundInput').value = state.round || '';
+    document.getElementById('camLabelInput').value = state.facecam?.label || state.host || 'MALCOLM';
+    document.getElementById('camEnabledSelect').value = state.facecam?.enabled === false ? 'false' : 'true';
+    renderPlayers();
+    renderBoard();
+    renderLiveModalControls();
+  });
 </script>
 </body>
+</html>
 </html>
