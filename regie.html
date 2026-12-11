@@ -76,6 +76,8 @@
           </select>
         </div>
       </div>
+      <label>Katzen-Foto URL (optional – leer = Standard-Katze)</label>
+      <input id="catImageInput" placeholder="z. B. media/katze.png oder https://...">
       <div class="row" style="margin-top:10px">
         <button class="btn green" id="saveShowBtn">Speichern</button>
         <button class="btn red" id="resetBoardBtn">Alle Felder zurücksetzen</button>
@@ -175,6 +177,7 @@
       round: 'RUNDE 1',
       host: 'MALCOLM',
       facecam: { enabled: true, label: 'MALCOLM' },
+      catImage: '',
       activePlayer: 0,
       players: [
         { name: 'FRO', score: 0, eliminated: false },
@@ -237,7 +240,8 @@
     const round = document.getElementById('roundInput').value.trim() || 'RUNDE 1';
     const label = document.getElementById('camLabelInput').value.trim() || 'MALCOLM';
     const enabled = document.getElementById('camEnabledSelect').value === 'true';
-    update(roomRef, { title, round, host: label, facecam: { enabled, label } });
+    const catImage = document.getElementById('catImageInput').value.trim();
+    update(roomRef, { title, round, host: label, facecam: { enabled, label }, catImage });
   });
 
   document.getElementById('resetBoardBtn').addEventListener('click', () => {
@@ -597,6 +601,7 @@
     document.getElementById('roundInput').value = state.round || '';
     document.getElementById('camLabelInput').value = state.facecam?.label || state.host || 'MALCOLM';
     document.getElementById('camEnabledSelect').value = state.facecam?.enabled === false ? 'false' : 'true';
+    document.getElementById('catImageInput').value = state.catImage || '';
     renderPlayers();
     renderBoard();
     renderQaColumn();
