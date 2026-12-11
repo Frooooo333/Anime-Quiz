@@ -56,7 +56,7 @@
       <div class="row">
         <div style="flex:1">
           <label>Show-Titel</label>
-          <input id="titleInput" placeholder="ANIME QUIZ">
+          <input id="titleInput" placeholder="MALCOLMS ANIME QUIZ">
         </div>
         <div style="width:130px">
           <label>Runde</label>
@@ -170,20 +170,20 @@
   let timerInterval = null;
 
   function createDefaultState() {
-    const defaultCats = ['INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'SCHÄTZFRAGEN', 'ANIME MIX'];
+    const defaultCats = ['Wer kennt Malcolm besser?', 'Frame erkennen', 'Intro erkennen', 'Frage zur Antwort', 'Mod Synchro', 'KATEGORIE 6'];
     const pts = [10, 20, 30, 50];
     return {
-      title: 'ANIME QUIZ',
+      title: 'MALCOLMS ANIME QUIZ',
       round: 'RUNDE 1',
       host: 'MALCOLM',
       facecam: { enabled: true, label: 'MALCOLM' },
       catImage: '',
       activePlayer: 0,
       players: [
-        { name: 'FRO', score: 0, eliminated: false },
-        { name: 'SPIELER 2', score: 0, eliminated: false },
-        { name: 'SPIELER 3', score: 0, eliminated: false },
-        { name: 'SPIELER 4', score: 0, eliminated: false }
+        { name: 'FRO', score: 10, eliminated: false },
+        { name: 'TEILNEHMER 2', score: 0, eliminated: false },
+        { name: 'TEILNEHMER 3', score: 0, eliminated: false },
+        { name: 'TEILNEHMER 4', score: 0, eliminated: false }
       ],
       categories: defaultCats.map((name, cIdx) => ({
         name,
@@ -236,7 +236,7 @@
 
   document.getElementById('saveShowBtn').addEventListener('click', () => {
     if (!state) return;
-    const title = document.getElementById('titleInput').value.trim() || 'ANIME QUIZ';
+    const title = document.getElementById('titleInput').value.trim() || 'MALCOLMS ANIME QUIZ';
     const round = document.getElementById('roundInput').value.trim() || 'RUNDE 1';
     const label = document.getElementById('camLabelInput').value.trim() || 'MALCOLM';
     const enabled = document.getElementById('camEnabledSelect').value === 'true';
@@ -377,7 +377,7 @@
     wrap.querySelectorAll('.p-name-in').forEach((inp) => {
       inp.addEventListener('change', () => {
         const i = parseInt(inp.dataset.idx, 10);
-        update(ref(db, `rooms/${roomId}/players/${i}`), { name: inp.value.trim() || `SPIELER ${i + 1}` });
+        update(ref(db, `rooms/${roomId}/players/${i}`), { name: inp.value.trim() || `TEILNEHMER ${i + 1}` });
       });
     });
     wrap.querySelectorAll('.p-score-in').forEach((inp) => {
@@ -609,4 +609,5 @@
   });
 </script>
 </body>
+</html>
 </html>
