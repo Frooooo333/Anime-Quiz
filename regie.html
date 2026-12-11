@@ -8,10 +8,10 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: #09090b; color: #fafafa; padding: 18px; }
   h1 { font-size: 20px; font-weight: 800; color: #fbbf24; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .grid { display: grid; grid-template-columns: 380px 1fr; gap: 16px; }
+  .grid { display: grid; grid-template-columns: 390px 1fr; gap: 16px; }
   .card { background: #121216; border: 1px solid #27272a; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
   .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.9px; color: #a1a1aa; margin-bottom: 10px; }
-  label { display: block; font-size: 11px; color: #a1a1aa; margin: 7px 0 3px; }
+  label { display: block; font-size: 11px; color: #a1a1aa; margin: 8px 0 3px; }
   input, select, textarea { width: 100%; background: #18181b; border: 1px solid #3f3f46; color: #fff; border-radius: 8px; padding: 7px 9px; font-size: 13px; }
   textarea { min-height: 54px; resize: vertical; }
   .row { display: flex; gap: 8px; align-items: center; }
@@ -29,13 +29,10 @@
   .q-btn.used { opacity: 0.45; text-decoration: line-through; }
   .q-btn.editing { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
   .q-tag { display: block; font-size: 10px; font-weight: 700; color: #34d399; margin-top: 2px; }
-  .player-row { display: grid; grid-template-columns: 1fr 78px auto auto; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .player-row { display: grid; grid-template-columns: 1fr 78px auto auto auto; gap: 6px; align-items: center; margin-bottom: 8px; }
   .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #18181b; border: 1px solid #3f3f46; }
-  .qa-card { background: #16161b; border: 1px solid #27272a; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
-  .qa-pts { font-size: 12px; font-weight: 900; color: #fbbf24; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-  .ans-line-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
   .all-play-box { background: #16161e; border: 1px solid #f59e0b; border-radius: 10px; padding: 10px; margin-top: 10px; }
-  .all-play-row { display: grid; grid-template-columns: 105px 1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .all-play-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
   @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } .board { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
@@ -56,7 +53,7 @@
       <div class="row">
         <div style="flex:1">
           <label>Show-Titel</label>
-          <input id="titleInput" placeholder="MALCOLMS ANIME QUIZ">
+          <input id="titleInput" placeholder="ANIME QUIZ">
         </div>
         <div style="width:130px">
           <label>Runde</label>
@@ -76,8 +73,6 @@
           </select>
         </div>
       </div>
-      <label>Katzen-Foto URL (optional – leer = Standard-Katze)</label>
-      <input id="catImageInput" placeholder="z. B. media/katze.png oder https://...">
       <div class="row" style="margin-top:10px">
         <button class="btn green" id="saveShowBtn">Speichern</button>
         <button class="btn red" id="resetBoardBtn">Alle Felder zurücksetzen</button>
@@ -111,6 +106,7 @@
         <button class="btn" id="ansVidPauseBtn">⏸ Video Pause</button>
       </div>
 
+      <!-- Steuerung für "Alle Spieler antworten" -->
       <div class="all-play-box" id="allPlayBox" style="display:none;">
         <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:0.8px;margin-bottom:6px;">
           👥 ALLE SPIELER ANTWORTEN (MEHRERE GEWINNER MÖGLICH)
@@ -126,17 +122,77 @@
         <button class="btn red" id="closeModalBtn">✖ Frage schließen</button>
       </div>
     </div>
-
-    <div class="card">
-      <h2>Frage zur Antwort</h2>
-      <div id="qaColumnList"></div>
-    </div>
   </div>
 
   <div>
     <div class="card">
-      <h2>Spielbrett (Klick = Frage öffnen)</h2>
+      <h2>Spielbrett (Klick = Frage öffnen / bearbeiten)</h2>
       <div class="board" id="board"></div>
+    </div>
+
+    <div class="card" id="editorCard">
+      <h2>Fragen-Editor</h2>
+      <div id="editorHint" style="font-size:12px;color:#a1a1aa;margin-bottom:6px;">Wähle oben ein Feld auf dem Spielbrett aus.</div>
+      <div id="editorForm" style="display:none;">
+        <div class="row">
+          <div style="width:110px">
+            <label>Punkte</label>
+            <input type="number" id="edPoints" step="10">
+          </div>
+          <div style="width:120px">
+            <label>Timer (Sek.)</label>
+            <input type="number" id="edTimer" value="20">
+          </div>
+          <div style="flex:1">
+            <label>Frage-Modus</label>
+            <select id="edMode">
+              <option value="single">Normal (1 Spieler dran)</option>
+              <option value="all">Alle Spieler antworten (Schätzen / Mehrere Gewinner)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Fragetext</label>
+        <textarea id="edQuestion" placeholder="z. B. Wie viele Folgen hat Naruto?"></textarea>
+
+        <label>Antwortmöglichkeiten (optional – eine pro Zeile, leer lassen für freie Antwort)</label>
+        <textarea id="edOptions" placeholder="A) 220&#10;B) 500&#10;C) 720&#10;D) 1000"></textarea>
+
+        <label>Richtige Antwort(en) (eine pro Zeile)</label>
+        <textarea id="edAnswers" placeholder="A) 220"></textarea>
+
+        <div class="row">
+          <div style="width:150px">
+            <label>Bild / Video Typ</label>
+            <select id="edMediaType">
+              <option value="">Keins</option>
+              <option value="image">Bild (verpixelt)</option>
+              <option value="video">Video (verpixelt)</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <label>Bild- oder Video-URL</label>
+            <input id="edMediaSrc" placeholder="media/bild.png">
+          </div>
+        </div>
+
+        <div class="row">
+          <div style="flex:1">
+            <label>Audio-URL (für Ton / Intro erkennen)</label>
+            <input id="edAudioSrc" placeholder="media/intro.mp3">
+          </div>
+          <div style="flex:1">
+            <label>Lösungs-Video-URL (optional)</label>
+            <input id="edAnsVideoSrc" placeholder="media/loesung.mp4">
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;flex-wrap:wrap;">
+          <button class="btn green" id="saveQuestionBtn">💾 Frage speichern</button>
+          <button class="btn gold" id="openQuestionBtn">📺 Frage für Spieler öffnen</button>
+          <button class="btn" id="toggleUsedBtn">✔/✖ Als gespielt markieren</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -170,30 +226,29 @@
   let timerInterval = null;
 
   function createDefaultState() {
-    const defaultCats = ['Wer kennt Malcolm besser?', 'Frame erkennen', 'Intro erkennen', 'Frage zur Antwort', 'Mod Synchro', 'KATEGORIE 6'];
+    const defaultCats = ['INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'SCHÄTZFRAGEN', 'ANIME MIX'];
     const pts = [10, 20, 30, 50];
     return {
-      title: 'MALCOLMS ANIME QUIZ',
+      title: 'ANIME QUIZ',
       round: 'RUNDE 1',
       host: 'MALCOLM',
       facecam: { enabled: true, label: 'MALCOLM' },
-      catImage: '',
       activePlayer: 0,
       players: [
-        { name: 'FRO', score: 10, eliminated: false },
-        { name: 'TEILNEHMER 2', score: 0, eliminated: false },
-        { name: 'TEILNEHMER 3', score: 0, eliminated: false },
-        { name: 'TEILNEHMER 4', score: 0, eliminated: false }
+        { name: 'FRO', score: 0, eliminated: false },
+        { name: 'SPIELER 2', score: 0, eliminated: false },
+        { name: 'SPIELER 3', score: 0, eliminated: false },
+        { name: 'SPIELER 4', score: 0, eliminated: false }
       ],
-      categories: defaultCats.map((name, cIdx) => ({
+      categories: defaultCats.map((name) => ({
         name,
-        questions: pts.map((p, qIdx) => ({
+        questions: pts.map((p) => ({
           points: p,
           timer: 20,
           mode: 'single',
-          question: `Frage ${qIdx + 1} (${p} Pkt)`,
+          question: '',
           options: [],
-          answers: [`Antwort ${qIdx + 1}`],
+          answers: [''],
           mediaType: '',
           mediaSrc: '',
           audioSrc: '',
@@ -203,27 +258,6 @@
       })),
       modal: null
     };
-  }
-
-  function openQuestionModal(cIdx, qIdx) {
-    selC = cIdx;
-    selQ = qIdx;
-    const q = state?.categories?.[cIdx]?.questions?.[qIdx];
-    if (!q) return;
-    const tSec = q.timer || 20;
-    update(roomRef, {
-      modal: {
-        cIdx,
-        qIdx,
-        unblurred: false,
-        showAnswer: false,
-        guesses: {},
-        winners: {}
-      },
-      timer: { total: tSec, remaining: tSec, running: false }
-    });
-    renderBoard();
-    renderQaColumn();
   }
 
   document.getElementById('openShowBtn').addEventListener('click', () => {
@@ -236,12 +270,11 @@
 
   document.getElementById('saveShowBtn').addEventListener('click', () => {
     if (!state) return;
-    const title = document.getElementById('titleInput').value.trim() || 'MALCOLMS ANIME QUIZ';
+    const title = document.getElementById('titleInput').value.trim() || 'ANIME QUIZ';
     const round = document.getElementById('roundInput').value.trim() || 'RUNDE 1';
     const label = document.getElementById('camLabelInput').value.trim() || 'MALCOLM';
     const enabled = document.getElementById('camEnabledSelect').value === 'true';
-    const catImage = document.getElementById('catImageInput').value.trim();
-    update(roomRef, { title, round, host: label, facecam: { enabled, label }, catImage });
+    update(roomRef, { title, round, host: label, facecam: { enabled, label } });
   });
 
   document.getElementById('resetBoardBtn').addEventListener('click', () => {
@@ -271,6 +304,75 @@
     update(roomRef, { lastEffect: { id: Date.now(), flash: 'wrong' } });
   });
 
+  function loadEditor(cIdx, qIdx) {
+    selC = cIdx;
+    selQ = qIdx;
+    const cat = state?.categories?.[cIdx];
+    const q = cat?.questions?.[qIdx];
+    if (!q) return;
+    document.getElementById('editorHint').textContent = `Bearbeite: ${cat.name} – ${q.points} Punkte`;
+    document.getElementById('editorForm').style.display = 'block';
+    document.getElementById('edPoints').value = q.points ?? 10;
+    document.getElementById('edTimer').value = q.timer ?? 20;
+    document.getElementById('edMode').value = q.mode || 'single';
+    document.getElementById('edQuestion').value = q.question || '';
+    document.getElementById('edOptions').value = (q.options || []).join('\n');
+    document.getElementById('edAnswers').value = (q.answers || []).join('\n');
+    document.getElementById('edMediaType').value = q.mediaType || '';
+    document.getElementById('edMediaSrc').value = q.mediaSrc || '';
+    document.getElementById('edAudioSrc').value = q.audioSrc || '';
+    document.getElementById('edAnsVideoSrc').value = q.answerVideoSrc || '';
+    renderBoard();
+  }
+
+  function collectEditorQuestion() {
+    const prev = state.categories[selC].questions[selQ];
+    return {
+      ...prev,
+      points: parseInt(document.getElementById('edPoints').value, 10) || 10,
+      timer: Math.max(5, parseInt(document.getElementById('edTimer').value, 10) || 20),
+      mode: document.getElementById('edMode').value || 'single',
+      question: document.getElementById('edQuestion').value,
+      options: document.getElementById('edOptions').value.split('\n').map((s) => s.trim()).filter(Boolean),
+      answers: document.getElementById('edAnswers').value.split('\n').map((s) => s.trim()).filter(Boolean),
+      mediaType: document.getElementById('edMediaType').value,
+      mediaSrc: document.getElementById('edMediaSrc').value.trim(),
+      audioSrc: document.getElementById('edAudioSrc').value.trim(),
+      answerVideoSrc: document.getElementById('edAnsVideoSrc').value.trim()
+    };
+  }
+
+  document.getElementById('saveQuestionBtn').addEventListener('click', () => {
+    if (!state) return;
+    const updatedQ = collectEditorQuestion();
+    update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), updatedQ);
+  });
+
+  document.getElementById('openQuestionBtn').addEventListener('click', () => {
+    if (!state) return;
+    const updatedQ = collectEditorQuestion();
+    const tSec = updatedQ.timer || 20;
+    update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), updatedQ);
+    update(roomRef, {
+      modal: {
+        cIdx: selC,
+        qIdx: selQ,
+        unblurred: false,
+        showAnswer: false,
+        guesses: {},
+        winners: {}
+      },
+      timer: { total: tSec, remaining: tSec, running: false }
+    });
+  });
+
+  document.getElementById('toggleUsedBtn').addEventListener('click', () => {
+    if (!state) return;
+    const cur = !!state.categories[selC].questions[selQ].used;
+    update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), { used: !cur });
+  });
+
+  /* Timer-Steuerung */
   function startLocalTimer() {
     if (timerInterval) clearInterval(timerInterval);
     timerInterval = setInterval(() => {
@@ -377,7 +479,7 @@
     wrap.querySelectorAll('.p-name-in').forEach((inp) => {
       inp.addEventListener('change', () => {
         const i = parseInt(inp.dataset.idx, 10);
-        update(ref(db, `rooms/${roomId}/players/${i}`), { name: inp.value.trim() || `TEILNEHMER ${i + 1}` });
+        update(ref(db, `rooms/${roomId}/players/${i}`), { name: inp.value.trim() || `SPIELER ${i + 1}` });
       });
     });
     wrap.querySelectorAll('.p-score-in').forEach((inp) => {
@@ -423,115 +525,11 @@
         if (q.options?.length) tags.push(`${q.options.length} OPT`);
         if (q.audioSrc) tags.push('🔊');
         btn.innerHTML = `${q.points}${tags.length ? `<span class="q-tag">${tags.join(' • ')}</span>` : ''}`;
-        btn.addEventListener('click', () => openQuestionModal(cIdx, qIdx));
+        btn.addEventListener('click', () => loadEditor(cIdx, qIdx));
         col.appendChild(btn);
       });
 
       board.appendChild(col);
-    });
-  }
-
-  function renderQaColumn() {
-    const wrap = document.getElementById('qaColumnList');
-    wrap.innerHTML = '';
-    const cat = state?.categories?.[selC];
-    if (!cat) return;
-
-    (cat.questions || []).forEach((q, qIdx) => {
-      const card = document.createElement('div');
-      card.className = 'qa-card';
-      const answers = Array.isArray(q.answers) && q.answers.length ? q.answers : [''];
-      const optionsText = (q.options || []).join('\n');
-
-      card.innerHTML = `
-        <div class="qa-pts">
-          <span>${q.points} Punkte</span>
-          <button type="button" class="btn gold" style="padding:3px 8px;font-size:11px;" data-openq="${qIdx}">Öffnen</button>
-        </div>
-
-        <label>Frage-Modus</label>
-        <select data-field="mode" data-q="${qIdx}">
-          <option value="single" ${(q.mode || 'single') === 'single' ? 'selected' : ''}>Normal (1 Spieler)</option>
-          <option value="all" ${q.mode === 'all' ? 'selected' : ''}>Alle Spieler antworten (Schätzen / Mehrere Gewinner)</option>
-        </select>
-
-        <label>Fragetext</label>
-        <textarea data-field="question" data-q="${qIdx}">${q.question || ''}</textarea>
-
-        <label>Antwortmöglichkeiten (eine pro Zeile, optional)</label>
-        <textarea data-field="options" data-q="${qIdx}" placeholder="A) Option 1&#10;B) Option 2&#10;C) Option 3&#10;D) Option 4">${optionsText}</textarea>
-
-        <label>Richtige Antwort(en)</label>
-        <div data-answrap="${qIdx}">
-          ${answers.map((a, aIdx) => `
-            <div class="ans-line-row">
-              <input value="${a}" data-ansq="${qIdx}" data-ansi="${aIdx}" placeholder="Richtige Antwort">
-              <button type="button" class="btn red" data-delansq="${qIdx}" data-delansi="${aIdx}">✖</button>
-            </div>
-          `).join('')}
-        </div>
-        <button type="button" class="btn" style="width:100%;margin-bottom:6px;" data-addansq="${qIdx}">+ Antwort</button>
-
-        <label>Bild / Video Typ</label>
-        <select data-field="mediaType" data-q="${qIdx}">
-          <option value="" ${!q.mediaType ? 'selected' : ''}>Kein Bild/Video</option>
-          <option value="image" ${q.mediaType === 'image' ? 'selected' : ''}>Bild (verpixelt)</option>
-          <option value="video" ${q.mediaType === 'video' ? 'selected' : ''}>Video (verpixelt)</option>
-        </select>
-
-        <input style="margin-top:6px;" value="${q.mediaSrc || ''}" data-field="mediaSrc" data-q="${qIdx}" placeholder="Bild/Video-URL (z. B. media/bild.png)">
-        <input style="margin-top:6px;" value="${q.audioSrc || ''}" data-field="audioSrc" data-q="${qIdx}" placeholder="Audio-URL (z. B. media/sound.mp3)">
-        <input style="margin-top:6px;" value="${q.answerVideoSrc || ''}" data-field="answerVideoSrc" data-q="${qIdx}" placeholder="Lösungs-Video-URL (z. B. media/loesung.mp4)">
-      `;
-
-      wrap.appendChild(card);
-    });
-
-    wrap.querySelectorAll('[data-openq]').forEach((btn) => {
-      btn.addEventListener('click', () => openQuestionModal(selC, parseInt(btn.dataset.openq, 10)));
-    });
-
-    wrap.querySelectorAll('[data-field]').forEach((el) => {
-      el.addEventListener('change', () => {
-        const qIdx = parseInt(el.dataset.q, 10);
-        const field = el.dataset.field;
-        let val = el.value;
-        if (field === 'options') {
-          val = el.value.split('\n').map((s) => s.trim()).filter(Boolean);
-        } else if (field === 'mediaSrc' || field === 'audioSrc' || field === 'answerVideoSrc') {
-          val = el.value.trim();
-        }
-        update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${qIdx}`), { [field]: val });
-      });
-    });
-
-    wrap.querySelectorAll('[data-ansq]').forEach((inp) => {
-      inp.addEventListener('change', () => {
-        const qIdx = parseInt(inp.dataset.ansq, 10);
-        const aIdx = parseInt(inp.dataset.ansi, 10);
-        const cur = [...(state.categories[selC].questions[qIdx].answers || [''])];
-        cur[aIdx] = inp.value;
-        update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${qIdx}`), { answers: cur });
-      });
-    });
-
-    wrap.querySelectorAll('[data-addansq]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const qIdx = parseInt(btn.dataset.addansq, 10);
-        const cur = [...(state.categories[selC].questions[qIdx].answers || ['']), ''];
-        update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${qIdx}`), { answers: cur });
-      });
-    });
-
-    wrap.querySelectorAll('[data-delansq]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const qIdx = parseInt(btn.dataset.delansq, 10);
-        const aIdx = parseInt(btn.dataset.delansi, 10);
-        const cur = [...(state.categories[selC].questions[qIdx].answers || [''])];
-        cur.splice(aIdx, 1);
-        if (!cur.length) cur.push('');
-        update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${qIdx}`), { answers: cur });
-      });
     });
   }
 
@@ -601,13 +599,10 @@
     document.getElementById('roundInput').value = state.round || '';
     document.getElementById('camLabelInput').value = state.facecam?.label || state.host || 'MALCOLM';
     document.getElementById('camEnabledSelect').value = state.facecam?.enabled === false ? 'false' : 'true';
-    document.getElementById('catImageInput').value = state.catImage || '';
     renderPlayers();
     renderBoard();
-    renderQaColumn();
     renderLiveModalControls();
   });
 </script>
 </body>
-</html>
 </html>
