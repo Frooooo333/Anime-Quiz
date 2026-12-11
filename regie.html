@@ -36,6 +36,44 @@
   }
   .top-title span { color: #fbbf24; }
 
+  .room-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(10, 10, 15, 0.92);
+    border: 1.5px solid #f59e0b;
+    border-radius: 14px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.12);
+  }
+  .room-bar label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fbbf24;
+  }
+  .room-code-input {
+    width: 175px;
+    background: rgba(18, 15, 32, 0.95);
+    border: 1.5px solid #a855f7;
+    color: #ffffff;
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: lowercase;
+  }
+  .room-status {
+    font-size: 12px;
+    font-weight: 800;
+    color: #34d399;
+    margin-left: 4px;
+  }
+
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .pill {
     font-size: 11px;
@@ -232,11 +270,19 @@
 <div class="top-header">
   <div class="top-title"><span>🎛️ QUIZ REGIE</span> • GAME MASTER</div>
   <div class="row">
-    <span class="pill" id="roomLabel">Room: default</span>
+    <span class="pill" id="roomLabel">Raum: default</span>
     <button type="button" class="btn purple" id="testCatBtn">🖼️ Bild / Katze testen</button>
-    <button type="button" class="btn" id="openPlayerBtn">🎮 Spieler-Seite öffnen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
   </div>
+</div>
+
+<div class="room-bar">
+  <label for="roomCodeInput">🏠 Raum erstellen / wechseln:</label>
+  <input id="roomCodeInput" class="room-code-input" placeholder="z. B. anime-abend" maxlength="32">
+  <button type="button" class="btn" id="randomRoomBtn">🎲 Zufall</button>
+  <button type="button" class="btn green" id="createRoomBtn">➕ Raum erstellen / laden</button>
+  <button type="button" class="btn purple" id="copyInviteBtn">🔗 Spieler-Link kopieren</button>
+  <span class="room-status" id="roomStatus"></span>
 </div>
 
 <div class="tabs">
@@ -430,7 +476,7 @@
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-  import { getDatabase, ref, onValue, set, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+  import { getDatabase, ref, onValue, set, update, get } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
   const firebaseConfig = {
     apiKey: "AIzaSyAU7dtiAr9KDQmhdRH-cjR6tnDG8kLvTcw",
@@ -443,35 +489,31 @@
     measurementId: "G-6C1ME2PJK2"
   };
 
+  function sanitizeRoom(raw) {
+    return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'default';
+  }
+
   const params = new URLSearchParams(location.search);
-  const roomId = (params.get('room') || 'default').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'default';
-  document.getElementById('roomLabel').textContent = `Room: ${roomId}`;
+  let roomId = sanitizeRoom(params.get('room') || 'default');
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  const roomRef = ref(db, `rooms/${roomId}`);
+  let roomRef = ref(db, `rooms/${roomId}`);
+  let unsubscribeRoom = null;
 
   let state = null;
   let selC = 0;
   let selQ = 0;
   let timerInterval = null;
 
-  function switchTab(tabId) {
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.tab === tabId);
-    });
-    document.querySelectorAll('.tab-panel').forEach((panel) => {
-      panel.classList.toggle('active', panel.id === tabId);
-    });
-  }
-  document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-  });
+  const roomCodeInput = document.getElementById('roomCodeInput');
+  const roomStatusEl = document.getElementById('roomStatus');
 
-  function createDefaultState() {
+  function createDefaultState(code) {
     const defaultCats = ['INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'SCHÄTZFRAGEN', 'ANIME MIX'];
     const pts = [10, 20, 30, 50];
     return {
+      roomCode: code,
       title: 'ANIME QUIZ',
       round: 'RUNDE 1',
       host: 'MALCOLM',
@@ -479,7 +521,7 @@
       catImage: '',
       activePlayer: 0,
       players: [
-        { name: 'FRO', score: 0, eliminated: false, claimed: false },
+        { name: 'SPIELER 1', score: 0, eliminated: false, claimed: false },
         { name: 'SPIELER 2', score: 0, eliminated: false, claimed: false },
         { name: 'SPIELER 3', score: 0, eliminated: false, claimed: false },
         { name: 'SPIELER 4', score: 0, eliminated: false, claimed: false }
@@ -503,6 +545,93 @@
       modal: null
     };
   }
+
+  function getInviteUrl() {
+    const base = location.href.replace(/regie\.html(\?.*)?$/i, 'index.html');
+    const url = new URL(base);
+    url.searchParams.set('room', roomId);
+    return url.toString();
+  }
+
+  async function switchToRoom(newCode, createIfMissing = true) {
+    const clean = sanitizeRoom(newCode);
+    roomId = clean;
+    roomCodeInput.value = clean;
+    document.getElementById('roomLabel').textContent = `Raum: ${clean}`;
+
+    const nextUrl = new URL(location.href);
+    nextUrl.searchParams.set('room', clean);
+    history.replaceState(null, '', nextUrl.toString());
+
+    if (unsubscribeRoom) {
+      unsubscribeRoom();
+      unsubscribeRoom = null;
+    }
+
+    roomRef = ref(db, `rooms/${clean}`);
+    if (createIfMissing) {
+      const snap = await get(roomRef);
+      if (!snap.val()) {
+        await set(roomRef, createDefaultState(clean));
+      }
+      roomStatusEl.textContent = `Raum "${clean}" aktiv`;
+    }
+
+    unsubscribeRoom = onValue(roomRef, (snap) => {
+      const val = snap.val();
+      if (!val) return;
+      state = val;
+      document.getElementById('titleInput').value = state.title || '';
+      document.getElementById('roundInput').value = state.round || '';
+      document.getElementById('camLabelInput').value = state.facecam?.label || state.host || 'MALCOLM';
+      document.getElementById('camEnabledSelect').value = state.facecam?.enabled === false ? 'false' : 'true';
+      const catImg = state.catImage || '';
+      document.getElementById('catImageInput').value = catImg;
+      updateCatPreview(catImg);
+      renderPlayers();
+      renderBoard();
+      renderLiveModalControls();
+    });
+  }
+
+  document.getElementById('randomRoomBtn').addEventListener('click', () => {
+    const code = 'quiz-' + Math.random().toString(36).slice(2, 6);
+    roomCodeInput.value = code;
+    switchToRoom(code, true);
+  });
+
+  document.getElementById('createRoomBtn').addEventListener('click', () => {
+    switchToRoom(roomCodeInput.value, true);
+  });
+
+  roomCodeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      switchToRoom(roomCodeInput.value, true);
+    }
+  });
+
+  document.getElementById('copyInviteBtn').addEventListener('click', async () => {
+    const link = getInviteUrl();
+    try {
+      await navigator.clipboard.writeText(link);
+      roomStatusEl.textContent = `Link kopiert: ${link}`;
+    } catch {
+      prompt('Spieler-Link kopieren:', link);
+    }
+  });
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+    document.querySelectorAll('.tab-panel').forEach((panel) => {
+      panel.classList.toggle('active', panel.id === tabId);
+    });
+  }
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
 
   function updateCatPreview(src) {
     const img = document.getElementById('catPreviewImg');
@@ -537,10 +666,7 @@
     reader.readAsDataURL(file);
   }
 
-  document.getElementById('catImageInput').addEventListener('input', (e) => {
-    updateCatPreview(e.target.value);
-  });
-
+  document.getElementById('catImageInput').addEventListener('input', (e) => updateCatPreview(e.target.value));
   document.getElementById('catImageFile').addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -550,16 +676,11 @@
       update(roomRef, { catImage: dataUrl });
     });
   });
-
   document.getElementById('clearCatImageBtn').addEventListener('click', () => {
     document.getElementById('catImageInput').value = '';
     document.getElementById('catImageFile').value = '';
     updateCatPreview('');
     update(roomRef, { catImage: '' });
-  });
-
-  document.getElementById('openPlayerBtn').addEventListener('click', () => {
-    window.open(`spieler.html?room=${encodeURIComponent(roomId)}`, '_blank');
   });
 
   document.getElementById('openShowBtn').addEventListener('click', () => {
@@ -603,7 +724,6 @@
   document.getElementById('fxCorrectBtn').addEventListener('click', () => {
     update(roomRef, { lastEffect: { id: Date.now(), flash: 'correct' } });
   });
-
   document.getElementById('fxWrongBtn').addEventListener('click', () => {
     update(roomRef, { lastEffect: { id: Date.now(), flash: 'wrong' } });
   });
@@ -648,8 +768,7 @@
 
   document.getElementById('saveQuestionBtn').addEventListener('click', () => {
     if (!state) return;
-    const updatedQ = collectEditorQuestion();
-    update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), updatedQ);
+    update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), collectEditorQuestion());
   });
 
   document.getElementById('openQuestionBtn').addEventListener('click', () => {
@@ -909,25 +1028,8 @@
     }
   }
 
-  onValue(roomRef, (snap) => {
-    const val = snap.val();
-    if (!val) {
-      const init = createDefaultState();
-      set(roomRef, init);
-      return;
-    }
-    state = val;
-    document.getElementById('titleInput').value = state.title || '';
-    document.getElementById('roundInput').value = state.round || '';
-    document.getElementById('camLabelInput').value = state.facecam?.label || state.host || 'MALCOLM';
-    document.getElementById('camEnabledSelect').value = state.facecam?.enabled === false ? 'false' : 'true';
-    const catImg = state.catImage || '';
-    document.getElementById('catImageInput').value = catImg;
-    updateCatPreview(catImg);
-    renderPlayers();
-    renderBoard();
-    renderLiveModalControls();
-  });
+  switchToRoom(roomId, true);
 </script>
 </body>
+</html>
 </html>
