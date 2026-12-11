@@ -278,12 +278,35 @@
     margin-bottom: 12px;
     flex-wrap: wrap;
   }
+  .q-head-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
   .q-cat-title {
     font-size: 16px;
     font-weight: 900;
     letter-spacing: 1.4px;
     text-transform: uppercase;
     color: #10b981;
+  }
+  .all-play-badge {
+    display: none;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1.5px solid #f59e0b;
+    color: #fcd34d;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .all-play-badge.visible {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .q-badges {
     display: flex;
@@ -318,7 +341,7 @@
     background: #18181b;
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
   .timer-fill {
     height: 100%;
@@ -334,14 +357,116 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 28px;
+    gap: 22px;
   }
   .q-prompt {
-    font-size: 40px;
+    font-size: 38px;
     font-weight: 800;
     color: #ffffff;
     max-width: 960px;
     line-height: 1.3;
+  }
+
+  /* Antwortmöglichkeiten (Multiple Choice Karten) */
+  .choices-grid {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .choices-grid.visible {
+    display: grid;
+  }
+  .choice-card {
+    background: rgba(17, 17, 26, 0.95);
+    border: 1.5px solid #3f3f46;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    font-size: 20px;
+    font-weight: 800;
+    color: #f4f4f5;
+    transition: all 0.25s ease;
+  }
+  .choice-letter {
+    min-width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #27272a;
+    color: #fbbf24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .choice-card.correct-choice {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #10b981;
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+  }
+  .choice-card.correct-choice .choice-letter {
+    background: #10b981;
+    color: #052e16;
+  }
+
+  /* Live-Übersicht der Spieler-Antworten im "Alle antworten"-Modus */
+  .guesses-grid {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .guesses-grid.visible {
+    display: grid;
+  }
+  .guess-card {
+    background: rgba(13, 13, 20, 0.94);
+    border: 1.5px solid #27272a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+  .guess-card.winner {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.14);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
+  }
+  .guess-player {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+  .guess-card.winner .guess-player {
+    color: #34d399;
+  }
+  .guess-text {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 2px;
+  }
+  .guess-win-tag {
+    background: #10b981;
+    color: #052e16;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 
   /* Großer lila Audio-Player unter der Frage mit kleinem Lautstärkeregler */
@@ -352,13 +477,13 @@
     background: rgba(18, 15, 32, 0.98);
     border: 2px solid #a855f7;
     border-radius: 18px;
-    padding: 22px 26px;
+    padding: 20px 26px;
     box-shadow: 0 0 36px rgba(168, 85, 247, 0.28);
   }
   .audio-player-card.visible {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
   .audio-player-top {
     display: flex;
@@ -476,7 +601,7 @@
 
   .q-media-wrap {
     max-width: 780px;
-    max-height: 360px;
+    max-height: 340px;
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid #27272a;
@@ -484,7 +609,7 @@
   }
   .q-media-wrap img, .q-media-wrap video {
     max-width: 100%;
-    max-height: 360px;
+    max-height: 340px;
     display: block;
     object-fit: contain;
     transition: filter 0.35s ease;
@@ -529,18 +654,78 @@
   .flash-layer.correct { background: rgba(16, 185, 129, 0.25); opacity: 1; }
   .flash-layer.wrong { background: rgba(239, 68, 68, 0.25); opacity: 1; }
 
+  /* Versteckte Katze alle 30 Minuten für 5 Sekunden */
+  .corner-cat {
+    position: fixed;
+    right: 26px;
+    bottom: -140px;
+    width: 110px;
+    height: 110px;
+    z-index: 90;
+    pointer-events: none;
+    transition: bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.75));
+  }
+  .corner-cat.peek {
+    bottom: -6px;
+  }
+  .corner-cat .cat-paw {
+    transform-origin: 82px 84px;
+  }
+  .corner-cat.peek .cat-paw {
+    animation: catWave 0.7s ease-in-out infinite alternate;
+  }
+  @keyframes catWave {
+    0% { transform: rotate(-10deg); }
+    100% { transform: rotate(22deg); }
+  }
+
   @media (max-width: 1100px) {
     .cam-dock { display: none; }
     .top-row { padding-left: 0; }
     .q-modal-panel { margin-left: 0; }
     .board { grid-template-columns: repeat(2, 1fr); }
     .players-row { grid-template-columns: repeat(2, 1fr); }
+    .choices-grid, .guesses-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 
 <div class="flash-layer" id="flashLayer"></div>
+
+<!-- Kleine Katze, die alle 30 Min. für 5 Sek. unten rechts auftaucht -->
+<div class="corner-cat" id="cornerCat" aria-hidden="true">
+  <svg viewBox="0 0 120 120" width="110" height="110">
+    <!-- Ohren -->
+    <polygon points="24,48 34,14 54,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="96,48 86,14 66,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="30,44 36,22 49,40" fill="#f472b6"/>
+    <polygon points="90,44 84,22 71,40" fill="#f472b6"/>
+    <!-- Kopf -->
+    <ellipse cx="60" cy="68" rx="40" ry="34" fill="#18181b" stroke="#a855f7" stroke-width="2.5"/>
+    <!-- Augen -->
+    <ellipse cx="45" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
+    <ellipse cx="75" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
+    <circle cx="45" cy="64" r="3" fill="#09090b"/>
+    <circle cx="75" cy="64" r="3" fill="#09090b"/>
+    <circle cx="43.5" cy="62" r="1.3" fill="#ffffff"/>
+    <circle cx="73.5" cy="62" r="1.3" fill="#ffffff"/>
+    <!-- Nase & Mund -->
+    <polygon points="56,74 64,74 60,79" fill="#f472b6"/>
+    <path d="M51,82 Q56,87 60,81 Q64,87 69,82" fill="none" stroke="#e4e4e7" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Schnurrhaare -->
+    <line x1="16" y1="72" x2="34" y2="74" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="16" y1="80" x2="34" y2="79" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="86" y1="74" x2="104" y2="72" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="86" y1="79" x2="104" y2="80" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Winkende Pfote -->
+    <g class="cat-paw">
+      <ellipse cx="88" cy="92" rx="11" ry="14" fill="#27272a" stroke="#a855f7" stroke-width="2.2"/>
+      <circle cx="88" cy="89" r="4" fill="#f472b6"/>
+    </g>
+  </svg>
+</div>
 
 <div class="cam-dock" id="camDock">
   <div class="cam-frame"></div>
@@ -568,7 +753,10 @@
   <div class="q-modal-panel">
     <div>
       <div class="q-head">
-        <div class="q-cat-title" id="mCat">KATEGORIE</div>
+        <div class="q-head-left">
+          <div class="q-cat-title" id="mCat">KATEGORIE</div>
+          <div class="all-play-badge" id="mAllPlayBadge">👥 ALLE SPIELER ANTWORTEN</div>
+        </div>
         <div class="q-badges">
           <div class="q-timer-box" id="mTimer">⏱ 20 s</div>
           <div class="q-pts-box" id="mPts">10 PUNKTE</div>
@@ -581,6 +769,12 @@
 
     <div class="q-center">
       <div class="q-prompt" id="mPrompt"></div>
+
+      <!-- Antwortmöglichkeiten -->
+      <div class="choices-grid" id="mChoicesGrid"></div>
+
+      <!-- Spieler-Antworten & Gewinner bei "Alle antworten"-Fragen -->
+      <div class="guesses-grid" id="mGuessesGrid"></div>
 
       <div class="audio-player-card" id="mAudioPlayerCard">
         <div class="audio-player-top">
@@ -654,6 +848,20 @@
   let lastEffectId = null;
   let lastAudioCmdId = null;
   let lastAnsVidCmdId = null;
+  let lastCatCmdId = null;
+
+  /* Katze alle 30 Minuten (1.800.000 ms) für 5 Sekunden (5.000 ms) einblenden */
+  const catEl = document.getElementById('cornerCat');
+  let catHideTimer = null;
+  function showCatForFiveSeconds() {
+    if (!catEl) return;
+    catEl.classList.add('peek');
+    if (catHideTimer) clearTimeout(catHideTimer);
+    catHideTimer = setTimeout(() => {
+      catEl.classList.remove('peek');
+    }, 5000);
+  }
+  setInterval(showCatForFiveSeconds, 30 * 60 * 1000);
 
   const qAudioEl = document.getElementById('mAudio');
   const ansVideoEl = document.getElementById('mAnsVideo');
@@ -719,8 +927,6 @@
   qAudioEl.addEventListener('timeupdate', syncAudioPlayerUI);
   qAudioEl.addEventListener('loadedmetadata', syncAudioPlayerUI);
 
-  function playTone(_) {}
-
   function triggerFlash(kind) {
     const el = document.getElementById('flashLayer');
     el.className = 'flash-layer';
@@ -784,10 +990,16 @@
 
   function renderModal(s) {
     const overlay = document.getElementById('modalOverlay');
+    const allPlayBadge = document.getElementById('mAllPlayBadge');
+    const choicesGrid = document.getElementById('mChoicesGrid');
+    const guessesGrid = document.getElementById('mGuessesGrid');
 
     if (!s.modal) {
       overlay.classList.remove('open');
       audioCardEl.classList.remove('visible');
+      allPlayBadge.classList.remove('visible');
+      choicesGrid.classList.remove('visible');
+      guessesGrid.classList.remove('visible');
       qAudioEl.pause();
       qAudioEl.currentTime = 0;
       ansVideoEl.pause();
@@ -808,6 +1020,9 @@
     document.getElementById('mCat').textContent = catName;
     document.getElementById('mPts').textContent = `${q.points} PUNKTE`;
 
+    const isAllPlay = q.mode === 'all';
+    allPlayBadge.classList.toggle('visible', isAllPlay);
+
     const total = Math.max(1, s.timer?.total ?? s.timerSeconds ?? 20);
     const rem = Math.max(0, s.timer?.remaining ?? total);
     const sec = Math.ceil(rem);
@@ -815,6 +1030,62 @@
     document.getElementById('mTimerBar').style.width = `${Math.min(100, (rem / total) * 100)}%`;
 
     document.getElementById('mPrompt').textContent = q.question || '';
+
+    /* Antwortmöglichkeiten (Multiple Choice) */
+    const options = (q.options || []).map((o) => String(o || '').trim()).filter(Boolean);
+    const correctAnswersNorm = (q.answers || []).map((a) => String(a || '').trim().toLowerCase()).filter(Boolean);
+    if (options.length > 0) {
+      choicesGrid.classList.add('visible');
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+      choicesGrid.innerHTML = options.map((opt, i) => {
+        const cleanOpt = opt.replace(/^[A-Fa-f][\)\.\:]\s*/, '').trim().toLowerCase();
+        const isMatch = s.modal.showAnswer && correctAnswersNorm.some((ans) =>
+          ans === opt.toLowerCase() || ans === cleanOpt || opt.toLowerCase().includes(ans)
+        );
+        return `
+          <div class="choice-card ${isMatch ? 'correct-choice' : ''}">
+            <span class="choice-letter">${letters[i] || (i + 1)}</span>
+            <span>${opt}</span>
+          </div>
+        `;
+      }).join('');
+    } else {
+      choicesGrid.classList.remove('visible');
+      choicesGrid.innerHTML = '';
+    }
+
+    /* Spieler-Antworten & Gewinner bei "Alle antworten"-Fragen */
+    if (isAllPlay) {
+      const guesses = s.modal.guesses || {};
+      const winners = s.modal.winners || {};
+      const activePlayers = (s.players || [])
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p }) => !p.eliminated);
+
+      const hasAnyEntry = activePlayers.some(({ idx }) => (guesses[idx] && String(guesses[idx]).trim()) || winners[idx]);
+      if (hasAnyEntry) {
+        guessesGrid.classList.add('visible');
+        guessesGrid.innerHTML = activePlayers.map(({ p, idx }) => {
+          const gText = (guesses[idx] && String(guesses[idx]).trim()) ? String(guesses[idx]).trim() : '—';
+          const isWin = !!winners[idx];
+          return `
+            <div class="guess-card ${isWin ? 'winner' : ''}">
+              <div>
+                <div class="guess-player">${p.name || `Spieler ${idx + 1}`}</div>
+                <div class="guess-text">${gText}</div>
+              </div>
+              ${isWin ? '<span class="guess-win-tag">🏆 GEWINNER</span>' : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        guessesGrid.classList.remove('visible');
+        guessesGrid.innerHTML = '';
+      }
+    } else {
+      guessesGrid.classList.remove('visible');
+      guessesGrid.innerHTML = '';
+    }
 
     const hasAudioSrc = !!(q.audioSrc && q.audioSrc.trim());
     const isIntroCat = catName.toUpperCase().includes('INTRO');
@@ -878,9 +1149,13 @@
     renderMain(s);
     renderModal(s);
 
+    if (s.catTrigger && s.catTrigger !== lastCatCmdId) {
+      lastCatCmdId = s.catTrigger;
+      showCatForFiveSeconds();
+    }
+
     if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
       lastEffectId = s.lastEffect.id;
-      if (s.lastEffect.sound) playTone(s.lastEffect.sound);
       if (s.lastEffect.flash) triggerFlash(s.lastEffect.flash);
     }
   });
