@@ -70,7 +70,7 @@
 
   .title-card {
     flex: 1;
-    height: var(--cam-h);
+    min-height: var(--cam-h);
     background: rgba(10, 10, 15, 0.92);
     border: 1.5px solid #f59e0b;
     border-radius: 14px;
@@ -97,8 +97,14 @@
     margin-top: 8px;
   }
 
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 265px;
+  }
   .turn-card {
-    width: 240px;
+    width: 100%;
     height: 112px;
     background: rgba(10, 10, 15, 0.95);
     border: 2px solid #10b981;
@@ -126,6 +132,40 @@
     color: #ffffff;
     line-height: 1.1;
   }
+
+  .player-session-bar {
+    background: rgba(14, 12, 26, 0.95);
+    border: 1.5px solid #8b5cf6;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .player-session-tag {
+    font-weight: 800;
+    color: #e9d5ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-session-tag.assigned {
+    color: #34d399;
+  }
+  .mini-btn {
+    background: rgba(124, 58, 237, 0.3);
+    border: 1px solid #a855f7;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { background: rgba(168, 85, 247, 0.45); }
 
   .board {
     display: grid;
@@ -188,6 +228,9 @@
     border-color: #10b981;
     box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
   }
+  .player-card.mine {
+    border-style: dashed;
+  }
   .player-card.elim { opacity: 0.35; filter: grayscale(1); }
   .p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .pts-pill {
@@ -211,12 +254,76 @@
     letter-spacing: 1px;
     text-transform: uppercase;
   }
+  .du-pill {
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid #a855f7;
+    color: #e9d5ff;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
   .p-name {
     font-size: 18px;
     font-weight: 900;
     text-transform: uppercase;
     color: #ffffff;
     margin-top: 8px;
+  }
+
+  /* Login Overlay */
+  .login-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.84);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    padding: 20px;
+  }
+  .login-overlay.open { display: flex; }
+  .login-box {
+    width: 100%;
+    max-width: 480px;
+    background: #0b0a14;
+    border: 2px solid #a855f7;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.3);
+  }
+  .login-box h2 {
+    font-size: 20px;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    color: #ffffff;
+  }
+  .login-box label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #a1a1aa;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 10px 0 5px;
+  }
+  .login-box input, .login-box select {
+    width: 100%;
+    background: #141124;
+    border: 1.5px solid #3f3f46;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .login-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
   }
 
   .q-modal-overlay {
@@ -303,7 +410,7 @@
     background: #18181b;
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .timer-fill {
     height: 100%;
@@ -319,14 +426,14 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 20px;
+    gap: 18px;
   }
   .q-prompt {
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 800;
     color: #ffffff;
     max-width: 960px;
-    line-height: 1.3;
+    line-height: 1.25;
   }
 
   .choices-grid {
@@ -341,26 +448,28 @@
     background: rgba(17, 17, 26, 0.95);
     border: 1.5px solid #3f3f46;
     border-radius: 12px;
-    padding: 14px 18px;
+    padding: 12px 16px;
     display: flex;
     align-items: center;
     gap: 12px;
     text-align: left;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 800;
     color: #f4f4f5;
-    transition: all 0.25s ease;
+    cursor: pointer;
+    transition: all 0.2s ease;
   }
+  .choice-card:hover { border-color: #fbbf24; }
   .choice-letter {
-    min-width: 32px;
-    height: 32px;
+    min-width: 30px;
+    height: 30px;
     border-radius: 8px;
     background: #27272a;
     color: #fbbf24;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 900;
   }
   .choice-card.correct-choice {
@@ -369,6 +478,64 @@
     box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
   }
   .choice-card.correct-choice .choice-letter { background: #10b981; color: #052e16; }
+
+  /* Spieler-Antwort-Box direkt im Show-Modal */
+  .player-answer-box {
+    width: 100%;
+    max-width: 860px;
+    background: rgba(16, 14, 28, 0.98);
+    border: 1.5px solid #a855f7;
+    border-radius: 14px;
+    padding: 14px 18px;
+    text-align: left;
+  }
+  .player-answer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #e9d5ff;
+  }
+  .player-answer-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .player-answer-input {
+    flex: 1;
+    background: #090811;
+    border: 1.5px solid #52525b;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 16px;
+  }
+  .player-answer-input:focus {
+    outline: none;
+    border-color: #10b981;
+  }
+  .send-ans-btn {
+    background: #10b981;
+    color: #052e16;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .send-ans-btn:hover { background: #34d399; }
+  .player-answer-status {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #34d399;
+    min-height: 16px;
+  }
 
   .guesses-grid {
     display: none;
@@ -422,10 +589,10 @@
     background: rgba(18, 15, 32, 0.98);
     border: 2px solid #a855f7;
     border-radius: 18px;
-    padding: 20px 26px;
+    padding: 18px 24px;
     box-shadow: 0 0 36px rgba(168, 85, 247, 0.28);
   }
-  .audio-player-card.visible { display: flex; flex-direction: column; gap: 14px; }
+  .audio-player-card.visible { display: flex; flex-direction: column; gap: 12px; }
   .audio-player-top {
     display: flex;
     justify-content: space-between;
@@ -437,7 +604,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 900;
     letter-spacing: 1.2px;
     text-transform: uppercase;
@@ -484,10 +651,10 @@
     border-color: #10b981;
     color: #6ee7b7;
   }
-  .eq-bars { display: flex; align-items: flex-end; gap: 5px; height: 30px; }
+  .eq-bars { display: flex; align-items: flex-end; gap: 5px; height: 26px; }
   .eq-bar {
     width: 7px;
-    height: 9px;
+    height: 8px;
     border-radius: 999px;
     background: #a855f7;
     transition: height 0.2s ease;
@@ -502,7 +669,7 @@
   .audio-player-card.playing .eq-bar:nth-child(5) { animation-delay: 0.6s; }
   @keyframes eqBounce {
     0%, 100% { height: 8px; }
-    50% { height: 30px; }
+    50% { height: 26px; }
   }
   .audio-progress-row {
     display: flex;
@@ -529,7 +696,7 @@
 
   .q-media-wrap {
     max-width: 780px;
-    max-height: 340px;
+    max-height: 300px;
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid #27272a;
@@ -537,7 +704,7 @@
   }
   .q-media-wrap img, .q-media-wrap video {
     max-width: 100%;
-    max-height: 340px;
+    max-height: 300px;
     display: block;
     object-fit: contain;
     transition: filter 0.35s ease;
@@ -557,7 +724,7 @@
   .ans-video-stage.visible { display: block; }
   .ans-video-stage video {
     width: 100%;
-    max-height: 340px;
+    max-height: 320px;
     display: block;
     border-radius: 10px;
     background: #000;
@@ -581,7 +748,7 @@
     background: rgba(16, 185, 129, 0.1);
     border: 1.5px solid #10b981;
     border-radius: 12px;
-    padding: 16px 22px;
+    padding: 14px 20px;
     max-width: 860px;
     width: 100%;
   }
@@ -593,7 +760,7 @@
     color: #34d399;
     margin-bottom: 6px;
   }
-  .q-ans-line { font-size: 24px; font-weight: 800; color: #ffffff; }
+  .q-ans-line { font-size: 22px; font-weight: 800; color: #ffffff; }
 
   .flash-layer {
     position: fixed;
@@ -638,11 +805,14 @@
 
   @media (max-width: 1100px) {
     .cam-dock { display: none; }
-    .top-row { padding-left: 0; }
-    .q-modal-panel { margin-left: 0; }
+    .top-row { padding-left: 0; flex-direction: column; }
+    .right-stack { width: 100%; }
+    .q-modal-panel { margin-left: 0; padding: 18px; }
+    .q-prompt { font-size: 26px; }
     .board { grid-template-columns: repeat(2, 1fr); }
     .players-row { grid-template-columns: repeat(2, 1fr); }
     .choices-grid, .guesses-grid { grid-template-columns: 1fr; }
+    .player-answer-row { flex-direction: column; align-items: stretch; }
   }
 </style>
 </head>
@@ -688,9 +858,15 @@
       <div class="show-title" id="showTitle">ANIME QUIZ</div>
       <div class="show-round" id="showRound">RUNDE 1</div>
     </div>
-    <div class="turn-card">
-      <div class="turn-sub">AM ZUG</div>
-      <div class="turn-player" id="turnPlayer">FRO</div>
+    <div class="right-stack">
+      <div class="turn-card">
+        <div class="turn-sub">AM ZUG</div>
+        <div class="turn-player" id="turnPlayer">FRO</div>
+      </div>
+      <div class="player-session-bar">
+        <span class="player-session-tag" id="sessionTag">Nicht angemeldet</span>
+        <button type="button" class="mini-btn" id="openLoginBtn">Anmelden</button>
+      </div>
     </div>
   </div>
 
@@ -698,6 +874,33 @@
   <div class="players-row" id="playersRow"></div>
 </div>
 
+<!-- Spieler-Anmelde-Dialog -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2>🎮 Spieler-Anmeldung</h2>
+    <label>Dein Name</label>
+    <input id="loginNameInput" placeholder="Name eingeben..." maxlength="24">
+
+    <label>Spielerplatz wählen</label>
+    <select id="loginSlotSelect">
+      <option value="auto">Automatisch freien Platz zuweisen</option>
+      <option value="0">Spieler 1</option>
+      <option value="1">Spieler 2</option>
+      <option value="2">Spieler 3</option>
+      <option value="3">Spieler 4</option>
+    </select>
+
+    <div id="loginError" style="margin-top:8px;font-size:12px;font-weight:800;color:#f87171;"></div>
+
+    <div class="login-actions">
+      <button type="button" class="send-ans-btn" id="confirmLoginBtn">✅ Platz übernehmen</button>
+      <button type="button" class="mini-btn" id="leaveSlotBtn" style="display:none;padding:10px 14px;">Platz freigeben</button>
+      <button type="button" class="mini-btn" id="closeLoginBtn" style="padding:10px 14px;">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fragen-Modal (Show + eigene Antwort-Eingabe) -->
 <div class="q-modal-overlay" id="modalOverlay">
   <div class="q-modal-panel">
     <div>
@@ -717,6 +920,19 @@
     <div class="q-center">
       <div class="q-prompt" id="mPrompt"></div>
       <div class="choices-grid" id="mChoicesGrid"></div>
+
+      <div class="player-answer-box" id="mPlayerAnswerBox">
+        <div class="player-answer-top">
+          <span id="mPlayerIdentity">Bitte anmelden, um eine Antwort abzugeben.</span>
+          <button type="button" class="mini-btn" id="modalLoginBtn">Spieler wählen</button>
+        </div>
+        <div class="player-answer-row" id="mPlayerAnswerForm">
+          <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Deine Antwort eintippen..." autocomplete="off">
+          <button type="button" class="send-ans-btn" id="mSendAnswerBtn">Antwort senden</button>
+        </div>
+        <div class="player-answer-status" id="mPlayerAnswerStatus"></div>
+      </div>
+
       <div class="guesses-grid" id="mGuessesGrid"></div>
 
       <div class="audio-player-card" id="mAudioPlayerCard">
@@ -770,7 +986,7 @@
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-  import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+  import { getDatabase, ref, onValue, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
   const firebaseConfig = {
     apiKey: "AIzaSyAU7dtiAr9KDQmhdRH-cjR6tnDG8kLvTcw",
@@ -785,16 +1001,117 @@
 
   const params = new URLSearchParams(location.search);
   const roomId = (params.get('room') || 'default').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'default';
+  const slotStorageKey = `quiz_player_slot_${roomId}`;
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   const roomRef = ref(db, `rooms/${roomId}`);
+
+  let latestState = null;
+  let mySlot = sessionStorage.getItem(slotStorageKey);
+  mySlot = mySlot !== null && mySlot !== '' ? parseInt(mySlot, 10) : null;
+  let activeModalKey = '';
 
   let lastEffectId = null;
   let lastAudioCmdId = null;
   let lastAnsVidCmdId = null;
   let lastCatCmdId = undefined;
   let ansVideoRevealedByCmd = false;
+
+  const loginOverlay = document.getElementById('loginOverlay');
+  const loginNameInput = document.getElementById('loginNameInput');
+  const loginSlotSelect = document.getElementById('loginSlotSelect');
+  const loginError = document.getElementById('loginError');
+  const leaveSlotBtn = document.getElementById('leaveSlotBtn');
+
+  function openLoginDialog() {
+    loginError.textContent = '';
+    if (mySlot !== null && latestState?.players?.[mySlot]) {
+      loginNameInput.value = latestState.players[mySlot].name || '';
+      loginSlotSelect.value = String(mySlot);
+      leaveSlotBtn.style.display = 'inline-block';
+    } else {
+      loginNameInput.value = '';
+      loginSlotSelect.value = 'auto';
+      leaveSlotBtn.style.display = 'none';
+    }
+    loginOverlay.classList.add('open');
+    loginNameInput.focus();
+  }
+
+  document.getElementById('openLoginBtn').addEventListener('click', openLoginDialog);
+  document.getElementById('modalLoginBtn').addEventListener('click', openLoginDialog);
+  document.getElementById('closeLoginBtn').addEventListener('click', () => loginOverlay.classList.remove('open'));
+
+  function findFreeSlot(players, preferred) {
+    const list = players || [];
+    if (preferred !== null && preferred !== undefined && !isNaN(preferred)) {
+      return Math.max(0, Math.min(list.length - 1, preferred));
+    }
+    for (let i = 0; i < list.length; i++) {
+      if (!list[i]?.claimed) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('confirmLoginBtn').addEventListener('click', () => {
+    if (!latestState) return;
+    const name = loginNameInput.value.trim();
+    if (!name) {
+      loginError.textContent = 'Bitte gib deinen Namen ein.';
+      return;
+    }
+    const sel = loginSlotSelect.value;
+    const slot = sel === 'auto' ? findFreeSlot(latestState.players, null) : findFreeSlot(latestState.players, parseInt(sel, 10));
+    mySlot = slot;
+    sessionStorage.setItem(slotStorageKey, String(mySlot));
+    update(ref(db, `rooms/${roomId}/players/${mySlot}`), {
+      name,
+      claimed: true,
+      eliminated: false
+    });
+    loginOverlay.classList.remove('open');
+    if (latestState) renderAll(latestState);
+  });
+
+  leaveSlotBtn.addEventListener('click', () => {
+    if (mySlot !== null && latestState?.players?.[mySlot]) {
+      update(ref(db, `rooms/${roomId}/players/${mySlot}`), { claimed: false });
+    }
+    mySlot = null;
+    sessionStorage.removeItem(slotStorageKey);
+    loginOverlay.classList.remove('open');
+    if (latestState) renderAll(latestState);
+  });
+
+  const playerAnsInput = document.getElementById('mPlayerAnswerInput');
+  const playerAnsStatus = document.getElementById('mPlayerAnswerStatus');
+
+  function submitPlayerAnswer(value) {
+    if (!latestState?.modal) return;
+    if (mySlot === null) {
+      openLoginDialog();
+      return;
+    }
+    const text = String(value || '').trim();
+    if (!text) {
+      playerAnsStatus.textContent = 'Bitte zuerst eine Antwort eingeben.';
+      return;
+    }
+    update(ref(db, `rooms/${roomId}/modal/guesses`), { [mySlot]: text });
+    if (latestState.activePlayer === mySlot) {
+      update(ref(db, `rooms/${roomId}/modal`), { lastPlayerAnswer: text });
+    }
+    playerAnsStatus.textContent = `✔ Gesendet: "${text}"`;
+  }
+
+  document.getElementById('mSendAnswerBtn').addEventListener('click', () => submitPlayerAnswer(playerAnsInput.value));
+  playerAnsInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitPlayerAnswer(playerAnsInput.value);
+    }
+  });
 
   const catEl = document.getElementById('cornerCat');
   const catCustomImgEl = document.getElementById('catCustomImg');
@@ -901,6 +1218,21 @@
     document.getElementById('camLabel').textContent = cam.label || s.host || 'MALCOLM';
   }
 
+  function renderSessionBadge(s) {
+    const tag = document.getElementById('sessionTag');
+    const btn = document.getElementById('openLoginBtn');
+    if (mySlot !== null && s.players?.[mySlot]) {
+      const p = s.players[mySlot];
+      tag.textContent = `Spieler ${mySlot + 1}: ${p.name}`;
+      tag.classList.add('assigned');
+      btn.textContent = 'Wechseln';
+    } else {
+      tag.textContent = 'Nicht angemeldet';
+      tag.classList.remove('assigned');
+      btn.textContent = 'Anmelden';
+    }
+  }
+
   function renderMain(s) {
     document.getElementById('showTitle').textContent = s.title || 'ANIME QUIZ';
     document.getElementById('showRound').textContent = s.round || 'RUNDE 1';
@@ -930,12 +1262,16 @@
     playersRow.innerHTML = '';
     (s.players || []).forEach((p, idx) => {
       const isTurn = idx === s.activePlayer;
+      const isMine = idx === mySlot;
       const card = document.createElement('div');
-      card.className = 'player-card' + (isTurn ? ' active' : '') + (p.eliminated ? ' elim' : '');
+      card.className = 'player-card' + (isTurn ? ' active' : '') + (isMine ? ' mine' : '') + (p.eliminated ? ' elim' : '');
       card.innerHTML = `
         <div class="p-top">
           <span class="pts-pill">${p.score ?? 0} PKT</span>
-          ${isTurn ? '<span class="dran-pill">DRAN</span>' : ''}
+          <div style="display:flex;gap:5px;">
+            ${isMine ? '<span class="du-pill">DU</span>' : ''}
+            ${isTurn ? '<span class="dran-pill">DRAN</span>' : ''}
+          </div>
         </div>
         <div class="p-name">${p.name || `TEILNEHMER ${idx + 1}`}</div>
       `;
@@ -945,6 +1281,7 @@
 
   function resetMediaElements() {
     ansVideoRevealedByCmd = false;
+    activeModalKey = '';
     qAudioEl.pause();
     qAudioEl.currentTime = 0;
     ansVideoEl.pause();
@@ -960,6 +1297,9 @@
     const allPlayBadge = document.getElementById('mAllPlayBadge');
     const choicesGrid = document.getElementById('mChoicesGrid');
     const guessesGrid = document.getElementById('mGuessesGrid');
+    const ansBoxWrap = document.getElementById('mPlayerAnswerBox');
+    const ansFormWrap = document.getElementById('mPlayerAnswerForm');
+    const idLabel = document.getElementById('mPlayerIdentity');
 
     if (!s.modal) {
       overlay.classList.remove('open');
@@ -985,6 +1325,13 @@
     document.getElementById('mCat').textContent = catName;
     document.getElementById('mPts').textContent = `${q.points} PUNKTE`;
 
+    const qKey = `${s.modal.cIdx}_${s.modal.qIdx}`;
+    if (qKey !== activeModalKey) {
+      activeModalKey = qKey;
+      playerAnsInput.value = (mySlot !== null && s.modal.guesses?.[mySlot]) ? s.modal.guesses[mySlot] : '';
+      playerAnsStatus.textContent = '';
+    }
+
     const isAllPlay = q.mode === 'all';
     allPlayBadge.classList.toggle('visible', isAllPlay);
 
@@ -1007,16 +1354,37 @@
           ans === opt.toLowerCase() || ans === cleanOpt || opt.toLowerCase().includes(ans)
         );
         return `
-          <div class="choice-card ${isMatch ? 'correct-choice' : ''}">
+          <div class="choice-card ${isMatch ? 'correct-choice' : ''}" data-pick="${opt.replace(/"/g, '&quot;')}">
             <span class="choice-letter">${letters[i] || (i + 1)}</span>
             <span>${opt}</span>
           </div>
         `;
       }).join('');
+      choicesGrid.querySelectorAll('[data-pick]').forEach((card) => {
+        card.addEventListener('click', () => {
+          playerAnsInput.value = card.dataset.pick;
+          playerAnsInput.focus();
+        });
+      });
     } else {
       choicesGrid.classList.remove('visible');
       choicesGrid.innerHTML = '';
     }
+
+    if (mySlot !== null && s.players?.[mySlot]) {
+      const me = s.players[mySlot];
+      if (me.eliminated) {
+        idLabel.textContent = `${me.name} (Spieler ${mySlot + 1}) – ausgeschieden`;
+        ansFormWrap.style.display = 'none';
+      } else {
+        idLabel.textContent = `Antwort als: ${me.name} (Spieler ${mySlot + 1})`;
+        ansFormWrap.style.display = 'flex';
+      }
+    } else {
+      idLabel.textContent = 'Noch kein Spielerplatz zugewiesen – bitte anmelden, um deine Antwort zu senden.';
+      ansFormWrap.style.display = 'none';
+    }
+    ansBoxWrap.style.display = 'block';
 
     if (isAllPlay) {
       const guesses = s.modal.guesses || {};
@@ -1119,13 +1487,19 @@
     }
   }
 
+  function renderAll(s) {
+    renderCam(s);
+    renderCatImage(s);
+    renderSessionBadge(s);
+    renderMain(s);
+    renderModal(s);
+  }
+
   onValue(roomRef, (snap) => {
     const s = snap.val();
     if (!s) return;
-    renderCam(s);
-    renderCatImage(s);
-    renderMain(s);
-    renderModal(s);
+    latestState = s;
+    renderAll(s);
 
     if (lastCatCmdId === undefined) {
       lastCatCmdId = s.catTrigger || null;
@@ -1140,5 +1514,7 @@
     }
   });
 </script>
+</body>
+</html>
 </body>
 </html>
