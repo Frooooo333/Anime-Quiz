@@ -6,193 +6,428 @@
 <title>Quiz Regie (Game Master)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-  body { background: #09090b; color: #fafafa; padding: 18px; }
-  h1 { font-size: 20px; font-weight: 800; color: #fbbf24; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .grid { display: grid; grid-template-columns: 390px 1fr; gap: 16px; }
-  .card { background: #121216; border: 1px solid #27272a; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.9px; color: #a1a1aa; margin-bottom: 10px; }
-  label { display: block; font-size: 11px; color: #a1a1aa; margin: 8px 0 3px; }
-  input, select, textarea { width: 100%; background: #18181b; border: 1px solid #3f3f46; color: #fff; border-radius: 8px; padding: 7px 9px; font-size: 13px; }
-  textarea { min-height: 54px; resize: vertical; }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .btn { background: #27272a; color: #fff; border: 1px solid #3f3f46; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .btn:hover { background: #3f3f46; }
-  .btn.green { background: #065f46; border-color: #10b981; }
-  .btn.red { background: #7f1d1d; border-color: #ef4444; }
-  .btn.gold { background: #78350f; border-color: #f59e0b; }
-  .btn.blue { background: #1e3a8a; border-color: #3b82f6; }
-  .btn.purple { background: #4c1d95; border-color: #8b5cf6; }
-  .board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  .col { display: flex; flex-direction: column; gap: 6px; }
-  .cat-input { font-weight: 800; text-align: center; background: #1e1b2e; border-color: #4c1d95; }
-  .q-btn { background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 10px 6px; color: #fbbf24; font-weight: 900; font-size: 15px; cursor: pointer; text-align: center; }
-  .q-btn.used { opacity: 0.45; text-decoration: line-through; }
-  .q-btn.editing { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
-  .q-tag { display: block; font-size: 10px; font-weight: 700; color: #34d399; margin-top: 2px; }
-  .player-row { display: grid; grid-template-columns: 1fr 78px auto auto auto; gap: 6px; align-items: center; margin-bottom: 8px; }
-  .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #18181b; border: 1px solid #3f3f46; }
-  .all-play-box { background: #16161e; border: 1px solid #f59e0b; border-radius: 10px; padding: 10px; margin-top: 10px; }
-  .all-play-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
-  @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } .board { grid-template-columns: repeat(2, 1fr); } }
+  body {
+    background: radial-gradient(circle at 55% 10%, #161429 0%, #050508 62%, #000000 100%);
+    color: #fafafa;
+    min-height: 100vh;
+    padding: 18px 22px;
+    overflow-x: hidden;
+  }
+
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: rgba(10, 10, 15, 0.92);
+    border: 1.5px solid #8b5cf6;
+    border-radius: 14px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 24px rgba(139, 92, 246, 0.16);
+  }
+  .top-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+  .top-title span { color: #fbbf24; }
+
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(18, 15, 32, 0.95);
+    border: 1px solid #7c3aed;
+    color: #e9d5ff;
+  }
+
+  .btn {
+    background: rgba(24, 24, 34, 0.95);
+    color: #fafafa;
+    border: 1px solid #3f3f46;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: #8b5cf6; background: rgba(40, 34, 62, 0.95); }
+  .btn.green { background: rgba(6, 95, 70, 0.75); border-color: #10b981; color: #ecfdf5; }
+  .btn.green:hover { background: rgba(16, 185, 129, 0.35); }
+  .btn.red { background: rgba(127, 29, 29, 0.75); border-color: #ef4444; color: #fef2f2; }
+  .btn.red:hover { background: rgba(239, 68, 68, 0.35); }
+  .btn.gold { background: rgba(120, 53, 15, 0.75); border-color: #f59e0b; color: #fffbeb; }
+  .btn.gold:hover { background: rgba(245, 158, 11, 0.32); }
+  .btn.purple { background: rgba(76, 29, 149, 0.8); border-color: #a855f7; color: #f3e8ff; }
+  .btn.purple:hover { background: rgba(168, 85, 247, 0.35); }
+
+  /* Tab-Navigation */
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: rgba(10, 10, 15, 0.9);
+    border: 1.5px solid #27272a;
+    border-radius: 11px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #a1a1aa;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.18s ease;
+  }
+  .tab-btn:hover { color: #ffffff; border-color: #7c3aed; }
+  .tab-btn.active {
+    background: rgba(18, 15, 32, 0.98);
+    border-color: #a855f7;
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.25);
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #10b981;
+    display: none;
+  }
+  .live-dot.show { display: inline-block; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: rgba(10, 10, 15, 0.92);
+    border: 1.5px solid #27272a;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
+  }
+  .card.purple-border { border-color: #8b5cf6; box-shadow: 0 0 24px rgba(139, 92, 246, 0.14); }
+  .card.gold-border { border-color: #f59e0b; box-shadow: 0 0 24px rgba(245, 158, 11, 0.14); }
+  .card.green-border { border-color: #10b981; box-shadow: 0 0 24px rgba(16, 185, 129, 0.14); }
+  .card h2 {
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #c4b5fd;
+    margin-bottom: 12px;
+  }
+
+  label { display: block; font-size: 11px; font-weight: 700; color: #a1a1aa; margin: 9px 0 4px; }
+  input, select, textarea {
+    width: 100%;
+    background: rgba(18, 15, 32, 0.95);
+    border: 1px solid #3f3f46;
+    color: #ffffff;
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #a855f7;
+  }
+  textarea { min-height: 62px; resize: vertical; }
+
+  /* Spielbrett */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .cat-input {
+    font-weight: 800;
+    text-align: center;
+    background: rgba(18, 15, 32, 0.95);
+    border: 1px solid #7c3aed;
+    color: #f3e8ff;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+  .q-btn {
+    background: rgba(11, 11, 17, 0.95);
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    height: 62px;
+    color: #fbbf24;
+    font-weight: 900;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s ease;
+  }
+  .q-btn:hover { border-color: #a855f7; }
+  .q-btn.used { opacity: 0.35; text-decoration: line-through; color: #71717a; }
+  .q-btn.editing { border-color: #a855f7; box-shadow: 0 0 18px rgba(168, 85, 247, 0.35); }
+  .q-tag { font-size: 10px; font-weight: 800; color: #34d399; margin-top: 2px; text-decoration: none; }
+
+  /* Spieler */
+  .player-row {
+    display: grid;
+    grid-template-columns: 1fr 95px auto auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  /* Eigenes Bild / Katze */
+  .img-preview-box {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(18, 15, 32, 0.85);
+    border: 1px solid #3f3f46;
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .img-preview {
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1.5px solid #a855f7;
+    background: #09090d;
+  }
+
+  /* Alle antworten */
+  .all-play-box {
+    background: rgba(18, 15, 32, 0.92);
+    border: 1.5px solid #f59e0b;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .all-play-row {
+    display: grid;
+    grid-template-columns: 130px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 1000px) {
+    .board { grid-template-columns: repeat(2, 1fr); }
+    .player-row { grid-template-columns: 1fr 80px auto auto; }
+    .all-play-row { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
-<h1>
-  <span>🎛️ QUIZ REGIE (GAME MASTER)</span>
-  <span class="row">
-    <span class="pill" id="roomLabel">Room: default</span>
-    <button class="btn purple" id="testCatBtn">🐱 Katze testen</button>
-    <button class="btn blue" id="openShowBtn">📺 Show-Fenster öffnen</button>
-  </span>
-</h1>
 
-<div class="grid">
-  <div>
-    <div class="card">
-      <h2>Show & Facecam</h2>
+<div class="top-header">
+  <div class="top-title"><span>🎛️ QUIZ REGIE</span> • GAME MASTER</div>
+  <div class="row">
+    <span class="pill" id="roomLabel">Room: default</span>
+    <button class="btn purple" id="testCatBtn">🖼️ Bild / Katze testen</button>
+    <button class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="boardTab">🎯 Spielbrett & Fragen</button>
+  <button class="tab-btn" data-tab="playersTab">👥 Teilnehmer & Punkte</button>
+  <button class="tab-btn" data-tab="showTab">⚙️ Show, Facecam & Bild</button>
+  <button class="tab-btn" data-tab="liveTab">
+    <span class="live-dot" id="liveTabDot"></span>
+    🎬 Offene Frage
+  </button>
+</div>
+
+<!-- TAB 1: SPIELBRETT & FRAGEN -->
+<div class="tab-panel active" id="boardTab">
+  <div class="card purple-border">
+    <h2>Spielbrett (Klick = Feld im Editor laden)</h2>
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="card gold-border" id="editorCard">
+    <h2>Fragen-Editor</h2>
+    <div id="editorHint" style="font-size:12px;color:#a1a1aa;margin-bottom:8px;">Wähle oben ein Feld auf dem Spielbrett aus.</div>
+    <div id="editorForm" style="display:none;">
       <div class="row">
-        <div style="flex:1">
-          <label>Show-Titel</label>
-          <input id="titleInput" placeholder="ANIME QUIZ">
+        <div style="width:120px">
+          <label>Punkte</label>
+          <input type="number" id="edPoints" step="10">
         </div>
         <div style="width:130px">
-          <label>Runde</label>
-          <input id="roundInput" placeholder="RUNDE 1">
+          <label>Timer (Sek.)</label>
+          <input type="number" id="edTimer" value="20">
         </div>
-      </div>
-      <div class="row">
-        <div style="flex:1">
-          <label>Facecam-Name</label>
-          <input id="camLabelInput" placeholder="MALCOLM">
-        </div>
-        <div style="width:130px">
-          <label>Facecam</label>
-          <select id="camEnabledSelect">
-            <option value="true">Sichtbar</option>
-            <option value="false">Ausgeblendet</option>
+        <div style="flex:1;min-width:220px">
+          <label>Frage-Modus</label>
+          <select id="edMode">
+            <option value="single">Normal (1 Spieler dran)</option>
+            <option value="all">Alle Spieler antworten (Schätzen / Mehrere Gewinner)</option>
           </select>
         </div>
       </div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn green" id="saveShowBtn">Speichern</button>
-        <button class="btn red" id="resetBoardBtn">Alle Felder zurücksetzen</button>
-      </div>
-    </div>
 
-    <div class="card">
-      <h2>Teilnehmer & Punkte</h2>
-      <div id="playersList"></div>
-      <div class="row" style="margin-top:8px">
-        <button class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
-        <button class="btn green" id="fxCorrectBtn">✔ Richtig-Effekt</button>
-        <button class="btn red" id="fxWrongBtn">✖ Falsch-Effekt</button>
-      </div>
-    </div>
+      <label>Fragetext</label>
+      <textarea id="edQuestion" placeholder="Frage eingeben..."></textarea>
 
-    <div class="card" id="liveModalCard" style="display:none; border-color:#f59e0b;">
-      <h2>Offene Frage steuern</h2>
-      <div id="liveModalInfo" style="font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:8px;"></div>
-      <div class="row" style="flex-wrap:wrap;margin-bottom:8px;">
-        <button class="btn green" id="timerStartBtn">▶ Timer</button>
-        <button class="btn" id="timerPauseBtn">⏸ Pause</button>
-        <button class="btn" id="timerResetBtn">↺ Reset</button>
-        <button class="btn purple" id="unblurBtn">👁 Entpixeln</button>
-        <button class="btn gold" id="showAnsBtn">💡 Antwort zeigen</button>
-      </div>
-      <div class="row" style="flex-wrap:wrap;margin-bottom:8px;">
-        <button class="btn blue" id="audioPlayBtn">🔊 Ton Play</button>
-        <button class="btn" id="audioPauseBtn">🔇 Ton Pause</button>
-        <button class="btn blue" id="ansVidPlayBtn">🎬 Lösungs-Video Play</button>
-        <button class="btn" id="ansVidPauseBtn">⏸ Video Pause</button>
-      </div>
+      <label>Antwortmöglichkeiten (optional – eine pro Zeile)</label>
+      <textarea id="edOptions" placeholder="A) Option 1&#10;B) Option 2&#10;C) Option 3&#10;D) Option 4"></textarea>
 
-      <!-- Steuerung für "Alle Spieler antworten" -->
-      <div class="all-play-box" id="allPlayBox" style="display:none;">
-        <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:0.8px;margin-bottom:6px;">
-          👥 ALLE SPIELER ANTWORTEN (MEHRERE GEWINNER MÖGLICH)
+      <label>Richtige Antwort(en) (eine pro Zeile)</label>
+      <textarea id="edAnswers" placeholder="Richtige Antwort"></textarea>
+
+      <div class="row">
+        <div style="width:170px">
+          <label>Bild / Video Typ</label>
+          <select id="edMediaType">
+            <option value="">Keins</option>
+            <option value="image">Bild (verpixelt)</option>
+            <option value="video">Video (verpixelt)</option>
+          </select>
         </div>
-        <div id="allPlayPlayersList"></div>
-        <div class="row" style="margin-top:8px;flex-wrap:wrap;">
-          <button class="btn green" id="awardWinnersBtn">🏆 Punkte an alle Gewinner vergeben</button>
+        <div style="flex:1;min-width:200px">
+          <label>Bild- oder Video-URL</label>
+          <input id="edMediaSrc" placeholder="media/bild.png">
         </div>
       </div>
 
-      <div class="row" style="flex-wrap:wrap;margin-top:10px;">
-        <button class="btn green" id="awardActiveBtn">✔ Aktiver Spieler richtig (+Punkte)</button>
-        <button class="btn red" id="closeModalBtn">✖ Frage schließen</button>
+      <div class="row">
+        <div style="flex:1;min-width:200px">
+          <label>Audio-URL (für Ton / Intro erkennen)</label>
+          <input id="edAudioSrc" placeholder="media/intro.mp3">
+        </div>
+        <div style="flex:1;min-width:200px">
+          <label>Lösungs-Video-URL (optional)</label>
+          <input id="edAnsVideoSrc" placeholder="media/loesung.mp4">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px;">
+        <button class="btn green" id="saveQuestionBtn">💾 Frage speichern</button>
+        <button class="btn gold" id="openQuestionBtn">📺 Frage öffnen</button>
+        <button class="btn" id="toggleUsedBtn">✔/✖ Als gespielt markieren</button>
       </div>
     </div>
   </div>
+</div>
 
-  <div>
-    <div class="card">
-      <h2>Spielbrett (Klick = Frage öffnen / bearbeiten)</h2>
-      <div class="board" id="board"></div>
+<!-- TAB 2: TEILNEHMER & PUNKTE -->
+<div class="tab-panel" id="playersTab">
+  <div class="card green-border">
+    <h2>Teilnehmer & Punkte</h2>
+    <div id="playersList"></div>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
+      <button class="btn green" id="fxCorrectBtn">✔ Richtig-Effekt</button>
+      <button class="btn red" id="fxWrongBtn">✖ Falsch-Effekt</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: SHOW, FACECAM & EIGENES BILD -->
+<div class="tab-panel" id="showTab">
+  <div class="card purple-border">
+    <h2>Show & Facecam</h2>
+    <div class="row">
+      <div style="flex:1;min-width:200px">
+        <label>Show-Titel</label>
+        <input id="titleInput" placeholder="ANIME QUIZ">
+      </div>
+      <div style="width:160px">
+        <label>Runde</label>
+        <input id="roundInput" placeholder="RUNDE 1">
+      </div>
+    </div>
+    <div class="row">
+      <div style="flex:1;min-width:200px">
+        <label>Facecam-Name</label>
+        <input id="camLabelInput" placeholder="MALCOLM">
+      </div>
+      <div style="width:160px">
+        <label>Facecam</label>
+        <select id="camEnabledSelect">
+          <option value="true">Sichtbar</option>
+          <option value="false">Ausgeblendet</option>
+        </select>
+      </div>
     </div>
 
-    <div class="card" id="editorCard">
-      <h2>Fragen-Editor</h2>
-      <div id="editorHint" style="font-size:12px;color:#a1a1aa;margin-bottom:6px;">Wähle oben ein Feld auf dem Spielbrett aus.</div>
-      <div id="editorForm" style="display:none;">
-        <div class="row">
-          <div style="width:110px">
-            <label>Punkte</label>
-            <input type="number" id="edPoints" step="10">
-          </div>
-          <div style="width:120px">
-            <label>Timer (Sek.)</label>
-            <input type="number" id="edTimer" value="20">
-          </div>
-          <div style="flex:1">
-            <label>Frage-Modus</label>
-            <select id="edMode">
-              <option value="single">Normal (1 Spieler dran)</option>
-              <option value="all">Alle Spieler antworten (Schätzen / Mehrere Gewinner)</option>
-            </select>
-          </div>
-        </div>
+    <label>Eigenes Bild statt Katze (URL / Pfad oder Datei wählen)</label>
+    <div class="row">
+      <input id="catImageInput" style="flex:1" placeholder="z. B. media/mein-bild.png oder https://...">
+      <label class="btn purple" style="margin:0;cursor:pointer;">
+        📁 Datei wählen
+        <input type="file" id="catImageFile" accept="image/*" style="display:none;">
+      </label>
+      <button type="button" class="btn red" id="clearCatImageBtn">Löschen</button>
+    </div>
 
-        <label>Fragetext</label>
-        <textarea id="edQuestion" placeholder="z. B. Wie viele Folgen hat Naruto?"></textarea>
-
-        <label>Antwortmöglichkeiten (optional – eine pro Zeile, leer lassen für freie Antwort)</label>
-        <textarea id="edOptions" placeholder="A) 220&#10;B) 500&#10;C) 720&#10;D) 1000"></textarea>
-
-        <label>Richtige Antwort(en) (eine pro Zeile)</label>
-        <textarea id="edAnswers" placeholder="A) 220"></textarea>
-
-        <div class="row">
-          <div style="width:150px">
-            <label>Bild / Video Typ</label>
-            <select id="edMediaType">
-              <option value="">Keins</option>
-              <option value="image">Bild (verpixelt)</option>
-              <option value="video">Video (verpixelt)</option>
-            </select>
-          </div>
-          <div style="flex:1">
-            <label>Bild- oder Video-URL</label>
-            <input id="edMediaSrc" placeholder="media/bild.png">
-          </div>
-        </div>
-
-        <div class="row">
-          <div style="flex:1">
-            <label>Audio-URL (für Ton / Intro erkennen)</label>
-            <input id="edAudioSrc" placeholder="media/intro.mp3">
-          </div>
-          <div style="flex:1">
-            <label>Lösungs-Video-URL (optional)</label>
-            <input id="edAnsVideoSrc" placeholder="media/loesung.mp4">
-          </div>
-        </div>
-
-        <div class="row" style="margin-top:12px;flex-wrap:wrap;">
-          <button class="btn green" id="saveQuestionBtn">💾 Frage speichern</button>
-          <button class="btn gold" id="openQuestionBtn">📺 Frage für Spieler öffnen</button>
-          <button class="btn" id="toggleUsedBtn">✔/✖ Als gespielt markieren</button>
-        </div>
+    <div class="img-preview-box">
+      <img id="catPreviewImg" class="img-preview" alt="Vorschau">
+      <div style="font-size:12px;color:#d4d4d8;line-height:1.4;">
+        <strong>Einblendung alle 30 Min. (5 Sek.):</strong><br>
+        Zeigt dein gewähltes Bild in der Ecke (oder die Standard-Katze, wenn leer).
       </div>
+    </div>
+
+    <div class="row" style="margin-top:14px;">
+      <button class="btn green" id="saveShowBtn">💾 Einstellungen speichern</button>
+      <button class="btn red" id="resetBoardBtn">↺ Alle Felder zurücksetzen</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: OFFENE FRAGE -->
+<div class="tab-panel" id="liveTab">
+  <div class="card gold-border" id="liveModalCard">
+    <h2>Offene Frage steuern</h2>
+    <div id="liveModalInfo" style="font-size:14px;font-weight:800;color:#fbbf24;margin-bottom:12px;">
+      Aktuell ist keine Frage geöffnet.
+    </div>
+
+    <div class="row" style="margin-bottom:10px;">
+      <button class="btn green" id="timerStartBtn">▶ Timer</button>
+      <button class="btn" id="timerPauseBtn">⏸ Pause</button>
+      <button class="btn" id="timerResetBtn">↺ Reset</button>
+      <button class="btn purple" id="unblurBtn">👁 Entpixeln</button>
+      <button class="btn gold" id="showAnsBtn">💡 Antwort zeigen</button>
+    </div>
+
+    <div class="row" style="margin-bottom:10px;">
+      <button class="btn purple" id="audioPlayBtn">🔊 Ton Play</button>
+      <button class="btn" id="audioPauseBtn">🔇 Ton Pause</button>
+      <button class="btn purple" id="ansVidPlayBtn">🎬 Lösungs-Video Play</button>
+      <button class="btn" id="ansVidPauseBtn">⏸ Video Pause</button>
+    </div>
+
+    <div class="all-play-box" id="allPlayBox" style="display:none;">
+      <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:0.9px;margin-bottom:8px;">
+        👥 ALLE SPIELER ANTWORTEN (MEHRERE GEWINNER MÖGLICH)
+      </div>
+      <div id="allPlayPlayersList"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn green" id="awardWinnersBtn">🏆 Punkte an alle Gewinner vergeben</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:14px;">
+      <button class="btn green" id="awardActiveBtn">✔ Aktiver Spieler richtig (+Punkte)</button>
+      <button class="btn red" id="closeModalBtn">✖ Frage schließen</button>
     </div>
   </div>
 </div>
@@ -225,6 +460,19 @@
   let selQ = 0;
   let timerInterval = null;
 
+  /* Tab-Steuerung */
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+    document.querySelectorAll('.tab-panel').forEach((panel) => {
+      panel.classList.toggle('active', panel.id === tabId);
+    });
+  }
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
   function createDefaultState() {
     const defaultCats = ['INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'SCHÄTZFRAGEN', 'ANIME MIX'];
     const pts = [10, 20, 30, 50];
@@ -233,6 +481,7 @@
       round: 'RUNDE 1',
       host: 'MALCOLM',
       facecam: { enabled: true, label: 'MALCOLM' },
+      catImage: '',
       activePlayer: 0,
       players: [
         { name: 'FRO', score: 0, eliminated: false },
@@ -260,6 +509,41 @@
     };
   }
 
+  function updateCatPreview(src) {
+    const img = document.getElementById('catPreviewImg');
+    if (src && src.trim()) {
+      img.src = src.trim();
+      img.style.opacity = '1';
+    } else {
+      img.removeAttribute('src');
+      img.style.opacity = '0.35';
+    }
+  }
+
+  document.getElementById('catImageInput').addEventListener('input', (e) => {
+    updateCatPreview(e.target.value);
+  });
+
+  document.getElementById('catImageFile').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      document.getElementById('catImageInput').value = dataUrl;
+      updateCatPreview(dataUrl);
+      update(roomRef, { catImage: dataUrl });
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('clearCatImageBtn').addEventListener('click', () => {
+    document.getElementById('catImageInput').value = '';
+    document.getElementById('catImageFile').value = '';
+    updateCatPreview('');
+    update(roomRef, { catImage: '' });
+  });
+
   document.getElementById('openShowBtn').addEventListener('click', () => {
     window.open(`index.html?room=${encodeURIComponent(roomId)}`, '_blank');
   });
@@ -274,7 +558,8 @@
     const round = document.getElementById('roundInput').value.trim() || 'RUNDE 1';
     const label = document.getElementById('camLabelInput').value.trim() || 'MALCOLM';
     const enabled = document.getElementById('camEnabledSelect').value === 'true';
-    update(roomRef, { title, round, host: label, facecam: { enabled, label } });
+    const catImage = document.getElementById('catImageInput').value.trim();
+    update(roomRef, { title, round, host: label, facecam: { enabled, label }, catImage });
   });
 
   document.getElementById('resetBoardBtn').addEventListener('click', () => {
@@ -364,6 +649,7 @@
       },
       timer: { total: tSec, remaining: tSec, running: false }
     });
+    switchTab('liveTab');
   });
 
   document.getElementById('toggleUsedBtn').addEventListener('click', () => {
@@ -372,7 +658,6 @@
     update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), { used: !cur });
   });
 
-  /* Timer-Steuerung */
   function startLocalTimer() {
     if (timerInterval) clearInterval(timerInterval);
     timerInterval = setInterval(() => {
@@ -459,6 +744,7 @@
     const { cIdx, qIdx } = state.modal;
     update(ref(db, `rooms/${roomId}/categories/${cIdx}/questions/${qIdx}`), { used: true });
     update(roomRef, { modal: null, timer: { total: 20, remaining: 20, running: false } });
+    switchTab('boardTab');
   });
 
   function renderPlayers() {
@@ -534,21 +820,29 @@
   }
 
   function renderLiveModalControls() {
-    const card = document.getElementById('liveModalCard');
+    const dot = document.getElementById('liveTabDot');
     const allBox = document.getElementById('allPlayBox');
+    const infoEl = document.getElementById('liveModalInfo');
+
     if (!state?.modal) {
-      card.style.display = 'none';
+      dot.classList.remove('show');
+      allBox.style.display = 'none';
+      infoEl.textContent = 'Aktuell ist keine Frage geöffnet.';
       return;
     }
+
     const { cIdx, qIdx } = state.modal;
     const cat = state.categories?.[cIdx];
     const q = cat?.questions?.[qIdx];
     if (!q) {
-      card.style.display = 'none';
+      dot.classList.remove('show');
+      allBox.style.display = 'none';
+      infoEl.textContent = 'Aktuell ist keine Frage geöffnet.';
       return;
     }
-    card.style.display = 'block';
-    document.getElementById('liveModalInfo').textContent = `${cat.name} • ${q.points} Pkt (${q.mode === 'all' ? 'Alle antworten' : '1 Spieler'})`;
+
+    dot.classList.add('show');
+    infoEl.textContent = `${cat.name} • ${q.points} Pkt (${q.mode === 'all' ? 'Alle antworten' : '1 Spieler'})`;
 
     if (q.mode === 'all') {
       allBox.style.display = 'block';
@@ -599,6 +893,9 @@
     document.getElementById('roundInput').value = state.round || '';
     document.getElementById('camLabelInput').value = state.facecam?.label || state.host || 'MALCOLM';
     document.getElementById('camEnabledSelect').value = state.facecam?.enabled === false ? 'false' : 'true';
+    const catImg = state.catImage || '';
+    document.getElementById('catImageInput').value = catImg;
+    updateCatPreview(catImg);
     renderPlayers();
     renderBoard();
     renderLiveModalControls();
