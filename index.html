@@ -485,6 +485,7 @@
   .choice-card.correct-choice .choice-letter { background: #10b981; color: #052e16; }
 
   .player-answer-box {
+    display: none;
     width: 100%;
     max-width: 860px;
     background: rgba(16, 14, 28, 0.98);
@@ -493,6 +494,7 @@
     padding: 14px 18px;
     text-align: left;
   }
+  .player-answer-box.visible { display: block; }
   .player-answer-top {
     display: flex;
     justify-content: space-between;
@@ -700,19 +702,28 @@
   }
 
   .q-media-wrap {
+    display: none;
     max-width: 780px;
     max-height: 300px;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid #27272a;
+    border: 1.5px solid #3f3f46;
     background: #000;
   }
+  .q-media-wrap.visible { display: inline-flex; align-items: center; justify-content: center; }
   .q-media-wrap img, .q-media-wrap video {
     max-width: 100%;
     max-height: 300px;
     display: block;
     object-fit: contain;
     transition: filter 0.35s ease;
+  }
+  .q-media-err {
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fca5a5;
+    background: rgba(127, 29, 29, 0.25);
   }
   .blurred { filter: blur(22px) brightness(0.78); }
 
@@ -903,7 +914,7 @@
   </div>
 </div>
 
-<!-- Fragen-Modal (Show + eigene Antwort-Eingabe) -->
+<!-- Fragen-Modal (Show + Antwort-Eingabe nur bei "Alle Spieler antworten") -->
 <div class="q-modal-overlay" id="modalOverlay">
   <div class="q-modal-panel">
     <div>
@@ -923,6 +934,8 @@
     <div class="q-center">
       <div class="q-prompt" id="mPrompt"></div>
       <div class="choices-grid" id="mChoicesGrid"></div>
+
+      <div class="q-media-wrap" id="mMedia"></div>
 
       <div class="player-answer-box" id="mPlayerAnswerBox">
         <div class="player-answer-top">
@@ -967,7 +980,6 @@
         </div>
       </div>
 
-      <div class="q-media-wrap" id="mMedia" style="display:none;"></div>
       <audio id="mAudio" preload="auto"></audio>
 
       <div class="ans-video-stage" id="mAnsVideoStage">
@@ -1044,6 +1056,7 @@
   let roomSynced = false;
   let mySlot = null;
   let activeModalKey = '';
+  let lastRenderedMediaKey = '';
   let isClaiming = false;
 
   let lastEffectId = null;
@@ -1052,7 +1065,6 @@
   let lastCatCmdId = undefined;
   let ansVideoRevealedByCmd = false;
 
-  // Show-Kamera
   const showCamVideo = document.getElementById('showCamVideo');
   let showCamStream = null;
   let lastCamStateKey = '';
@@ -1349,6 +1361,10 @@
 
   function submitPlayerAnswer(value) {
     if (!latestState?.modal) return;
+    const cat = latestState.categories?.[latestState.modal.cIdx];
+    const q = cat?.questions?.[latestState.modal.qIdx];
+    if (q?.mode !== 'all') return;
+
     const list = normalizePlayers(latestState?.players);
     if (mySlot === null || !ownsSlot(list[mySlot], mySlot)) {
       openLoginDialog();
@@ -1546,6 +1562,7 @@
   function resetMediaElements() {
     ansVideoRevealedByCmd = false;
     activeModalKey = '';
+    lastRenderedMediaKey = '';
     qAudioEl.pause();
     qAudioEl.currentTime = 0;
     ansVideoEl.pause();
@@ -1571,6 +1588,7 @@
       allPlayBadge.classList.remove('visible');
       choicesGrid.classList.remove('visible');
       guessesGrid.classList.remove('visible');
+      ansBoxWrap.classList.remove('visible');
       resetMediaElements();
       return;
     }
@@ -1580,6 +1598,7 @@
     if (!q) {
       overlay.classList.remove('open');
       audioCardEl.classList.remove('visible');
+      ansBoxWrap.classList.remove('visible');
       resetMediaElements();
       return;
     }
@@ -1626,6 +1645,7 @@
       }).join('');
       choicesGrid.querySelectorAll('[data-pick]').forEach((card) => {
         card.addEventListener('click', () => {
+          if (!isAllPlay) return;
           playerAnsInput.value = card.dataset.pick;
           playerAnsInput.focus();
         });
@@ -1636,20 +1656,27 @@
     }
 
     const list = normalizePlayers(s.players);
-    if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
-      const me = list[mySlot];
-      if (me.eliminated) {
-        idLabel.textContent = `${me.name} (Spieler ${mySlot + 1}) – ausgeschieden`;
-        ansFormWrap.style.display = 'none';
+
+    // Antwort-Eingabe NUR anzeigen, wenn alle Spieler antworten müssen (mode === 'all')
+    if (isAllPlay) {
+      ansBoxWrap.classList.add('visible');
+      if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
+        const me = list[mySlot];
+        if (me.eliminated) {
+          idLabel.textContent = `${me.name} (Spieler ${mySlot + 1}) – ausgeschieden`;
+          ansFormWrap.style.display = 'none';
+        } else {
+          idLabel.textContent = `Antwort als: ${me.name} (Spieler ${mySlot + 1})`;
+          ansFormWrap.style.display = 'flex';
+        }
       } else {
-        idLabel.textContent = `Antwort als: ${me.name} (Spieler ${mySlot + 1})`;
-        ansFormWrap.style.display = 'flex';
+        idLabel.textContent = 'Noch kein Spielerplatz zugewiesen – bitte anmelden.';
+        ansFormWrap.style.display = 'none';
       }
     } else {
-      idLabel.textContent = 'Noch kein Spielerplatz zugewiesen – bitte anmelden.';
+      ansBoxWrap.classList.remove('visible');
       ansFormWrap.style.display = 'none';
     }
-    ansBoxWrap.style.display = 'block';
 
     if (isAllPlay) {
       const guesses = s.modal.guesses || {};
@@ -1704,15 +1731,43 @@
     syncAudioPlayerUI();
 
     const mediaBox = document.getElementById('mMedia');
+    const mediaSrc = String(q.mediaSrc || '').trim();
+    const mediaType = q.mediaType || (mediaSrc ? 'image' : '');
     const blurCls = s.modal.unblurred ? '' : 'blurred';
-    if (q.mediaType === 'image' && q.mediaSrc) {
-      mediaBox.style.display = 'block';
-      mediaBox.innerHTML = `<img src="${q.mediaSrc}" class="${blurCls}" alt="Fragenbild">`;
-    } else if (q.mediaType === 'video' && q.mediaSrc) {
-      mediaBox.style.display = 'block';
-      mediaBox.innerHTML = `<video src="${q.mediaSrc}" class="${blurCls}" controls playsinline></video>`;
+
+    if (mediaSrc && (mediaType === 'image' || mediaType === 'video')) {
+      mediaBox.classList.add('visible');
+      const mediaKey = `${qKey}_${mediaType}_${mediaSrc}`;
+      if (mediaKey !== lastRenderedMediaKey) {
+        lastRenderedMediaKey = mediaKey;
+        if (mediaType === 'image') {
+          const img = document.createElement('img');
+          img.alt = 'Fragenbild';
+          img.className = blurCls;
+          img.onerror = () => {
+            mediaBox.innerHTML = `<div class="q-media-err">Bild konnte nicht geladen werden: ${mediaSrc}</div>`;
+          };
+          img.src = mediaSrc;
+          mediaBox.innerHTML = '';
+          mediaBox.appendChild(img);
+        } else {
+          const vid = document.createElement('video');
+          vid.src = mediaSrc;
+          vid.className = blurCls;
+          vid.controls = true;
+          vid.playsinline = true;
+          mediaBox.innerHTML = '';
+          mediaBox.appendChild(vid);
+        }
+      } else {
+        const el = mediaBox.querySelector('img, video');
+        if (el) {
+          el.classList.toggle('blurred', !s.modal.unblurred);
+        }
+      }
     } else {
-      mediaBox.style.display = 'none';
+      lastRenderedMediaKey = '';
+      mediaBox.classList.remove('visible');
       mediaBox.innerHTML = '';
     }
 
@@ -1773,4 +1828,5 @@
   subscribeToRoom(roomId);
 </script>
 </body>
+</html>
 </html>
