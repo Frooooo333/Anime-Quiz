@@ -29,9 +29,7 @@
     gap: 8px;
     pointer-events: none;
   }
-  body.cam-hidden .cam-dock {
-    display: none;
-  }
+  body.cam-hidden .cam-dock { display: none; }
   .cam-frame {
     width: 100%;
     height: var(--cam-h);
@@ -68,9 +66,7 @@
     padding-left: calc(var(--cam-w) + 18px);
     transition: padding-left 0.2s ease;
   }
-  body.cam-hidden .top-row {
-    padding-left: 0;
-  }
+  body.cam-hidden .top-row { padding-left: 0; }
 
   .title-card {
     flex: 1;
@@ -136,11 +132,7 @@
     grid-template-columns: repeat(6, 1fr);
     gap: 12px;
   }
-  .col {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
+  .col { display: flex; flex-direction: column; gap: 10px; }
   .cat-box {
     background: rgba(12, 12, 18, 0.92);
     border: 1px solid #27272a;
@@ -196,16 +188,8 @@
     border-color: #10b981;
     box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
   }
-  .player-card.elim {
-    opacity: 0.35;
-    filter: grayscale(1);
-  }
-  .p-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
+  .player-card.elim { opacity: 0.35; filter: grayscale(1); }
+  .p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .pts-pill {
     background: #18181b;
     border: 1px solid #3f3f46;
@@ -243,9 +227,7 @@
     z-index: 40;
     padding: 18px 22px 22px 22px;
   }
-  .q-modal-overlay.open {
-    display: block;
-  }
+  .q-modal-overlay.open { display: block; }
   .q-modal-panel {
     position: relative;
     margin-left: calc(var(--cam-w) + 22px);
@@ -261,9 +243,7 @@
     box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
     transition: margin-left 0.2s ease;
   }
-  body.cam-hidden .q-modal-panel {
-    margin-left: 0;
-  }
+  body.cam-hidden .q-modal-panel { margin-left: 0; }
 
   .q-head {
     display: flex;
@@ -273,12 +253,7 @@
     margin-bottom: 12px;
     flex-wrap: wrap;
   }
-  .q-head-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
+  .q-head-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .q-cat-title {
     font-size: 16px;
     font-weight: 900;
@@ -298,16 +273,8 @@
     letter-spacing: 1px;
     text-transform: uppercase;
   }
-  .all-play-badge.visible {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .q-badges {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .all-play-badge.visible { display: inline-flex; align-items: center; gap: 6px; }
+  .q-badges { display: flex; align-items: center; gap: 10px; }
   .q-timer-box {
     background: #111116;
     border: 1px solid #3f3f46;
@@ -369,9 +336,7 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
-  .choices-grid.visible {
-    display: grid;
-  }
+  .choices-grid.visible { display: grid; }
   .choice-card {
     background: rgba(17, 17, 26, 0.95);
     border: 1.5px solid #3f3f46;
@@ -403,10 +368,7 @@
     border-color: #10b981;
     box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
   }
-  .choice-card.correct-choice .choice-letter {
-    background: #10b981;
-    color: #052e16;
-  }
+  .choice-card.correct-choice .choice-letter { background: #10b981; color: #052e16; }
 
   .guesses-grid {
     display: none;
@@ -415,9 +377,7 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
   }
-  .guesses-grid.visible {
-    display: grid;
-  }
+  .guesses-grid.visible { display: grid; }
   .guess-card {
     background: rgba(13, 13, 20, 0.94);
     border: 1.5px solid #27272a;
@@ -441,15 +401,8 @@
     text-transform: uppercase;
     color: #a1a1aa;
   }
-  .guess-card.winner .guess-player {
-    color: #34d399;
-  }
-  .guess-text {
-    font-size: 18px;
-    font-weight: 800;
-    color: #ffffff;
-    margin-top: 2px;
-  }
+  .guess-card.winner .guess-player { color: #34d399; }
+  .guess-text { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 2px; }
   .guess-win-tag {
     background: #10b981;
     color: #052e16;
@@ -472,11 +425,7 @@
     padding: 20px 26px;
     box-shadow: 0 0 36px rgba(168, 85, 247, 0.28);
   }
-  .audio-player-card.visible {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+  .audio-player-card.visible { display: flex; flex-direction: column; gap: 14px; }
   .audio-player-top {
     display: flex;
     justify-content: space-between;
@@ -494,11 +443,7 @@
     text-transform: uppercase;
     color: #f3e8ff;
   }
-  .audio-right-controls {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  .audio-right-controls { display: flex; align-items: center; gap: 12px; }
   .mini-vol-wrap {
     display: flex;
     align-items: center;
@@ -508,11 +453,7 @@
     border-radius: 999px;
     padding: 4px 10px;
   }
-  .mini-vol-icon {
-    font-size: 11px;
-    color: #e9d5ff;
-    line-height: 1;
-  }
+  .mini-vol-icon { font-size: 11px; color: #e9d5ff; line-height: 1; }
   input[type="range"].vol-slider {
     width: 68px;
     accent-color: #a855f7;
@@ -543,12 +484,7 @@
     border-color: #10b981;
     color: #6ee7b7;
   }
-  .eq-bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 5px;
-    height: 30px;
-  }
+  .eq-bars { display: flex; align-items: flex-end; gap: 5px; height: 30px; }
   .eq-bar {
     width: 7px;
     height: 9px;
@@ -606,9 +542,40 @@
     object-fit: contain;
     transition: filter 0.35s ease;
   }
-  .blurred {
-    filter: blur(22px) brightness(0.78);
+  .blurred { filter: blur(22px) brightness(0.78); }
+
+  /* Eigenes Lösungs-Video-Panel: sichtbar sobald Antwort gezeigt ODER Video gestartet wird */
+  .ans-video-stage {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    background: rgba(10, 15, 14, 0.96);
+    border: 2px solid #10b981;
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.22);
   }
+  .ans-video-stage.visible { display: block; }
+  .ans-video-stage video {
+    width: 100%;
+    max-height: 340px;
+    display: block;
+    border-radius: 10px;
+    background: #000;
+    object-fit: contain;
+  }
+  .video-codec-hint {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .video-codec-hint.show { display: block; }
 
   .q-answers {
     display: none;
@@ -619,9 +586,7 @@
     max-width: 860px;
     width: 100%;
   }
-  .q-answers.show {
-    display: block;
-  }
+  .q-answers.show { display: block; }
   .q-ans-label {
     font-size: 11px;
     font-weight: 900;
@@ -629,29 +594,7 @@
     color: #34d399;
     margin-bottom: 6px;
   }
-  .q-ans-line {
-    font-size: 24px;
-    font-weight: 800;
-    color: #ffffff;
-  }
-  .ans-video-wrap {
-    margin-top: 14px;
-    display: none;
-    background: #000;
-    border: 1px solid #10b981;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  .ans-video-wrap.visible {
-    display: block;
-  }
-  .ans-video-wrap video {
-    width: 100%;
-    max-height: 320px;
-    display: block;
-    object-fit: contain;
-    background: #000;
-  }
+  .q-ans-line { font-size: 24px; font-weight: 800; color: #ffffff; }
 
   .flash-layer {
     position: fixed;
@@ -675,9 +618,7 @@
     transition: bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.8));
   }
-  .corner-cat.peek {
-    bottom: 6px;
-  }
+  .corner-cat.peek { bottom: 6px; }
   .corner-cat .cat-custom-img {
     width: 130px;
     height: 130px;
@@ -687,18 +628,10 @@
     background: #121218;
     display: none;
   }
-  .corner-cat.has-custom .cat-custom-img {
-    display: block;
-  }
-  .corner-cat.has-custom .cat-svg {
-    display: none;
-  }
-  .corner-cat .cat-paw {
-    transform-origin: 82px 84px;
-  }
-  .corner-cat.peek .cat-paw {
-    animation: catWave 0.7s ease-in-out infinite alternate;
-  }
+  .corner-cat.has-custom .cat-custom-img { display: block; }
+  .corner-cat.has-custom .cat-svg { display: none; }
+  .corner-cat .cat-paw { transform-origin: 82px 84px; }
+  .corner-cat.peek .cat-paw { animation: catWave 0.7s ease-in-out infinite alternate; }
   @keyframes catWave {
     0% { transform: rotate(-10deg); }
     100% { transform: rotate(22deg); }
@@ -763,7 +696,6 @@
   </div>
 
   <div class="board" id="board"></div>
-
   <div class="players-row" id="playersRow"></div>
 </div>
 
@@ -780,16 +712,12 @@
           <div class="q-pts-box" id="mPts">10 PUNKTE</div>
         </div>
       </div>
-      <div class="timer-track">
-        <div class="timer-fill" id="mTimerBar"></div>
-      </div>
+      <div class="timer-track"><div class="timer-fill" id="mTimerBar"></div></div>
     </div>
 
     <div class="q-center">
       <div class="q-prompt" id="mPrompt"></div>
-
       <div class="choices-grid" id="mChoicesGrid"></div>
-
       <div class="guesses-grid" id="mGuessesGrid"></div>
 
       <div class="audio-player-card" id="mAudioPlayerCard">
@@ -816,9 +744,7 @@
 
         <div class="audio-progress-row">
           <span id="mAudioCurrent">0:00</span>
-          <div class="audio-track">
-            <div class="audio-fill" id="mAudioFill"></div>
-          </div>
+          <div class="audio-track"><div class="audio-fill" id="mAudioFill"></div></div>
           <span id="mAudioDuration">0:00</span>
         </div>
       </div>
@@ -826,12 +752,16 @@
       <div class="q-media-wrap" id="mMedia" style="display:none;"></div>
       <audio id="mAudio" preload="auto"></audio>
 
+      <div class="ans-video-stage" id="mAnsVideoStage">
+        <video id="mAnsVideo" controls playsinline preload="auto"></video>
+        <div class="video-codec-hint" id="mVideoCodecHint">
+          Hinweis: Ton läuft, aber das Bild wird vom Browser nicht dekodiert. Wandle das Video in MP4 mit H.264-Video + AAC-Audio um.
+        </div>
+      </div>
+
       <div class="q-answers" id="mAnswersBox">
         <div class="q-ans-label">ANTWORT</div>
         <div id="mAnswersList"></div>
-        <div class="ans-video-wrap" id="mAnsVideoWrap">
-          <video id="mAnsVideo" controls playsinline preload="auto"></video>
-        </div>
       </div>
     </div>
 
@@ -865,6 +795,7 @@
   let lastAudioCmdId = null;
   let lastAnsVidCmdId = null;
   let lastCatCmdId = undefined;
+  let ansVideoRevealedByCmd = false;
 
   const catEl = document.getElementById('cornerCat');
   const catCustomImgEl = document.getElementById('catCustomImg');
@@ -874,22 +805,16 @@
     if (!catEl) return;
     catEl.classList.add('peek');
     if (catHideTimer) clearTimeout(catHideTimer);
-    catHideTimer = setTimeout(() => {
-      catEl.classList.remove('peek');
-    }, 5000);
+    catHideTimer = setTimeout(() => { catEl.classList.remove('peek'); }, 5000);
   }
   setInterval(showCatForFiveSeconds, 30 * 60 * 1000);
 
-  catCustomImgEl.addEventListener('error', () => {
-    catEl.classList.remove('has-custom');
-  });
+  catCustomImgEl.addEventListener('error', () => { catEl.classList.remove('has-custom'); });
 
   function renderCatImage(s) {
     const imgUrl = (s.catImage || '').trim();
     if (imgUrl) {
-      if (catCustomImgEl.getAttribute('src') !== imgUrl) {
-        catCustomImgEl.setAttribute('src', imgUrl);
-      }
+      if (catCustomImgEl.getAttribute('src') !== imgUrl) { catCustomImgEl.setAttribute('src', imgUrl); }
       catEl.classList.add('has-custom');
     } else {
       catCustomImgEl.removeAttribute('src');
@@ -899,7 +824,8 @@
 
   const qAudioEl = document.getElementById('mAudio');
   const ansVideoEl = document.getElementById('mAnsVideo');
-  const ansVidWrap = document.getElementById('mAnsVideoWrap');
+  const ansVidStage = document.getElementById('mAnsVideoStage');
+  const codecHintEl = document.getElementById('mVideoCodecHint');
   const audioCardEl = document.getElementById('mAudioPlayerCard');
   const audioStateEl = document.getElementById('mAudioState');
   const audioCurEl = document.getElementById('mAudioCurrent');
@@ -907,6 +833,11 @@
   const audioFillEl = document.getElementById('mAudioFill');
   const volSliderEl = document.getElementById('mVolSlider');
   const volPctEl = document.getElementById('mVolPct');
+
+  ansVideoEl.addEventListener('loadedmetadata', () => {
+    const noVideoTrack = ansVideoEl.videoWidth === 0 || ansVideoEl.videoHeight === 0;
+    codecHintEl.classList.toggle('show', noVideoTrack);
+  });
 
   const savedVol = parseInt(localStorage.getItem('quiz_local_volume') || '80', 10);
   const initialVol = isNaN(savedVol) ? 80 : Math.max(0, Math.min(100, savedVol));
@@ -920,12 +851,10 @@
     qAudioEl.volume = gain;
     ansVideoEl.volume = gain;
   }
-
   applyLocalVolume(initialVol);
 
   volSliderEl.addEventListener('input', () => {
-    const val = parseInt(volSliderEl.value, 10) || 0;
-    applyLocalVolume(val);
+    applyLocalVolume(parseInt(volSliderEl.value, 10) || 0);
   });
 
   function formatTime(sec) {
@@ -939,15 +868,10 @@
     const isPlaying = !qAudioEl.paused && !qAudioEl.ended;
     audioCardEl.classList.toggle('playing', isPlaying);
     audioStateEl.classList.toggle('playing', isPlaying);
-    if (qAudioEl.ended) {
-      audioStateEl.textContent = 'BEENDET';
-    } else if (isPlaying) {
-      audioStateEl.textContent = 'TON LÄUFT';
-    } else if (qAudioEl.currentTime > 0) {
-      audioStateEl.textContent = 'PAUSE';
-    } else {
-      audioStateEl.textContent = 'BEREIT';
-    }
+    if (qAudioEl.ended) audioStateEl.textContent = 'BEENDET';
+    else if (isPlaying) audioStateEl.textContent = 'TON LÄUFT';
+    else if (qAudioEl.currentTime > 0) audioStateEl.textContent = 'PAUSE';
+    else audioStateEl.textContent = 'BEREIT';
 
     const cur = qAudioEl.currentTime || 0;
     const dur = qAudioEl.duration || 0;
@@ -990,19 +914,16 @@
     (s.categories || []).forEach((cat) => {
       const col = document.createElement('div');
       col.className = 'col';
-
       const head = document.createElement('div');
       head.className = 'cat-box';
       head.textContent = cat.name || 'KATEGORIE';
       col.appendChild(head);
-
       (cat.questions || []).forEach((q) => {
         const tile = document.createElement('div');
         tile.className = 'q-tile' + (q.used ? ' used' : '');
         tile.textContent = q.points;
         col.appendChild(tile);
       });
-
       boardEl.appendChild(col);
     });
 
@@ -1024,12 +945,14 @@
   }
 
   function resetMediaElements() {
+    ansVideoRevealedByCmd = false;
     qAudioEl.pause();
     qAudioEl.currentTime = 0;
     ansVideoEl.pause();
     ansVideoEl.removeAttribute('src');
     ansVideoEl.load();
-    ansVidWrap.classList.remove('visible');
+    ansVidStage.classList.remove('visible');
+    codecHintEl.classList.remove('show');
     syncAudioPlayerUI();
   }
 
@@ -1163,24 +1086,26 @@
 
     const ansBox = document.getElementById('mAnswersBox');
     const ansList = document.getElementById('mAnswersList');
+    ansBox.classList.toggle('show', !!s.modal.showAnswer);
+    ansList.innerHTML = (q.answers || []).filter(Boolean).map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('');
+
     const ansVideoSrc = (q.answerVideoSrc || '').trim();
-    const hasAnsVidCmd = !!(s.modal.answerVideoCmd && s.modal.answerVideoCmd.id !== lastAnsVidCmdId);
+    if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id !== lastAnsVidCmdId) {
+      lastAnsVidCmdId = s.modal.answerVideoCmd.id;
+      if (s.modal.answerVideoCmd.action === 'play') {
+        ansVideoRevealedByCmd = true;
+      }
+    }
 
-    // Antwortbox auch automatisch einblenden, falls das Lösungs-Video gestartet wird
-    const shouldShowAnsBox = !!s.modal.showAnswer || (ansVideoSrc && hasAnsVidCmd && s.modal.answerVideoCmd.action === 'play');
-    ansBox.classList.toggle('show', shouldShowAnsBox);
-
-    const validAnswers = (q.answers || []).filter(Boolean);
-    ansList.innerHTML = validAnswers.map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('');
+    const shouldShowVideoStage = !!ansVideoSrc && (!!s.modal.showAnswer || ansVideoRevealedByCmd);
+    ansVidStage.classList.toggle('visible', shouldShowVideoStage);
 
     if (ansVideoSrc) {
-      ansVidWrap.classList.add('visible');
       if (ansVideoEl.getAttribute('src') !== ansVideoSrc) {
         ansVideoEl.setAttribute('src', ansVideoSrc);
         ansVideoEl.load();
       }
-      if (hasAnsVidCmd) {
-        lastAnsVidCmdId = s.modal.answerVideoCmd.id;
+      if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id === lastAnsVidCmdId) {
         if (s.modal.answerVideoCmd.action === 'play') {
           qAudioEl.pause();
           ansVideoEl.play().catch(() => {});
@@ -1190,7 +1115,6 @@
         }
       }
     } else {
-      ansVidWrap.classList.remove('visible');
       ansVideoEl.pause();
       ansVideoEl.removeAttribute('src');
     }
@@ -1218,4 +1142,5 @@
   });
 </script>
 </body>
+</html>
 </html>
