@@ -68,7 +68,6 @@
   .btn.purple { background: rgba(76, 29, 149, 0.8); border-color: #a855f7; color: #f3e8ff; }
   .btn.purple:hover { background: rgba(168, 85, 247, 0.35); }
 
-  /* Tab-Navigation */
   .tabs {
     display: flex;
     gap: 10px;
@@ -144,7 +143,6 @@
   }
   textarea { min-height: 62px; resize: vertical; }
 
-  /* Spielbrett */
   .board {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -180,16 +178,14 @@
   .q-btn.editing { border-color: #a855f7; box-shadow: 0 0 18px rgba(168, 85, 247, 0.35); }
   .q-tag { font-size: 10px; font-weight: 800; color: #34d399; margin-top: 2px; text-decoration: none; }
 
-  /* Spieler */
   .player-row {
     display: grid;
-    grid-template-columns: 1fr 95px auto auto;
+    grid-template-columns: 1fr 95px auto auto auto;
     gap: 8px;
     align-items: center;
     margin-bottom: 10px;
   }
 
-  /* Eigenes Bild / Katze */
   .img-preview-box {
     margin-top: 10px;
     display: flex;
@@ -209,7 +205,6 @@
     background: #09090d;
   }
 
-  /* Alle antworten */
   .all-play-box {
     background: rgba(18, 15, 32, 0.92);
     border: 1.5px solid #f59e0b;
@@ -238,8 +233,9 @@
   <div class="top-title"><span>🎛️ QUIZ REGIE</span> • GAME MASTER</div>
   <div class="row">
     <span class="pill" id="roomLabel">Room: default</span>
-    <button class="btn purple" id="testCatBtn">🖼️ Bild / Katze testen</button>
-    <button class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
+    <button type="button" class="btn purple" id="testCatBtn">🖼️ Bild / Katze testen</button>
+    <button type="button" class="btn" id="openPlayerBtn">🎮 Spieler-Seite öffnen</button>
+    <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
   </div>
 </div>
 
@@ -318,9 +314,9 @@
       </div>
 
       <div class="row" style="margin-top:14px;">
-        <button class="btn green" id="saveQuestionBtn">💾 Frage speichern</button>
-        <button class="btn gold" id="openQuestionBtn">📺 Frage öffnen</button>
-        <button class="btn" id="toggleUsedBtn">✔/✖ Als gespielt markieren</button>
+        <button type="button" class="btn green" id="saveQuestionBtn">💾 Frage speichern</button>
+        <button type="button" class="btn gold" id="openQuestionBtn">📺 Frage öffnen</button>
+        <button type="button" class="btn" id="toggleUsedBtn">✔/✖ Als gespielt markieren</button>
       </div>
     </div>
   </div>
@@ -332,9 +328,9 @@
     <h2>Teilnehmer & Punkte</h2>
     <div id="playersList"></div>
     <div class="row" style="margin-top:12px;">
-      <button class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
-      <button class="btn green" id="fxCorrectBtn">✔ Richtig-Effekt</button>
-      <button class="btn red" id="fxWrongBtn">✖ Falsch-Effekt</button>
+      <button type="button" class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
+      <button type="button" class="btn green" id="fxCorrectBtn">✔ Richtig-Effekt</button>
+      <button type="button" class="btn red" id="fxWrongBtn">✖ Falsch-Effekt</button>
     </div>
   </div>
 </div>
@@ -381,13 +377,13 @@
       <img id="catPreviewImg" class="img-preview" alt="Vorschau">
       <div style="font-size:12px;color:#d4d4d8;line-height:1.4;">
         <strong>Einblendung alle 30 Min. (5 Sek.):</strong><br>
-        Zeigt dein gewähltes Bild in der Ecke (oder die Standard-Katze, wenn leer).
+        Zeigt dein gewähltes Bild unten rechts (oder die Standard-Katze, wenn leer).
       </div>
     </div>
 
     <div class="row" style="margin-top:14px;">
-      <button class="btn green" id="saveShowBtn">💾 Einstellungen speichern</button>
-      <button class="btn red" id="resetBoardBtn">↺ Alle Felder zurücksetzen</button>
+      <button type="button" class="btn green" id="saveShowBtn">💾 Einstellungen speichern</button>
+      <button type="button" class="btn red" id="resetBoardBtn">↺ Alle Felder zurücksetzen</button>
     </div>
   </div>
 </div>
@@ -401,18 +397,18 @@
     </div>
 
     <div class="row" style="margin-bottom:10px;">
-      <button class="btn green" id="timerStartBtn">▶ Timer</button>
-      <button class="btn" id="timerPauseBtn">⏸ Pause</button>
-      <button class="btn" id="timerResetBtn">↺ Reset</button>
-      <button class="btn purple" id="unblurBtn">👁 Entpixeln</button>
-      <button class="btn gold" id="showAnsBtn">💡 Antwort zeigen</button>
+      <button type="button" class="btn green" id="timerStartBtn">▶ Timer</button>
+      <button type="button" class="btn" id="timerPauseBtn">⏸ Pause</button>
+      <button type="button" class="btn" id="timerResetBtn">↺ Reset</button>
+      <button type="button" class="btn purple" id="unblurBtn">👁 Entpixeln</button>
+      <button type="button" class="btn gold" id="showAnsBtn">💡 Antwort zeigen</button>
     </div>
 
     <div class="row" style="margin-bottom:10px;">
-      <button class="btn purple" id="audioPlayBtn">🔊 Ton Play</button>
-      <button class="btn" id="audioPauseBtn">🔇 Ton Pause</button>
-      <button class="btn purple" id="ansVidPlayBtn">🎬 Lösungs-Video Play</button>
-      <button class="btn" id="ansVidPauseBtn">⏸ Video Pause</button>
+      <button type="button" class="btn purple" id="audioPlayBtn">🔊 Ton Play</button>
+      <button type="button" class="btn" id="audioPauseBtn">🔇 Ton Pause</button>
+      <button type="button" class="btn purple" id="ansVidPlayBtn">🎬 Lösungs-Video Play</button>
+      <button type="button" class="btn" id="ansVidPauseBtn">⏸ Video Pause</button>
     </div>
 
     <div class="all-play-box" id="allPlayBox" style="display:none;">
@@ -421,13 +417,13 @@
       </div>
       <div id="allPlayPlayersList"></div>
       <div class="row" style="margin-top:10px;">
-        <button class="btn green" id="awardWinnersBtn">🏆 Punkte an alle Gewinner vergeben</button>
+        <button type="button" class="btn green" id="awardWinnersBtn">🏆 Punkte an alle Gewinner vergeben</button>
       </div>
     </div>
 
     <div class="row" style="margin-top:14px;">
-      <button class="btn green" id="awardActiveBtn">✔ Aktiver Spieler richtig (+Punkte)</button>
-      <button class="btn red" id="closeModalBtn">✖ Frage schließen</button>
+      <button type="button" class="btn green" id="awardActiveBtn">✔ Aktiver Spieler richtig (+Punkte)</button>
+      <button type="button" class="btn red" id="closeModalBtn">✖ Frage schließen</button>
     </div>
   </div>
 </div>
@@ -460,7 +456,6 @@
   let selQ = 0;
   let timerInterval = null;
 
-  /* Tab-Steuerung */
   function switchTab(tabId) {
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tabId);
@@ -484,10 +479,10 @@
       catImage: '',
       activePlayer: 0,
       players: [
-        { name: 'FRO', score: 0, eliminated: false },
-        { name: 'SPIELER 2', score: 0, eliminated: false },
-        { name: 'SPIELER 3', score: 0, eliminated: false },
-        { name: 'SPIELER 4', score: 0, eliminated: false }
+        { name: 'FRO', score: 0, eliminated: false, claimed: false },
+        { name: 'SPIELER 2', score: 0, eliminated: false, claimed: false },
+        { name: 'SPIELER 3', score: 0, eliminated: false, claimed: false },
+        { name: 'SPIELER 4', score: 0, eliminated: false, claimed: false }
       ],
       categories: defaultCats.map((name) => ({
         name,
@@ -520,6 +515,28 @@
     }
   }
 
+  function compressImageFile(file, callback) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 280;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/png', 0.9));
+      };
+      img.onerror = () => callback(String(reader.result || ''));
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  }
+
   document.getElementById('catImageInput').addEventListener('input', (e) => {
     updateCatPreview(e.target.value);
   });
@@ -527,14 +544,11 @@
   document.getElementById('catImageFile').addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = String(reader.result || '');
+    compressImageFile(file, (dataUrl) => {
       document.getElementById('catImageInput').value = dataUrl;
       updateCatPreview(dataUrl);
       update(roomRef, { catImage: dataUrl });
-    };
-    reader.readAsDataURL(file);
+    });
   });
 
   document.getElementById('clearCatImageBtn').addEventListener('click', () => {
@@ -544,12 +558,17 @@
     update(roomRef, { catImage: '' });
   });
 
+  document.getElementById('openPlayerBtn').addEventListener('click', () => {
+    window.open(`spieler.html?room=${encodeURIComponent(roomId)}`, '_blank');
+  });
+
   document.getElementById('openShowBtn').addEventListener('click', () => {
     window.open(`index.html?room=${encodeURIComponent(roomId)}`, '_blank');
   });
 
   document.getElementById('testCatBtn').addEventListener('click', () => {
-    update(roomRef, { catTrigger: Date.now() });
+    const catImage = document.getElementById('catImageInput').value.trim();
+    update(roomRef, { catImage, catTrigger: Date.now() });
   });
 
   document.getElementById('saveShowBtn').addEventListener('click', () => {
@@ -756,8 +775,9 @@
       row.innerHTML = `
         <input value="${p.name || ''}" data-idx="${idx}" class="p-name-in">
         <input type="number" value="${p.score ?? 0}" data-idx="${idx}" class="p-score-in">
-        <button class="btn ${idx === state.activePlayer ? 'green' : ''}" data-turn="${idx}">Dran</button>
-        <button class="btn ${p.eliminated ? 'red' : ''}" data-elim="${idx}">${p.eliminated ? 'OUT' : 'Aktiv'}</button>
+        <button type="button" class="btn ${idx === state.activePlayer ? 'green' : ''}" data-turn="${idx}">Dran</button>
+        <button type="button" class="btn ${p.eliminated ? 'red' : ''}" data-elim="${idx}">${p.eliminated ? 'OUT' : 'Aktiv'}</button>
+        <button type="button" class="btn ${p.claimed ? 'purple' : ''}" data-free="${idx}">${p.claimed ? 'Belegt (Freigeben)' : 'Frei'}</button>
       `;
       wrap.appendChild(row);
     });
@@ -783,6 +803,12 @@
       btn.addEventListener('click', () => {
         const i = parseInt(btn.dataset.elim, 10);
         update(ref(db, `rooms/${roomId}/players/${i}`), { eliminated: !state.players[i].eliminated });
+      });
+    });
+    wrap.querySelectorAll('[data-free]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.free, 10);
+        update(ref(db, `rooms/${roomId}/players/${i}`), { claimed: !state.players[i].claimed });
       });
     });
   }
@@ -842,7 +868,9 @@
     }
 
     dot.classList.add('show');
-    infoEl.textContent = `${cat.name} • ${q.points} Pkt (${q.mode === 'all' ? 'Alle antworten' : '1 Spieler'})`;
+    const activeGuess = state.modal.guesses?.[state.activePlayer];
+    const guessInfo = activeGuess ? ` • Antwort (${state.players?.[state.activePlayer]?.name || 'Spieler'}): "${activeGuess}"` : '';
+    infoEl.textContent = `${cat.name} • ${q.points} Pkt (${q.mode === 'all' ? 'Alle antworten' : '1 Spieler'})${guessInfo}`;
 
     if (q.mode === 'all') {
       allBox.style.display = 'block';
