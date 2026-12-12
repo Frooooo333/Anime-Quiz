@@ -348,6 +348,18 @@
     flex-wrap: wrap;
     margin-top: 16px;
   }
+  .send-ans-btn {
+    background: #10b981;
+    color: #052e16;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .send-ans-btn:hover { background: #34d399; }
 
   .q-modal-overlay {
     position: fixed;
@@ -391,19 +403,6 @@
     text-transform: uppercase;
     color: #10b981;
   }
-  .all-play-badge {
-    display: none;
-    background: rgba(245, 158, 11, 0.16);
-    border: 1.5px solid #f59e0b;
-    color: #fcd34d;
-    border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .all-play-badge.visible { display: inline-flex; align-items: center; gap: 6px; }
   .q-badges { display: flex; align-items: center; gap: 10px; }
   .q-pts-box {
     background: #141109;
@@ -458,8 +457,14 @@
     cursor: pointer;
     transition: all 0.2s ease;
   }
-  .choice-card:hover:not(:disabled):not(.locked) { border-color: #fbbf24; transform: translateY(-1px); }
-  .choice-card:disabled, .choice-card.locked { cursor: default; opacity: 0.85; }
+  .choice-card.clickable:hover {
+    border-color: #fbbf24;
+    background: rgba(30, 27, 46, 0.98);
+    transform: translateY(-2px);
+  }
+  .choice-card.locked {
+    cursor: default;
+  }
   .choice-left { display: flex; align-items: center; gap: 12px; }
   .choice-letter {
     min-width: 30px;
@@ -492,123 +497,24 @@
     white-space: nowrap;
   }
   .choice-card.correct-choice {
-    background: rgba(16, 185, 129, 0.18);
-    border-color: #10b981;
-    box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+    background: rgba(16, 185, 129, 0.22) !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 26px rgba(16, 185, 129, 0.35) !important;
   }
-  .choice-card.correct-choice .choice-letter { background: #10b981; color: #052e16; }
+  .choice-card.correct-choice .choice-letter {
+    background: #10b981 !important;
+    color: #052e16 !important;
+  }
+  .choice-card.wrong-picked {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: #ef4444;
+  }
 
   .choice-hint {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     color: #c4b5fd;
-    min-height: 16px;
-  }
-
-  /* Eingabefeld nur für "Alle Spieler antworten" (mode === 'all') */
-  .player-answer-box {
-    display: none;
-    width: 100%;
-    max-width: 860px;
-    background: rgba(16, 14, 28, 0.98);
-    border: 1.5px solid #a855f7;
-    border-radius: 14px;
-    padding: 14px 18px;
-    text-align: left;
-  }
-  .player-answer-box.visible { display: block; }
-  .player-answer-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-    font-size: 12px;
-    font-weight: 800;
-    color: #e9d5ff;
-  }
-  .player-answer-row {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .player-answer-input {
-    flex: 1;
-    background: #090811;
-    border: 1.5px solid #52525b;
-    color: #ffffff;
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 16px;
-  }
-  .player-answer-input:focus {
-    outline: none;
-    border-color: #10b981;
-  }
-  .send-ans-btn {
-    background: #10b981;
-    color: #052e16;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 18px;
-    font-size: 14px;
-    font-weight: 900;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .send-ans-btn:hover { background: #34d399; }
-  .send-ans-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .player-answer-status {
-    margin-top: 6px;
-    font-size: 12px;
-    font-weight: 800;
-    color: #34d399;
-    min-height: 16px;
-  }
-
-  .guesses-grid {
-    display: none;
-    width: 100%;
-    max-width: 860px;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-  .guesses-grid.visible { display: grid; }
-  .guess-card {
-    background: rgba(13, 13, 20, 0.94);
-    border: 1.5px solid #27272a;
-    border-radius: 10px;
-    padding: 10px 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    text-align: left;
-  }
-  .guess-card.winner {
-    border-color: #10b981;
-    background: rgba(16, 185, 129, 0.14);
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
-  }
-  .guess-player {
-    font-size: 12px;
-    font-weight: 900;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: #a1a1aa;
-  }
-  .guess-card.winner .guess-player { color: #34d399; }
-  .guess-text { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 2px; }
-  .guess-win-tag {
-    background: #10b981;
-    color: #052e16;
-    border-radius: 6px;
-    padding: 3px 8px;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    white-space: nowrap;
+    min-height: 18px;
   }
 
   .audio-player-card {
@@ -843,8 +749,7 @@
     .q-prompt { font-size: 26px; }
     .board { grid-template-columns: repeat(2, 1fr); }
     .players-row { grid-template-columns: repeat(2, 1fr); }
-    .choices-grid, .guesses-grid { grid-template-columns: 1fr; }
-    .player-answer-row { flex-direction: column; align-items: stretch; }
+    .choices-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -909,7 +814,6 @@
       <div class="q-head">
         <div class="q-head-left">
           <div class="q-cat-title" id="mCat">KATEGORIE</div>
-          <div class="all-play-badge" id="mAllPlayBadge">👥 ALLE SPIELER ANTWORTEN</div>
         </div>
         <div class="q-badges">
           <div class="q-pts-box" id="mPts">10 PUNKTE</div>
@@ -917,27 +821,12 @@
       </div>
     </div>
 
-    <div class="q-center">
+    <div class="q-center" id="mCenter">
       <div class="q-prompt" id="mPrompt"></div>
       <div class="choices-grid" id="mChoicesGrid"></div>
       <div class="choice-hint" id="mChoiceHint"></div>
 
       <div class="q-media-wrap" id="mMedia"></div>
-
-      <!-- Nur sichtbar bei mode === 'all' -->
-      <div class="player-answer-box" id="mPlayerAnswerBox">
-        <div class="player-answer-top">
-          <span id="mPlayerIdentity">Bitte anmelden, um eine Antwort abzugeben.</span>
-          <button type="button" class="mini-btn" id="modalLoginBtn">Spieler wechseln</button>
-        </div>
-        <div class="player-answer-row" id="mPlayerAnswerForm">
-          <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Deine Antwort eintippen..." autocomplete="off">
-          <button type="button" class="send-ans-btn" id="mSendAnswerBtn">Antwort senden</button>
-        </div>
-        <div class="player-answer-status" id="mPlayerAnswerStatus"></div>
-      </div>
-
-      <div class="guesses-grid" id="mGuessesGrid"></div>
 
       <div class="audio-player-card" id="mAudioPlayerCard">
         <div class="audio-player-top">
@@ -1223,7 +1112,6 @@
   }
 
   document.getElementById('openLoginBtn').addEventListener('click', openLoginModal);
-  document.getElementById('modalLoginBtn').addEventListener('click', openLoginModal);
 
   document.getElementById('confirmLoginBtn').addEventListener('click', async () => {
     if (isClaiming) return;
@@ -1397,37 +1285,38 @@
     lastRenderedMediaKey = '';
   }
 
-  const answerBox = document.getElementById('mPlayerAnswerBox');
-  const answerInput = document.getElementById('mPlayerAnswerInput');
-  const sendAnswerBtn = document.getElementById('mSendAnswerBtn');
-  const answerStatus = document.getElementById('mPlayerAnswerStatus');
-  const playerIdentity = document.getElementById('mPlayerIdentity');
+  function isOptionCorrect(optText, idx, letters, answers) {
+    const cleanOpt = String(optText || '').trim().toLowerCase();
+    const letter = (letters[idx] || '').toLowerCase();
+    const strippedOpt = cleanOpt.replace(/^[a-f]\s*[\)\.\:\-]\s*/i, '').trim();
 
-  async function submitAllPlayAnswer() {
-    if (!latestState?.modal) return;
-    const isAllMode = latestState.categories?.[latestState.modal.cIdx]?.questions?.[latestState.modal.qIdx]?.mode === 'all';
-    if (!isAllMode) return; // Bei normalen Fragen keine Eingabe möglich
-
-    if (mySlot === null) {
-      openLoginModal();
-      return;
-    }
-    const text = answerInput.value.trim();
-    if (!text) return;
-    playSelectSfx();
-    await update(ref(db, `rooms/${roomId}/modal/guesses`), {
-      [mySlot]: text
+    return answers.some((rawAns) => {
+      const ans = String(rawAns || '').trim().toLowerCase();
+      if (!ans) return false;
+      const strippedAns = ans.replace(/^[a-f]\s*[\)\.\:\-]\s*/i, '').trim();
+      if (ans === letter || ans === `${letter})` || ans === `${letter}.`) return true;
+      if (cleanOpt === ans || strippedOpt === ans) return true;
+      if (strippedAns && (cleanOpt === strippedAns || strippedOpt === strippedAns)) return true;
+      return false;
     });
-    answerStatus.textContent = `Gesendet: "${text}"`;
   }
 
-  sendAnswerBtn.addEventListener('click', submitAllPlayAnswer);
-  answerInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      submitAllPlayAnswer();
-    }
-  });
+  async function handleChoiceClick(choiceIdx) {
+    if (!latestState?.modal) return;
+    const modal = latestState.modal;
+    const cat = latestState.categories?.[modal.cIdx];
+    const q = cat?.questions?.[modal.qIdx];
+    if (!q || q.mode === 'all') return;
+
+    const activeIdx = latestState.activePlayer ?? 0;
+    const isMyTurn = mySlot !== null && mySlot === activeIdx;
+    if (!isMyTurn) return;
+
+    playSelectSfx();
+    await update(ref(db, `rooms/${roomId}/modal/picks`), {
+      [mySlot]: choiceIdx
+    });
+  }
 
   function renderModal(state) {
     const overlay = document.getElementById('modalOverlay');
@@ -1443,95 +1332,99 @@
     }
 
     const modalKey = `${modal.cIdx}_${modal.qIdx}`;
-    const isNewQuestion = modalKey !== activeModalKey;
-    if (isNewQuestion) {
+    if (modalKey !== activeModalKey) {
       activeModalKey = modalKey;
       stopAllMedia();
-      answerInput.value = '';
-      answerStatus.textContent = '';
     }
 
     overlay.classList.add('open');
+
+    const isAllMode = q.mode === 'all';
+    const centerEl = document.getElementById('mCenter');
+    const headEl = overlay.querySelector('.q-head');
+
+    // Wenn es eine Frage für alle ist, wird für die Spieler nichts angezeigt
+    if (isAllMode) {
+      stopAllMedia();
+      headEl.style.display = 'none';
+      centerEl.style.display = 'none';
+      return;
+    }
+
+    headEl.style.display = 'flex';
+    centerEl.style.display = 'flex';
+
     document.getElementById('mCat').textContent = cat.name || 'KATEGORIE';
     document.getElementById('mPts').textContent = `${q.points ?? 0} PUNKTE`;
     document.getElementById('mPrompt').textContent = q.question || '';
 
-    const isAllMode = q.mode === 'all';
-    document.getElementById('mAllPlayBadge').classList.toggle('visible', isAllMode);
-
-    // Eingabefeld nur anzeigen, wenn mode === 'all' ist; bei normalen Fragen komplett ausblenden
-    const guessesGrid = document.getElementById('mGuessesGrid');
-    if (isAllMode) {
-      answerBox.classList.add('visible');
-      guessesGrid.classList.add('visible');
-      const players = normalizePlayers(state.players);
-      if (mySlot !== null) {
-        playerIdentity.textContent = `Angemeldet als ${players[mySlot].name} (Platz ${mySlot + 1})`;
-        answerInput.disabled = false;
-        sendAnswerBtn.disabled = false;
-        const existingGuess = modal.guesses?.[mySlot];
-        if (existingGuess && document.activeElement !== answerInput && !answerInput.value) {
-          answerInput.value = existingGuess;
-        }
-        if (existingGuess) {
-          answerStatus.textContent = `Gespeichert: "${existingGuess}"`;
-        }
-      } else {
-        playerIdentity.textContent = 'Nicht angemeldet – klicke auf „Spieler wechseln“ zum Beitreten.';
-        answerInput.disabled = true;
-        sendAnswerBtn.disabled = true;
-      }
-
-      const guesses = modal.guesses || {};
-      const winners = modal.winners || {};
-      guessesGrid.innerHTML = players.map((p, idx) => {
-        const g = guesses[idx];
-        const isWin = !!winners[idx];
-        return `
-          <div class="guess-card ${isWin ? 'winner' : ''}">
-            <div>
-              <div class="guess-player">${p.name}</div>
-              <div class="guess-text">${g ? g : '–'}</div>
-            </div>
-            ${isWin ? '<span class="guess-win-tag">RICHTIG</span>' : ''}
-          </div>
-        `;
-      }).join('');
-    } else {
-      // Normale Frage: keine Eingabemöglichkeit und kein Tipp-Raster
-      answerBox.classList.remove('visible');
-      guessesGrid.classList.remove('visible');
-      answerInput.value = '';
-      answerStatus.textContent = '';
-    }
-
-    // Multiple-Choice-Optionen (nur Anzeige, kein Texteingabefeld)
-    const choicesGrid = document.getElementById('mChoicesGrid');
-    const options = Array.isArray(q.options) ? q.options.filter(Boolean) : [];
+    const activeIdx = state.activePlayer ?? 0;
+    const players = normalizePlayers(state.players);
+    const isMyTurn = mySlot !== null && mySlot === activeIdx;
+    const picks = modal.picks || {};
+    const activePick = picks[activeIdx];
     const answers = Array.isArray(q.answers) ? q.answers.filter(Boolean) : [];
+    const options = Array.isArray(q.options) ? q.options.filter(Boolean) : [];
+
+    const choicesGrid = document.getElementById('mChoicesGrid');
+    const choiceHint = document.getElementById('mChoiceHint');
+
     if (options.length > 0) {
       choicesGrid.classList.add('visible');
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-      const picks = modal.picks || {};
+
+      if (modal.showAnswer) {
+        choiceHint.textContent = 'Auflösung: Grün markiert die richtige Antwort.';
+      } else if (isMyTurn) {
+        choiceHint.textContent = activePick !== undefined
+          ? `Du hast ${letters[activePick] || activePick + 1} gewählt.`
+          : 'Du bist dran – klicke auf eine Antwort!';
+      } else {
+        choiceHint.textContent = activePick !== undefined
+          ? `${players[activeIdx]?.name || 'Spieler'} hat ${letters[activePick] || activePick + 1} gewählt.`
+          : `${players[activeIdx]?.name || 'Spieler'} ist am Zug.`;
+      }
+
       choicesGrid.innerHTML = options.map((opt, i) => {
-        const pickedBy = Object.entries(picks)
+        const isPickedByActive = Number(activePick) === i;
+        const pickedNames = Object.entries(picks)
           .filter(([, val]) => Number(val) === i)
-          .map(([pIdx]) => normalizePlayers(state.players)[Number(pIdx)]?.name)
+          .map(([pIdx]) => players[Number(pIdx)]?.name)
           .filter(Boolean);
-        const isCorrect = modal.showAnswer && answers.some((a) => opt.toLowerCase().includes(a.toLowerCase()));
+
+        const isCorrect = modal.showAnswer && isOptionCorrect(opt, i, letters, answers);
+        const isWrongPicked = modal.showAnswer && isPickedByActive && !isCorrect;
+        const canClick = isMyTurn && !modal.showAnswer;
+
+        const cls = [
+          'choice-card',
+          canClick ? 'clickable' : 'locked',
+          pickedNames.length ? 'picked' : '',
+          isCorrect ? 'correct-choice' : '',
+          isWrongPicked ? 'wrong-picked' : ''
+        ].filter(Boolean).join(' ');
+
         return `
-          <div class="choice-card ${pickedBy.length ? 'picked' : ''} ${isCorrect ? 'correct-choice' : ''} locked">
+          <button type="button" class="${cls}" data-choice-idx="${i}" ${canClick ? '' : 'disabled'}>
             <div class="choice-left">
               <span class="choice-letter">${letters[i] || i + 1}</span>
               <span>${opt}</span>
             </div>
-            ${pickedBy.length ? `<span class="choice-pick-badge">${pickedBy.join(', ')}</span>` : ''}
-          </div>
+            ${pickedNames.length ? `<span class="choice-pick-badge">${pickedNames.join(', ')}</span>` : ''}
+          </button>
         `;
       }).join('');
+
+      choicesGrid.querySelectorAll('[data-choice-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.choiceIdx, 10);
+          handleChoiceClick(idx);
+        });
+      });
     } else {
       choicesGrid.classList.remove('visible');
       choicesGrid.innerHTML = '';
+      choiceHint.textContent = '';
     }
 
     // Bild / Video
