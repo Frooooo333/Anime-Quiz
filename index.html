@@ -845,7 +845,6 @@
   }
   .q-ans-line { font-size: 22px; font-weight: 800; color: #ffffff; }
 
-  /* Kahoot-Siegeranimation */
   .winner-overlay {
     position: fixed;
     inset: 0;
@@ -1076,7 +1075,6 @@
   <div class="players-row" id="playersRow"></div>
 </div>
 
-<!-- Zwingender Spieler-Anmelde-Dialog beim Start -->
 <div class="login-overlay" id="loginOverlay">
   <div class="login-box">
     <h2>🎮 Raum & Spieler-Anmeldung</h2>
@@ -1098,7 +1096,6 @@
   </div>
 </div>
 
-<!-- Fragen-Modal -->
 <div class="q-modal-overlay" id="modalOverlay">
   <div class="q-modal-panel">
     <div>
@@ -1121,7 +1118,6 @@
 
       <div class="q-media-wrap" id="mMedia"></div>
 
-      <!-- Nur sichtbar bei Fragen für alle -->
       <div class="player-answer-box" id="mPlayerAnswerBox">
         <div class="player-answer-top">
           <span id="mPlayerIdentity">Bitte anmelden, um eine Antwort abzugeben.</span>
@@ -1188,7 +1184,6 @@
   </div>
 </div>
 
-<!-- Kahoot-Siegeranimation -->
 <div class="winner-overlay" id="winnerOverlay">
   <div class="winner-stage">
     <div class="trophy-icon">🏆</div>
@@ -1413,9 +1408,13 @@
     osc.stop(ctx.currentTime + 0.1);
   }
 
-  function playDefaultRankTone(rank) {
+  function playDefaultRankTone(rank, onDone) {
     const ctx = getAudioContext();
-    if (!ctx) return;
+    const fallbackMs = rank === 1 ? 1050 : 420;
+    if (!ctx) {
+      setTimeout(() => onDone && onDone(), fallbackMs);
+      return;
+    }
     const baseGain = Math.max(0.05, getVolumeGain() * 0.24);
     if (rank === 1) {
       const melody = [
@@ -1453,21 +1452,40 @@
       osc.start();
       osc.stop(ctx.currentTime + 0.36);
     }
+    setTimeout(() => onDone && onDone(), fallbackMs);
   }
 
   const podiumAudioEl = new Audio();
-  function playRankSound(rank, customUrl) {
+  let podiumSoundDoneCb = null;
+
+  function finishCurrentPodiumSound() {
+    const cb = podiumSoundDoneCb;
+    podiumSoundDoneCb = null;
+    podiumAudioEl.onended = null;
+    podiumAudioEl.onerror = null;
+    if (cb) cb();
+  }
+
+  podiumAudioEl.addEventListener('ended', finishCurrentPodiumSound);
+
+  function playRankSoundAndWait(rank, customUrl, onFinished) {
     const clean = String(customUrl || '').trim();
+    podiumSoundDoneCb = onFinished || null;
+    podiumAudioEl.pause();
+    podiumAudioEl.onended = finishCurrentPodiumSound;
+    podiumAudioEl.onerror = () => {
+      playDefaultRankTone(rank, () => finishCurrentPodiumSound());
+    };
+
     if (clean) {
-      podiumAudioEl.pause();
       podiumAudioEl.src = clean;
       podiumAudioEl.volume = getVolumeGain();
       podiumAudioEl.currentTime = 0;
       podiumAudioEl.play().catch(() => {
-        playDefaultRankTone(rank);
+        playDefaultRankTone(rank, () => finishCurrentPodiumSound());
       });
     } else {
-      playDefaultRankTone(rank);
+      playDefaultRankTone(rank, () => finishCurrentPodiumSound());
     }
   }
 
@@ -1505,12 +1523,25 @@
   const podiumListEl = document.getElementById('podiumList');
   let confettiTimer = null;
   let kahootTimers = [];
+  let kahootSequenceActive = false;
+
+  function scheduleKahootTimer(fn, ms) {
+    const id = setTimeout(() => {
+      if (!kahootSequenceActive) return;
+      fn();
+    }, ms);
+    kahootTimers.push(id);
+    return id;
+  }
 
   function clearKahootSequence() {
+    kahootSequenceActive = false;
+    podiumSoundDoneCb = null;
     kahootTimers.forEach((id) => clearTimeout(id));
     kahootTimers = [];
     clearInterval(confettiTimer);
     podiumAudioEl.pause();
+    podiumAudioEl.removeAttribute('src');
   }
 
   function spawnConfettiBurst(count = 45) {
@@ -1532,9 +1563,11 @@
     }
   }
 
-  // Kahoot-Aufdeckung: vom letzten Platz (4.) -> 3. -> 2. -> 1. Sieger
+  // Kahoot-Aufdeckung: ein Platz bleibt solange sichtbar/aktiv, bis sein Sound komplett zu Ende ist
   function openWinnerAnimation(s) {
     clearKahootSequence();
+    kahootSequenceActive = true;
+
     const list = normalizePlayers(s?.players);
     const sorted = list
       .map((p, idx) => ({ ...p, idx }))
@@ -1549,7 +1582,6 @@
     winnerNamesEl.textContent = 'WER MACHT DAS RENNEN?';
     winnerScoreBadgeEl.textContent = 'AUFLÖSUNG LÄUFT';
 
-    // Zeilen in Reihenfolge 1. -> 2. -> 3. -> 4. aufbauen, aber von hinten nach vorne (4 -> 3 -> 2 -> 1) enthüllen
     podiumListEl.innerHTML = sorted.map((p, rank) => {
       const isChamp = p.score === topScore;
       return `
@@ -1562,59 +1594,70 @@
 
     winnerOverlay.classList.add('open');
 
-    // Enthüllungsreihenfolge: letzter Platz zuerst, Sieger ganz am Schluss
     const revealOrder = [];
     for (let r = sorted.length - 1; r >= 0; r--) {
       revealOrder.push(r);
     }
 
-    let delayMs = 750;
-    revealOrder.forEach((rankIdx, step) => {
-      const humanPlace = rankIdx + 1; // 4, 3, 2, 1
+    function revealRankStep(stepIndex) {
+      if (!kahootSequenceActive) return;
+
+      if (stepIndex >= revealOrder.length) {
+        winnerKickerEl.textContent = 'ALLE FRAGEN BEANTWORTET • SIEGER STEHT FEST';
+        winnerNamesEl.textContent = winners.map((w) => w.name).join(' & ');
+        winnerScoreBadgeEl.textContent = `${topScore} PUNKTE`;
+        spawnConfettiBurst(60);
+        confettiTimer = setInterval(() => {
+          if (winnerOverlay.classList.contains('open')) {
+            spawnConfettiBurst(24);
+          } else {
+            clearInterval(confettiTimer);
+          }
+        }, 2200);
+        return;
+      }
+
+      const rankIdx = revealOrder[stepIndex];
+      const humanPlace = rankIdx + 1;
       const isFinalWinner = rankIdx === 0;
       const soundUrl = podiumSounds[humanPlace] || podiumSounds[String(humanPlace)] || '';
 
-      // Kurzer Spannungs-Moment vor jedem Platz
-      kahootTimers.push(setTimeout(() => {
-        document.querySelectorAll('.podium-row').forEach((el) => el.classList.remove('suspense'));
-        const targetRow = podiumListEl.querySelector(`.podium-row[data-rank="${rankIdx}"]`);
-        if (targetRow) targetRow.classList.add('suspense');
-        winnerKickerEl.textContent = isFinalWinner
-          ? '🥁 DER SIEGER STEHT GLEICH FEST...'
-          : `🥁 PLATZ ${humanPlace} WIRD AUFGEDECKT...`;
-      }, delayMs));
+      document.querySelectorAll('.podium-row').forEach((el) => el.classList.remove('suspense'));
+      const targetRow = podiumListEl.querySelector(`.podium-row[data-rank="${rankIdx}"]`);
+      if (targetRow) targetRow.classList.add('suspense');
 
-      delayMs += isFinalWinner ? 1400 : 1050;
+      winnerKickerEl.textContent = isFinalWinner
+        ? '🥁 DER SIEGER STEHT GLEICH FEST...'
+        : `🥁 PLATZ ${humanPlace} WIRD AUFGEDECKT...`;
 
-      // Platz enthüllen + eigenen Sound abspielen
-      kahootTimers.push(setTimeout(() => {
-        const targetRow = podiumListEl.querySelector(`.podium-row[data-rank="${rankIdx}"]`);
+      scheduleKahootTimer(() => {
+        if (!kahootSequenceActive) return;
         if (targetRow) {
           targetRow.classList.remove('suspense');
           targetRow.classList.add('revealed');
         }
-        playRankSound(humanPlace, soundUrl);
 
         if (isFinalWinner) {
-          winnerKickerEl.textContent = 'ALLE FRAGEN BEANTWORTET • SIEGER STEHT FEST';
+          winnerKickerEl.textContent = '🏆 DER SIEGER STEHT FEST';
           winnerNamesEl.textContent = winners.map((w) => w.name).join(' & ');
           winnerScoreBadgeEl.textContent = `${topScore} PUNKTE`;
-          spawnConfettiBurst(60);
-          confettiTimer = setInterval(() => {
-            if (winnerOverlay.classList.contains('open')) {
-              spawnConfettiBurst(24);
-            } else {
-              clearInterval(confettiTimer);
-            }
-          }, 2200);
         } else {
+          winnerKickerEl.textContent = `PLATZ ${humanPlace} ENTHÜLLT`;
           winnerNamesEl.textContent = `PLATZ ${humanPlace}: ${sorted[rankIdx].name}`;
           winnerScoreBadgeEl.textContent = `${sorted[rankIdx].score} PUNKTE`;
         }
-      }, delayMs));
 
-      delayMs += 650;
-    });
+        playRankSoundAndWait(humanPlace, soundUrl, () => {
+          scheduleKahootTimer(() => {
+            revealRankStep(stepIndex + 1);
+          }, 450);
+        });
+      }, 650);
+    }
+
+    scheduleKahootTimer(() => {
+      revealRankStep(0);
+    }, 650);
   }
 
   document.getElementById('closeWinnerBtn').addEventListener('click', () => {
