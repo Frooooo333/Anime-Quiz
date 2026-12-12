@@ -467,6 +467,7 @@
   <div class="row">
     <span class="pill" id="roomLabel">Raum: default</span>
     <span class="pill" id="camStatusPill">📷 Cam: Aus</span>
+    <button type="button" class="btn gold" id="triggerWinnerBtn">🏆 Sieger-Animation</button>
     <button type="button" class="btn purple" id="testCatBtn">🐱 Schwarm testen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
     <button type="button" class="btn red" id="lockAdminBtn">🔒 Sperren</button>
@@ -944,7 +945,8 @@
         }))
       })),
       modal: null,
-      lastEffect: null
+      lastEffect: null,
+      winnerTrigger: null
     };
   }
 
@@ -992,6 +994,21 @@
     const q = cat?.questions?.[state.modal.qIdx];
     if (!cat || !q) return null;
     return { cat, q, cIdx: state.modal.cIdx, qIdx: state.modal.qIdx };
+  }
+
+  function checkAndTriggerEndWinner(currentState) {
+    if (!currentState?.categories || currentState.modal) return;
+    let total = 0;
+    let used = 0;
+    currentState.categories.forEach((cat) => {
+      (cat.questions || []).forEach((q) => {
+        total++;
+        if (q?.used) used++;
+      });
+    });
+    if (total > 0 && used === total && !currentState.winnerTrigger) {
+      update(roomRef, { winnerTrigger: Date.now() }).catch(() => {});
+    }
   }
 
   function syncAutoWinnersForAllPlay(currentState) {
@@ -1379,6 +1396,7 @@
       if (!val) return;
       state = val;
       syncAutoWinnersForAllPlay(state);
+      checkAndTriggerEndWinner(state);
       if (document.activeElement !== document.getElementById('titleInput')) {
         document.getElementById('titleInput').value = state.title || '';
       }
@@ -1551,6 +1569,7 @@
     if (!q) return;
     lastAutoEvalKey = '';
     update(roomRef, {
+      winnerTrigger: null,
       [`categories/${selC}/questions/${selQ}/used`]: true,
       modal: {
         cIdx: selC,
@@ -1571,7 +1590,17 @@
   document.getElementById('toggleUsedBtn').addEventListener('click', () => {
     const q = state?.categories?.[selC]?.questions?.[selQ];
     if (!q) return;
-    update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), { used: !q.used });
+    const nextUsed = !q.used;
+    const nextCats = state.categories.map((cat, cI) => ({
+      ...cat,
+      questions: (cat.questions || []).map((item, qI) => (cI === selC && qI === selQ ? { ...item, used: nextUsed } : item))
+    }));
+    let allDone = nextCats.length > 0;
+    nextCats.forEach((cat) => (cat.questions || []).forEach((item) => { if (!item.used) allDone = false; }));
+    update(roomRef, {
+      [`categories/${selC}/questions/${selQ}/used`]: nextUsed,
+      winnerTrigger: allDone ? Date.now() : null
+    });
   });
 
   document.getElementById('resetBoardBtn').addEventListener('click', () => {
@@ -1580,7 +1609,7 @@
       ...cat,
       questions: (cat.questions || []).map((q) => ({ ...q, used: false }))
     }));
-    update(roomRef, { categories: nextCats, modal: null });
+    update(roomRef, { categories: nextCats, modal: null, winnerTrigger: null });
   });
 
   document.getElementById('nextTurnBtn').addEventListener('click', () => {
@@ -1703,8 +1732,20 @@
 
   document.getElementById('closeModalBtn').addEventListener('click', () => {
     lastAutoEvalKey = '';
-    update(roomRef, { modal: null });
+    const allDone = state?.categories ? (() => {
+      let total = 0, used = 0;
+      state.categories.forEach((cat) => (cat.questions || []).forEach((q) => { total++; if (q?.used) used++; }));
+      return total > 0 && used === total;
+    })() : false;
+    update(roomRef, {
+      modal: null,
+      winnerTrigger: allDone ? Date.now() : null
+    });
     switchTab('boardTab');
+  });
+
+  document.getElementById('triggerWinnerBtn').addEventListener('click', () => {
+    update(roomRef, { modal: null, winnerTrigger: Date.now() });
   });
 
   document.getElementById('testCatBtn').addEventListener('click', () => {
