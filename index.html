@@ -231,6 +231,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   }
   .player-card.active {
     border-color: #10b981;
@@ -238,6 +239,18 @@
   }
   .player-card.mine { border-style: dashed; }
   .player-card.elim { opacity: 0.35; filter: grayscale(1); }
+  .player-card.flash-wrong {
+    border-color: #ef4444 !important;
+    background: rgba(153, 27, 27, 0.42) !important;
+    box-shadow: 0 0 34px rgba(239, 68, 68, 0.7) !important;
+    transform: translateY(-3px);
+  }
+  .player-card.flash-right {
+    border-color: #10b981 !important;
+    background: rgba(6, 95, 70, 0.42) !important;
+    box-shadow: 0 0 34px rgba(16, 185, 129, 0.6) !important;
+    transform: translateY(-3px);
+  }
   .p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .pts-pill {
     background: #18181b;
@@ -248,6 +261,11 @@
     font-weight: 800;
     color: #d4d4d8;
     font-variant-numeric: tabular-nums;
+  }
+  .pts-pill.neg {
+    background: rgba(127, 29, 29, 0.45);
+    border-color: #ef4444;
+    color: #fca5a5;
   }
   .dran-pill {
     background: rgba(16, 185, 129, 0.16);
@@ -817,33 +835,17 @@
     z-index: 55;
     transition: opacity 0.25s ease;
   }
-  .flash-layer.correct { background: rgba(16, 185, 129, 0.25); opacity: 1; }
-  .flash-layer.wrong { background: rgba(239, 68, 68, 0.25); opacity: 1; }
+  .flash-layer.correct { background: rgba(16, 185, 129, 0.28); opacity: 1; }
+  .flash-layer.wrong { background: rgba(239, 68, 68, 0.3); opacity: 1; }
 
-  .corner-cat {
   /* Rahmenlose Katzen, die überall über den Bildschirm fliegen */
   .cat-swarm-layer {
     position: fixed;
-    right: 26px;
-    bottom: -170px;
-    width: 130px;
-    height: 130px;
     inset: 0;
     z-index: 9999;
     pointer-events: none;
-    transition: bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.8));
     overflow: hidden;
   }
-  .corner-cat.peek { bottom: 6px; }
-  .corner-cat .cat-custom-img {
-    width: 130px;
-    height: 130px;
-    object-fit: cover;
-    border-radius: 16px;
-    border: 2px solid #a855f7;
-    background: #121218;
-    display: none;
   .flying-cat {
     position: fixed;
     top: 0;
@@ -873,13 +875,7 @@
     transform-origin: 82px 84px;
     animation: catWave 0.45s ease-in-out infinite alternate;
   }
-  .corner-cat.has-custom .cat-custom-img { display: block; }
-  .corner-cat.has-custom .cat-svg { display: none; }
-  .corner-cat .cat-paw { transform-origin: 82px 84px; }
-  .corner-cat.peek .cat-paw { animation: catWave 0.7s ease-in-out infinite alternate; }
   @keyframes catWave {
-    0% { transform: rotate(-10deg); }
-    100% { transform: rotate(22deg); }
     0% { transform: rotate(-14deg); }
     100% { transform: rotate(24deg); }
   }
@@ -900,33 +896,6 @@
 <body>
 
 <div class="flash-layer" id="flashLayer"></div>
-
-<div class="corner-cat" id="cornerCat" aria-hidden="true">
-  <img class="cat-custom-img" id="catCustomImg" alt="Katze">
-  <svg class="cat-svg" viewBox="0 0 120 120" width="130" height="130">
-    <polygon points="24,48 34,14 54,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
-    <polygon points="96,48 86,14 66,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
-    <polygon points="30,44 36,22 49,40" fill="#f472b6"/>
-    <polygon points="90,44 84,22 71,40" fill="#f472b6"/>
-    <ellipse cx="60" cy="68" rx="40" ry="34" fill="#18181b" stroke="#a855f7" stroke-width="2.5"/>
-    <ellipse cx="45" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
-    <ellipse cx="75" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
-    <circle cx="45" cy="64" r="3" fill="#09090b"/>
-    <circle cx="75" cy="64" r="3" fill="#09090b"/>
-    <circle cx="43.5" cy="62" r="1.3" fill="#ffffff"/>
-    <circle cx="73.5" cy="62" r="1.3" fill="#ffffff"/>
-    <polygon points="56,74 64,74 60,79" fill="#f472b6"/>
-    <path d="M51,82 Q56,87 60,81 Q64,87 69,82" fill="none" stroke="#e4e4e7" stroke-width="2.2" stroke-linecap="round"/>
-    <line x1="16" y1="72" x2="34" y2="74" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="16" y1="80" x2="34" y2="79" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="86" y1="74" x2="104" y2="72" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="86" y1="79" x2="104" y2="80" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-    <g class="cat-paw">
-      <ellipse cx="88" cy="92" rx="11" ry="14" fill="#27272a" stroke="#a855f7" stroke-width="2.2"/>
-      <circle cx="88" cy="89" r="4" fill="#f472b6"/>
-    </g>
-  </svg>
-</div>
 <div class="cat-swarm-layer" id="catSwarmLayer" aria-hidden="true"></div>
 
 <div class="cam-dock" id="camDock">
@@ -1101,7 +1070,7 @@
       const p = Array.isArray(rawPlayers) ? rawPlayers[i] : rawPlayers?.[i] ?? rawPlayers?.[String(i)];
       out.push({
         name: p?.name ?? `SPIELER ${i + 1}`,
-        score: p?.score ?? 0,
+        score: Number(p?.score ?? 0),
         eliminated: !!p?.eliminated,
         claimed: !!p?.claimed,
         ownerId: p?.ownerId ?? null
@@ -1209,6 +1178,12 @@
   let ansVideoRevealedByCmd = false;
   let autoRevealAnswerOnGrade = false;
 
+  // Automatischer lokaler Timer-Countdown, damit die Zeit sofort läuft
+  let autoTimerRemaining = null;
+  let autoTimerTotal = 20;
+  let autoTimerModalKey = '';
+  let autoTimerInterval = null;
+
   const showCamVideo = document.getElementById('showCamVideo');
   let showCamStream = null;
   let lastCamStateKey = '';
@@ -1236,13 +1211,11 @@
     try {
       if (showCamStream) {
         showCamStream.getTracks().forEach((t) => t.stop());
-        showCamStream = null;
       }
-      const savedDevId = localStorage.getItem('quiz_cam_device_id') || '';
-      const constraint = savedDevId
-        ? { video: { deviceId: { exact: savedDevId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }
-        : { video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
-      showCamStream = await navigator.mediaDevices.getUserMedia(constraint);
+      showCamStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
       showCamVideo.srcObject = showCamStream;
       showCamVideo.classList.add('active');
     } catch {
@@ -1250,927 +1223,813 @@
     }
   }
 
+  function createCatSvgMarkup(variant = 0) {
+    const palettes = [
+      { fur: '#f59e0b', shade: '#b45309', ear: '#fde68a', eye: '#10b981', nose: '#fb7185' },
+      { fur: '#c084fc', shade: '#7e22ce', ear: '#f3e8ff', eye: '#38bdf8', nose: '#f472b6' },
+      { fur: '#f43f5e', shade: '#9f1239', ear: '#fecdd3', eye: '#fbbf24', nose: '#fda4af' },
+      { fur: '#e4e4e7', shade: '#71717a', ear: '#fca5a5', eye: '#22c55e', nose: '#fb7185' }
+    ];
+    const p = palettes[variant % palettes.length];
+    return `
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M24 44 L18 14 L46 30 Z" fill="${p.fur}" stroke="${p.shade}" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M26 39 L22 21 L41 31 Z" fill="${p.ear}"/>
+        <path d="M96 44 L102 14 L74 30 Z" fill="${p.fur}" stroke="${p.shade}" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M94 39 L98 21 L79 31 Z" fill="${p.ear}"/>
+        <ellipse cx="60" cy="66" rx="38" ry="33" fill="${p.fur}" stroke="${p.shade}" stroke-width="3"/>
+        <ellipse cx="45" cy="62" rx="7" ry="8.5" fill="#09090b"/>
+        <ellipse cx="75" cy="62" rx="7" ry="8.5" fill="#09090b"/>
+        <circle cx="43" cy="59" r="2.6" fill="${p.eye}"/>
+        <circle cx="73" cy="59" r="2.6" fill="${p.eye}"/>
+        <polygon points="56,70 64,70 60,75" fill="${p.nose}"/>
+        <path d="M60 75 Q53 82 47 78 M60 75 Q67 82 73 78" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="16" y1="68" x2="36" y2="70" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="18" y1="76" x2="36" y2="75" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="104" y1="68" x2="84" y2="70" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="102" y1="76" x2="84" y2="75" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
+        <g class="cat-paw">
+          <ellipse cx="86" cy="92" rx="11" ry="8" fill="${p.fur}" stroke="${p.shade}" stroke-width="2.5"/>
+        </g>
+      </svg>
+    `;
+  }
+
+  function spawnFlyingCats(customImgSrc = '') {
+    const layer = document.getElementById('catSwarmLayer');
+    if (!layer) return;
+    layer.innerHTML = '';
+
+    const count = 14;
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 720;
+    const cleanSrc = (customImgSrc || '').trim();
+    const cats = [];
+
+    for (let i = 0; i < count; i++) {
+      const size = 76 + Math.round(Math.random() * 58);
+      const el = document.createElement('div');
+      el.className = 'flying-cat';
+      el.style.width = `${size}px`;
+      el.style.height = `${size}px`;
+
+      if (cleanSrc) {
+        const img = document.createElement('img');
+        img.src = cleanSrc;
+        img.alt = '';
+        img.onerror = () => {
+          el.innerHTML = createCatSvgMarkup(i);
+        };
+        el.appendChild(img);
+      } else {
+        el.innerHTML = createCatSvgMarkup(i);
+      }
+      layer.appendChild(el);
+
+      const fromLeft = i % 2 === 0;
+      const startX = fromLeft ? -size - Math.random() * 180 : vw + Math.random() * 180;
+      const startY = Math.random() * Math.max(120, vh - size);
+      const targetX = fromLeft ? vw + size + Math.random() * 140 : -size - Math.random() * 140;
+      const targetY = Math.random() * Math.max(120, vh - size);
+      const waveAmp = 26 + Math.random() * 48;
+      const waveFreq = 0.004 + Math.random() * 0.004;
+      const rotSpeed = (Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 180);
+      const duration = 3600 + Math.random() * 1400;
+
+      cats.push({
+        el, size, startX, startY, targetX, targetY,
+        waveAmp, waveFreq, rotSpeed, duration,
+        delay: (i % 5) * 160
+      });
+    }
+
+    const startTime = performance.now();
+    function step(now) {
+      const elapsed = now - startTime;
+      let anyAlive = false;
+
+      cats.forEach((c) => {
+        const localT = elapsed - c.delay;
+        if (localT < 0) {
+          c.el.style.opacity = '0';
+          anyAlive = true;
+          return;
+        }
+        const progress = Math.min(1, localT / c.duration);
+        if (progress < 1) anyAlive = true;
+
+        const x = c.startX + (c.targetX - c.startX) * progress;
+        const y = c.startY + (c.targetY - c.startY) * progress + Math.sin(localT * c.waveFreq) * c.waveAmp;
+        const rot = (localT / 1000) * c.rotSpeed;
+        const opacity = progress > 0.85 ? Math.max(0, (1 - progress) / 0.15) : 1;
+
+        c.el.style.opacity = String(opacity);
+        c.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+      });
+
+      if (anyAlive) {
+        requestAnimationFrame(step);
+      } else {
+        layer.innerHTML = '';
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  let catPeriodicTimer = null;
+  function startPeriodicCatSwarm() {
+    if (catPeriodicTimer) clearInterval(catPeriodicTimer);
+    catPeriodicTimer = setInterval(() => {
+      spawnFlyingCats(latestState?.catImage || '');
+    }, 30 * 60 * 1000);
+  }
+  startPeriodicCatSwarm();
+
   const loginOverlay = document.getElementById('loginOverlay');
   const loginRoomInput = document.getElementById('loginRoomInput');
   const loginNameInput = document.getElementById('loginNameInput');
   const loginSlotSelect = document.getElementById('loginSlotSelect');
   const loginError = document.getElementById('loginError');
   const leaveSlotBtn = document.getElementById('leaveSlotBtn');
-  const confirmLoginBtn = document.getElementById('confirmLoginBtn');
+  const sessionTag = document.getElementById('sessionTag');
 
-  function loadStoredSlot(code) {
-    const raw = sessionStorage.getItem(`quiz_player_slot_${code}`);
-    return raw !== null && raw !== '' ? parseInt(raw, 10) : null;
-  }
-
-  function saveStoredSlot(code, slot) {
-    if (slot === null || slot === undefined) {
-      sessionStorage.removeItem(`quiz_player_slot_${code}`);
-    } else {
-      sessionStorage.setItem(`quiz_player_slot_${code}`, String(slot));
+  function findMySlot(players) {
+    for (let i = 0; i < players.length; i++) {
+      if (players[i].claimed && players[i].ownerId === mySessionId) return i;
     }
+    return null;
   }
 
-  function ownsSlot(playerObj, idx) {
-    if (!playerObj || !playerObj.claimed) return false;
-    if (playerObj.ownerId) return playerObj.ownerId === mySessionId;
-    return idx === mySlot;
-  }
-
-  function isSlotTakenByOther(playersList, idx) {
-    const p = playersList?.[idx];
-    if (!p || !p.claimed) return false;
-    if (ownsSlot(p, idx)) return false;
-    return true;
-  }
-
-  function rebuildSlotOptions(rawPlayers, preferredValue) {
-    const list = normalizePlayers(rawPlayers);
-    const hasAnyFree = list.some((_, i) => !isSlotTakenByOther(list, i));
-    const opts = [`<option value="auto" ${!hasAnyFree ? 'disabled' : ''}>Automatisch freien Platz zuweisen${!hasAnyFree ? ' (Alle belegt)' : ''}</option>`];
-    list.forEach((p, i) => {
-      const taken = isSlotTakenByOther(list, i);
-      const isMine = ownsSlot(p, i);
-      let label = `Spieler ${i + 1}`;
-      if (isMine) label = `Spieler ${i + 1} (${p.name}) – Dein Platz`;
-      else if (taken) label = `Spieler ${i + 1} (${p.name}) – Belegt`;
-      opts.push(`<option value="${i}" ${taken ? 'disabled' : ''}>${label}</option>`);
-    });
-    loginSlotSelect.innerHTML = opts.join('');
-    if (preferredValue !== undefined && preferredValue !== null) {
-      const opt = loginSlotSelect.querySelector(`option[value="${preferredValue}"]`);
-      if (opt && !opt.disabled) {
-        loginSlotSelect.value = String(preferredValue);
-        return;
-      }
-    }
-    loginSlotSelect.value = hasAnyFree ? 'auto' : '';
-  }
-
-  function openLoginDialog() {
-    loginError.textContent = '';
+  function openLoginModal(force = false) {
+    const players = normalizePlayers(latestState?.players);
     loginRoomInput.value = roomId;
-    const list = normalizePlayers(latestState?.players);
-    if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
-      loginNameInput.value = list[mySlot].name || '';
-      rebuildSlotOptions(list, String(mySlot));
-      leaveSlotBtn.style.display = 'inline-block';
-    } else {
-      loginNameInput.value = '';
-      rebuildSlotOptions(list, 'auto');
-      leaveSlotBtn.style.display = 'none';
-    }
-    loginOverlay.classList.add('open');
-    loginNameInput.focus();
-  }
-
-  document.getElementById('openLoginBtn').addEventListener('click', openLoginDialog);
-  document.getElementById('modalLoginBtn').addEventListener('click', openLoginDialog);
-
-  function subscribeToRoom(targetCode) {
-    const clean = sanitizeRoom(targetCode);
-    if (unsubscribeRoom) {
-      unsubscribeRoom();
-      unsubscribeRoom = null;
-    }
-    roomId = clean;
-    roomSynced = false;
-    mySlot = loadStoredSlot(clean);
-    roomRef = ref(db, `rooms/${clean}`);
-
-    const url = new URL(location.href);
-    url.searchParams.set('room', clean);
-    history.replaceState(null, '', url.toString());
-
-    unsubscribeRoom = onValue(roomRef, (snap) => {
-      roomSynced = true;
-      const s = snap.val();
-      if (!s) {
-        latestState = null;
-        if (loginOverlay.classList.contains('open')) {
-          rebuildSlotOptions(null, loginSlotSelect.value);
-        }
-        maybePromptLogin();
-        return;
-      }
-      latestState = s;
-      const list = normalizePlayers(s.players);
-
-      if (mySlot !== null && !ownsSlot(list[mySlot], mySlot)) {
-        mySlot = null;
-        saveStoredSlot(clean, null);
-      }
-
-      if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
-        lastEffectId = s.lastEffect.id;
-        if (s.lastEffect.flash === 'correct' || s.lastEffect.flash === 'wrong') {
-          autoRevealAnswerOnGrade = true;
-          triggerFlash(s.lastEffect.flash);
-          if (s.lastEffect.flash === 'correct') playCorrectSfx();
-          if (s.lastEffect.flash === 'wrong') playWrongSfx();
-        } else if (s.lastEffect.flash) {
-          triggerFlash(s.lastEffect.flash);
-        }
-      }
-
-      renderAll(s);
-      if (loginOverlay.classList.contains('open')) {
-        rebuildSlotOptions(list, loginSlotSelect.value);
-      }
-
-      if (lastCatCmdId === undefined) {
-        lastCatCmdId = s.catTrigger || null;
-      } else if (s.catTrigger && s.catTrigger !== lastCatCmdId) {
-        lastCatCmdId = s.catTrigger;
-        showCatForFiveSeconds();
-      }
-
-      if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
-        lastEffectId = s.lastEffect.id;
-        if (s.lastEffect.flash) {
-          triggerFlash(s.lastEffect.flash);
-          if (s.lastEffect.flash === 'correct') playCorrectSfx();
-          if (s.lastEffect.flash === 'wrong') playWrongSfx();
-        }
-        showCatSwarm();
-      }
-    });
-  }
-
-  async function attemptClaimSlot(targetRoom, name, selValue) {
-    if (isClaiming) return;
-    isClaiming = true;
-    confirmLoginBtn.disabled = true;
+    const currentSlot = findMySlot(players);
+    const defaultName = currentSlot !== null ? players[currentSlot].name : (sessionStorage.getItem('quiz_my_name') || '');
+    loginNameInput.value = defaultName;
     loginError.textContent = '';
 
-    try {
-      const playersRef = ref(db, `rooms/${targetRoom}/players`);
-      let assignedSlot = null;
-      let errorMsg = '';
-
-      const txResult = await runTransaction(playersRef, (currentPlayers) => {
-        if (!currentPlayers) {
-          errorMsg = `Raum "${targetRoom}" existiert noch nicht.`;
-          return currentPlayers;
-        }
-
-        const list = normalizePlayers(currentPlayers);
-        const isFreeForMe = (p, idx) => !p.claimed || ownsSlot(p, idx);
-
-        let chosenIdx = null;
-        if (selValue === 'auto') {
-          for (let i = 0; i < list.length; i++) {
-            if (isFreeForMe(list[i], i)) {
-              chosenIdx = i;
-              break;
-            }
-          }
-          if (chosenIdx === null) {
-            errorMsg = 'Alle 4 Spielerplätze sind bereits belegt.';
-            return currentPlayers;
-          }
-        } else {
-          const parsed = parseInt(selValue, 10);
-          if (isNaN(parsed) || parsed < 0 || parsed >= list.length) {
-            errorMsg = 'Ungültiger Spielerplatz.';
-            return currentPlayers;
-          }
-          if (!isFreeForMe(list[parsed], parsed)) {
-            errorMsg = `Spieler ${parsed + 1} (${list[parsed].name}) ist bereits belegt und kann nicht übernommen werden.`;
-            return currentPlayers;
-          }
-          chosenIdx = parsed;
-        }
-
-        for (let i = 0; i < list.length; i++) {
-          if (i !== chosenIdx && ownsSlot(list[i], i)) {
-            list[i] = {
-              ...list[i],
-              claimed: false,
-              ownerId: null
-            };
-          }
-        }
-
-        list[chosenIdx] = {
-          ...list[chosenIdx],
-          name,
-          claimed: true,
-          ownerId: mySessionId,
-          eliminated: false
-        };
-        assignedSlot = chosenIdx;
-        return list;
-      });
-
-      if (!txResult.committed || assignedSlot === null) {
-        loginError.textContent = errorMsg || 'Platz konnte nicht zugewiesen werden.';
-        rebuildSlotOptions(latestState?.players, 'auto');
-        return;
+    loginSlotSelect.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const p = players[i];
+      const takenByOther = p.claimed && p.ownerId && p.ownerId !== mySessionId;
+      const isMine = p.claimed && p.ownerId === mySessionId;
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      if (isMine) {
+        opt.textContent = `Platz ${i + 1} – ${p.name} (Dein Platz)`;
+      } else if (takenByOther) {
+        opt.textContent = `Platz ${i + 1} – ${p.name} (Belegt)`;
+        opt.disabled = true;
+      } else {
+        opt.textContent = `Platz ${i + 1} – Frei (${p.name})`;
       }
+      loginSlotSelect.appendChild(opt);
+    }
 
-      mySlot = assignedSlot;
-      saveStoredSlot(targetRoom, mySlot);
-      loginOverlay.classList.remove('open');
-      if (latestState) renderAll(latestState);
-    } catch (err) {
-      loginError.textContent = 'Fehler beim Verbinden mit dem Raum.';
-    } finally {
-      isClaiming = false;
-      confirmLoginBtn.disabled = false;
+    const firstFree = players.findIndex((p) => !p.claimed || p.ownerId === mySessionId);
+    if (currentSlot !== null) {
+      loginSlotSelect.value = String(currentSlot);
+    } else if (firstFree !== -1) {
+      loginSlotSelect.value = String(firstFree);
+    }
+
+    leaveSlotBtn.style.display = currentSlot !== null ? 'inline-block' : 'none';
+    if (!force || currentSlot === null) {
+      loginOverlay.classList.add('open');
     }
   }
 
-  confirmLoginBtn.addEventListener('click', () => {
-    getAudioContext();
+  function closeLoginModal() {
+    loginOverlay.classList.remove('open');
+  }
+
+  async function confirmLogin() {
     const targetRoom = sanitizeRoom(loginRoomInput.value || roomId);
     const name = loginNameInput.value.trim();
+    const slotIdx = parseInt(loginSlotSelect.value, 10);
+
     if (!name) {
-      loginError.textContent = 'Bitte gib deinen Namen ein.';
+      loginError.textContent = 'Bitte gib zuerst deinen Namen ein.';
+      loginNameInput.focus();
       return;
     }
+    if (isNaN(slotIdx) || slotIdx < 0 || slotIdx > 3) {
+      loginError.textContent = 'Bitte wähle einen gültigen Spielerplatz.';
+      return;
+    }
+
     if (targetRoom !== roomId) {
       subscribeToRoom(targetRoom);
-      loginError.textContent = `Wechsle zu Raum "${targetRoom}"... Bitte kurz erneut klicken.`;
-      return;
     }
-    if (!latestState) {
-      loginError.textContent = `Raum "${targetRoom}" nicht gefunden. Bitte Raum-Code prüfen.`;
-      return;
-    }
-    attemptClaimSlot(targetRoom, name, loginSlotSelect.value);
-  });
 
-  leaveSlotBtn.addEventListener('click', async () => {
-    if (mySlot !== null && latestState?.players) {
-      const slotToFree = mySlot;
-      await runTransaction(ref(db, `rooms/${roomId}/players/${slotToFree}`), (p) => {
-        if (!p) return p;
-        if (!p.claimed || !p.ownerId || p.ownerId === mySessionId) {
-          return { ...p, claimed: false, ownerId: null };
+    isClaiming = true;
+    loginError.textContent = '';
+    try {
+      const slotRef = ref(db, `rooms/${targetRoom}/players/${slotIdx}`);
+      const res = await runTransaction(slotRef, (current) => {
+        const cur = current || { name: `SPIELER ${slotIdx + 1}`, score: 0, eliminated: false, claimed: false, ownerId: null };
+        if (cur.claimed && cur.ownerId && cur.ownerId !== mySessionId) {
+          return;
         }
-        return p;
+        return {
+          ...cur,
+          name,
+          claimed: true,
+          ownerId: mySessionId
+        };
       });
-    }
-    mySlot = null;
-    saveStoredSlot(roomId, null);
-    if (latestState) renderAll(latestState);
-    openLoginDialog();
-  });
 
-  const playerAnsInput = document.getElementById('mPlayerAnswerInput');
-  const playerAnsStatus = document.getElementById('mPlayerAnswerStatus');
+      if (!res.committed) {
+        loginError.textContent = 'Dieser Platz wurde gerade von jemand anderem belegt.';
+        openLoginModal(false);
+        return;
+      }
 
-  function submitPlayerAnswer(value) {
-    if (!latestState?.modal) return;
-    const cat = latestState.categories?.[latestState.modal.cIdx];
-    const q = cat?.questions?.[latestState.modal.qIdx];
-    if (q?.mode !== 'all') return;
-
-    const list = normalizePlayers(latestState?.players);
-    if (mySlot === null || !ownsSlot(list[mySlot], mySlot)) {
-      openLoginDialog();
-      return;
+      sessionStorage.setItem('quiz_my_name', name);
+      mySlot = slotIdx;
+      closeLoginModal();
+      renderPlayers(normalizePlayers(latestState?.players), latestState?.activePlayer ?? 0);
+      syncPlayerAnswerUI(latestState);
+    } catch {
+      loginError.textContent = 'Verbindung zu Firebase fehlgeschlagen.';
+    } finally {
+      isClaiming = false;
     }
-    const text = String(value || '').trim();
-    if (!text) {
-      playerAnsStatus.textContent = 'Bitte zuerst eine Antwort eingeben.';
-      return;
-    }
-    playSelectSfx();
-    update(ref(db, `rooms/${roomId}/modal/guesses`), { [mySlot]: text });
-    if (latestState.activePlayer === mySlot) {
-      update(ref(db, `rooms/${roomId}/modal`), { lastPlayerAnswer: text });
-    }
-    playerAnsStatus.textContent = `✔ Gesendet: "${text}"`;
   }
 
-  document.getElementById('mSendAnswerBtn').addEventListener('click', () => submitPlayerAnswer(playerAnsInput.value));
-  playerAnsInput.addEventListener('keydown', (e) => {
+  async function leaveCurrentSlot() {
+    const players = normalizePlayers(latestState?.players);
+    const currentSlot = findMySlot(players);
+    if (currentSlot === null) {
+      closeLoginModal();
+      return;
+    }
+    await update(ref(db, `rooms/${roomId}/players/${currentSlot}`), {
+      claimed: false,
+      ownerId: null
+    });
+    mySlot = null;
+    renderPlayers(normalizePlayers(latestState?.players), latestState?.activePlayer ?? 0);
+    syncPlayerAnswerUI(latestState);
+    openLoginModal(false);
+  }
+
+  document.getElementById('openLoginBtn').addEventListener('click', () => openLoginModal(false));
+  document.getElementById('modalLoginBtn').addEventListener('click', () => openLoginModal(false));
+  document.getElementById('confirmLoginBtn').addEventListener('click', confirmLogin);
+  leaveSlotBtn.addEventListener('click', leaveCurrentSlot);
+  loginNameInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      submitPlayerAnswer(playerAnsInput.value);
+      confirmLogin();
     }
   });
 
-  function selectChoiceOption(optText, isAllPlay) {
-    if (!latestState?.modal) return;
-    const list = normalizePlayers(latestState?.players);
-    if (mySlot === null || !ownsSlot(list[mySlot], mySlot)) {
-      openLoginDialog();
-      return;
-    }
-    const me = list[mySlot];
-    if (me.eliminated) return;
+  const mAudio = document.getElementById('mAudio');
+  const mAudioPlayerCard = document.getElementById('mAudioPlayerCard');
+  const mAudioState = document.getElementById('mAudioState');
+  const mAudioCurrent = document.getElementById('mAudioCurrent');
+  const mAudioDuration = document.getElementById('mAudioDuration');
+  const mAudioFill = document.getElementById('mAudioFill');
+  const mVolSlider = document.getElementById('mVolSlider');
+  const mVolPct = document.getElementById('mVolPct');
 
-    const activeIdx = latestState.activePlayer ?? 0;
-    if (!isAllPlay && mySlot !== activeIdx) {
-      return;
-    }
-
-    playSelectSfx();
-    const updates = {
-      [`modal/picks/${mySlot}`]: optText
-    };
-    if (isAllPlay) {
-      updates[`modal/guesses/${mySlot}`] = optText;
-      playerAnsInput.value = optText;
-      playerAnsStatus.textContent = `✔ Gewählt: "${optText}"`;
-    }
-    if (mySlot === activeIdx) {
-      updates['modal/lastPlayerAnswer'] = optText;
-    }
-    update(ref(db, `rooms/${roomId}`), updates);
-  }
-
-  const catEl = document.getElementById('cornerCat');
-  const catCustomImgEl = document.getElementById('catCustomImg');
-  let catHideTimer = null;
-  /* Rahmenlose Katzen, die überall auf dem Bildschirm fliegen */
-  const catSwarmLayer = document.getElementById('catSwarmLayer');
-  let customCatUrl = '';
-
-  function createCatVisual(customUrl) {
-    if (customUrl) {
-      const img = document.createElement('img');
-      img.src = customUrl;
-      img.alt = '';
-      img.onerror = () => {
-        const svg = createSvgCat();
-        img.replaceWith(svg);
-      };
-      return img;
-    }
-    return createSvgCat();
-  }
-
-  function createSvgCat() {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 120 120');
-    svg.innerHTML = `
-      <polygon points="24,48 34,14 54,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
-      <polygon points="96,48 86,14 66,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
-      <polygon points="30,44 36,22 49,40" fill="#f472b6"/>
-      <polygon points="90,44 84,22 71,40" fill="#f472b6"/>
-      <ellipse cx="60" cy="68" rx="40" ry="34" fill="#18181b" stroke="#a855f7" stroke-width="2.5"/>
-      <ellipse cx="45" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
-      <ellipse cx="75" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
-      <circle cx="45" cy="64" r="3" fill="#09090b"/>
-      <circle cx="75" cy="64" r="3" fill="#09090b"/>
-      <circle cx="43.5" cy="62" r="1.3" fill="#ffffff"/>
-      <circle cx="73.5" cy="62" r="1.3" fill="#ffffff"/>
-      <polygon points="56,74 64,74 60,79" fill="#f472b6"/>
-      <path d="M51,82 Q56,87 60,81 Q64,87 69,82" fill="none" stroke="#e4e4e7" stroke-width="2.2" stroke-linecap="round"/>
-      <line x1="16" y1="72" x2="34" y2="74" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="16" y1="80" x2="34" y2="79" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="86" y1="74" x2="104" y2="72" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-      <line x1="86" y1="79" x2="104" y2="80" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-      <g class="cat-paw">
-        <ellipse cx="88" cy="92" rx="11" ry="14" fill="#27272a" stroke="#a855f7" stroke-width="2.2"/>
-        <circle cx="88" cy="89" r="4" fill="#f472b6"/>
-      </g>
-    `;
-    return svg;
-  }
-
-  function spawnFlyingCat() {
-    if (!catSwarmLayer) return;
-    const w = window.innerWidth || 1280;
-    const h = window.innerHeight || 720;
-    const size = 68 + Math.floor(Math.random() * 68);
-    const pad = 160;
-
-    const edge = Math.floor(Math.random() * 4);
-    let startX = 0, startY = 0, endX = 0, endY = 0;
-
-    if (edge === 0) {
-      startX = Math.random() * w;
-      startY = -pad;
-      endX = Math.random() * w;
-      endY = h + pad;
-    } else if (edge === 1) {
-      startX = w + pad;
-      startY = Math.random() * h;
-      endX = -pad;
-      endY = Math.random() * h;
-    } else if (edge === 2) {
-      startX = Math.random() * w;
-      startY = h + pad;
-      endX = Math.random() * w;
-      endY = -pad;
-    } else {
-      startX = -pad;
-      startY = Math.random() * h;
-      endX = w + pad;
-      endY = Math.random() * h;
-    }
-
-    const el = document.createElement('div');
-    el.className = 'flying-cat';
-    el.style.width = `${size}px`;
-    el.style.height = `${size}px`;
-    el.appendChild(createCatVisual(customCatUrl));
-    catSwarmLayer.appendChild(el);
-
-    const duration = 2200 + Math.floor(Math.random() * 2000);
-    const midX = (startX + endX) / 2 + (Math.random() - 0.5) * 280;
-    const midY = (startY + endY) / 2 + (Math.random() - 0.5) * 240;
-    const rotStart = (Math.random() - 0.5) * 35;
-    const rotMid = (Math.random() - 0.5) * 55;
-    const rotEnd = (Math.random() - 0.5) * 70;
-
-    const anim = el.animate([
-      { transform: `translate3d(${startX}px, ${startY}px, 0) rotate(${rotStart}deg) scale(0.85)`, opacity: 0.95 },
-      { transform: `translate3d(${midX}px, ${midY}px, 0) rotate(${rotMid}deg) scale(1.08)`, opacity: 1, offset: 0.5 },
-      { transform: `translate3d(${endX}px, ${endY}px, 0) rotate(${rotEnd}deg) scale(0.92)`, opacity: 0.95 }
-    ], {
-      duration,
-      easing: 'ease-in-out',
-      fill: 'forwards'
-    });
-
-  function showCatForFiveSeconds() {
-    if (!catEl) return;
-    catEl.classList.add('peek');
-    if (catHideTimer) clearTimeout(catHideTimer);
-    catHideTimer = setTimeout(() => { catEl.classList.remove('peek'); }, 5000);
-    anim.onfinish = () => el.remove();
-  }
-  setInterval(showCatForFiveSeconds, 30 * 60 * 1000);
-
-  catCustomImgEl.addEventListener('error', () => { catEl.classList.remove('has-custom'); });
-  function showCatSwarm(count = 18) {
-    for (let i = 0; i < count; i++) {
-      setTimeout(() => spawnFlyingCat(), i * 110);
-    }
-  }
-
-  setInterval(() => showCatSwarm(10), 30 * 60 * 1000);
-
-  function renderCatImage(s) {
-    const imgUrl = (s.catImage || '').trim();
-    if (imgUrl) {
-      if (catCustomImgEl.getAttribute('src') !== imgUrl) { catCustomImgEl.setAttribute('src', imgUrl); }
-      catEl.classList.add('has-custom');
-    } else {
-      catCustomImgEl.removeAttribute('src');
-      catEl.classList.remove('has-custom');
-    }
-    customCatUrl = (s.catImage || '').trim();
-  }
-
-  const qAudioEl = document.getElementById('mAudio');
-  const ansVideoEl = document.getElementById('mAnsVideo');
-  const ansVidStage = document.getElementById('mAnsVideoStage');
-  const codecHintEl = document.getElementById('mVideoCodecHint');
-  const audioCardEl = document.getElementById('mAudioPlayerCard');
-  const audioStateEl = document.getElementById('mAudioState');
-  const audioCurEl = document.getElementById('mAudioCurrent');
-  const audioDurEl = document.getElementById('mAudioDuration');
-  const audioFillEl = document.getElementById('mAudioFill');
-  const volSliderEl = document.getElementById('mVolSlider');
-  const volPctEl = document.getElementById('mVolPct');
-
-  ansVideoEl.addEventListener('loadedmetadata', () => {
-    const noVideoTrack = ansVideoEl.videoWidth === 0 || ansVideoEl.videoHeight === 0;
-    codecHintEl.classList.toggle('show', noVideoTrack);
-  });
-
-  const savedVol = parseInt(localStorage.getItem('quiz_local_volume') || '80', 10);
-  const initialVol = isNaN(savedVol) ? 80 : Math.max(0, Math.min(100, savedVol));
-
-  function applyLocalVolume(pct) {
-    const clamped = Math.max(0, Math.min(100, pct));
-    volSliderEl.value = String(clamped);
-    volPctEl.textContent = `${clamped}%`;
-    localStorage.setItem('quiz_local_volume', String(clamped));
-    const gain = clamped / 100;
-    qAudioEl.volume = gain;
-    ansVideoEl.volume = gain;
-  }
-  applyLocalVolume(initialVol);
-
-  volSliderEl.addEventListener('input', () => {
-    applyLocalVolume(parseInt(volSliderEl.value, 10) || 0);
-  });
+  const mAnsVideoStage = document.getElementById('mAnsVideoStage');
+  const mAnsVideo = document.getElementById('mAnsVideo');
+  const mVideoCodecHint = document.getElementById('mVideoCodecHint');
 
   function formatTime(sec) {
     if (!isFinite(sec) || sec < 0) return '0:00';
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
+    const total = Math.floor(sec);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
-  function syncAudioPlayerUI() {
-    const isPlaying = !qAudioEl.paused && !qAudioEl.ended;
-    audioCardEl.classList.toggle('playing', isPlaying);
-    audioStateEl.classList.toggle('playing', isPlaying);
-    if (qAudioEl.ended) audioStateEl.textContent = 'BEENDET';
-    else if (isPlaying) audioStateEl.textContent = 'TON LÄUFT';
-    else if (qAudioEl.currentTime > 0) audioStateEl.textContent = 'PAUSE';
-    else audioStateEl.textContent = 'BEREIT';
-
-    const cur = qAudioEl.currentTime || 0;
-    const dur = qAudioEl.duration || 0;
-    audioCurEl.textContent = formatTime(cur);
-    audioDurEl.textContent = formatTime(dur);
-    audioFillEl.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100)}%` : '0%';
+  function applyLocalVolume(volPercent) {
+    const clamped = Math.max(0, Math.min(100, parseInt(volPercent, 10) || 0));
+    const gain = clamped / 100;
+    localStorage.setItem('quiz_local_volume', String(clamped));
+    mVolSlider.value = String(clamped);
+    mVolPct.textContent = `${clamped}%`;
+    mAudio.volume = gain;
+    mAnsVideo.volume = gain;
+    document.querySelectorAll('#mMedia video').forEach((v) => {
+      v.volume = gain;
+    });
   }
 
-  qAudioEl.addEventListener('play', syncAudioPlayerUI);
-  qAudioEl.addEventListener('pause', syncAudioPlayerUI);
-  qAudioEl.addEventListener('ended', syncAudioPlayerUI);
-  qAudioEl.addEventListener('timeupdate', syncAudioPlayerUI);
-  qAudioEl.addEventListener('loadedmetadata', syncAudioPlayerUI);
+  applyLocalVolume(localStorage.getItem('quiz_local_volume') || '80');
+  mVolSlider.addEventListener('input', (e) => applyLocalVolume(e.target.value));
 
-  function triggerFlash(kind) {
-    const el = document.getElementById('flashLayer');
-    el.className = 'flash-layer';
-    if (kind) {
-      void el.offsetWidth;
-      el.classList.add(kind);
-      setTimeout(() => { el.className = 'flash-layer'; }, 420);
+  function updateAudioProgressUI() {
+    const cur = mAudio.currentTime || 0;
+    const dur = mAudio.duration || 0;
+    mAudioCurrent.textContent = formatTime(cur);
+    mAudioDuration.textContent = formatTime(dur);
+    mAudioFill.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100)}%` : '0%';
+  }
+
+  function setAudioPlayingVisual(isPlaying) {
+    mAudioPlayerCard.classList.toggle('playing', isPlaying);
+    mAudioState.classList.toggle('playing', isPlaying);
+    mAudioState.textContent = isPlaying ? 'LÄUFT' : 'PAUSIERT';
+  }
+
+  mAudio.addEventListener('timeupdate', updateAudioProgressUI);
+  mAudio.addEventListener('loadedmetadata', updateAudioProgressUI);
+  mAudio.addEventListener('play', () => setAudioPlayingVisual(true));
+  mAudio.addEventListener('pause', () => setAudioPlayingVisual(false));
+  mAudio.addEventListener('ended', () => {
+    setAudioPlayingVisual(false);
+    mAudioFill.style.width = '100%';
+  });
+
+  function checkVideoHasPicture(videoEl, hintEl) {
+    if (!hintEl) return;
+    hintEl.classList.remove('show');
+    setTimeout(() => {
+      const noVideoTrack = videoEl.readyState >= 2 && (videoEl.videoWidth === 0 || videoEl.videoHeight === 0);
+      if (noVideoTrack) hintEl.classList.add('show');
+    }, 500);
+  }
+
+  mAnsVideo.addEventListener('loadedmetadata', () => checkVideoHasPicture(mAnsVideo, mVideoCodecHint));
+  mAnsVideo.addEventListener('play', () => checkVideoHasPicture(mAnsVideo, mVideoCodecHint));
+
+  function resetQuestionMedia() {
+    mAudio.pause();
+    mAudio.removeAttribute('src');
+    mAudio.load();
+    mAudioPlayerCard.classList.remove('visible', 'playing');
+    mAudioState.classList.remove('playing');
+    mAudioState.textContent = 'BEREIT';
+    mAudioCurrent.textContent = '0:00';
+    mAudioDuration.textContent = '0:00';
+    mAudioFill.style.width = '0%';
+    lastAudioCmdId = null;
+
+    mAnsVideo.pause();
+    mAnsVideo.removeAttribute('src');
+    mAnsVideo.load();
+    mAnsVideoStage.classList.remove('visible');
+    mVideoCodecHint.classList.remove('show');
+    lastAnsVidCmdId = null;
+    ansVideoRevealedByCmd = false;
+    autoRevealAnswerOnGrade = false;
+
+    const mediaWrap = document.getElementById('mMedia');
+    mediaWrap.innerHTML = '';
+    mediaWrap.classList.remove('visible');
+    lastRenderedMediaKey = '';
+  }
+
+  function flashPlayerCard(idx, kind) {
+    const card = document.querySelector(`.player-card[data-slot="${idx}"]`);
+    if (!card) return;
+    card.classList.remove('flash-wrong', 'flash-right');
+    void card.offsetWidth;
+    card.classList.add(kind === 'wrong' ? 'flash-wrong' : 'flash-right');
+    setTimeout(() => {
+      card.classList.remove('flash-wrong', 'flash-right');
+    }, 950);
+  }
+
+  function triggerFlash(type, playerIdx = null) {
+    const layer = document.getElementById('flashLayer');
+    layer.classList.remove('correct', 'wrong');
+    void layer.offsetWidth;
+    layer.classList.add(type);
+    if (playerIdx !== null && playerIdx !== undefined) {
+      flashPlayerCard(playerIdx, type);
     }
+    setTimeout(() => layer.classList.remove('correct', 'wrong'), 700);
   }
 
-  function renderCam(s) {
-    const cam = s.facecam || { enabled: true, label: s.host || 'MALCOLM' };
-    document.body.classList.toggle('cam-hidden', cam.enabled === false);
-    document.getElementById('camLabel').textContent = cam.label || s.host || 'MALCOLM';
-    syncShowCamera(cam);
-  }
+  function renderPlayers(players, activeIdx) {
+    const row = document.getElementById('playersRow');
+    row.innerHTML = '';
+    mySlot = findMySlot(players);
 
-  function renderSessionBadge(s) {
-    const tag = document.getElementById('sessionTag');
-    const btn = document.getElementById('openLoginBtn');
-    const list = normalizePlayers(s.players);
-    if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
-      const p = list[mySlot];
-      tag.textContent = `[${roomId}] Spieler ${mySlot + 1}: ${p.name}`;
-      tag.classList.add('assigned');
-      btn.textContent = 'Wechseln';
+    if (mySlot !== null) {
+      sessionTag.textContent = `Platz ${mySlot + 1}: ${players[mySlot].name}`;
+      sessionTag.classList.add('assigned');
     } else {
-      tag.textContent = `[${roomId}] Nicht angemeldet`;
-      tag.classList.remove('assigned');
-      btn.textContent = 'Anmelden';
+      sessionTag.textContent = 'Nicht angemeldet';
+      sessionTag.classList.remove('assigned');
     }
+
+    players.forEach((p, i) => {
+      const isActive = i === activeIdx;
+      const isMine = i === mySlot;
+      const scoreNum = Number(p.score ?? 0);
+      const card = document.createElement('div');
+      card.className = 'player-card' + (isActive ? ' active' : '') + (isMine ? ' mine' : '') + (p.eliminated ? ' elim' : '');
+      card.dataset.slot = String(i);
+      card.innerHTML = `
+        <div class="p-top">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            ${isActive ? '<span class="dran-pill">DRAN</span>' : ''}
+            ${isMine ? '<span class="du-pill">DU</span>' : ''}
+          </div>
+          <span class="pts-pill ${scoreNum < 0 ? 'neg' : ''}">${scoreNum} PTS</span>
+        </div>
+        <div class="p-name">${p.name}</div>
+      `;
+      row.appendChild(card);
+    });
   }
 
-  function renderMain(s) {
-    document.getElementById('showTitle').textContent = s.title || 'ANIME QUIZ';
-    document.getElementById('showRound').textContent = s.round || 'RUNDE 1';
-
-    const list = normalizePlayers(s.players);
-    const activeP = list[s.activePlayer] || { name: 'FRO' };
-    document.getElementById('turnPlayer').textContent = activeP.eliminated ? `${activeP.name} (OUT)` : activeP.name;
-
-    const boardEl = document.getElementById('board');
-    boardEl.innerHTML = '';
-    (s.categories || []).forEach((cat) => {
+  function renderBoard(categories) {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    (categories || []).forEach((cat) => {
       const col = document.createElement('div');
       col.className = 'col';
-      const head = document.createElement('div');
-      head.className = 'cat-box';
-      head.textContent = cat.name || 'KATEGORIE';
-      col.appendChild(head);
+      const catBox = document.createElement('div');
+      catBox.className = 'cat-box';
+      catBox.textContent = cat.name || '';
+      col.appendChild(catBox);
+
       (cat.questions || []).forEach((q) => {
         const tile = document.createElement('div');
         tile.className = 'q-tile' + (q.used ? ' used' : '');
         tile.textContent = q.points;
         col.appendChild(tile);
       });
-      boardEl.appendChild(col);
-    });
-
-    const playersRow = document.getElementById('playersRow');
-    playersRow.innerHTML = '';
-    list.forEach((p, idx) => {
-      const isTurn = idx === s.activePlayer;
-      const isMine = idx === mySlot && ownsSlot(p, idx);
-      const card = document.createElement('div');
-      card.className = 'player-card' + (isTurn ? ' active' : '') + (isMine ? ' mine' : '') + (p.eliminated ? ' elim' : '');
-      card.innerHTML = `
-        <div class="p-top">
-          <span class="pts-pill">${p.score ?? 0} PKT</span>
-          <div style="display:flex;gap:5px;">
-            ${isMine ? '<span class="du-pill">DU</span>' : ''}
-            ${isTurn ? '<span class="dran-pill">DRAN</span>' : ''}
-          </div>
-        </div>
-        <div class="p-name">${p.name || `TEILNEHMER ${idx + 1}`}</div>
-      `;
-      playersRow.appendChild(card);
+      board.appendChild(col);
     });
   }
 
-  function resetMediaElements() {
-    ansVideoRevealedByCmd = false;
-    autoRevealAnswerOnGrade = false;
-    activeModalKey = '';
-    lastRenderedMediaKey = '';
-    qAudioEl.pause();
-    qAudioEl.currentTime = 0;
-    ansVideoEl.pause();
-    ansVideoEl.removeAttribute('src');
-    ansVideoEl.load();
-    ansVidStage.classList.remove('visible');
-    codecHintEl.classList.remove('show');
-    syncAudioPlayerUI();
-  }
+  function renderChoices(q, modalState) {
+    const grid = document.getElementById('mChoicesGrid');
+    const hint = document.getElementById('mChoiceHint');
+    const opts = Array.isArray(q.options) ? q.options.filter(Boolean) : [];
+    const players = normalizePlayers(latestState?.players);
+    const picks = modalState?.picks || {};
 
-  function renderModal(s) {
-    const overlay = document.getElementById('modalOverlay');
-    const allPlayBadge = document.getElementById('mAllPlayBadge');
-    const choicesGrid = document.getElementById('mChoicesGrid');
-    const choiceHint = document.getElementById('mChoiceHint');
-    const guessesGrid = document.getElementById('mGuessesGrid');
-    const ansBoxWrap = document.getElementById('mPlayerAnswerBox');
-    const ansFormWrap = document.getElementById('mPlayerAnswerForm');
-    const idLabel = document.getElementById('mPlayerIdentity');
-
-    if (!s.modal) {
-      overlay.classList.remove('open');
-      audioCardEl.classList.remove('visible');
-      allPlayBadge.classList.remove('visible');
-      choicesGrid.classList.remove('visible');
-      choiceHint.textContent = '';
-      guessesGrid.classList.remove('visible');
-      ansBoxWrap.classList.remove('visible');
-      resetMediaElements();
+    if (!opts.length) {
+      grid.classList.remove('visible');
+      grid.innerHTML = '';
+      hint.textContent = '';
       return;
     }
 
-    const cat = s.categories?.[s.modal.cIdx];
-    const q = cat?.questions?.[s.modal.qIdx];
-    if (!q) {
-      overlay.classList.remove('open');
-      audioCardEl.classList.remove('visible');
-      ansBoxWrap.classList.remove('visible');
-      resetMediaElements();
+    grid.classList.add('visible');
+    grid.innerHTML = '';
+    const isAllMode = q.mode === 'all';
+    const activeIdx = latestState?.activePlayer ?? 0;
+    const canPick = mySlot !== null && (isAllMode || mySlot === activeIdx);
+
+    hint.textContent = mySlot === null
+      ? 'Melde dich an, um eine Antwortmöglichkeit auszuwählen.'
+      : (canPick
+        ? (isAllMode ? 'Wähle deine Antwortmöglichkeit aus.' : 'Du bist am Zug – wähle eine Antwortmöglichkeit.')
+        : `Aktuell ist ${players[activeIdx]?.name || 'ein anderer Spieler'} am Zug.`);
+
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    opts.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-card';
+
+      const pickedBySlots = Object.entries(picks)
+        .filter(([, v]) => Number(v) === idx)
+        .map(([k]) => players[Number(k)]?.name)
+        .filter(Boolean);
+
+      if (pickedBySlots.length > 0) btn.classList.add('picked');
+      if (modalState?.showAnswer && Array.isArray(q.answers) && q.answers.some((a) => a && optText.toLowerCase().includes(a.toLowerCase()))) {
+        btn.classList.add('correct-choice');
+      }
+
+      btn.disabled = !canPick || !!modalState?.showAnswer;
+      btn.innerHTML = `
+        <span class="choice-left">
+          <span class="choice-letter">${letters[idx] || idx + 1}</span>
+          <span>${optText}</span>
+        </span>
+        ${pickedBySlots.length ? `<span class="choice-pick-badge">${pickedBySlots.join(', ')}</span>` : ''}
+      `;
+      btn.addEventListener('click', () => {
+        if (!canPick || mySlot === null) return;
+        playSelectSfx();
+        update(ref(db, `rooms/${roomId}/modal/picks`), { [mySlot]: idx });
+        update(ref(db, `rooms/${roomId}/modal/guesses`), { [mySlot]: optText });
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function syncPlayerAnswerUI(st) {
+    const box = document.getElementById('mPlayerAnswerBox');
+    const identityEl = document.getElementById('mPlayerIdentity');
+    const formEl = document.getElementById('mPlayerAnswerForm');
+    const inputEl = document.getElementById('mPlayerAnswerInput');
+    const btnEl = document.getElementById('mSendAnswerBtn');
+    const statusEl = document.getElementById('mPlayerAnswerStatus');
+
+    const q = st?.modal ? st.categories?.[st.modal.cIdx]?.questions?.[st.modal.qIdx] : null;
+    if (!st?.modal || !q) {
+      box.classList.remove('visible');
       return;
+    }
+
+    const players = normalizePlayers(st.players);
+    mySlot = findMySlot(players);
+    const isAllMode = q.mode === 'all';
+    const activeIdx = st.activePlayer ?? 0;
+
+    box.classList.add('visible');
+
+    if (mySlot === null) {
+      identityEl.textContent = 'Nicht angemeldet – klicke auf „Spieler wechseln“';
+      formEl.style.display = 'none';
+      statusEl.textContent = '';
+      return;
+    }
+
+    const me = players[mySlot];
+    const allowed = isAllMode || mySlot === activeIdx;
+    identityEl.textContent = `Angemeldet als: ${me.name} (Platz ${mySlot + 1})`;
+    formEl.style.display = allowed ? 'flex' : 'none';
+    btnEl.disabled = !allowed || !!st.modal.showAnswer;
+    inputEl.disabled = !allowed || !!st.modal.showAnswer;
+
+    if (!allowed) {
+      statusEl.textContent = `Warte auf ${players[activeIdx]?.name || 'aktiven Spieler'}...`;
+    } else {
+      const existingGuess = st.modal.guesses?.[mySlot];
+      statusEl.textContent = existingGuess ? `Gesendet: „${existingGuess}“` : '';
+    }
+  }
+
+  function submitPlayerAnswer() {
+    const inputEl = document.getElementById('mPlayerAnswerInput');
+    const text = inputEl.value.trim();
+    if (!text || mySlot === null || !latestState?.modal) return;
+    playSelectSfx();
+    update(ref(db, `rooms/${roomId}/modal/guesses`), { [mySlot]: text });
+    inputEl.value = '';
+  }
+
+  document.getElementById('mSendAnswerBtn').addEventListener('click', submitPlayerAnswer);
+  document.getElementById('mPlayerAnswerInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitPlayerAnswer();
+    }
+  });
+
+  function renderGuessesGrid(q, modalState) {
+    const grid = document.getElementById('mGuessesGrid');
+    const guesses = modalState?.guesses || {};
+    const winners = modalState?.winners || {};
+    const players = normalizePlayers(latestState?.players);
+    const entries = Object.entries(guesses).filter(([, val]) => String(val || '').trim() !== '');
+
+    if (!entries.length) {
+      grid.classList.remove('visible');
+      grid.innerHTML = '';
+      return;
+    }
+
+    grid.classList.add('visible');
+    grid.innerHTML = entries.map(([slotKey, val]) => {
+      const idx = Number(slotKey);
+      const pName = players[idx]?.name || `SPIELER ${idx + 1}`;
+      const isWin = !!winners[idx];
+      return `
+        <div class="guess-card ${isWin ? 'winner' : ''}">
+          <div>
+            <div class="guess-player">${pName}</div>
+            <div class="guess-text">${val}</div>
+          </div>
+          ${isWin ? '<span class="guess-win-tag">★ Richtig</span>' : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateTimerDisplay(rem, tot) {
+    const safeTot = Math.max(1, Number(tot) || 20);
+    const safeRem = Math.max(0, Number(rem) || 0);
+    document.getElementById('mTimer').textContent = `⏱ ${Math.ceil(safeRem)} s`;
+    document.getElementById('mTimerBar').style.width = `${Math.min(100, (safeRem / safeTot) * 100)}%`;
+  }
+
+  function startAutoTimerForModal(modalKey, q) {
+    const qTot = Math.max(1, Number(q?.timer) || 20);
+    if (autoTimerModalKey !== modalKey) {
+      autoTimerModalKey = modalKey;
+      autoTimerTotal = qTot;
+      autoTimerRemaining = qTot;
+    }
+    updateTimerDisplay(autoTimerRemaining, autoTimerTotal);
+
+    if (autoTimerInterval) clearInterval(autoTimerInterval);
+    autoTimerInterval = setInterval(() => {
+      if (!activeModalKey || activeModalKey !== modalKey) {
+        clearInterval(autoTimerInterval);
+        autoTimerInterval = null;
+        return;
+      }
+      if (autoTimerRemaining === null) return;
+      autoTimerRemaining = Math.max(0, autoTimerRemaining - 0.25);
+      updateTimerDisplay(autoTimerRemaining, autoTimerTotal);
+    }, 250);
+  }
+
+  function stopAutoTimer() {
+    if (autoTimerInterval) {
+      clearInterval(autoTimerInterval);
+      autoTimerInterval = null;
+    }
+    autoTimerRemaining = null;
+    autoTimerModalKey = '';
+  }
+
+  function renderModal(st) {
+    const overlay = document.getElementById('modalOverlay');
+    const modal = st?.modal;
+    const cat = modal ? st.categories?.[modal.cIdx] : null;
+    const q = cat ? cat.questions?.[modal.qIdx] : null;
+
+    if (!modal || !q || !cat) {
+      overlay.classList.remove('open');
+      activeModalKey = '';
+      stopAutoTimer();
+      resetQuestionMedia();
+      return;
+    }
+
+    const modalKey = `${modal.cIdx}_${modal.qIdx}`;
+    if (activeModalKey !== modalKey) {
+      resetQuestionMedia();
+      activeModalKey = modalKey;
     }
 
     overlay.classList.add('open');
-    const catName = cat.name || 'KATEGORIE';
-    document.getElementById('mCat').textContent = catName;
-    document.getElementById('mPts').textContent = `${q.points} PUNKTE`;
-
-    const qKey = `${s.modal.cIdx}_${s.modal.qIdx}`;
-    if (qKey !== activeModalKey) {
-      activeModalKey = qKey;
-      ansVideoRevealedByCmd = false;
-      autoRevealAnswerOnGrade = false;
-      playerAnsInput.value = (mySlot !== null && s.modal.guesses?.[mySlot]) ? s.modal.guesses[mySlot] : '';
-      playerAnsStatus.textContent = '';
-    }
-
-    const revealAnswerNow = !!s.modal.showAnswer || autoRevealAnswerOnGrade;
-    const isAllPlay = q.mode === 'all';
-    allPlayBadge.classList.toggle('visible', isAllPlay);
-
-    const total = Math.max(1, s.timer?.total ?? s.timerSeconds ?? 20);
-    const rem = Math.max(0, s.timer?.remaining ?? total);
-    const sec = Math.ceil(rem);
-    document.getElementById('mTimer').textContent = `⏱ ${sec} s`;
-    document.getElementById('mTimerBar').style.width = `${Math.min(100, (rem / total) * 100)}%`;
-
+    document.getElementById('mCat').textContent = cat.name || 'KATEGORIE';
+    document.getElementById('mPts').textContent = `${q.points || 10} PUNKTE`;
     document.getElementById('mPrompt').textContent = q.question || '';
+    document.getElementById('mAllPlayBadge').classList.toggle('visible', q.mode === 'all');
 
-    const list = normalizePlayers(s.players);
-    const activeIdx = s.activePlayer ?? 0;
-    const activePlayerObj = list[activeIdx];
-    const isMyTurn = mySlot !== null && ownsSlot(list[mySlot], mySlot) && mySlot === activeIdx && !list[mySlot].eliminated;
-    const canClickChoice = isAllPlay ? (mySlot !== null && ownsSlot(list[mySlot], mySlot) && !list[mySlot].eliminated) : isMyTurn;
-    const picks = s.modal.picks || {};
-    const activePick = picks[activeIdx] || (isAllPlay ? '' : s.modal.lastPlayerAnswer || '');
+    startAutoTimerForModal(modalKey, q);
 
-    const options = (q.options || []).map((o) => String(o || '').trim()).filter(Boolean);
-    const correctAnswersNorm = (q.answers || []).map((a) => String(a || '').trim().toLowerCase()).filter(Boolean);
+    renderChoices(q, modal);
+    syncPlayerAnswerUI(st);
+    renderGuessesGrid(q, modal);
 
-    if (options.length > 0) {
-      choicesGrid.classList.add('visible');
-      choicesGrid.innerHTML = '';
-      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const mediaWrap = document.getElementById('mMedia');
+    const shouldBlur = !modal.unblurred && !modal.showAnswer;
+    const mediaKey = `${q.mediaType || ''}|${q.mediaSrc || ''}`;
 
-      options.forEach((opt, i) => {
-        const cleanOpt = opt.replace(/^[A-Fa-f][\)\.\:]\s*/, '').trim().toLowerCase();
-        const isMatch = s.modal.showAnswer && correctAnswersNorm.some((ans) =>
-        const isMatch = revealAnswerNow && correctAnswersNorm.some((ans) =>
-          ans === opt.toLowerCase() || ans === cleanOpt || opt.toLowerCase().includes(ans)
-        );
-        const myPickVal = isAllPlay && mySlot !== null ? picks[mySlot] : activePick;
-        const isPicked = !!myPickVal && myPickVal === opt;
-        const pickerName = isAllPlay
-          ? list.map((p, idx) => picks[idx] === opt ? p.name : null).filter(Boolean).join(', ')
-          : (activePick === opt ? (activePlayerObj?.name || 'Am Zug') : '');
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `choice-card ${isMatch ? 'correct-choice' : ''} ${isPicked ? 'picked' : ''} ${canClickChoice ? '' : 'locked'}`;
-        btn.disabled = !canClickChoice;
-        btn.innerHTML = `
-          <div class="choice-left">
-            <span class="choice-letter">${letters[i] || (i + 1)}</span>
-            <span>${opt}</span>
-          </div>
-          ${pickerName ? `<span class="choice-pick-badge">${pickerName}</span>` : ''}
-        `;
-        btn.addEventListener('click', () => {
-          if (!canClickChoice) return;
-          selectChoiceOption(opt, isAllPlay);
-        });
-        choicesGrid.appendChild(btn);
-      });
-
-      if (isAllPlay) {
-        choiceHint.textContent = 'Klicke auf deine Antwortmöglichkeit, um sie einzuloggen.';
-      } else if (isMyTurn) {
-        choiceHint.textContent = `Du bist dran – klicke auf deine gewählte Antwort (${activePick ? `Auswahl: ${activePick}` : 'noch nichts gewählt'}).`;
-      } else {
-        choiceHint.textContent = `Am Zug: ${activePlayerObj?.name || 'Spieler'} ${activePick ? `• Wahl: "${activePick}"` : '• wählt gerade...'}`;
-      }
-    } else {
-      choicesGrid.classList.remove('visible');
-      choicesGrid.innerHTML = '';
-      choiceHint.textContent = '';
-    }
-
-    if (isAllPlay) {
-      ansBoxWrap.classList.add('visible');
-      if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
-        const me = list[mySlot];
-        if (me.eliminated) {
-          idLabel.textContent = `${me.name} (Spieler ${mySlot + 1}) – ausgeschieden`;
-          ansFormWrap.style.display = 'none';
-        } else {
-          idLabel.textContent = `Antwort als: ${me.name} (Spieler ${mySlot + 1})`;
-          ansFormWrap.style.display = 'flex';
-        }
-      } else {
-        idLabel.textContent = 'Noch kein Spielerplatz zugewiesen – bitte anmelden.';
-        ansFormWrap.style.display = 'none';
-      }
-    } else {
-      ansBoxWrap.classList.remove('visible');
-      ansFormWrap.style.display = 'none';
-    }
-
-    if (isAllPlay) {
-      const guesses = s.modal.guesses || {};
-      const winners = s.modal.winners || {};
-      const activePlayers = list
-        .map((p, idx) => ({ p, idx }))
-        .filter(({ p }) => !p.eliminated);
-
-      const hasAnyEntry = activePlayers.some(({ idx }) => (guesses[idx] && String(guesses[idx]).trim()) || winners[idx]);
-      if (hasAnyEntry) {
-        guessesGrid.classList.add('visible');
-        guessesGrid.innerHTML = activePlayers.map(({ p, idx }) => {
-          const gText = (guesses[idx] && String(guesses[idx]).trim()) ? String(guesses[idx]).trim() : '—';
-          const isWin = !!winners[idx];
-          return `
-            <div class="guess-card ${isWin ? 'winner' : ''}">
-              <div>
-                <div class="guess-player">${p.name || `Spieler ${idx + 1}`}</div>
-                <div class="guess-text">${gText}</div>
-              </div>
-              ${isWin ? '<span class="guess-win-tag">🏆 GEWINNER</span>' : ''}
-            </div>
-          `;
-        }).join('');
-      } else {
-        guessesGrid.classList.remove('visible');
-        guessesGrid.innerHTML = '';
-      }
-    } else {
-      guessesGrid.classList.remove('visible');
-      guessesGrid.innerHTML = '';
-    }
-
-    const hasAudioSrc = !!(q.audioSrc && q.audioSrc.trim());
-    const isIntroCat = catName.toUpperCase().includes('INTRO');
-    const showAudioCard = hasAudioSrc || isIntroCat;
-
-    audioCardEl.classList.toggle('visible', showAudioCard);
-    if (hasAudioSrc && qAudioEl.getAttribute('src') !== q.audioSrc) {
-      qAudioEl.setAttribute('src', q.audioSrc);
-      qAudioEl.load();
-    } else if (!hasAudioSrc) {
-      qAudioEl.pause();
-      qAudioEl.removeAttribute('src');
-    }
-
-    if (s.modal.audioCmd && s.modal.audioCmd.id !== lastAudioCmdId) {
-      lastAudioCmdId = s.modal.audioCmd.id;
-      if (s.modal.audioCmd.action === 'play') qAudioEl.play().catch(() => {});
-      if (s.modal.audioCmd.action === 'pause') qAudioEl.pause();
-    }
-    syncAudioPlayerUI();
-
-    const mediaBox = document.getElementById('mMedia');
-    const mediaSrc = String(q.mediaSrc || '').trim();
-    const mediaType = q.mediaType || (mediaSrc ? 'image' : '');
-    const blurCls = s.modal.unblurred ? '' : 'blurred';
-    const blurCls = (s.modal.unblurred || revealAnswerNow) ? '' : 'blurred';
-
-    if (mediaSrc && (mediaType === 'image' || mediaType === 'video')) {
-      mediaBox.classList.add('visible');
-      const mediaKey = `${qKey}_${mediaType}_${mediaSrc}`;
-      if (mediaKey !== lastRenderedMediaKey) {
+    if (q.mediaType === 'image' && q.mediaSrc) {
+      mediaWrap.classList.add('visible');
+      if (lastRenderedMediaKey !== mediaKey) {
+        mediaWrap.innerHTML = `<img src="${q.mediaSrc}" alt="Fragebild">`;
         lastRenderedMediaKey = mediaKey;
-        if (mediaType === 'image') {
-          const img = document.createElement('img');
-          img.alt = 'Fragenbild';
-          img.className = blurCls;
-          img.onerror = () => {
-            mediaBox.innerHTML = `<div class="q-media-err">Bild konnte nicht geladen werden: ${mediaSrc}</div>`;
-          };
-          img.src = mediaSrc;
-          mediaBox.innerHTML = '';
-          mediaBox.appendChild(img);
-        } else {
-          const vid = document.createElement('video');
-          vid.src = mediaSrc;
-          vid.className = blurCls;
-          vid.controls = true;
-          vid.playsinline = true;
-          mediaBox.innerHTML = '';
-          mediaBox.appendChild(vid);
-        }
-      } else {
-        const el = mediaBox.querySelector('img, video');
-        if (el) {
-          el.classList.toggle('blurred', !s.modal.unblurred);
-          el.classList.toggle('blurred', !(s.modal.unblurred || revealAnswerNow));
+      }
+      const imgEl = mediaWrap.querySelector('img');
+      if (imgEl) imgEl.classList.toggle('blurred', shouldBlur);
+    } else if (q.mediaType === 'video' && q.mediaSrc) {
+      mediaWrap.classList.add('visible');
+      if (lastRenderedMediaKey !== mediaKey) {
+        mediaWrap.innerHTML = `<video src="${q.mediaSrc}" controls playsinline preload="auto"></video>`;
+        const vEl = mediaWrap.querySelector('video');
+        if (vEl) vEl.volume = getVolumeGain();
+        lastRenderedMediaKey = mediaKey;
+      }
+      const vEl = mediaWrap.querySelector('video');
+      if (vEl) vEl.classList.toggle('blurred', shouldBlur);
+    } else {
+      mediaWrap.classList.remove('visible');
+      mediaWrap.innerHTML = '';
+      lastRenderedMediaKey = '';
+    }
+
+    if (q.audioSrc) {
+      mAudioPlayerCard.classList.add('visible');
+      if (mAudio.getAttribute('src') !== q.audioSrc) {
+        mAudio.src = q.audioSrc;
+        mAudio.volume = getVolumeGain();
+      }
+      if (modal.audioCmd?.id && modal.audioCmd.id !== lastAudioCmdId) {
+        lastAudioCmdId = modal.audioCmd.id;
+        if (modal.audioCmd.action === 'play') {
+          mAudio.play().catch(() => {});
+        } else if (modal.audioCmd.action === 'pause') {
+          mAudio.pause();
         }
       }
     } else {
-      lastRenderedMediaKey = '';
-      mediaBox.classList.remove('visible');
-      mediaBox.innerHTML = '';
+      mAudioPlayerCard.classList.remove('visible');
+      mAudio.pause();
+    }
+
+    if (q.answerVideoSrc && (modal.showAnswer || ansVideoRevealedByCmd)) {
+      mAnsVideoStage.classList.add('visible');
+      if (mAnsVideo.getAttribute('src') !== q.answerVideoSrc) {
+        mAnsVideo.src = q.answerVideoSrc;
+        mAnsVideo.volume = getVolumeGain();
+      }
+      if (modal.answerVideoCmd?.id && modal.answerVideoCmd.id !== lastAnsVidCmdId) {
+        lastAnsVidCmdId = modal.answerVideoCmd.id;
+        ansVideoRevealedByCmd = true;
+        mAnsVideoStage.classList.add('visible');
+        if (modal.answerVideoCmd.action === 'play') {
+          mAnsVideo.play().catch(() => {});
+        } else if (modal.answerVideoCmd.action === 'pause') {
+          mAnsVideo.pause();
+        }
+      }
+    } else {
+      mAnsVideoStage.classList.remove('visible');
+      mAnsVideo.pause();
     }
 
     const ansBox = document.getElementById('mAnswersBox');
     const ansList = document.getElementById('mAnswersList');
-    ansBox.classList.toggle('show', !!s.modal.showAnswer);
-    ansBox.classList.toggle('show', revealAnswerNow);
-    ansList.innerHTML = (q.answers || []).filter(Boolean).map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('');
-
-    const ansVideoSrc = (q.answerVideoSrc || '').trim();
-    const prevVidVisible = ansVidStage.classList.contains('visible');
-
-    if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id !== lastAnsVidCmdId) {
-      lastAnsVidCmdId = s.modal.answerVideoCmd.id;
-      if (s.modal.answerVideoCmd.action === 'play') {
-        ansVideoRevealedByCmd = true;
-      }
-    }
-
-    const shouldShowVideoStage = !!ansVideoSrc && (!!s.modal.showAnswer || ansVideoRevealedByCmd);
-    const shouldShowVideoStage = !!ansVideoSrc && (revealAnswerNow || ansVideoRevealedByCmd);
-    ansVidStage.classList.toggle('visible', shouldShowVideoStage);
-
-    if (ansVideoSrc) {
-      if (ansVideoEl.getAttribute('src') !== ansVideoSrc) {
-        ansVideoEl.setAttribute('src', ansVideoSrc);
-        ansVideoEl.load();
-      }
-      if (autoRevealAnswerOnGrade && shouldShowVideoStage && !prevVidVisible) {
-        qAudioEl.pause();
-        ansVideoEl.play().catch(() => {});
-      }
-      if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id === lastAnsVidCmdId) {
-        if (s.modal.answerVideoCmd.action === 'play') {
-          qAudioEl.pause();
-          ansVideoEl.play().catch(() => {});
-        }
-        if (s.modal.answerVideoCmd.action === 'pause') {
-          ansVideoEl.pause();
-        }
-      }
-    } else {
-      ansVideoEl.pause();
-      ansVideoEl.removeAttribute('src');
+    const showAns = !!modal.showAnswer || autoRevealAnswerOnGrade;
+    ansBox.classList.toggle('show', showAns);
+    if (showAns) {
+      const lines = (q.answers || []).filter(Boolean);
+      ansList.innerHTML = (lines.length ? lines : ['–']).map((line) => `<div class="q-ans-line">${line}</div>`).join('');
     }
   }
 
-  function maybePromptLogin() {
-    if (!roomSynced) return;
-    const list = normalizePlayers(latestState?.players);
-    const hasValidSlot = mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot);
-    if (!hasValidSlot && !loginOverlay.classList.contains('open')) {
-      openLoginDialog();
+  function applyRoomState(st) {
+    if (!st) return;
+    latestState = st;
+
+    document.getElementById('showTitle').textContent = st.title || 'ANIME QUIZ';
+    document.getElementById('showRound').textContent = st.round || 'RUNDE 1';
+
+    const players = normalizePlayers(st.players);
+    const activeIdx = st.activePlayer ?? 0;
+    document.getElementById('turnPlayer').textContent = players[activeIdx]?.name || 'SPIELER 1';
+
+    const cam = st.facecam || {};
+    const camVisible = cam.enabled !== false;
+    document.body.classList.toggle('cam-hidden', !camVisible);
+    document.getElementById('camLabel').textContent = cam.label || st.host || 'MALCOLM';
+    syncShowCamera(cam);
+
+    renderBoard(st.categories);
+    renderPlayers(players, activeIdx);
+    renderModal(st);
+
+    if (st.catTrigger !== undefined && st.catTrigger !== lastCatCmdId) {
+      const firstRun = lastCatCmdId === undefined;
+      lastCatCmdId = st.catTrigger;
+      if (!firstRun) {
+        spawnFlyingCats(st.catImage || '');
+      }
+    }
+
+    if (st.lastEffect?.id && st.lastEffect.id !== lastEffectId) {
+      const firstLoad = lastEffectId === null;
+      lastEffectId = st.lastEffect.id;
+      if (!firstLoad) {
+        const kind = st.lastEffect.flash === 'wrong' ? 'wrong' : 'correct';
+        const pIdx = st.lastEffect.playerIdx ?? activeIdx;
+        triggerFlash(kind, pIdx);
+        if (kind === 'wrong') {
+          playWrongSfx();
+        } else {
+          playCorrectSfx();
+        }
+      }
+    }
+
+    if (!roomSynced && !isClaiming) {
+      roomSynced = true;
+      const existingSlot = findMySlot(players);
+      if (existingSlot === null) {
+        openLoginModal(true);
+      }
     }
   }
 
-  function renderAll(s) {
-    renderCam(s);
-    renderCatImage(s);
-    renderSessionBadge(s);
-    renderMain(s);
-    renderModal(s);
-    maybePromptLogin();
+  function subscribeToRoom(newRoomId) {
+    const clean = sanitizeRoom(newRoomId);
+    roomId = clean;
+    roomSynced = false;
+
+    const url = new URL(location.href);
+    url.searchParams.set('room', clean);
+    history.replaceState(null, '', url.toString());
+
+    if (unsubscribeRoom) {
+      unsubscribeRoom();
+      unsubscribeRoom = null;
+    }
+    roomRef = ref(db, `rooms/${clean}`);
+    unsubscribeRoom = onValue(roomRef, (snap) => {
+      applyRoomState(snap.val());
+    });
   }
 
   subscribeToRoom(roomId);
