@@ -524,8 +524,8 @@
       <label>Antwortmöglichkeiten (optional – eine pro Zeile)</label>
       <textarea id="edOptions" placeholder="A) Option 1&#10;B) Option 2&#10;C) Option 3&#10;D) Option 4"></textarea>
 
-      <label>Richtige Antwort(en) (eine pro Zeile)</label>
-      <textarea id="edAnswers" placeholder="Richtige Antwort"></textarea>
+      <label>Richtige Antwort(en) (eine pro Zeile – bei Schätzfragen nur Zahlen)</label>
+      <textarea id="edAnswers" placeholder="z. B. 42"></textarea>
 
       <div class="row">
         <div style="width:170px">
@@ -708,7 +708,7 @@
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getDatabase, ref, onValue, set, update, get } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
-  const ADMIN_ACCESS_CODE = "1234";
+  const ADMIN_ACCESS_CODE = "FroIstDerBesteMod";
   const ADMIN_AUTH_KEY = "quiz_regie_unlocked";
 
   const lockOverlay = document.getElementById('adminLockOverlay');
@@ -980,11 +980,87 @@
       .toLowerCase();
   }
 
-  function isAnswerMatch(candidate, answersList) {
+  function parseStrictNumber(val) {
+    const cleaned = String(val ?? '')
+      .trim()
+      .replace(/\s+/g, '')
+      .replace(',', '.');
+    if (!cleaned || !/^[+-]?\d+(\.\d+)?$/.test(cleaned)) return null;
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  function areAnswersNumericOnly(answersList) {
+    const valid = (answersList || []).map((a) => String(a || '').trim()).filter(Boolean);
+    if (!valid.length) return false;
+    return valid.every((a) => parseStrictNumber(a) !== null);
+  }
+
+  function computeClosestNumericWinners(candidatesBySlot, answersList) {
+    const targetNums = (answersList || []).map(parseStrictNumber).filter((n) => n !== null);
+    const winners = { 0: false, 1: false, 2: false, 3: false };
+    if (!targetNums.length) return winners;
+
+    const diffs = {};
+    let bestDiff = Infinity;
+    for (let i = 0; i < 4; i++) {
+      const pNum = parseStrictNumber(candidatesBySlot[i]);
+      if (pNum === null) continue;
+      let minForPlayer = Infinity;
+      for (const t of targetNums) {
+        const d = Math.abs(pNum - t);
+        if (d < minForPlayer) minForPlayer = d;
+      }
+      diffs[i] = minForPlayer;
+      if (minForPlayer < bestDiff) bestDiff = minForPlayer;
+    }
+
+    if (!Number.isFinite(bestDiff)) return winners;
+    for (let i = 0; i < 4; i++) {
+      if (diffs[i] !== undefined && Math.abs(diffs[i] - bestDiff) < 1e-9) {
+        winners[i] = true;
+      }
+    }
+    return winners;
+  }
+
+  function getActivePlayersForAllPlay(currentState) {
+    const players = normalizePlayers(currentState?.players);
+    const claimedActive = players
+      .map((p, idx) => ({ p, idx }))
+      .filter(({ p }) => p.claimed && !p.eliminated);
+    if (claimedActive.length > 0) return claimedActive;
+    return players
+      .map((p, idx) => ({ p, idx }))
+      .filter(({ p }) => !p.eliminated);
+  }
+
+  function haveAllPlayersAnswered(modalObj, currentState) {
+    if (!modalObj) return false;
+    const targets = getActivePlayersForAllPlay(currentState);
+    if (!targets.length) return false;
+    const lockedPicks = modalObj.lockedPicks || {};
+    const lockedGuesses = modalObj.lockedGuesses || {};
+    const picks = modalObj.picks || {};
+    const guesses = modalObj.guesses || {};
+    return targets.every(({ idx }) => {
+      const hasVal = String(guesses[idx] || picks[idx] || '').trim().length > 0;
+      const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
+      return hasVal || isLocked;
+    });
+  }
+
+  function isAnswerMatch(candidate, answersList, allCandidatesMap = null, slotIdx = null) {
     const normCand = normalizeText(candidate);
     if (!normCand) return false;
     const validAnswers = (answersList || []).map(normalizeText).filter(Boolean);
     if (!validAnswers.length) return false;
+
+    if (areAnswersNumericOnly(answersList) && allCandidatesMap && slotIdx !== null) {
+      const numWinners = computeClosestNumericWinners(allCandidatesMap, answersList);
+      return !!numWinners[slotIdx];
+    }
+
     return validAnswers.some((ans) => normCand === ans);
   }
 
@@ -1023,25 +1099,44 @@
     const answers = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
     if (!answers.length) return;
 
+    const allAnswered = haveAllPlayersAnswered(currentState.modal, currentState);
+    if (!allAnswered && !currentState.modal.showAnswer) return;
+
     const picks = currentState.modal.picks || {};
     const guesses = currentState.modal.guesses || {};
     const currentWinners = currentState.modal.winners || {};
+    const candidates = {};
+    for (let i = 0; i < 4; i++) {
+      candidates[i] = String(guesses[i] || picks[i] || '').trim();
+    }
+
+    const numericMode = areAnswersNumericOnly(answers);
+    const numWinners = numericMode ? computeClosestNumericWinners(candidates, answers) : null;
 
     const nextWinners = {};
     let hasAnyCandidate = false;
     for (let i = 0; i < 4; i++) {
-      const cand = String(guesses[i] || picks[i] || '').trim();
+      const cand = candidates[i];
       if (cand) hasAnyCandidate = true;
-      nextWinners[i] = cand ? isAnswerMatch(cand, answers) : false;
+      if (numericMode) {
+        nextWinners[i] = !!numWinners[i];
+      } else {
+        nextWinners[i] = cand ? isAnswerMatch(cand, answers) : false;
+      }
     }
 
     if (!hasAnyCandidate) return;
 
-    const evalKey = `${currentState.modal.cIdx}_${currentState.modal.qIdx}_${JSON.stringify(picks)}_${JSON.stringify(guesses)}_${answers.join('|')}`;
-    const alreadyMatches = [0, 1, 2, 3].every((i) => !!currentWinners[i] === !!nextWinners[i]);
+    const evalKey = `${currentState.modal.cIdx}_${currentState.modal.qIdx}_${allAnswered ? '1' : '0'}_${JSON.stringify(picks)}_${JSON.stringify(guesses)}_${answers.join('|')}`;
+    const alreadyMatches = [0, 1, 2, 3].every((i) => !!currentWinners[i] === !!nextWinners[i]) && (!allAnswered || !!currentState.modal.showAnswer);
     if (!alreadyMatches && evalKey !== lastAutoEvalKey) {
       lastAutoEvalKey = evalKey;
-      update(ref(db, `rooms/${roomId}/modal/winners`), nextWinners).catch(() => {});
+      const modalUpdates = { winners: nextWinners };
+      if (allAnswered) {
+        modalUpdates.showAnswer = true;
+        modalUpdates.unblurred = true;
+      }
+      update(ref(db, `rooms/${roomId}/modal`), modalUpdates).catch(() => {});
     }
   }
 
@@ -1265,7 +1360,10 @@
 
     dot.classList.add('show');
     const answersList = (activeQ.q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
-    info.textContent = `${activeQ.cat.name} • ${activeQ.q.points} Punkte • Lösung: ${answersList.length ? answersList.join(' / ') : '(keine hinterlegt)'}`;
+    const numericMode = areAnswersNumericOnly(answersList);
+    const allAnswered = activeQ.q.mode === 'all' ? haveAllPlayersAnswered(state.modal, state) : true;
+    const waitStatus = activeQ.q.mode === 'all' && !allAnswered ? ' • ⏳ Warte auf alle Spieler' : '';
+    info.textContent = `${activeQ.cat.name} • ${activeQ.q.points} Punkte • Lösung: ${answersList.length ? answersList.join(' / ') : '(keine hinterlegt)'}${numericMode ? ' (Zahlen – nächster Wert gewinnt)' : ''}${waitStatus}`;
 
     const players = normalizePlayers(state.players);
     const activeIdx = state.activePlayer ?? 0;
@@ -1276,6 +1374,12 @@
     const lockedGuesses = state.modal.lockedGuesses || {};
     const winners = state.modal.winners || {};
     const lastActiveAns = state.modal.lastPlayerAnswer || '';
+
+    const candidatesMap = {};
+    for (let i = 0; i < 4; i++) {
+      candidatesMap[i] = String(guesses[i] || picks[i] || '').trim();
+    }
+    const numWinnersMap = numericMode ? computeClosestNumericWinners(candidatesMap, answersList) : null;
 
     const activeVal = String(picks[activeIdx] || guesses[activeIdx] || lastActiveAns || '').trim();
     const activeLocked = !!(lockedGuesses[activeIdx] || lockedPicks[activeIdx]);
@@ -1292,7 +1396,9 @@
       const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
 
       const hasSol = answersList.length > 0;
-      const isHit = effectiveAnswer ? isAnswerMatch(effectiveAnswer, answersList) : false;
+      const isHit = effectiveAnswer
+        ? (numericMode ? !!numWinnersMap[idx] : isAnswerMatch(effectiveAnswer, answersList))
+        : false;
 
       const lines = [];
       if (chosenOpt) lines.push(`Wahl: "${chosenOpt}"`);
@@ -1301,13 +1407,17 @@
 
       let matchBadge = '';
       let cardCls = '';
-      if (effectiveAnswer && hasSol) {
+      if (effectiveAnswer && hasSol && allAnswered) {
         if (isHit) {
           cardCls = 'match';
-          matchBadge = '<span class="auto-tag-ok">✔ Stimmt mit Lösung überein</span>';
+          matchBadge = numericMode
+            ? '<span class="auto-tag-ok">✔ Am nächsten dran</span>'
+            : '<span class="auto-tag-ok">✔ Stimmt mit Lösung überein</span>';
         } else {
           cardCls = 'mismatch';
-          matchBadge = '<span class="auto-tag-no">✖ Weicht von Lösung ab</span>';
+          matchBadge = numericMode
+            ? '<span class="auto-tag-no">✖ Weiter entfernt</span>'
+            : '<span class="auto-tag-no">✖ Weicht von Lösung ab</span>';
         }
       }
 
@@ -1325,12 +1435,14 @@
     if (activeQ.q.mode === 'all') {
       allBox.style.display = 'block';
       allList.innerHTML = players.map((p, idx) => {
-        const cand = String(guesses[idx] || picks[idx] || '').trim();
+        const cand = candidatesMap[idx];
         const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
-        const autoHit = cand && answersList.length > 0 ? isAnswerMatch(cand, answersList) : false;
-        const checked = !!winners[idx] || autoHit;
+        const autoHit = cand && answersList.length > 0
+          ? (numericMode ? !!numWinnersMap[idx] : isAnswerMatch(cand, answersList))
+          : false;
+        const checked = !!winners[idx] || (allAnswered && autoHit);
         const hintLabel = cand
-          ? `("${cand}" ${isLocked ? '🔒 ' : ''}${answersList.length ? (autoHit ? '• ✔ Treffer' : '• ✖ Daneben') : ''})`
+          ? `("${cand}" ${isLocked ? '🔒 ' : ''}${answersList.length && allAnswered ? (autoHit ? '• ✔ Treffer' : '• ✖ Daneben') : ''})`
           : '(keine Eingabe)';
 
         return `
@@ -1360,9 +1472,11 @@
 
   document.getElementById('unlockInputsBtn').addEventListener('click', () => {
     if (!state?.modal) return;
+    lastAutoEvalKey = '';
     update(ref(db, `rooms/${roomId}/modal`), {
       lockedPicks: {},
-      lockedGuesses: {}
+      lockedGuesses: {},
+      showAnswer: false
     });
     roomStatusEl.textContent = 'Spieler-Eingaben wieder freigegeben';
   });
@@ -1659,9 +1773,16 @@
     const pts = Number(activeQ.q.points ?? 10);
     const players = normalizePlayers(state.players);
     const answersList = (activeQ.q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+    const numericMode = areAnswersNumericOnly(answersList);
     const picks = state.modal.picks || {};
     const guesses = state.modal.guesses || {};
     const winners = state.modal.winners || {};
+
+    const candidates = {};
+    for (let i = 0; i < 4; i++) {
+      candidates[i] = String(guesses[i] || picks[i] || '').trim();
+    }
+    const numWinners = numericMode ? computeClosestNumericWinners(candidates, answersList) : null;
 
     const updates = {
       'modal/showAnswer': true,
@@ -1672,8 +1793,10 @@
       updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
     }
     players.forEach((p, idx) => {
-      const cand = String(guesses[idx] || picks[idx] || '').trim();
-      const autoHit = cand && answersList.length > 0 ? isAnswerMatch(cand, answersList) : false;
+      const cand = candidates[idx];
+      const autoHit = cand && answersList.length > 0
+        ? (numericMode ? !!numWinners[idx] : isAnswerMatch(cand, answersList))
+        : false;
       if (winners[idx] || autoHit) {
         updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
         flashPlayerRow(idx, 'right');
