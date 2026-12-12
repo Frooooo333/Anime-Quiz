@@ -467,6 +467,7 @@
   <div class="row">
     <span class="pill" id="roomLabel">Raum: default</span>
     <span class="pill" id="camStatusPill">📷 Cam: Aus</span>
+    <span class="pill" id="viewerCountPill">👁 Zuschauer: 0</span>
     <button type="button" class="btn gold" id="triggerWinnerBtn">🏆 Sieger-Animation</button>
     <button type="button" class="btn purple" id="testCatBtn">🐱 Schwarm testen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
@@ -578,7 +579,7 @@
 <!-- TAB 3: SHOW, FACECAM & EIGENES BILD -->
 <div class="tab-panel" id="showTab">
   <div class="card purple-border">
-    <h2>Show & Facecam</h2>
+    <h2>Show & Live-Facecam (für alle sichtbar)</h2>
     <div class="row">
       <div style="flex:1;min-width:200px">
         <label>Show-Titel</label>
@@ -603,13 +604,13 @@
       </div>
     </div>
 
-    <label>Host-Kamera verbinden</label>
+    <label>Host-Kamera verbinden & live übertragen</label>
     <div class="row">
       <select id="camDeviceSelect" style="flex:1;min-width:200px;">
         <option value="">Kamera wird gesucht...</option>
       </select>
       <button type="button" class="btn" id="refreshCamsBtn">🔄 Kameras laden</button>
-      <button type="button" class="btn green" id="startCamBtn">📷 Kamera starten</button>
+      <button type="button" class="btn green" id="startCamBtn">📷 Kamera starten & senden</button>
       <button type="button" class="btn red" id="stopCamBtn">⏹ Stoppen</button>
       <button type="button" class="btn purple" id="mirrorCamBtn">↔ Spiegeln: An</button>
     </div>
@@ -620,8 +621,8 @@
         <div class="cam-placeholder" id="regieCamPlaceholder">Keine Kamera verbunden</div>
       </div>
       <div class="cam-meta">
-        <strong>Live-Vorschau Host-Kamera:</strong><br>
-        Starte hier deine Kamera – das Bild wird direkt in der Show-Ansicht (<code>index.html</code>) im Facecam-Rahmen oben links angezeigt.
+        <strong>Live-Stream an alle Spieler:</strong><br>
+        Sobald du deine Kamera hier startest, wird dein Kamerabild per WebRTC live an alle verbundenen Spieler-Browser übertragen (Regie-Tab dabei offen lassen).
         <div class="cam-err" id="camErrorMsg"></div>
       </div>
     </div>
@@ -706,7 +707,7 @@
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-  import { getDatabase, ref, onValue, set, update, get } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+  import { getDatabase, ref, onValue, set, update, get, remove, push } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
   const ADMIN_ACCESS_CODE = "FroIstDerBesteMod";
   const ADMIN_AUTH_KEY = "quiz_regie_unlocked";
@@ -780,12 +781,129 @@
   const regieCamVideo = document.getElementById('regieCamVideo');
   const regieCamPlaceholder = document.getElementById('regieCamPlaceholder');
   const camStatusPill = document.getElementById('camStatusPill');
+  const viewerCountPill = document.getElementById('viewerCountPill');
   const camErrorMsg = document.getElementById('camErrorMsg');
   const mirrorCamBtn = document.getElementById('mirrorCamBtn');
 
   let camStream = null;
   let camMirrored = localStorage.getItem('quiz_cam_mirrored') !== 'false';
   let selectedCamId = localStorage.getItem('quiz_cam_device_id') || '';
+
+  // WebRTC Broadcast State (Host -> viele Zuschauer)
+  const rtcConfig = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ]
+  };
+  let hostSessionId = null;
+  const peerConnections = new Map();
+  const pendingViewerIce = new Map();
+  const handledViewerIceIds = new Set();
+  let unsubscribePeersListener = null;
+
+  function updateViewerCountUI() {
+    viewerCountPill.textContent = `👁 Zuschauer: ${peerConnections.size}`;
+  }
+
+  function closePeerConnection(viewerId) {
+    const pc = peerConnections.get(viewerId);
+    if (pc) {
+      try { pc.close(); } catch {}
+      peerConnections.delete(viewerId);
+    }
+    pendingViewerIce.delete(viewerId);
+    updateViewerCountUI();
+  }
+
+  function closeAllPeerConnections() {
+    if (unsubscribePeersListener) {
+      unsubscribePeersListener();
+      unsubscribePeersListener = null;
+    }
+    for (const viewerId of Array.from(peerConnections.keys())) {
+      closePeerConnection(viewerId);
+    }
+    handledViewerIceIds.clear();
+    updateViewerCountUI();
+  }
+
+  async function handleViewerSignaling(viewerId, peerData) {
+    if (!camStream || !hostSessionId || !peerData || !peerData.offer) return;
+
+    let pc = peerConnections.get(viewerId);
+    if (!pc) {
+      pc = new RTCPeerConnection(rtcConfig);
+      peerConnections.set(viewerId, pc);
+      updateViewerCountUI();
+
+      camStream.getTracks().forEach((track) => {
+        pc.addTrack(track, camStream);
+      });
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate && hostSessionId) {
+          const candRef = ref(db, `rooms/${roomId}/webrtc/${hostSessionId}/peers/${viewerId}/hostCandidates`);
+          push(candRef, event.candidate.toJSON()).catch(() => {});
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'failed' || pc.connectionState === 'closed' || pc.connectionState === 'disconnected') {
+          closePeerConnection(viewerId);
+        }
+      };
+    }
+
+    if (pc.signalingState === 'stable' && !pc.currentRemoteDescription) {
+      try {
+        await pc.setRemoteDescription(new RTCSessionDescription(peerData.offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await update(ref(db, `rooms/${roomId}/webrtc/${hostSessionId}/peers/${viewerId}`), {
+          answer: { type: answer.type, sdp: answer.sdp }
+        });
+
+        const buffered = pendingViewerIce.get(viewerId) || [];
+        for (const c of buffered) {
+          await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+        }
+        pendingViewerIce.delete(viewerId);
+      } catch {}
+    }
+
+    if (peerData.viewerCandidates) {
+      for (const [candKey, candObj] of Object.entries(peerData.viewerCandidates)) {
+        const uniqueKey = `${viewerId}_${candKey}`;
+        if (handledViewerIceIds.has(uniqueKey)) continue;
+        handledViewerIceIds.add(uniqueKey);
+        if (pc.remoteDescription) {
+          await pc.addIceCandidate(new RTCIceCandidate(candObj)).catch(() => {});
+        } else {
+          const arr = pendingViewerIce.get(viewerId) || [];
+          arr.push(candObj);
+          pendingViewerIce.set(viewerId, arr);
+        }
+      }
+    }
+  }
+
+  function startWebRtcBroadcast(sessionId) {
+    closeAllPeerConnections();
+    hostSessionId = sessionId;
+    const peersRef = ref(db, `rooms/${roomId}/webrtc/${sessionId}/peers`);
+    unsubscribePeersListener = onValue(peersRef, (snap) => {
+      const peersVal = snap.val() || {};
+      for (const viewerId of Array.from(peerConnections.keys())) {
+        if (!peersVal[viewerId]) {
+          closePeerConnection(viewerId);
+        }
+      }
+      for (const [viewerId, pData] of Object.entries(peersVal)) {
+        handleViewerSignaling(viewerId, pData);
+      }
+    });
+  }
 
   function syncMirrorUI() {
     regieCamVideo.classList.toggle('mirrored', camMirrored);
@@ -840,8 +958,8 @@
     stopHostCamera(false);
     const devId = camDeviceSelect.value || selectedCamId;
     const videoConstraint = devId
-      ? { deviceId: { exact: devId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-      : { width: { ideal: 1280 }, height: { ideal: 720 } };
+      ? { deviceId: { exact: devId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }
+      : { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
 
     try {
       camStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
@@ -850,28 +968,35 @@
       regieCamVideo.srcObject = camStream;
       regieCamVideo.classList.add('active');
       regieCamPlaceholder.style.display = 'none';
-      camStatusPill.textContent = '📷 Cam: Live';
+      camStatusPill.textContent = '📷 Cam: Live (Broadcast)';
       camStatusPill.style.borderColor = '#10b981';
       camStatusPill.style.color = '#6ee7b7';
 
       await refreshCameraDevices();
-      if (state) {
-        await update(roomRef, {
-          facecam: {
-            enabled: document.getElementById('camEnabledSelect').value === 'true',
-            label: document.getElementById('camLabelInput').value.trim() || state.host || 'MALCOLM',
-            camActive: true,
-            mirrored: camMirrored,
-            camId: Date.now()
-          }
-        });
-      }
+      const newSessionId = 'cam_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+      await remove(ref(db, `rooms/${roomId}/webrtc`)).catch(() => {});
+      await update(roomRef, {
+        facecam: {
+          enabled: document.getElementById('camEnabledSelect').value === 'true',
+          label: document.getElementById('camLabelInput').value.trim() || state?.host || 'MALCOLM',
+          camActive: true,
+          mirrored: camMirrored,
+          camId: newSessionId
+        }
+      });
+
+      startWebRtcBroadcast(newSessionId);
+      roomStatusEl.textContent = 'Kamera gestartet – Live-Stream an alle Spieler aktiv!';
     } catch {
       camErrorMsg.textContent = 'Kamera-Zugriff verweigert oder Kamera belegt. Bitte Browser-Berechtigung prüfen.';
     }
   }
 
   function stopHostCamera(updateDb = true) {
+    closeAllPeerConnections();
+    hostSessionId = null;
+
     if (camStream) {
       camStream.getTracks().forEach((t) => t.stop());
       camStream = null;
@@ -884,13 +1009,14 @@
     camStatusPill.style.color = '#e9d5ff';
 
     if (updateDb && state) {
+      remove(ref(db, `rooms/${roomId}/webrtc`)).catch(() => {});
       update(roomRef, {
         facecam: {
           ...(state.facecam || {}),
           camActive: false,
-          camId: Date.now()
+          camId: null
         }
-      });
+      }).catch(() => {});
     }
   }
 
@@ -906,7 +1032,7 @@
     localStorage.setItem('quiz_cam_device_id', selectedCamId);
     if (camStream) startHostCamera();
   });
-  window.addEventListener('beforeunload', () => stopHostCamera(false));
+  window.addEventListener('beforeunload', () => stopHostCamera(true));
   refreshCameraDevices();
 
   const roomCodeInput = document.getElementById('roomCodeInput');
@@ -920,7 +1046,7 @@
       title: 'ANIME QUIZ',
       round: 'RUNDE 1',
       host: 'MALCOLM',
-      facecam: { enabled: true, label: 'MALCOLM', camActive: false, mirrored: camMirrored },
+      facecam: { enabled: true, label: 'MALCOLM', camActive: false, mirrored: camMirrored, camId: null },
       catImage: '',
       activePlayer: 0,
       players: [
@@ -1483,6 +1609,9 @@
 
   async function switchToRoom(newCode, createIfMissing = true) {
     const clean = sanitizeRoom(newCode);
+    if (clean !== roomId && camStream) {
+      stopHostCamera(true);
+    }
     roomId = clean;
     roomCodeInput.value = clean;
     document.getElementById('roomLabel').textContent = `Raum: ${clean}`;
