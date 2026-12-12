@@ -216,10 +216,17 @@
     padding: 8px 11px;
     font-size: 13px;
   }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: #a855f7; }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #a855f7;
+  }
   textarea { min-height: 62px; resize: vertical; }
 
-  .board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
   .col { display: flex; flex-direction: column; gap: 10px; }
   .cat-input {
     font-weight: 800;
@@ -294,13 +301,36 @@
     align-items: center;
     justify-content: center;
   }
-  .cam-preview-box video { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .cam-preview-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
   .cam-preview-box video.active { display: block; }
   .cam-preview-box video.mirrored { transform: scaleX(-1); }
-  .cam-placeholder { font-size: 12px; font-weight: 700; color: #a1a1aa; text-align: center; padding: 10px; }
+  .cam-placeholder {
+    font-size: 12px;
+    font-weight: 700;
+    color: #a1a1aa;
+    text-align: center;
+    padding: 10px;
+  }
   .cam-preview-box video.active + .cam-placeholder { display: none; }
-  .cam-meta { flex: 1; min-width: 200px; font-size: 12px; color: #d4d4d8; line-height: 1.45; }
-  .cam-err { margin-top: 6px; font-size: 12px; font-weight: 800; color: #f87171; min-height: 16px; }
+  .cam-meta {
+    flex: 1;
+    min-width: 200px;
+    font-size: 12px;
+    color: #d4d4d8;
+    line-height: 1.45;
+  }
+  .cam-err {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #f87171;
+    min-height: 16px;
+  }
 
   .img-preview-box {
     margin-top: 10px;
@@ -340,7 +370,12 @@
     color: #7dd3fc;
     text-transform: uppercase;
   }
-  .wish-summary-main { font-size: 16px; font-weight: 900; color: #ffffff; margin-top: 3px; }
+  .wish-summary-main {
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+    margin-top: 3px;
+  }
 
   .monitor-box {
     background: rgba(18, 15, 32, 0.92);
@@ -369,9 +404,24 @@
     border-color: rgba(239, 68, 68, 0.65);
     background: rgba(127, 29, 29, 0.16);
   }
-  .monitor-player { font-size: 12px; font-weight: 900; color: #c4b5fd; text-transform: uppercase; }
-  .monitor-val { font-size: 14px; font-weight: 800; color: #ffffff; margin-top: 4px; word-break: break-word; }
-  .monitor-sub { font-size: 11px; color: #a1a1aa; margin-top: 3px; }
+  .monitor-player {
+    font-size: 12px;
+    font-weight: 900;
+    color: #c4b5fd;
+    text-transform: uppercase;
+  }
+  .monitor-val {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 4px;
+    word-break: break-word;
+  }
+  .monitor-sub {
+    font-size: 11px;
+    color: #a1a1aa;
+    margin-top: 3px;
+  }
   .auto-tag-ok { color: #34d399; font-weight: 900; }
   .auto-tag-no { color: #fca5a5; font-weight: 900; }
 
@@ -401,48 +451,49 @@
 
 <div class="admin-lock-overlay" id="adminLockOverlay">
   <div class="admin-lock-box">
-    <h2>Admin-Zugang</h2>
+    <h2>🔐 Admin-Zugang</h2>
     <p>Bitte gib den Regie-/Admin-Code ein, um Räume zu erstellen und die Show zu steuern.</p>
     <label for="adminCodeInput">Zugangscode</label>
     <input type="password" id="adminCodeInput" placeholder="Code eingeben..." autocomplete="off">
     <div class="admin-lock-error" id="adminLockError"></div>
     <div class="row" style="margin-top:14px;">
-      <button type="button" class="btn green" id="adminUnlockBtn">Entsperren</button>
+      <button type="button" class="btn green" id="adminUnlockBtn">🔓 Entsperren</button>
     </div>
   </div>
 </div>
 
 <div class="top-header">
-  <div class="top-title"><span>QUIZ REGIE</span> • GAME MASTER</div>
+  <div class="top-title"><span>🎛️ QUIZ REGIE</span> • GAME MASTER</div>
   <div class="row">
     <span class="pill" id="roomLabel">Raum: default</span>
-    <span class="pill" id="camStatusPill">Cam: Aus</span>
-    <button type="button" class="btn gold" id="triggerWinnerBtn">Sieger-Animation</button>
-    <button type="button" class="btn purple" id="testCatBtn">Schwarm testen</button>
-    <button type="button" class="btn gold" id="openShowBtn">Show-Fenster öffnen</button>
-    <button type="button" class="btn red" id="lockAdminBtn">Sperren</button>
+    <span class="pill" id="camStatusPill">📷 Cam: Aus</span>
+    <button type="button" class="btn gold" id="triggerWinnerBtn">🏆 Sieger-Animation</button>
+    <button type="button" class="btn purple" id="testCatBtn">🐱 Schwarm testen</button>
+    <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
+    <button type="button" class="btn red" id="lockAdminBtn">🔒 Sperren</button>
   </div>
 </div>
 
 <div class="room-bar">
-  <label for="roomCodeInput">Raum erstellen / wechseln:</label>
+  <label for="roomCodeInput">🏠 Raum erstellen / wechseln:</label>
   <input id="roomCodeInput" class="room-code-input" placeholder="z. B. anime-abend" maxlength="32">
-  <button type="button" class="btn" id="randomRoomBtn">Zufall</button>
-  <button type="button" class="btn green" id="createRoomBtn">Raum erstellen / laden</button>
-  <button type="button" class="btn purple" id="copyInviteBtn">Spieler-Link kopieren</button>
+  <button type="button" class="btn" id="randomRoomBtn">🎲 Zufall</button>
+  <button type="button" class="btn green" id="createRoomBtn">➕ Raum erstellen / laden</button>
+  <button type="button" class="btn purple" id="copyInviteBtn">🔗 Spieler-Link kopieren</button>
   <span class="room-status" id="roomStatus"></span>
 </div>
 
 <div class="tabs">
-  <button class="tab-btn active" data-tab="boardTab">Spielbrett & Fragen</button>
-  <button class="tab-btn" data-tab="playersTab">Teilnehmer & Punkte</button>
-  <button class="tab-btn" data-tab="showTab">Show, Facecam & Bild</button>
+  <button class="tab-btn active" data-tab="boardTab">🎯 Spielbrett & Fragen</button>
+  <button class="tab-btn" data-tab="playersTab">👥 Teilnehmer & Punkte</button>
+  <button class="tab-btn" data-tab="showTab">⚙️ Show, Facecam & Bild</button>
   <button class="tab-btn" data-tab="liveTab">
     <span class="live-dot" id="liveTabDot"></span>
-    Offene Frage
+    🎬 Offene Frage
   </button>
 </div>
 
+<!-- TAB 1: SPIELBRETT & FRAGEN -->
 <div class="tab-panel active" id="boardTab">
   <div class="card purple-border">
     <h2>Spielbrett (Klick = Feld im Editor laden)</h2>
@@ -462,19 +513,19 @@
           <label>Frage-Modus</label>
           <select id="edMode">
             <option value="single">Normal (1 Spieler dran)</option>
-            <option value="all">Frage für alle (Schätzfrage / nächste Zahl)</option>
+            <option value="all">Frage für alle (für Spieler ausgeblendet)</option>
           </select>
         </div>
       </div>
 
       <label>Fragetext</label>
-      <textarea id="edQuestion" placeholder="Schätzfrage eingeben..."></textarea>
+      <textarea id="edQuestion" placeholder="Frage eingeben..."></textarea>
 
       <label>Antwortmöglichkeiten (optional – eine pro Zeile)</label>
-      <textarea id="edOptions" placeholder="Optional..."></textarea>
+      <textarea id="edOptions" placeholder="A) Option 1&#10;B) Option 2&#10;C) Option 3&#10;D) Option 4"></textarea>
 
-      <label>Lösungszahl / Richtige Antwort (bei Schätzfragen die Zahl eintragen)</label>
-      <textarea id="edAnswers" placeholder="z. B. 600"></textarea>
+      <label>Richtige Antwort(en) (eine pro Zeile)</label>
+      <textarea id="edAnswers" placeholder="Richtige Antwort"></textarea>
 
       <div class="row">
         <div style="width:170px">
@@ -503,26 +554,28 @@
       </div>
 
       <div class="row" style="margin-top:14px;">
-        <button type="button" class="btn green" id="saveQuestionBtn">Frage speichern</button>
-        <button type="button" class="btn gold" id="openQuestionBtn">Frage öffnen</button>
-        <button type="button" class="btn" id="toggleUsedBtn">Als gespielt markieren</button>
+        <button type="button" class="btn green" id="saveQuestionBtn">💾 Frage speichern</button>
+        <button type="button" class="btn gold" id="openQuestionBtn">📺 Frage öffnen</button>
+        <button type="button" class="btn" id="toggleUsedBtn">✔/✖ Als gespielt markieren</button>
       </div>
     </div>
   </div>
 </div>
 
+<!-- TAB 2: TEILNEHMER & PUNKTE -->
 <div class="tab-panel" id="playersTab">
   <div class="card green-border">
     <h2>Teilnehmer, Lobby-Plätze & Punkte</h2>
     <div id="playersList"></div>
     <div class="row" style="margin-top:12px;">
-      <button type="button" class="btn" id="nextTurnBtn">Nächster Spieler</button>
-      <button type="button" class="btn green" id="fxCorrectBtn">Richtig-Effekt (Grün)</button>
-      <button type="button" class="btn red" id="fxWrongBtn">Falsch-Effekt (Rot)</button>
+      <button type="button" class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
+      <button type="button" class="btn green" id="fxCorrectBtn">✔ Richtig-Effekt (Grün)</button>
+      <button type="button" class="btn red" id="fxWrongBtn">✖ Falsch-Effekt (Rot)</button>
     </div>
   </div>
 </div>
 
+<!-- TAB 3: SHOW, FACECAM & EIGENES BILD -->
 <div class="tab-panel" id="showTab">
   <div class="card purple-border">
     <h2>Show & Facecam</h2>
@@ -555,10 +608,10 @@
       <select id="camDeviceSelect" style="flex:1;min-width:200px;">
         <option value="">Kamera wird gesucht...</option>
       </select>
-      <button type="button" class="btn" id="refreshCamsBtn">Kameras laden</button>
-      <button type="button" class="btn green" id="startCamBtn">Kamera starten</button>
-      <button type="button" class="btn red" id="stopCamBtn">Stoppen</button>
-      <button type="button" class="btn purple" id="mirrorCamBtn">Spiegeln: An</button>
+      <button type="button" class="btn" id="refreshCamsBtn">🔄 Kameras laden</button>
+      <button type="button" class="btn green" id="startCamBtn">📷 Kamera starten</button>
+      <button type="button" class="btn red" id="stopCamBtn">⏹ Stoppen</button>
+      <button type="button" class="btn purple" id="mirrorCamBtn">↔ Spiegeln: An</button>
     </div>
 
     <div class="cam-preview-wrap">
@@ -568,7 +621,7 @@
       </div>
       <div class="cam-meta">
         <strong>Live-Vorschau Host-Kamera:</strong><br>
-        Starte hier deine Kamera für die lokale Vorschau in der Regie.
+        Starte hier deine Kamera – das Bild wird direkt in der Show-Ansicht (<code>index.html</code>) im Facecam-Rahmen oben links angezeigt.
         <div class="cam-err" id="camErrorMsg"></div>
       </div>
     </div>
@@ -577,7 +630,7 @@
     <div class="row">
       <input id="catImageInput" style="flex:1" placeholder="z. B. media/mein-bild.png oder https://...">
       <label class="btn purple" style="margin:0;cursor:pointer;">
-        Datei wählen
+        📁 Datei wählen
         <input type="file" id="catImageFile" accept="image/*" style="display:none;">
       </label>
       <button type="button" class="btn red" id="clearCatImageBtn">Löschen</button>
@@ -592,12 +645,13 @@
     </div>
 
     <div class="row" style="margin-top:14px;">
-      <button type="button" class="btn green" id="saveShowBtn">Einstellungen speichern</button>
-      <button type="button" class="btn red" id="resetBoardBtn">Alle Felder zurücksetzen</button>
+      <button type="button" class="btn green" id="saveShowBtn">💾 Einstellungen speichern</button>
+      <button type="button" class="btn red" id="resetBoardBtn">↺ Alle Felder zurücksetzen</button>
     </div>
   </div>
 </div>
 
+<!-- TAB 4: OFFENE FRAGE -->
 <div class="tab-panel" id="liveTab">
   <div class="card gold-border" id="liveModalCard">
     <h2>Offene Frage steuern</h2>
@@ -610,42 +664,42 @@
         <div class="wish-summary-title" id="wishSummaryTitle">WAS WILL / LOGGT DER SPIELER EIN?</div>
         <div class="wish-summary-main" id="wishSummaryMain">Keine Frage geöffnet</div>
       </div>
-      <button type="button" class="btn purple" id="unlockInputsBtn">Eingaben entsperren</button>
+      <button type="button" class="btn purple" id="unlockInputsBtn">🔓 Eingaben entsperren</button>
     </div>
 
     <div class="monitor-box">
       <div style="font-size:11px;font-weight:900;color:#c4b5fd;letter-spacing:0.9px;">
-        LIVE-WAHL, SPIELER-EINGABEN, LOCK-STATUS & NÄCHSTE ZAHL
+        📡 LIVE-WAHL, SPIELER-EINGABEN, LOCK-STATUS & AUTO-ABGLEICH
       </div>
       <div class="monitor-grid" id="playerInputsMonitor"></div>
     </div>
 
     <div class="row" style="margin-top:12px;margin-bottom:10px;">
-      <button type="button" class="btn purple" id="unblurBtn">Entpixeln</button>
-      <button type="button" class="btn gold" id="showAnsBtn">Lösung & Video zeigen</button>
+      <button type="button" class="btn purple" id="unblurBtn">👁 Entpixeln</button>
+      <button type="button" class="btn gold" id="showAnsBtn">💡 Antwort & Video zeigen</button>
     </div>
 
     <div class="row" style="margin-bottom:10px;">
-      <button type="button" class="btn purple" id="audioPlayBtn">Ton Play</button>
-      <button type="button" class="btn" id="audioPauseBtn">Ton Pause</button>
-      <button type="button" class="btn purple" id="ansVidPlayBtn">Lösungs-Video Play</button>
-      <button type="button" class="btn" id="ansVidPauseBtn">Video Pause</button>
+      <button type="button" class="btn purple" id="audioPlayBtn">🔊 Ton Play</button>
+      <button type="button" class="btn" id="audioPauseBtn">🔇 Ton Pause</button>
+      <button type="button" class="btn purple" id="ansVidPlayBtn">🎬 Lösungs-Video Play</button>
+      <button type="button" class="btn" id="ansVidPauseBtn">⏸ Video Pause</button>
     </div>
 
     <div class="all-play-box" id="allPlayBox" style="display:none;">
       <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:0.9px;margin-bottom:8px;">
-        GEWINNER (NÄCHSTE ZAHL AN DER LÖSUNG – GLEICHSTAND BEIDE)
+        👥 GEWINNER AUSWÄHLEN (FRAGE FÜR ALLE – AUTO-ABGLEICH AKTIV)
       </div>
       <div id="allPlayPlayersList"></div>
       <div class="row" style="margin-top:10px;">
-        <button type="button" class="btn green" id="awardWinnersBtn">Punkte an nächste Zahl(en) vergeben</button>
+        <button type="button" class="btn green" id="awardWinnersBtn">🏆 Punkte an alle Gewinner vergeben</button>
       </div>
     </div>
 
     <div class="row" style="margin-top:14px;">
-      <button type="button" class="btn green" id="awardActiveBtn">Aktiver Spieler richtig (+Punkte)</button>
-      <button type="button" class="btn red" id="wrongActiveBtn">Aktiver Spieler falsch (-Punkte / Rot)</button>
-      <button type="button" class="btn" id="closeModalBtn">Frage schließen</button>
+      <button type="button" class="btn green" id="awardActiveBtn">✔ Aktiver Spieler richtig (+Punkte)</button>
+      <button type="button" class="btn red" id="wrongActiveBtn">✖ Aktiver Spieler falsch (-Punkte / Rot)</button>
+      <button type="button" class="btn" id="closeModalBtn">✖ Frage schließen</button>
     </div>
   </div>
 </div>
@@ -683,7 +737,10 @@
 
   document.getElementById('adminUnlockBtn').addEventListener('click', tryUnlockAdmin);
   adminCodeInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); tryUnlockAdmin(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      tryUnlockAdmin();
+    }
   });
   document.getElementById('lockAdminBtn').addEventListener('click', () => {
     sessionStorage.removeItem(ADMIN_AUTH_KEY);
@@ -718,7 +775,6 @@
   let selC = 0;
   let selQ = 0;
   let lastAutoEvalKey = '';
-  let lastEndWinnerRoomKey = '';
 
   const camDeviceSelect = document.getElementById('camDeviceSelect');
   const regieCamVideo = document.getElementById('regieCamVideo');
@@ -733,14 +789,19 @@
 
   function syncMirrorUI() {
     regieCamVideo.classList.toggle('mirrored', camMirrored);
-    mirrorCamBtn.textContent = `Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
+    mirrorCamBtn.textContent = `↔ Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
     localStorage.setItem('quiz_cam_mirrored', String(camMirrored));
     if (state) {
-      update(roomRef, { 'facecam/mirrored': camMirrored });
+      update(roomRef, {
+        facecam: {
+          ...(state.facecam || {}),
+          mirrored: camMirrored
+        }
+      });
     }
   }
   regieCamVideo.classList.toggle('mirrored', camMirrored);
-  mirrorCamBtn.textContent = `Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
+  mirrorCamBtn.textContent = `↔ Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
 
   async function refreshCameraDevices() {
     camErrorMsg.textContent = '';
@@ -755,7 +816,10 @@
         camDeviceSelect.innerHTML = '<option value="">Keine Kamera gefunden</option>';
         return;
       }
-      camDeviceSelect.innerHTML = cams.map((c, i) => `<option value="${c.deviceId}">${c.label || `Kamera ${i + 1}`}</option>`).join('');
+      camDeviceSelect.innerHTML = cams.map((c, i) => {
+        const label = c.label || `Kamera ${i + 1}`;
+        return `<option value="${c.deviceId}">${label}</option>`;
+      }).join('');
       if (selectedCamId && cams.some((c) => c.deviceId === selectedCamId)) {
         camDeviceSelect.value = selectedCamId;
       } else {
@@ -786,7 +850,7 @@
       regieCamVideo.srcObject = camStream;
       regieCamVideo.classList.add('active');
       regieCamPlaceholder.style.display = 'none';
-      camStatusPill.textContent = 'Cam: Live';
+      camStatusPill.textContent = '📷 Cam: Live';
       camStatusPill.style.borderColor = '#10b981';
       camStatusPill.style.color = '#6ee7b7';
 
@@ -815,19 +879,28 @@
     regieCamVideo.srcObject = null;
     regieCamVideo.classList.remove('active');
     regieCamPlaceholder.style.display = 'block';
-    camStatusPill.textContent = 'Cam: Aus';
+    camStatusPill.textContent = '📷 Cam: Aus';
     camStatusPill.style.borderColor = '#7c3aed';
     camStatusPill.style.color = '#e9d5ff';
 
     if (updateDb && state) {
-      update(roomRef, { 'facecam/camActive': false, 'facecam/camId': Date.now() });
+      update(roomRef, {
+        facecam: {
+          ...(state.facecam || {}),
+          camActive: false,
+          camId: Date.now()
+        }
+      });
     }
   }
 
   document.getElementById('refreshCamsBtn').addEventListener('click', refreshCameraDevices);
   document.getElementById('startCamBtn').addEventListener('click', startHostCamera);
   document.getElementById('stopCamBtn').addEventListener('click', () => stopHostCamera(true));
-  mirrorCamBtn.addEventListener('click', () => { camMirrored = !camMirrored; syncMirrorUI(); });
+  mirrorCamBtn.addEventListener('click', () => {
+    camMirrored = !camMirrored;
+    syncMirrorUI();
+  });
   camDeviceSelect.addEventListener('change', () => {
     selectedCamId = camDeviceSelect.value;
     localStorage.setItem('quiz_cam_device_id', selectedCamId);
@@ -840,7 +913,7 @@
   const roomStatusEl = document.getElementById('roomStatus');
 
   function createDefaultState(code) {
-    const defaultCats = ['SCHÄTZFRAGEN', 'INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'ANIME MIX'];
+    const defaultCats = ['INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'SCHÄTZFRAGEN', 'ANIME MIX'];
     const pts = [10, 20, 30, 50];
     return {
       roomCode: code,
@@ -856,11 +929,11 @@
         { name: 'SPIELER 3', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 },
         { name: 'SPIELER 4', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 }
       ],
-      categories: defaultCats.map((name, cIdx) => ({
+      categories: defaultCats.map((name) => ({
         name,
         questions: pts.map((p) => ({
           points: p,
-          mode: cIdx === 0 ? 'all' : 'single',
+          mode: 'single',
           question: '',
           options: [],
           answers: [''],
@@ -878,11 +951,8 @@
   }
 
   function getInviteUrl() {
-    const currentFile = location.pathname.split('/').pop() || '';
-    const playerFile = currentFile.toLowerCase().includes('regie')
-      ? currentFile.replace(/regie/i, 'index')
-      : 'index.html';
-    const url = new URL(playerFile, location.href);
+    const base = location.href.replace(/regie\.html(\?.*)?$/i, 'index.html');
+    const url = new URL(base);
     url.searchParams.set('room', roomId);
     return url.toString();
   }
@@ -903,82 +973,19 @@
     return out;
   }
 
-  function parseNumberGuess(val) {
-    if (val === null || val === undefined) return null;
-    const cleaned = String(val).trim().replace(',', '.');
-    if (!cleaned) return null;
-    if (!/^[+-]?\d+(\.\d+)?$/.test(cleaned)) return null;
-    const num = Number(cleaned);
-    return Number.isFinite(num) ? num : null;
+  function normalizeText(val) {
+    return String(val || '')
+      .replace(/^[A-Fa-f][\)\.\:]\s*/, '')
+      .trim()
+      .toLowerCase();
   }
 
-  function getTargetNumber(answersList) {
-    for (const ans of (answersList || [])) {
-      const n = parseNumberGuess(ans);
-      if (n !== null) return n;
-    }
-    return null;
-  }
-
-  function computeClosestWinners(playersList, picks, guesses, answersList) {
-    const winners = { 0: false, 1: false, 2: false, 3: false };
-    const diffs = { 0: null, 1: null, 2: null, 3: null };
-    const target = getTargetNumber(answersList);
-
-    if (target === null) {
-      const normValid = (answersList || [])
-        .map((a) => String(a || '').trim().toLowerCase())
-        .filter(Boolean);
-      for (let i = 0; i < 4; i++) {
-        if (playersList[i]?.eliminated) continue;
-        const cand = String(guesses?.[i] ?? picks?.[i] ?? '').trim().toLowerCase();
-        if (cand && normValid.includes(cand)) {
-          winners[i] = true;
-        }
-      }
-      return { winners, diffs, target: null };
-    }
-
-    let minDiff = Infinity;
-    for (let i = 0; i < 4; i++) {
-      if (playersList[i]?.eliminated) continue;
-      const rawCand = guesses?.[i] ?? picks?.[i] ?? '';
-      const num = parseNumberGuess(rawCand);
-      if (num === null) continue;
-      const d = Math.abs(num - target);
-      diffs[i] = d;
-      if (d < minDiff) minDiff = d;
-    }
-
-    if (minDiff !== Infinity) {
-      for (let i = 0; i < 4; i++) {
-        if (playersList[i]?.eliminated) continue;
-        if (diffs[i] !== null && diffs[i] === minDiff) {
-          winners[i] = true;
-        }
-      }
-    }
-
-    return { winners, diffs, target };
-  }
-
-  function getActiveParticipantIndices(playersList) {
-    const claimedActive = playersList
-      .map((p, idx) => (!p.eliminated && p.claimed ? idx : -1))
-      .filter((idx) => idx !== -1);
-    if (claimedActive.length > 0) return claimedActive;
-    return playersList
-      .map((p, idx) => (!p.eliminated ? idx : -1))
-      .filter((idx) => idx !== -1);
-  }
-
-  function areAllActivePlayersLocked(playersList, modalObj) {
-    if (!modalObj) return false;
-    const indices = getActiveParticipantIndices(playersList);
-    if (!indices.length) return false;
-    const lockedPicks = modalObj.lockedPicks || {};
-    const lockedGuesses = modalObj.lockedGuesses || {};
-    return indices.every((idx) => !!(lockedPicks[idx] || lockedGuesses[idx]));
+  function isAnswerMatch(candidate, answersList) {
+    const normCand = normalizeText(candidate);
+    if (!normCand) return false;
+    const validAnswers = (answersList || []).map(normalizeText).filter(Boolean);
+    if (!validAnswers.length) return false;
+    return validAnswers.some((ans) => normCand === ans);
   }
 
   function getActiveQuestionObj() {
@@ -999,14 +1006,12 @@
         if (q?.used) used++;
       });
     });
-    const sig = `${roomId}_${total}_${used}`;
-    if (total > 0 && used === total && !currentState.winnerTrigger && lastEndWinnerRoomKey !== sig) {
-      lastEndWinnerRoomKey = sig;
+    if (total > 0 && used === total && !currentState.winnerTrigger) {
       update(roomRef, { winnerTrigger: Date.now() }).catch(() => {});
     }
   }
 
-  function syncAutoAllPlayState(currentState) {
+  function syncAutoWinnersForAllPlay(currentState) {
     if (!currentState?.modal) {
       lastAutoEvalKey = '';
       return;
@@ -1015,48 +1020,28 @@
     const q = cat?.questions?.[currentState.modal.qIdx];
     if (!q || q.mode !== 'all') return;
 
-    const players = normalizePlayers(currentState.players);
+    const answers = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+    if (!answers.length) return;
+
     const picks = currentState.modal.picks || {};
     const guesses = currentState.modal.guesses || {};
-    const answers = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
-    const calc = computeClosestWinners(players, picks, guesses, answers);
     const currentWinners = currentState.modal.winners || {};
-    const allLocked = areAllActivePlayersLocked(players, currentState.modal);
 
-    const shouldReveal = allLocked && !currentState.modal.showAnswer;
-    const shouldAwardAuto = (allLocked || !!currentState.modal.showAnswer) && !currentState.modal.autoPointsAwarded;
+    const nextWinners = {};
+    let hasAnyCandidate = false;
+    for (let i = 0; i < 4; i++) {
+      const cand = String(guesses[i] || picks[i] || '').trim();
+      if (cand) hasAnyCandidate = true;
+      nextWinners[i] = cand ? isAnswerMatch(cand, answers) : false;
+    }
 
-    const evalKey = `${currentState.modal.cIdx}_${currentState.modal.qIdx}_${allLocked}_${!!currentState.modal.showAnswer}_${!!currentState.modal.autoPointsAwarded}_${JSON.stringify(picks)}_${JSON.stringify(guesses)}_${answers.join('|')}`;
-    const winnersChanged = [0, 1, 2, 3].some((i) => !!currentWinners[i] !== !!calc.winners[i]);
+    if (!hasAnyCandidate) return;
 
-    if ((winnersChanged || shouldReveal || shouldAwardAuto) && evalKey !== lastAutoEvalKey) {
+    const evalKey = `${currentState.modal.cIdx}_${currentState.modal.qIdx}_${JSON.stringify(picks)}_${JSON.stringify(guesses)}_${answers.join('|')}`;
+    const alreadyMatches = [0, 1, 2, 3].every((i) => !!currentWinners[i] === !!nextWinners[i]);
+    if (!alreadyMatches && evalKey !== lastAutoEvalKey) {
       lastAutoEvalKey = evalKey;
-      const updates = {};
-      if (winnersChanged) {
-        updates['modal/winners'] = calc.winners;
-      }
-      if (shouldReveal) {
-        updates['modal/showAnswer'] = true;
-        updates['modal/unblurred'] = true;
-      }
-      if (shouldAwardAuto) {
-        const pts = Number(q.points ?? 10);
-        const finalWinners = { ...calc.winners, ...currentWinners };
-        const anyWin = [0, 1, 2, 3].some((i) => !!finalWinners[i] && !players[i]?.eliminated);
-        if (anyWin) {
-          updates['modal/autoPointsAwarded'] = true;
-          updates['lastEffect'] = { id: Date.now(), flash: 'correct' };
-          players.forEach((p, idx) => {
-            if (finalWinners[idx] && !p.eliminated) {
-              updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
-              flashPlayerRow(idx, 'right');
-            }
-          });
-        }
-      }
-      if (Object.keys(updates).length > 0) {
-        update(roomRef, updates).catch(() => {});
-      }
+      update(ref(db, `rooms/${roomId}/modal/winners`), nextWinners).catch(() => {});
     }
   }
 
@@ -1066,7 +1051,9 @@
     row.classList.remove('flash-wrong', 'flash-right');
     void row.offsetWidth;
     row.classList.add(kind === 'wrong' ? 'flash-wrong' : 'flash-right');
-    setTimeout(() => { row.classList.remove('flash-wrong', 'flash-right'); }, 900);
+    setTimeout(() => {
+      row.classList.remove('flash-wrong', 'flash-right');
+    }, 900);
   }
 
   function triggerPlayerOutcome(playerIdx, isCorrect, customPts = null) {
@@ -1082,7 +1069,12 @@
 
     const updates = {
       [`players/${playerIdx}/score`]: nextScore,
-      lastEffect: { id: Date.now(), flash: isCorrect ? 'correct' : 'wrong', playerIdx, delta }
+      lastEffect: {
+        id: Date.now(),
+        flash: isCorrect ? 'correct' : 'wrong',
+        playerIdx,
+        delta
+      }
     };
 
     if (state.modal) {
@@ -1137,10 +1129,10 @@
         <input type="text" value="${p.name}" data-name="${idx}" placeholder="Spieler ${idx + 1} (${statusText})">
         <input type="number" step="5" value="${p.score}" data-score="${idx}">
         <button type="button" class="btn ${isTurn ? 'green' : ''}" data-turn="${idx}">${isTurn ? '★ Dran' : 'Dran'}</button>
-        <button type="button" class="btn green" data-right="${idx}">Richtig (+${qPts})</button>
-        <button type="button" class="btn red" data-wrong="${idx}">Falsch (-${qPts})</button>
+        <button type="button" class="btn green" data-right="${idx}">✔ Richtig (+${qPts})</button>
+        <button type="button" class="btn red" data-wrong="${idx}">✖ Falsch (-${qPts})</button>
         <button type="button" class="btn ${p.eliminated ? 'gold' : ''}" data-elim="${idx}">${p.eliminated ? 'Rein' : 'Eliminieren'}</button>
-        <button type="button" class="btn red" data-kick="${idx}" title="Spieler komplett aus der Lobby kicken">Kick</button>
+        <button type="button" class="btn red" data-kick="${idx}" title="Spieler komplett aus der Lobby kicken">🚪 Kick</button>
       `;
       list.appendChild(row);
     });
@@ -1151,29 +1143,47 @@
         update(roomRef, { [`players/${i}/name`]: inp.value.trim() || `SPIELER ${i + 1}` });
       });
     });
+
     list.querySelectorAll('[data-score]').forEach((inp) => {
       inp.addEventListener('change', () => {
         const i = parseInt(inp.dataset.score, 10);
         update(roomRef, { [`players/${i}/score`]: parseInt(inp.value, 10) || 0 });
       });
     });
+
     list.querySelectorAll('[data-turn]').forEach((btn) => {
-      btn.addEventListener('click', () => update(roomRef, { activePlayer: parseInt(btn.dataset.turn, 10) }));
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.turn, 10);
+        update(roomRef, { activePlayer: i });
+      });
     });
+
     list.querySelectorAll('[data-right]').forEach((btn) => {
-      btn.addEventListener('click', () => triggerPlayerOutcome(parseInt(btn.dataset.right, 10), true));
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.right, 10);
+        triggerPlayerOutcome(i, true);
+      });
     });
+
     list.querySelectorAll('[data-wrong]').forEach((btn) => {
-      btn.addEventListener('click', () => triggerPlayerOutcome(parseInt(btn.dataset.wrong, 10), false));
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.wrong, 10);
+        triggerPlayerOutcome(i, false);
+      });
     });
+
     list.querySelectorAll('[data-elim]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const i = parseInt(btn.dataset.elim, 10);
         update(roomRef, { [`players/${i}/eliminated`]: !players[i]?.eliminated });
       });
     });
+
     list.querySelectorAll('[data-kick]').forEach((btn) => {
-      btn.addEventListener('click', () => kickPlayerFromSlot(parseInt(btn.dataset.kick, 10)));
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.kick, 10);
+        kickPlayerFromSlot(i);
+      });
     });
   }
 
@@ -1267,13 +1277,11 @@
     const winners = state.modal.winners || {};
     const lastActiveAns = state.modal.lastPlayerAnswer || '';
 
-    const calc = computeClosestWinners(players, picks, guesses, answersList);
-
     const activeVal = String(guesses[activeIdx] || picks[activeIdx] || lastActiveAns || '').trim();
     const activeLocked = !!(lockedGuesses[activeIdx] || lockedPicks[activeIdx]);
     wishTitle.textContent = `AKTIVER SPIELER (${activePlayerObj?.name || 'SPIELER'}) – EINGELOGGTER WUNSCH:`;
     wishMain.textContent = activeVal
-      ? `"${activeVal}" ${activeLocked ? '• EINGELOGGT & GESPERRT' : '• (Noch nicht gesperrt)'}`
+      ? `"${activeVal}" ${activeLocked ? '• 🔒 EINGELOGGT & GESPERRT' : '• (Noch nicht gesperrt)'}`
       : 'Noch keine Antwort eingeloggt';
 
     monitorGrid.innerHTML = players.map((p, idx) => {
@@ -1283,26 +1291,32 @@
       const effectiveAnswer = String(typedGuess || chosenOpt || '').trim();
       const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
 
-      const isClosestWin = !!winners[idx] || !!calc.winners[idx];
+      const hasSol = answersList.length > 0;
+      const isHit = effectiveAnswer ? isAnswerMatch(effectiveAnswer, answersList) : false;
+
+      const lines = [];
+      if (chosenOpt) lines.push(`Wahl: "${chosenOpt}"`);
+      if (typedGuess && typedGuess !== chosenOpt) lines.push(`Eingabe: "${typedGuess}"`);
+      if (!lines.length) lines.push('Noch keine Wahl oder Eingabe');
+
       let matchBadge = '';
       let cardCls = '';
-      if (effectiveAnswer && activeQ.q.mode === 'all') {
-        if (isClosestWin) {
+      if (effectiveAnswer && hasSol) {
+        if (isHit) {
           cardCls = 'match';
-          const dTxt = calc.diffs[idx] !== null ? ` (Abstand: ${calc.diffs[idx]})` : '';
-          matchBadge = `<span class="auto-tag-ok">Nächste Zahl${dTxt}</span>`;
+          matchBadge = '<span class="auto-tag-ok">✔ Stimmt mit Lösung überein</span>';
         } else {
           cardCls = 'mismatch';
-          const dTxt = calc.diffs[idx] !== null ? ` (Abstand: ${calc.diffs[idx]})` : '';
-          matchBadge = `<span class="auto-tag-no">Weiter weg${dTxt}</span>`;
+          matchBadge = '<span class="auto-tag-no">✖ Weicht von Lösung ab</span>';
         }
       }
 
-      const lockTag = isLocked ? 'EINGELOGGT' : 'OFFEN';
+      const lockTag = isLocked ? '🔒 EINGELOGGT' : '⏳ OFFEN';
+
       return `
         <div class="monitor-card ${cardCls}" style="${idx === activeIdx && !cardCls ? 'border-color:#10b981;' : ''}">
           <div class="monitor-player">${slotState} ${idx === activeIdx ? '• AM ZUG' : ''} • ${lockTag}</div>
-          <div class="monitor-val">${effectiveAnswer ? `"${effectiveAnswer}"` : 'Noch keine Eingabe'}</div>
+          <div class="monitor-val">${lines.join(' • ')}</div>
           <div class="monitor-sub">${matchBadge || (p.eliminated ? 'Ausgeschieden' : `${p.score} Punkte`)}</div>
         </div>
       `;
@@ -1313,10 +1327,10 @@
       allList.innerHTML = players.map((p, idx) => {
         const cand = String(guesses[idx] || picks[idx] || '').trim();
         const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
-        const isHit = !!(winners[idx] || calc.winners[idx]);
-        const diffPart = calc.diffs[idx] !== null ? ` • Abstand: ${calc.diffs[idx]}` : '';
+        const autoHit = cand && answersList.length > 0 ? isAnswerMatch(cand, answersList) : false;
+        const checked = !!winners[idx] || autoHit;
         const hintLabel = cand
-          ? `("${cand}" ${isLocked ? '[LOCK]' : ''}${diffPart})`
+          ? `("${cand}" ${isLocked ? '🔒 ' : ''}${answersList.length ? (autoHit ? '• ✔ Treffer' : '• ✖ Daneben') : ''})`
           : '(keine Eingabe)';
 
         return `
@@ -1326,8 +1340,8 @@
               <span style="font-size:12px;color:#cbd5e1;margin-left:6px;">${hintLabel}</span>
             </div>
             <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;color:#34d399;">
-              <input type="checkbox" data-win="${idx}" ${isHit ? 'checked' : ''} style="width:auto;">
-              Nächste Zahl (+${activeQ.q.points})
+              <input type="checkbox" data-win="${idx}" ${checked ? 'checked' : ''} style="width:auto;">
+              Richtig
             </label>
           </div>
         `;
@@ -1346,12 +1360,9 @@
 
   document.getElementById('unlockInputsBtn').addEventListener('click', () => {
     if (!state?.modal) return;
-    lastAutoEvalKey = '';
     update(ref(db, `rooms/${roomId}/modal`), {
       lockedPicks: {},
-      lockedGuesses: {},
-      showAnswer: false,
-      autoPointsAwarded: false
+      lockedGuesses: {}
     });
     roomStatusEl.textContent = 'Spieler-Eingaben wieder freigegeben';
   });
@@ -1361,7 +1372,6 @@
     roomId = clean;
     roomCodeInput.value = clean;
     document.getElementById('roomLabel').textContent = `Raum: ${clean}`;
-    lastEndWinnerRoomKey = '';
 
     const nextUrl = new URL(location.href);
     nextUrl.searchParams.set('room', clean);
@@ -1385,7 +1395,7 @@
       const val = snap.val();
       if (!val) return;
       state = val;
-      syncAutoAllPlayState(state);
+      syncAutoWinnersForAllPlay(state);
       checkAndTriggerEndWinner(state);
       if (document.activeElement !== document.getElementById('titleInput')) {
         document.getElementById('titleInput').value = state.title || '';
@@ -1413,10 +1423,18 @@
     roomCodeInput.value = code;
     switchToRoom(code, true);
   });
-  document.getElementById('createRoomBtn').addEventListener('click', () => switchToRoom(roomCodeInput.value, true));
-  roomCodeInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); switchToRoom(roomCodeInput.value, true); }
+
+  document.getElementById('createRoomBtn').addEventListener('click', () => {
+    switchToRoom(roomCodeInput.value, true);
   });
+
+  roomCodeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      switchToRoom(roomCodeInput.value, true);
+    }
+  });
+
   document.getElementById('copyInviteBtn').addEventListener('click', async () => {
     const link = getInviteUrl();
     try {
@@ -1428,10 +1446,16 @@
   });
 
   function switchTab(tabId) {
-    document.querySelectorAll('.tab-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tabId));
-    document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.toggle('active', panel.id === tabId));
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+    document.querySelectorAll('.tab-panel').forEach((panel) => {
+      panel.classList.toggle('active', panel.id === tabId);
+    });
   }
-  document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
 
   function updateCatPreview(src) {
     const img = document.getElementById('catPreviewImg');
@@ -1452,8 +1476,13 @@
         const maxSide = 480;
         let { width, height } = img;
         if (width > maxSide || height > maxSide) {
-          if (width > height) { height = Math.round((height * maxSide) / width); width = maxSide; }
-          else { width = Math.round((width * maxSide) / height); height = maxSide; }
+          if (width > height) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
         }
         const canvas = document.createElement('canvas');
         canvas.width = width;
@@ -1467,7 +1496,10 @@
     reader.readAsDataURL(file);
   }
 
-  document.getElementById('catImageInput').addEventListener('input', (e) => updateCatPreview(e.target.value));
+  document.getElementById('catImageInput').addEventListener('input', (e) => {
+    updateCatPreview(e.target.value);
+  });
+
   document.getElementById('catImageFile').addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1476,6 +1508,7 @@
       updateCatPreview(dataUrl);
     });
   });
+
   document.getElementById('clearCatImageBtn').addEventListener('click', () => {
     document.getElementById('catImageInput').value = '';
     document.getElementById('catImageFile').value = '';
@@ -1491,8 +1524,16 @@
     const catImage = document.getElementById('catImageInput').value.trim();
 
     update(roomRef, {
-      title, round, host: label, catImage,
-      facecam: { ...(state.facecam || {}), enabled, label, mirrored: camMirrored }
+      title,
+      round,
+      host: label,
+      catImage,
+      facecam: {
+        ...(state.facecam || {}),
+        enabled,
+        label,
+        mirrored: camMirrored
+      }
     });
     roomStatusEl.textContent = 'Show-Einstellungen gespeichert';
   });
@@ -1510,9 +1551,15 @@
     const answerVideoSrc = document.getElementById('edAnsVideoSrc').value.trim();
 
     update(ref(db, `rooms/${roomId}/categories/${selC}/questions/${selQ}`), {
-      points, mode, question, options,
+      points,
+      mode,
+      question,
+      options,
       answers: answers.length ? answers : [''],
-      mediaType, mediaSrc, audioSrc, answerVideoSrc
+      mediaType,
+      mediaSrc,
+      audioSrc,
+      answerVideoSrc
     });
     roomStatusEl.textContent = `Frage (${points} Pkt) gespeichert`;
   });
@@ -1525,10 +1572,16 @@
       winnerTrigger: null,
       [`categories/${selC}/questions/${selQ}/used`]: true,
       modal: {
-        cIdx: selC, qIdx: selQ,
-        showAnswer: false, unblurred: false,
-        picks: {}, guesses: {}, lockedPicks: {}, lockedGuesses: {},
-        winners: {}, lastPlayerAnswer: '', autoPointsAwarded: false
+        cIdx: selC,
+        qIdx: selQ,
+        showAnswer: false,
+        unblurred: false,
+        picks: {},
+        guesses: {},
+        lockedPicks: {},
+        lockedGuesses: {},
+        winners: {},
+        lastPlayerAnswer: ''
       }
     });
     switchTab('liveTab');
@@ -1552,7 +1605,6 @@
 
   document.getElementById('resetBoardBtn').addEventListener('click', () => {
     if (!state?.categories) return;
-    lastEndWinnerRoomKey = '';
     const nextCats = state.categories.map((cat) => ({
       ...cat,
       questions: (cat.questions || []).map((q) => ({ ...q, used: false }))
@@ -1576,7 +1628,9 @@
   document.getElementById('fxCorrectBtn').addEventListener('click', () => {
     const idx = state?.activePlayer ?? 0;
     const activeQ = getActiveQuestionObj();
-    const updates = { lastEffect: { id: Date.now(), flash: 'correct', playerIdx: idx } };
+    const updates = {
+      lastEffect: { id: Date.now(), flash: 'correct', playerIdx: idx }
+    };
     if (state?.modal) {
       updates['modal/showAnswer'] = true;
       updates['modal/unblurred'] = true;
@@ -1591,19 +1645,22 @@
   document.getElementById('fxWrongBtn').addEventListener('click', () => {
     const activeQ = getActiveQuestionObj();
     const pts = Number(activeQ?.q?.points ?? 10);
-    triggerPlayerOutcome(state?.activePlayer ?? 0, false, pts);
+    const idx = state?.activePlayer ?? 0;
+    triggerPlayerOutcome(idx, false, pts);
   });
 
   document.getElementById('awardActiveBtn').addEventListener('click', () => {
     const activeQ = getActiveQuestionObj();
     const pts = Number(activeQ?.q?.points ?? 10);
-    triggerPlayerOutcome(state?.activePlayer ?? 0, true, pts);
+    const idx = state?.activePlayer ?? 0;
+    triggerPlayerOutcome(idx, true, pts);
   });
 
   document.getElementById('wrongActiveBtn').addEventListener('click', () => {
     const activeQ = getActiveQuestionObj();
     const pts = Number(activeQ?.q?.points ?? 10);
-    triggerPlayerOutcome(state?.activePlayer ?? 0, false, pts);
+    const idx = state?.activePlayer ?? 0;
+    triggerPlayerOutcome(idx, false, pts);
   });
 
   document.getElementById('awardWinnersBtn').addEventListener('click', () => {
@@ -1614,21 +1671,20 @@
     const answersList = (activeQ.q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
     const picks = state.modal.picks || {};
     const guesses = state.modal.guesses || {};
-    const calc = computeClosestWinners(players, picks, guesses, answersList);
-    const winners = { ...calc.winners, ...(state.modal.winners || {}) };
+    const winners = state.modal.winners || {};
 
     const updates = {
       'modal/showAnswer': true,
       'modal/unblurred': true,
-      'modal/winners': winners,
-      'modal/autoPointsAwarded': true,
       lastEffect: { id: Date.now(), flash: 'correct' }
     };
     if (activeQ.q.answerVideoSrc && activeQ.q.answerVideoSrc.trim()) {
       updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
     }
     players.forEach((p, idx) => {
-      if (winners[idx] && !p.eliminated) {
+      const cand = String(guesses[idx] || picks[idx] || '').trim();
+      const autoHit = cand && answersList.length > 0 ? isAnswerMatch(cand, answersList) : false;
+      if (winners[idx] || autoHit) {
         updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
         flashPlayerRow(idx, 'right');
       }
@@ -1645,40 +1701,30 @@
     if (!state?.modal) return;
     const activeQ = getActiveQuestionObj();
     const updates = { 'modal/showAnswer': true, 'modal/unblurred': true };
-    if (activeQ?.q?.mode === 'all' && activeQ?.q && !state.modal.autoPointsAwarded) {
-      const players = normalizePlayers(state.players);
-      const answersList = (activeQ.q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
-      const calc = computeClosestWinners(players, state.modal.picks || {}, state.modal.guesses || {}, answersList);
-      const winners = { ...calc.winners, ...(state.modal.winners || {}) };
-      const pts = Number(activeQ.q.points ?? 10);
-      updates['modal/winners'] = winners;
-      updates['modal/autoPointsAwarded'] = true;
-      updates['lastEffect'] = { id: Date.now(), flash: 'correct' };
-      players.forEach((p, idx) => {
-        if (winners[idx] && !p.eliminated) {
-          updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
-          flashPlayerRow(idx, 'right');
-        }
-      });
-    }
     if (activeQ?.q?.answerVideoSrc && activeQ.q.answerVideoSrc.trim()) {
       updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
     }
-    update(roomRef, updates);
+    update(ref(db, `rooms/${roomId}/modal`), updates);
   });
 
   document.getElementById('audioPlayBtn').addEventListener('click', () => {
     if (!state?.modal) return;
     update(ref(db, `rooms/${roomId}/modal`), { audioCmd: { action: 'play', id: Date.now() } });
   });
+
   document.getElementById('audioPauseBtn').addEventListener('click', () => {
     if (!state?.modal) return;
     update(ref(db, `rooms/${roomId}/modal`), { audioCmd: { action: 'pause', id: Date.now() } });
   });
+
   document.getElementById('ansVidPlayBtn').addEventListener('click', () => {
     if (!state?.modal) return;
-    update(ref(db, `rooms/${roomId}/modal`), { showAnswer: true, answerVideoCmd: { action: 'play', id: Date.now() } });
+    update(ref(db, `rooms/${roomId}/modal`), {
+      showAnswer: true,
+      answerVideoCmd: { action: 'play', id: Date.now() }
+    });
   });
+
   document.getElementById('ansVidPauseBtn').addEventListener('click', () => {
     if (!state?.modal) return;
     update(ref(db, `rooms/${roomId}/modal`), { answerVideoCmd: { action: 'pause', id: Date.now() } });
@@ -1691,21 +1737,28 @@
       state.categories.forEach((cat) => (cat.questions || []).forEach((q) => { total++; if (q?.used) used++; }));
       return total > 0 && used === total;
     })() : false;
-    update(roomRef, { modal: null, winnerTrigger: allDone ? Date.now() : null });
+    update(roomRef, {
+      modal: null,
+      winnerTrigger: allDone ? Date.now() : null
+    });
     switchTab('boardTab');
   });
 
   document.getElementById('triggerWinnerBtn').addEventListener('click', () => {
     update(roomRef, { modal: null, winnerTrigger: Date.now() });
   });
+
   document.getElementById('testCatBtn').addEventListener('click', () => {
     update(roomRef, { catTrigger: Date.now() });
   });
+
   document.getElementById('openShowBtn').addEventListener('click', () => {
     window.open(getInviteUrl(), '_blank');
   });
 
-  switchToRoom(roomId, true).then(() => loadQuestionIntoEditor(0, 0));
+  switchToRoom(roomId, true).then(() => {
+    loadQuestionIntoEditor(0, 0);
+  });
 </script>
 </body>
 </html>
