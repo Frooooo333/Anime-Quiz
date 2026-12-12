@@ -1313,7 +1313,7 @@
     const sec = Number(q.timer) || 20;
     update(roomRef, {
       [`categories/${selC}/questions/${selQ}/used`]: true,
-      timer: { total: sec, remaining: sec, running: true },
+      timer: { total: sec, remaining: sec, running: false },
       modal: {
         cIdx: selC,
         qIdx: selQ,
@@ -1486,7 +1486,5 @@
     loadQuestionIntoEditor(0, 0);
   });
 </script>
-</body>
-</html>
 </body>
 </html>
