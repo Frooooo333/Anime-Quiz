@@ -351,6 +351,54 @@
     background: #09090d;
   }
 
+  .monitor-box {
+    background: rgba(18, 15, 32, 0.92);
+    border: 1.5px solid #8b5cf6;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .monitor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .monitor-card {
+    background: rgba(10, 10, 16, 0.95);
+    border: 1px solid #3f3f46;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .monitor-card.match {
+    border-color: #10b981;
+    background: rgba(6, 95, 70, 0.18);
+  }
+  .monitor-card.mismatch {
+    border-color: rgba(239, 68, 68, 0.65);
+    background: rgba(127, 29, 29, 0.16);
+  }
+  .monitor-player {
+    font-size: 12px;
+    font-weight: 900;
+    color: #c4b5fd;
+    text-transform: uppercase;
+  }
+  .monitor-val {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 4px;
+    word-break: break-word;
+  }
+  .monitor-sub {
+    font-size: 11px;
+    color: #a1a1aa;
+    margin-top: 3px;
+  }
+  .auto-tag-ok { color: #34d399; font-weight: 900; }
+  .auto-tag-no { color: #fca5a5; font-weight: 900; }
+
   .all-play-box {
     background: rgba(18, 15, 32, 0.92);
     border: 1.5px solid #f59e0b;
@@ -369,6 +417,7 @@
   @media (max-width: 1000px) {
     .board { grid-template-columns: repeat(2, 1fr); }
     .player-row { grid-template-columns: 1fr 80px auto auto; }
+    .monitor-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -489,7 +538,7 @@
 <!-- TAB 2: TEILNEHMER & PUNKTE -->
 <div class="tab-panel" id="playersTab">
   <div class="card green-border">
-    <h2>Teilnehmer, Plätze & Punkte</h2>
+    <h2>Teilnehmer, Lobby-Plätze & Punkte</h2>
     <div id="playersList"></div>
     <div class="row" style="margin-top:12px;">
       <button type="button" class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
@@ -583,7 +632,14 @@
       Aktuell ist keine Frage geöffnet.
     </div>
 
-    <div class="row" style="margin-bottom:10px;">
+    <div class="monitor-box">
+      <div style="font-size:11px;font-weight:900;color:#c4b5fd;letter-spacing:0.9px;">
+        📡 LIVE-WAHL, SPIELER-EINGABEN & AUTO-ABGLEICH
+      </div>
+      <div class="monitor-grid" id="playerInputsMonitor"></div>
+    </div>
+
+    <div class="row" style="margin-top:12px;margin-bottom:10px;">
       <button type="button" class="btn purple" id="unblurBtn">👁 Entpixeln</button>
       <button type="button" class="btn gold" id="showAnsBtn">💡 Antwort & Video zeigen</button>
     </div>
@@ -597,7 +653,7 @@
 
     <div class="all-play-box" id="allPlayBox" style="display:none;">
       <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:0.9px;margin-bottom:8px;">
-        👥 FRAGE FÜR ALLE (IN SPIELERANSICHT AUSGEBLENDET)
+        👥 GEWINNER AUSWÄHLEN (FRAGE FÜR ALLE – AUTO-ABGLEICH AKTIV)
       </div>
       <div id="allPlayPlayersList"></div>
       <div class="row" style="margin-top:10px;">
@@ -683,6 +739,7 @@
   let state = null;
   let selC = 0;
   let selQ = 0;
+  let lastAutoEvalKey = '';
 
   const camDeviceSelect = document.getElementById('camDeviceSelect');
   const regieCamVideo = document.getElementById('regieCamVideo');
@@ -832,10 +889,10 @@
       catImage: '',
       activePlayer: 0,
       players: [
-        { name: 'SPIELER 1', score: 0, eliminated: false, claimed: false, ownerId: null },
-        { name: 'SPIELER 2', score: 0, eliminated: false, claimed: false, ownerId: null },
-        { name: 'SPIELER 3', score: 0, eliminated: false, claimed: false, ownerId: null },
-        { name: 'SPIELER 4', score: 0, eliminated: false, claimed: false, ownerId: null }
+        { name: 'SPIELER 1', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 },
+        { name: 'SPIELER 2', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 },
+        { name: 'SPIELER 3', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 },
+        { name: 'SPIELER 4', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 }
       ],
       categories: defaultCats.map((name) => ({
         name,
@@ -873,10 +930,26 @@
         score: Number(p?.score ?? 0),
         eliminated: !!p?.eliminated,
         claimed: !!p?.claimed,
-        ownerId: p?.ownerId ?? null
+        ownerId: p?.ownerId ?? null,
+        kickedAt: Number(p?.kickedAt ?? 0)
       });
     }
     return out;
+  }
+
+  function normalizeText(val) {
+    return String(val || '')
+      .replace(/^[A-Fa-f][\)\.\:]\s*/, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  function isAnswerMatch(candidate, answersList) {
+    const normCand = normalizeText(candidate);
+    if (!normCand) return false;
+    const validAnswers = (answersList || []).map(normalizeText).filter(Boolean);
+    if (!validAnswers.length) return false;
+    return validAnswers.some((ans) => normCand === ans);
   }
 
   function getActiveQuestionObj() {
@@ -885,6 +958,40 @@
     const q = cat?.questions?.[state.modal.qIdx];
     if (!cat || !q) return null;
     return { cat, q, cIdx: state.modal.cIdx, qIdx: state.modal.qIdx };
+  }
+
+  function syncAutoWinnersForAllPlay(currentState) {
+    if (!currentState?.modal) {
+      lastAutoEvalKey = '';
+      return;
+    }
+    const cat = currentState.categories?.[currentState.modal.cIdx];
+    const q = cat?.questions?.[currentState.modal.qIdx];
+    if (!q || q.mode !== 'all') return;
+
+    const answers = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+    if (!answers.length) return;
+
+    const picks = currentState.modal.picks || {};
+    const guesses = currentState.modal.guesses || {};
+    const currentWinners = currentState.modal.winners || {};
+
+    const nextWinners = {};
+    let hasAnyCandidate = false;
+    for (let i = 0; i < 4; i++) {
+      const cand = String(guesses[i] || picks[i] || '').trim();
+      if (cand) hasAnyCandidate = true;
+      nextWinners[i] = cand ? isAnswerMatch(cand, answers) : false;
+    }
+
+    if (!hasAnyCandidate) return;
+
+    const evalKey = `${currentState.modal.cIdx}_${currentState.modal.qIdx}_${JSON.stringify(picks)}_${JSON.stringify(guesses)}_${answers.join('|')}`;
+    const alreadyMatches = [0, 1, 2, 3].every((i) => !!currentWinners[i] === !!nextWinners[i]);
+    if (!alreadyMatches && evalKey !== lastAutoEvalKey) {
+      lastAutoEvalKey = evalKey;
+      update(ref(db, `rooms/${roomId}/modal/winners`), nextWinners).catch(() => {});
+    }
   }
 
   function flashPlayerRow(idx, kind) {
@@ -937,7 +1044,9 @@
       [`players/${idx}/claimed`]: false,
       [`players/${idx}/ownerId`]: null,
       [`players/${idx}/eliminated`]: false,
-      [`players/${idx}/name`]: `SPIELER ${idx + 1}`
+      [`players/${idx}/score`]: 0,
+      [`players/${idx}/name`]: `SPIELER ${idx + 1}`,
+      [`players/${idx}/kickedAt`]: Date.now()
     };
     if (state.modal) {
       updates[`modal/picks/${idx}`] = null;
@@ -945,7 +1054,7 @@
       updates[`modal/winners/${idx}`] = false;
     }
     update(roomRef, updates);
-    roomStatusEl.textContent = `Spieler ${idx + 1} gekickt – Platz ist frei`;
+    roomStatusEl.textContent = `Spieler ${idx + 1} aus Lobby entfernt – Platz frei`;
   }
 
   function renderPlayers() {
@@ -959,17 +1068,18 @@
     list.innerHTML = '';
     players.forEach((p, idx) => {
       const isTurn = idx === activeIdx;
+      const statusText = p.claimed ? 'Belegt' : 'Frei';
       const row = document.createElement('div');
       row.className = 'player-row';
       row.dataset.idx = String(idx);
       row.innerHTML = `
-        <input type="text" value="${p.name}" data-name="${idx}" placeholder="Spielername">
+        <input type="text" value="${p.name}" data-name="${idx}" placeholder="Spieler ${idx + 1} (${statusText})">
         <input type="number" step="5" value="${p.score}" data-score="${idx}">
         <button type="button" class="btn ${isTurn ? 'green' : ''}" data-turn="${idx}">${isTurn ? '★ Dran' : 'Dran'}</button>
         <button type="button" class="btn green" data-right="${idx}">✔ Richtig (+${qPts})</button>
         <button type="button" class="btn red" data-wrong="${idx}">✖ Falsch (-${qPts})</button>
         <button type="button" class="btn ${p.eliminated ? 'gold' : ''}" data-elim="${idx}">${p.eliminated ? 'Rein' : 'Eliminieren'}</button>
-        <button type="button" class="btn red" data-kick="${idx}" title="Spieler aus Spot entfernen und Platz freigeben">🚪 Kick</button>
+        <button type="button" class="btn red" data-kick="${idx}" title="Spieler komplett aus der Lobby kicken">🚪 Kick</button>
       `;
       list.appendChild(row);
     });
@@ -1083,6 +1193,7 @@
   function renderLiveModalControls() {
     const dot = document.getElementById('liveTabDot');
     const info = document.getElementById('liveModalInfo');
+    const monitorGrid = document.getElementById('playerInputsMonitor');
     const allBox = document.getElementById('allPlayBox');
     const allList = document.getElementById('allPlayPlayersList');
 
@@ -1090,26 +1201,80 @@
     if (!activeQ) {
       dot.classList.remove('show');
       info.textContent = 'Aktuell ist keine Frage geöffnet.';
+      monitorGrid.innerHTML = '<div style="font-size:12px;color:#a1a1aa;">Keine Frage geöffnet.</div>';
       allBox.style.display = 'none';
       return;
     }
 
     dot.classList.add('show');
-    info.textContent = `${activeQ.cat.name} • ${activeQ.q.points} Punkte • ${activeQ.q.question || '(ohne Text)'}`;
+    const answersList = (activeQ.q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+    info.textContent = `${activeQ.cat.name} • ${activeQ.q.points} Punkte • Lösung: ${answersList.length ? answersList.join(' / ') : '(keine hinterlegt)'}`;
+
+    const players = normalizePlayers(state.players);
+    const activeIdx = state.activePlayer ?? 0;
+    const picks = state.modal.picks || {};
+    const guesses = state.modal.guesses || {};
+    const winners = state.modal.winners || {};
+    const lastActiveAns = state.modal.lastPlayerAnswer || '';
+
+    monitorGrid.innerHTML = players.map((p, idx) => {
+      const slotState = p.claimed ? p.name : `SPIELER ${idx + 1} (Frei)`;
+      const chosenOpt = picks[idx] || '';
+      const typedGuess = guesses[idx] || (idx === activeIdx && !chosenOpt ? lastActiveAns : '');
+      const effectiveAnswer = String(typedGuess || chosenOpt || '').trim();
+
+      const hasSol = answersList.length > 0;
+      const isHit = effectiveAnswer ? isAnswerMatch(effectiveAnswer, answersList) : false;
+
+      const lines = [];
+      if (chosenOpt) lines.push(`Wahl: "${chosenOpt}"`);
+      if (typedGuess && typedGuess !== chosenOpt) lines.push(`Eingabe: "${typedGuess}"`);
+      if (!lines.length) lines.push('Noch keine Wahl oder Eingabe');
+
+      let matchBadge = '';
+      let cardCls = '';
+      if (effectiveAnswer && hasSol) {
+        if (isHit) {
+          cardCls = 'match';
+          matchBadge = '<span class="auto-tag-ok">✔ Stimmt mit Lösung überein</span>';
+        } else {
+          cardCls = 'mismatch';
+          matchBadge = '<span class="auto-tag-no">✖ Weicht von Lösung ab</span>';
+        }
+      }
+
+      return `
+        <div class="monitor-card ${cardCls}" style="${idx === activeIdx && !cardCls ? 'border-color:#10b981;' : ''}">
+          <div class="monitor-player">${slotState} ${idx === activeIdx ? '• AM ZUG' : ''}</div>
+          <div class="monitor-val">${lines.join(' • ')}</div>
+          <div class="monitor-sub">${matchBadge || (p.eliminated ? 'Ausgeschieden' : `${p.score} Punkte`)}</div>
+        </div>
+      `;
+    }).join('');
 
     if (activeQ.q.mode === 'all') {
       allBox.style.display = 'block';
-      const players = normalizePlayers(state.players);
-      const winners = state.modal.winners || {};
-      allList.innerHTML = players.map((p, idx) => `
-        <div class="all-play-row">
-          <strong>${p.name}</strong>
-          <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;color:#34d399;">
-            <input type="checkbox" data-win="${idx}" ${winners[idx] ? 'checked' : ''} style="width:auto;">
-            Richtig
-          </label>
-        </div>
-      `).join('');
+      allList.innerHTML = players.map((p, idx) => {
+        const cand = String(guesses[idx] || picks[idx] || '').trim();
+        const autoHit = cand && answersList.length > 0 ? isAnswerMatch(cand, answersList) : false;
+        const checked = !!winners[idx] || autoHit;
+        const hintLabel = cand
+          ? `("${cand}" ${answersList.length ? (autoHit ? '• ✔ Treffer' : '• ✖ Daneben') : ''})`
+          : '(keine Eingabe)';
+
+        return `
+          <div class="all-play-row">
+            <div>
+              <strong>${p.name}</strong>
+              <span style="font-size:12px;color:#cbd5e1;margin-left:6px;">${hintLabel}</span>
+            </div>
+            <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;color:#34d399;">
+              <input type="checkbox" data-win="${idx}" ${checked ? 'checked' : ''} style="width:auto;">
+              Richtig
+            </label>
+          </div>
+        `;
+      }).join('');
 
       allList.querySelectorAll('[data-win]').forEach((chk) => {
         chk.addEventListener('change', () => {
@@ -1150,6 +1315,7 @@
       const val = snap.val();
       if (!val) return;
       state = val;
+      syncAutoWinnersForAllPlay(state);
       if (document.activeElement !== document.getElementById('titleInput')) {
         document.getElementById('titleInput').value = state.title || '';
       }
@@ -1320,6 +1486,7 @@
   document.getElementById('openQuestionBtn').addEventListener('click', () => {
     const q = state?.categories?.[selC]?.questions?.[selQ];
     if (!q) return;
+    lastAutoEvalKey = '';
     update(roomRef, {
       [`categories/${selC}/questions/${selQ}/used`]: true,
       modal: {
@@ -1329,7 +1496,8 @@
         unblurred: false,
         picks: {},
         guesses: {},
-        winners: {}
+        winners: {},
+        lastPlayerAnswer: ''
       }
     });
     switchTab('liveTab');
@@ -1406,7 +1574,11 @@
     if (!activeQ || !state?.modal) return;
     const pts = Number(activeQ.q.points ?? 10);
     const players = normalizePlayers(state.players);
+    const answersList = (activeQ.q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+    const picks = state.modal.picks || {};
+    const guesses = state.modal.guesses || {};
     const winners = state.modal.winners || {};
+
     const updates = {
       'modal/showAnswer': true,
       'modal/unblurred': true,
@@ -1416,7 +1588,9 @@
       updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
     }
     players.forEach((p, idx) => {
-      if (winners[idx]) {
+      const cand = String(guesses[idx] || picks[idx] || '').trim();
+      const autoHit = cand && answersList.length > 0 ? isAnswerMatch(cand, answersList) : false;
+      if (winners[idx] || autoHit) {
         updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
         flashPlayerRow(idx, 'right');
       }
@@ -1463,6 +1637,7 @@
   });
 
   document.getElementById('closeModalBtn').addEventListener('click', () => {
+    lastAutoEvalKey = '';
     update(roomRef, { modal: null });
     switchTab('boardTab');
   });
