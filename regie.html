@@ -666,7 +666,6 @@
       </div>
     </div>
 
-    <!-- Kahoot-Podest: Eigener Sound für jeden Platz -->
     <div class="podium-sound-box">
       <h2>🎵 Kahoot-Siegeranimation: Eigener Sound pro Platz</h2>
       <div style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">
@@ -834,6 +833,9 @@
   let selQ = 0;
   let lastAutoEvalKey = '';
 
+  const roomCodeInput = document.getElementById('roomCodeInput');
+  const roomStatusEl = document.getElementById('roomStatus');
+
   const regiePreviewAudio = new Audio();
   function playPreviewSound(url) {
     const clean = String(url || '').trim();
@@ -874,8 +876,6 @@
   document.getElementById('testSoundRank2Btn').addEventListener('click', () => playPreviewSound(document.getElementById('soundRank2Input').value));
   document.getElementById('testSoundRank1Btn').addEventListener('click', () => playPreviewSound(document.getElementById('soundRank1Input').value));
 
-  const roomCodeInput = document.getElementById('roomCodeInput');
-  const roomStatusEl = document.getElementById('roomStatus');
   const camDeviceSelect = document.getElementById('camDeviceSelect');
   const regieCamVideo = document.getElementById('regieCamVideo');
   const regieCamPlaceholder = document.getElementById('regieCamPlaceholder');
@@ -891,13 +891,15 @@
   const rtcConfig = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' }
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' }
     ]
   };
   let hostSessionId = null;
   const peerConnections = new Map();
   const pendingViewerIce = new Map();
   const handledViewerIceIds = new Set();
+  const processedOffers = new Set();
   let unsubscribePeersListener = null;
 
   function updateViewerCountUI() {
@@ -911,6 +913,9 @@
       peerConnections.delete(viewerId);
     }
     pendingViewerIce.delete(viewerId);
+    for (const key of Array.from(handledViewerIceIds)) {
+      if (key.startsWith(`${viewerId}_`)) handledViewerIceIds.delete(key);
+    }
     updateViewerCountUI();
   }
 
@@ -923,15 +928,21 @@
       closePeerConnection(viewerId);
     }
     handledViewerIceIds.clear();
+    processedOffers.clear();
     updateViewerCountUI();
   }
 
   async function handleViewerSignaling(viewerId, peerData) {
     if (!camStream || !hostSessionId || !peerData || !peerData.offer) return;
 
-    let pc = peerConnections.get(viewerId);
-    if (!pc) {
-      pc = new RTCPeerConnection(rtcConfig);
+    const offerKey = `${viewerId}_${peerData.offer.sdp || ''}`;
+    if (processedOffers.has(offerKey) && peerConnections.has(viewerId)) {
+      // Nur neue ICE-Kandidaten verarbeiten
+    } else if (!processedOffers.has(offerKey)) {
+      processedOffers.add(offerKey);
+      closePeerConnection(viewerId);
+
+      const pc = new RTCPeerConnection(rtcConfig);
       peerConnections.set(viewerId, pc);
       updateViewerCountUI();
 
@@ -947,13 +958,11 @@
       };
 
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'failed' || pc.connectionState === 'closed' || pc.connectionState === 'disconnected') {
+        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
           closePeerConnection(viewerId);
         }
       };
-    }
 
-    if (pc.signalingState === 'stable' && !pc.currentRemoteDescription) {
       try {
         await pc.setRemoteDescription(new RTCSessionDescription(peerData.offer));
         const answer = await pc.createAnswer();
@@ -967,8 +976,13 @@
           await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
         }
         pendingViewerIce.delete(viewerId);
-      } catch {}
+      } catch (err) {
+        camErrorMsg.textContent = `WebRTC-Fehler (${viewerId}): ${err?.message || 'Verbindung fehlgeschlagen'}`;
+      }
     }
+
+    const pc = peerConnections.get(viewerId);
+    if (!pc) return;
 
     if (peerData.viewerCandidates) {
       for (const [candKey, candObj] of Object.entries(peerData.viewerCandidates)) {
@@ -1029,7 +1043,7 @@
       const devices = await navigator.mediaDevices.enumerateDevices();
       const cams = devices.filter((d) => d.kind === 'videoinput');
       if (cams.length === 0) {
-        camDeviceSelect.innerHTML = '<option value="">Keine Kamera gefunden (Standard/Handy)</option>';
+        camDeviceSelect.innerHTML = '<option value="default">Standard-Kamera (falls vorhanden)</option>';
         return;
       }
       camDeviceSelect.innerHTML = cams.map((c, i) => {
@@ -1055,17 +1069,24 @@
     }
     stopHostCamera(false);
     const devId = camDeviceSelect.value || selectedCamId;
-    const constraints = devId
-      ? { video: { deviceId: { exact: devId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false }
-      : { video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false };
+    const videoConstraint = (devId && devId !== 'default')
+      ? { deviceId: { ideal: devId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }
+      : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
 
     try {
-      camStream = await navigator.mediaDevices.getUserMedia(constraints);
+      camStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
+      const vTracks = camStream.getVideoTracks();
+      if (!vTracks.length || vTracks[0].readyState !== 'live') {
+        throw new Error('Kein aktiver Video-Track gefunden.');
+      }
+
       selectedCamId = devId;
       localStorage.setItem('quiz_cam_device_id', selectedCamId);
       regieCamVideo.srcObject = camStream;
       regieCamVideo.classList.add('active');
       regieCamPlaceholder.style.display = 'none';
+      await regieCamVideo.play().catch(() => {});
+
       camStatusPill.textContent = '📷 Cam: Live (Broadcast)';
       camStatusPill.style.borderColor = '#10b981';
       camStatusPill.style.color = '#6ee7b7';
@@ -1086,8 +1107,13 @@
 
       startWebRtcBroadcast(newSessionId);
       if (roomStatusEl) roomStatusEl.textContent = 'Kamera gestartet – Live-Stream an alle Spieler aktiv!';
-    } catch {
-      camErrorMsg.textContent = 'Kamera-Zugriff verweigert oder keine Kamera verbunden. Bitte Browser-Berechtigung prüfen.';
+    } catch (err) {
+      const reason = err?.name === 'NotAllowedError'
+        ? 'Kamera-Zugriff im Browser blockiert. Bitte Berechtigung erlauben.'
+        : (err?.name === 'NotFoundError'
+          ? 'Keine Kamera am Gerät gefunden (oder virtuelle Kamera wie OBS Virtual Cam nicht gestartet).'
+          : (err?.message || 'Kamera konnte nicht gestartet werden.'));
+      camErrorMsg.textContent = reason;
     }
   }
 
@@ -1198,6 +1224,19 @@
       });
     }
     return out;
+  }
+
+  function getNextTurnIndex(currentState) {
+    if (!currentState) return 0;
+    const players = normalizePlayers(currentState.players);
+    const cur = Number(currentState.activePlayer ?? 0);
+    for (let step = 1; step <= players.length; step++) {
+      const next = (cur + step) % players.length;
+      if (!players[next].eliminated) {
+        return next;
+      }
+    }
+    return cur;
   }
 
   function normalizeText(val) {
@@ -1964,10 +2003,16 @@
     }));
     let allDone = nextCats.length > 0;
     nextCats.forEach((cat) => (cat.questions || []).forEach((item) => { if (!item.used) allDone = false; }));
+
+    const nextTurn = nextUsed ? getNextTurnIndex(state) : (state.activePlayer ?? 0);
     update(roomRef, {
       [`categories/${selC}/questions/${selQ}/used`]: nextUsed,
+      activePlayer: nextTurn,
       winnerTrigger: allDone ? Date.now() : null
     });
+    if (nextUsed) {
+      roomStatusEl.textContent = `Frage als gespielt markiert – Spieler ${nextTurn + 1} ist jetzt dran`;
+    }
   });
 
   document.getElementById('resetBoardBtn').addEventListener('click', () => {
@@ -1981,15 +2026,7 @@
 
   document.getElementById('nextTurnBtn').addEventListener('click', () => {
     if (!state) return;
-    const players = normalizePlayers(state.players);
-    const cur = state.activePlayer ?? 0;
-    for (let step = 1; step <= players.length; step++) {
-      const next = (cur + step) % players.length;
-      if (!players[next].eliminated) {
-        update(roomRef, { activePlayer: next });
-        return;
-      }
-    }
+    update(roomRef, { activePlayer: getNextTurnIndex(state) });
   });
 
   document.getElementById('fxCorrectBtn').addEventListener('click', () => {
@@ -2097,14 +2134,18 @@
   });
 
   document.getElementById('closeModalBtn').addEventListener('click', () => {
+    const activeQ = getActiveQuestionObj();
+    const wasUsed = !!activeQ?.q?.used;
     lastAutoEvalKey = '';
     const allDone = state?.categories ? (() => {
       let total = 0, used = 0;
       state.categories.forEach((cat) => (cat.questions || []).forEach((q) => { total++; if (q?.used) used++; }));
       return total > 0 && used === total;
     })() : false;
+    const nextTurn = wasUsed ? getNextTurnIndex(state) : (state?.activePlayer ?? 0);
     update(roomRef, {
       modal: null,
+      activePlayer: nextTurn,
       winnerTrigger: allDone ? Date.now() : null
     });
     switchTab('boardTab');
