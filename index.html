@@ -416,42 +416,6 @@
     line-height: 1.25;
   }
 
-  .wish-banner {
-    width: 100%;
-    max-width: 860px;
-    background: rgba(16, 15, 30, 0.96);
-    border: 1.5px solid #38bdf8;
-    border-radius: 12px;
-    padding: 10px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    font-size: 13px;
-  }
-  .wish-banner.locked {
-    border-color: #10b981;
-    background: rgba(6, 95, 70, 0.22);
-  }
-  .wish-label { font-weight: 800; color: #bae6fd; }
-  .wish-banner.locked .wish-label { color: #6ee7b7; }
-  .wish-value { font-weight: 900; color: #ffffff; font-size: 15px; }
-  .wish-state-pill {
-    font-size: 11px;
-    font-weight: 900;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.18);
-    border: 1px solid #38bdf8;
-    color: #e0f2fe;
-  }
-  .wish-banner.locked .wish-state-pill {
-    background: rgba(16, 185, 129, 0.25);
-    border-color: #10b981;
-    color: #a7f3d0;
-  }
-
   .choices-grid {
     display: none;
     width: 100%;
@@ -509,13 +473,6 @@
     padding: 3px 8px;
     white-space: nowrap;
   }
-  .choice-card.correct-choice {
-    background: rgba(16, 185, 129, 0.18);
-    border-color: #10b981;
-    box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
-  }
-  .choice-card.correct-choice .choice-letter { background: #10b981; color: #052e16; }
-
   .choice-hint {
     font-size: 12px;
     font-weight: 800;
@@ -1111,12 +1068,6 @@
 
     <div class="q-center">
       <div class="q-prompt" id="mPrompt"></div>
-
-      <div class="wish-banner" id="mWishBanner">
-        <span class="wish-label" id="mWishLabel">AKTUELLER WUNSCH / ANTWORT:</span>
-        <span class="wish-value" id="mWishValue">Noch nichts eingeloggt</span>
-        <span class="wish-state-pill" id="mWishState">OFFEN</span>
-      </div>
 
       <div class="choices-grid" id="mChoicesGrid"></div>
       <div class="choice-hint" id="mChoiceHint"></div>
@@ -1874,7 +1825,7 @@
 
     const text = String(value || '').trim();
     if (!text) {
-      playerAnsStatus.textContent = 'Bitte zuerst eine Zahl/Antwort eingeben.';
+      playerAnsStatus.textContent = 'Bitte zuerst eine Zahl eingeben.';
       return;
     }
 
@@ -2234,11 +2185,6 @@
     const sendAnsBtn = document.getElementById('mSendAnswerBtn');
     const idLabel = document.getElementById('mPlayerIdentity');
 
-    const wishBanner = document.getElementById('mWishBanner');
-    const wishLabel = document.getElementById('mWishLabel');
-    const wishValue = document.getElementById('mWishValue');
-    const wishState = document.getElementById('mWishState');
-
     if (!s.modal) {
       overlay.classList.remove('open');
       audioCardEl.classList.remove('visible');
@@ -2287,7 +2233,6 @@
     document.getElementById('mPrompt').textContent = q.question || '';
 
     const activeIdx = s.activePlayer ?? 0;
-    const activePlayerObj = list[activeIdx];
     const isMyTurn = mySlot !== null && ownsSlot(list[mySlot], mySlot) && mySlot === activeIdx && !list[mySlot].eliminated;
     const picks = s.modal.picks || {};
     const guesses = s.modal.guesses || {};
@@ -2297,21 +2242,8 @@
     const myLocked = mySlot !== null && !!(lockedPicks[mySlot] || lockedGuesses[mySlot]);
     const myEntry = mySlot !== null ? (guesses[mySlot] || picks[mySlot] || '') : '';
     const activeEntry = picks[activeIdx] || guesses[activeIdx] || s.modal.lastPlayerAnswer || '';
-    const activeLocked = !!(lockedPicks[activeIdx] || lockedGuesses[activeIdx]);
 
     const canSeeOthersAnswers = revealAnswerNow || myLocked || (mySlot !== null && list[mySlot]?.eliminated);
-
-    if (isAllPlay) {
-      wishLabel.textContent = mySlot !== null ? `DEINE ZAHL / SCHÄTZUNG (${list[mySlot]?.name || ''}):` : 'EINGELOGGTE SCHÄTZUNGEN:';
-      wishValue.textContent = myEntry ? `"${myEntry}"` : 'Noch nichts eingeloggt';
-      wishState.textContent = myLocked ? '🔒 EINGELOGGT' : 'OFFEN';
-      wishBanner.classList.toggle('locked', myLocked);
-    } else {
-      wishLabel.textContent = `WUNSCH VON ${activePlayerObj?.name || 'AKTIVEM SPIELER'}:`;
-      wishValue.textContent = activeEntry ? `"${activeEntry}"` : 'Noch nichts eingeloggt';
-      wishState.textContent = activeLocked ? '🔒 EINGELOGGT' : 'WARTET';
-      wishBanner.classList.toggle('locked', activeLocked);
-    }
 
     const canClickChoice = isAllPlay
       ? (mySlot !== null && ownsSlot(list[mySlot], mySlot) && !list[mySlot].eliminated && !myLocked)
@@ -2380,7 +2312,7 @@
           sendAnsBtn.textContent = '🔒 Eingeloggt';
           ansFormWrap.style.display = 'flex';
         } else {
-          idLabel.textContent = `Zahl/Antwort als: ${me.name} (Spieler ${mySlot + 1})`;
+          idLabel.textContent = `Zahl als: ${me.name} (Spieler ${mySlot + 1})`;
           playerAnsInput.disabled = false;
           sendAnsBtn.disabled = false;
           sendAnsBtn.textContent = '🔒 Einloggen';
@@ -2437,7 +2369,7 @@
                 <div class="guess-text">${gText || '—'}</div>
                 ${diffInfo}
               </div>
-              ${isWin ? '<span class="guess-win-tag">🏆 NÄCHSTE ZAHL</span>' : (showMiss ? '<span class="guess-miss-tag">✖ WEITER WEG</span>' : '')}
+              ${isWin ? `<span class="guess-win-tag">🏆 +${q.points} PKT • NÄCHSTE ZAHL</span>` : (showMiss ? '<span class="guess-miss-tag">✖ WEITER WEG</span>' : '')}
             </div>
           `;
         }).join('');
