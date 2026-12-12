@@ -478,10 +478,7 @@
     border-color: #a855f7;
     box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
   }
-  .choice-card.picked .choice-letter {
-    background: #a855f7;
-    color: #ffffff;
-  }
+  .choice-card.picked .choice-letter { background: #a855f7; color: #ffffff; }
   .choice-pick-badge {
     font-size: 10px;
     font-weight: 900;
@@ -508,6 +505,7 @@
     min-height: 16px;
   }
 
+  /* Eingabefeld nur für "Alle Spieler antworten" (mode === 'all') */
   .player-answer-box {
     display: none;
     width: 100%;
@@ -835,17 +833,7 @@
     border-radius: 0 !important;
     box-shadow: none !important;
   }
-  .flying-cat img {
-    object-fit: contain;
-  }
-  .flying-cat .cat-paw {
-    transform-origin: 82px 84px;
-    animation: catWave 0.45s ease-in-out infinite alternate;
-  }
-  @keyframes catWave {
-    0% { transform: rotate(-14deg); }
-    100% { transform: rotate(24deg); }
-  }
+  .flying-cat img { object-fit: contain; }
 
   @media (max-width: 1100px) {
     .cam-dock { display: none; }
@@ -881,7 +869,7 @@
     <div class="right-stack">
       <div class="turn-card">
         <div class="turn-sub">AM ZUG</div>
-        <div class="turn-player" id="turnPlayer">FRO</div>
+        <div class="turn-player" id="turnPlayer">SPIELER 1</div>
       </div>
       <div class="player-session-bar">
         <span class="player-session-tag" id="sessionTag">Nicht angemeldet</span>
@@ -936,6 +924,7 @@
 
       <div class="q-media-wrap" id="mMedia"></div>
 
+      <!-- Nur sichtbar bei mode === 'all' -->
       <div class="player-answer-box" id="mPlayerAnswerBox">
         <div class="player-answer-top">
           <span id="mPlayerIdentity">Bitte anmelden, um eine Antwort abzugeben.</span>
@@ -1062,8 +1051,7 @@
     const ctx = getAudioContext();
     if (!ctx) return;
     const baseGain = Math.max(0.05, getVolumeGain() * 0.25);
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((freq, idx) => {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
       const start = ctx.currentTime + idx * 0.08;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -1083,8 +1071,7 @@
     const ctx = getAudioContext();
     if (!ctx) return;
     const baseGain = Math.max(0.05, getVolumeGain() * 0.28);
-    const tones = [220, 164.81];
-    tones.forEach((freq, idx) => {
+    [220, 164.81].forEach((freq, idx) => {
       const start = ctx.currentTime + idx * 0.14;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -1128,18 +1115,13 @@
   let unsubscribeRoom = null;
 
   let latestState = null;
-  let roomSynced = false;
   let mySlot = null;
   let activeModalKey = '';
   let lastRenderedMediaKey = '';
   let isClaiming = false;
-
   let lastEffectId = null;
   let lastAudioCmdId = null;
   let lastAnsVidCmdId = null;
-  let lastCatCmdId = undefined;
-  let ansVideoRevealedByCmd = false;
-  let autoRevealAnswerOnGrade = false;
 
   const showCamVideo = document.getElementById('showCamVideo');
   let showCamStream = null;
@@ -1168,11 +1150,9 @@
     try {
       if (showCamStream) {
         showCamStream.getTracks().forEach((t) => t.stop());
+        showCamStream = null;
       }
-      showCamStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false
-      });
+      showCamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       showCamVideo.srcObject = showCamStream;
       showCamVideo.classList.add('active');
     } catch {
@@ -1180,218 +1160,94 @@
     }
   }
 
-  function createCatSvgMarkup(variant = 0) {
-    const palettes = [
-      { fur: '#f59e0b', shade: '#b45309', ear: '#fde68a', eye: '#10b981', nose: '#fb7185' },
-      { fur: '#c084fc', shade: '#7e22ce', ear: '#f3e8ff', eye: '#38bdf8', nose: '#f472b6' },
-      { fur: '#f43f5e', shade: '#9f1239', ear: '#fecdd3', eye: '#fbbf24', nose: '#fda4af' },
-      { fur: '#e4e4e7', shade: '#71717a', ear: '#fca5a5', eye: '#22c55e', nose: '#fb7185' }
-    ];
-    const p = palettes[variant % palettes.length];
-    return `
-      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M24 44 L18 14 L46 30 Z" fill="${p.fur}" stroke="${p.shade}" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M26 39 L22 21 L41 31 Z" fill="${p.ear}"/>
-        <path d="M96 44 L102 14 L74 30 Z" fill="${p.fur}" stroke="${p.shade}" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M94 39 L98 21 L79 31 Z" fill="${p.ear}"/>
-        <ellipse cx="60" cy="66" rx="38" ry="33" fill="${p.fur}" stroke="${p.shade}" stroke-width="3"/>
-        <ellipse cx="45" cy="62" rx="7" ry="8.5" fill="#09090b"/>
-        <ellipse cx="75" cy="62" rx="7" ry="8.5" fill="#09090b"/>
-        <circle cx="43" cy="59" r="2.6" fill="${p.eye}"/>
-        <circle cx="73" cy="59" r="2.6" fill="${p.eye}"/>
-        <polygon points="56,70 64,70 60,75" fill="${p.nose}"/>
-        <path d="M60 75 Q53 82 47 78 M60 75 Q67 82 73 78" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="16" y1="68" x2="36" y2="70" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
-        <line x1="18" y1="76" x2="36" y2="75" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
-        <line x1="104" y1="68" x2="84" y2="70" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
-        <line x1="102" y1="76" x2="84" y2="75" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
-        <g class="cat-paw">
-          <ellipse cx="86" cy="92" rx="11" ry="8" fill="${p.fur}" stroke="${p.shade}" stroke-width="2.5"/>
-        </g>
-      </svg>
-    `;
+  const flashLayer = document.getElementById('flashLayer');
+  function triggerFlash(type) {
+    flashLayer.classList.remove('correct', 'wrong');
+    void flashLayer.offsetWidth;
+    flashLayer.classList.add(type);
+    if (type === 'correct') playCorrectSfx();
+    if (type === 'wrong') playWrongSfx();
+    setTimeout(() => flashLayer.classList.remove('correct', 'wrong'), 650);
   }
 
-  function spawnFlyingCats(customImgSrc = '') {
-    const layer = document.getElementById('catSwarmLayer');
-    if (!layer) return;
-    layer.innerHTML = '';
-
-    const count = 14;
-    const vw = window.innerWidth || 1280;
-    const vh = window.innerHeight || 720;
-    const cleanSrc = (customImgSrc || '').trim();
-    const cats = [];
-
-    for (let i = 0; i < count; i++) {
-      const size = 76 + Math.round(Math.random() * 58);
-      const el = document.createElement('div');
-      el.className = 'flying-cat';
-      el.style.width = `${size}px`;
-      el.style.height = `${size}px`;
-
-      if (cleanSrc) {
-        const img = document.createElement('img');
-        img.src = cleanSrc;
-        img.alt = '';
-        img.onerror = () => {
-          el.innerHTML = createCatSvgMarkup(i);
-        };
-        el.appendChild(img);
-      } else {
-        el.innerHTML = createCatSvgMarkup(i);
-      }
-      layer.appendChild(el);
-
-      const fromLeft = i % 2 === 0;
-      const startX = fromLeft ? -size - Math.random() * 180 : vw + Math.random() * 180;
-      const startY = Math.random() * Math.max(120, vh - size);
-      const targetX = fromLeft ? vw + size + Math.random() * 140 : -size - Math.random() * 140;
-      const targetY = Math.random() * Math.max(120, vh - size);
-      const waveAmp = 26 + Math.random() * 48;
-      const waveFreq = 0.004 + Math.random() * 0.004;
-      const rotSpeed = (Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 180);
-      const duration = 3600 + Math.random() * 1400;
-
-      cats.push({
-        el, size, startX, startY, targetX, targetY,
-        waveAmp, waveFreq, rotSpeed, duration,
-        delay: (i % 5) * 160
-      });
-    }
-
-    const startTime = performance.now();
-    function step(now) {
-      const elapsed = now - startTime;
-      let anyAlive = false;
-
-      cats.forEach((c) => {
-        const localT = elapsed - c.delay;
-        if (localT < 0) {
-          c.el.style.opacity = '0';
-          anyAlive = true;
-          return;
-        }
-        const progress = Math.min(1, localT / c.duration);
-        if (progress < 1) anyAlive = true;
-
-        const x = c.startX + (c.targetX - c.startX) * progress;
-        const y = c.startY + (c.targetY - c.startY) * progress + Math.sin(localT * c.waveFreq) * c.waveAmp;
-        const rot = (localT / 1000) * c.rotSpeed;
-        const opacity = progress > 0.85 ? Math.max(0, (1 - progress) / 0.15) : 1;
-
-        c.el.style.opacity = String(opacity);
-        c.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
-      });
-
-      if (anyAlive) {
-        requestAnimationFrame(step);
-      } else {
-        layer.innerHTML = '';
-      }
-    }
-
-    requestAnimationFrame(step);
-  }
-
-  let catPeriodicTimer = null;
-  function startPeriodicCatSwarm() {
-    if (catPeriodicTimer) clearInterval(catPeriodicTimer);
-    catPeriodicTimer = setInterval(() => {
-      spawnFlyingCats(latestState?.catImage || '');
-    }, 30 * 60 * 1000);
-  }
-  startPeriodicCatSwarm();
-
+  const sessionTag = document.getElementById('sessionTag');
   const loginOverlay = document.getElementById('loginOverlay');
   const loginRoomInput = document.getElementById('loginRoomInput');
   const loginNameInput = document.getElementById('loginNameInput');
   const loginSlotSelect = document.getElementById('loginSlotSelect');
   const loginError = document.getElementById('loginError');
   const leaveSlotBtn = document.getElementById('leaveSlotBtn');
-  const sessionTag = document.getElementById('sessionTag');
 
-  function findMySlot(players) {
-    for (let i = 0; i < players.length; i++) {
-      if (players[i].claimed && players[i].ownerId === mySessionId) return i;
+  function updateSessionUI(players) {
+    mySlot = null;
+    players.forEach((p, idx) => {
+      if (p.claimed && p.ownerId === mySessionId) mySlot = idx;
+    });
+
+    if (mySlot !== null) {
+      sessionTag.textContent = `Platz ${mySlot + 1}: ${players[mySlot].name}`;
+      sessionTag.classList.add('assigned');
+      leaveSlotBtn.style.display = 'inline-block';
+    } else {
+      sessionTag.textContent = 'Nicht angemeldet';
+      sessionTag.classList.remove('assigned');
+      leaveSlotBtn.style.display = 'none';
     }
-    return null;
+
+    const curSel = loginSlotSelect.value;
+    loginSlotSelect.innerHTML = players.map((p, idx) => {
+      const takenByOther = p.claimed && p.ownerId !== mySessionId;
+      const mine = p.claimed && p.ownerId === mySessionId;
+      const status = mine ? '(Dein Platz)' : (takenByOther ? '(Belegt)' : '(Frei)');
+      return `<option value="${idx}" ${takenByOther ? 'disabled' : ''}>Platz ${idx + 1} – ${p.name} ${status}</option>`;
+    }).join('');
+    if (mySlot !== null) {
+      loginSlotSelect.value = String(mySlot);
+    } else if (curSel && !loginSlotSelect.querySelector(`option[value="${curSel}"]`)?.disabled) {
+      loginSlotSelect.value = curSel;
+    } else {
+      const firstFree = players.findIndex((p) => !p.claimed);
+      if (firstFree !== -1) loginSlotSelect.value = String(firstFree);
+    }
   }
 
-  function openLoginModal(force = false) {
-    const players = normalizePlayers(latestState?.players);
+  function openLoginModal() {
     loginRoomInput.value = roomId;
-    const currentSlot = findMySlot(players);
-    const defaultName = currentSlot !== null ? players[currentSlot].name : (sessionStorage.getItem('quiz_my_name') || '');
-    loginNameInput.value = defaultName;
+    loginNameInput.value = mySlot !== null && latestState ? normalizePlayers(latestState.players)[mySlot].name : '';
     loginError.textContent = '';
-
-    loginSlotSelect.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      const p = players[i];
-      const takenByOther = p.claimed && p.ownerId && p.ownerId !== mySessionId;
-      const isMine = p.claimed && p.ownerId === mySessionId;
-      const opt = document.createElement('option');
-      opt.value = String(i);
-      if (isMine) {
-        opt.textContent = `Platz ${i + 1} – ${p.name} (Dein Platz)`;
-      } else if (takenByOther) {
-        opt.textContent = `Platz ${i + 1} – ${p.name} (Belegt)`;
-        opt.disabled = true;
-      } else {
-        opt.textContent = `Platz ${i + 1} – Frei (${p.name})`;
-      }
-      loginSlotSelect.appendChild(opt);
-    }
-
-    const firstFree = players.findIndex((p) => !p.claimed || p.ownerId === mySessionId);
-    if (currentSlot !== null) {
-      loginSlotSelect.value = String(currentSlot);
-    } else if (firstFree !== -1) {
-      loginSlotSelect.value = String(firstFree);
-    }
-
-    leaveSlotBtn.style.display = currentSlot !== null ? 'inline-block' : 'none';
-    if (!force || currentSlot === null) {
-      loginOverlay.classList.add('open');
-    }
+    loginOverlay.classList.add('open');
   }
 
   function closeLoginModal() {
     loginOverlay.classList.remove('open');
   }
 
-  async function confirmLogin() {
-    const targetRoom = sanitizeRoom(loginRoomInput.value || roomId);
-    const name = loginNameInput.value.trim();
-    const slotIdx = parseInt(loginSlotSelect.value, 10);
+  document.getElementById('openLoginBtn').addEventListener('click', openLoginModal);
+  document.getElementById('modalLoginBtn').addEventListener('click', openLoginModal);
 
-    if (!name) {
-      loginError.textContent = 'Bitte gib zuerst deinen Namen ein.';
-      loginNameInput.focus();
-      return;
-    }
-    if (isNaN(slotIdx) || slotIdx < 0 || slotIdx > 3) {
-      loginError.textContent = 'Bitte wähle einen gültigen Spielerplatz.';
-      return;
-    }
-
-    if (targetRoom !== roomId) {
-      subscribeToRoom(targetRoom);
-    }
-
+  document.getElementById('confirmLoginBtn').addEventListener('click', async () => {
+    if (isClaiming) return;
     isClaiming = true;
     loginError.textContent = '';
     try {
-      const slotRef = ref(db, `rooms/${targetRoom}/players/${slotIdx}`);
-      const res = await runTransaction(slotRef, (current) => {
-        const cur = current || { name: `SPIELER ${slotIdx + 1}`, score: 0, eliminated: false, claimed: false, ownerId: null };
-        if (cur.claimed && cur.ownerId && cur.ownerId !== mySessionId) {
+      const targetRoom = sanitizeRoom(loginRoomInput.value || roomId);
+      const slotIdx = parseInt(loginSlotSelect.value, 10);
+      const rawName = loginNameInput.value.trim();
+      const playerName = rawName || `SPIELER ${slotIdx + 1}`;
+
+      if (targetRoom !== roomId) {
+        subscribeToRoom(targetRoom);
+      }
+
+      const targetRef = ref(db, `rooms/${targetRoom}/players/${slotIdx}`);
+      const res = await runTransaction(targetRef, (cur) => {
+        const current = cur || { name: `SPIELER ${slotIdx + 1}`, score: 0, eliminated: false, claimed: false, ownerId: null };
+        if (current.claimed && current.ownerId && current.ownerId !== mySessionId) {
           return;
         }
         return {
-          ...cur,
-          name,
+          ...current,
+          name: playerName,
           claimed: true,
           ownerId: mySessionId
         };
@@ -1399,204 +1255,26 @@
 
       if (!res.committed) {
         loginError.textContent = 'Dieser Platz wurde gerade von jemand anderem belegt.';
-        openLoginModal(false);
         return;
       }
-
-      sessionStorage.setItem('quiz_my_name', name);
       mySlot = slotIdx;
       closeLoginModal();
-      renderPlayers(normalizePlayers(latestState?.players), latestState?.activePlayer ?? 0);
-      syncPlayerAnswerUI(latestState);
     } catch {
-      loginError.textContent = 'Verbindung zu Firebase fehlgeschlagen.';
+      loginError.textContent = 'Anmeldung fehlgeschlagen.';
     } finally {
       isClaiming = false;
     }
-  }
+  });
 
-  async function leaveCurrentSlot() {
-    const players = normalizePlayers(latestState?.players);
-    const currentSlot = findMySlot(players);
-    if (currentSlot === null) {
-      closeLoginModal();
-      return;
-    }
-    await update(ref(db, `rooms/${roomId}/players/${currentSlot}`), {
+  leaveSlotBtn.addEventListener('click', async () => {
+    if (mySlot === null) return;
+    await update(ref(db, `rooms/${roomId}/players/${mySlot}`), {
       claimed: false,
       ownerId: null
     });
     mySlot = null;
-    renderPlayers(normalizePlayers(latestState?.players), latestState?.activePlayer ?? 0);
-    syncPlayerAnswerUI(latestState);
-    openLoginModal(false);
-  }
-
-  document.getElementById('openLoginBtn').addEventListener('click', () => openLoginModal(false));
-  document.getElementById('modalLoginBtn').addEventListener('click', () => openLoginModal(false));
-  document.getElementById('confirmLoginBtn').addEventListener('click', confirmLogin);
-  leaveSlotBtn.addEventListener('click', leaveCurrentSlot);
-  loginNameInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      confirmLogin();
-    }
+    closeLoginModal();
   });
-
-  const mAudio = document.getElementById('mAudio');
-  const mAudioPlayerCard = document.getElementById('mAudioPlayerCard');
-  const mAudioState = document.getElementById('mAudioState');
-  const mAudioCurrent = document.getElementById('mAudioCurrent');
-  const mAudioDuration = document.getElementById('mAudioDuration');
-  const mAudioFill = document.getElementById('mAudioFill');
-  const mVolSlider = document.getElementById('mVolSlider');
-  const mVolPct = document.getElementById('mVolPct');
-
-  const mAnsVideoStage = document.getElementById('mAnsVideoStage');
-  const mAnsVideo = document.getElementById('mAnsVideo');
-  const mVideoCodecHint = document.getElementById('mVideoCodecHint');
-
-  function formatTime(sec) {
-    if (!isFinite(sec) || sec < 0) return '0:00';
-    const total = Math.floor(sec);
-    const m = Math.floor(total / 60);
-    const s = total % 60;
-    return `${m}:${String(s).padStart(2, '0')}`;
-  }
-
-  function applyLocalVolume(volPercent) {
-    const clamped = Math.max(0, Math.min(100, parseInt(volPercent, 10) || 0));
-    const gain = clamped / 100;
-    localStorage.setItem('quiz_local_volume', String(clamped));
-    mVolSlider.value = String(clamped);
-    mVolPct.textContent = `${clamped}%`;
-    mAudio.volume = gain;
-    mAnsVideo.volume = gain;
-    document.querySelectorAll('#mMedia video').forEach((v) => {
-      v.volume = gain;
-    });
-  }
-
-  applyLocalVolume(localStorage.getItem('quiz_local_volume') || '80');
-  mVolSlider.addEventListener('input', (e) => applyLocalVolume(e.target.value));
-
-  function updateAudioProgressUI() {
-    const cur = mAudio.currentTime || 0;
-    const dur = mAudio.duration || 0;
-    mAudioCurrent.textContent = formatTime(cur);
-    mAudioDuration.textContent = formatTime(dur);
-    mAudioFill.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100)}%` : '0%';
-  }
-
-  function setAudioPlayingVisual(isPlaying) {
-    mAudioPlayerCard.classList.toggle('playing', isPlaying);
-    mAudioState.classList.toggle('playing', isPlaying);
-    mAudioState.textContent = isPlaying ? 'LÄUFT' : 'PAUSIERT';
-  }
-
-  mAudio.addEventListener('timeupdate', updateAudioProgressUI);
-  mAudio.addEventListener('loadedmetadata', updateAudioProgressUI);
-  mAudio.addEventListener('play', () => setAudioPlayingVisual(true));
-  mAudio.addEventListener('pause', () => setAudioPlayingVisual(false));
-  mAudio.addEventListener('ended', () => {
-    setAudioPlayingVisual(false);
-    mAudioFill.style.width = '100%';
-  });
-
-  function checkVideoHasPicture(videoEl, hintEl) {
-    if (!hintEl) return;
-    hintEl.classList.remove('show');
-    setTimeout(() => {
-      const noVideoTrack = videoEl.readyState >= 2 && (videoEl.videoWidth === 0 || videoEl.videoHeight === 0);
-      if (noVideoTrack) hintEl.classList.add('show');
-    }, 500);
-  }
-
-  mAnsVideo.addEventListener('loadedmetadata', () => checkVideoHasPicture(mAnsVideo, mVideoCodecHint));
-  mAnsVideo.addEventListener('play', () => checkVideoHasPicture(mAnsVideo, mVideoCodecHint));
-
-  function resetQuestionMedia() {
-    mAudio.pause();
-    mAudio.removeAttribute('src');
-    mAudio.load();
-    mAudioPlayerCard.classList.remove('visible', 'playing');
-    mAudioState.classList.remove('playing');
-    mAudioState.textContent = 'BEREIT';
-    mAudioCurrent.textContent = '0:00';
-    mAudioDuration.textContent = '0:00';
-    mAudioFill.style.width = '0%';
-    lastAudioCmdId = null;
-
-    mAnsVideo.pause();
-    mAnsVideo.removeAttribute('src');
-    mAnsVideo.load();
-    mAnsVideoStage.classList.remove('visible');
-    mVideoCodecHint.classList.remove('show');
-    lastAnsVidCmdId = null;
-    ansVideoRevealedByCmd = false;
-    autoRevealAnswerOnGrade = false;
-
-    const mediaWrap = document.getElementById('mMedia');
-    mediaWrap.innerHTML = '';
-    mediaWrap.classList.remove('visible');
-    lastRenderedMediaKey = '';
-  }
-
-  function flashPlayerCard(idx, kind) {
-    const card = document.querySelector(`.player-card[data-slot="${idx}"]`);
-    if (!card) return;
-    card.classList.remove('flash-wrong', 'flash-right');
-    void card.offsetWidth;
-    card.classList.add(kind === 'wrong' ? 'flash-wrong' : 'flash-right');
-    setTimeout(() => {
-      card.classList.remove('flash-wrong', 'flash-right');
-    }, 950);
-  }
-
-  function triggerFlash(type, playerIdx = null) {
-    const layer = document.getElementById('flashLayer');
-    layer.classList.remove('correct', 'wrong');
-    void layer.offsetWidth;
-    layer.classList.add(type);
-    if (playerIdx !== null && playerIdx !== undefined) {
-      flashPlayerCard(playerIdx, type);
-    }
-    setTimeout(() => layer.classList.remove('correct', 'wrong'), 700);
-  }
-
-  function renderPlayers(players, activeIdx) {
-    const row = document.getElementById('playersRow');
-    row.innerHTML = '';
-    mySlot = findMySlot(players);
-
-    if (mySlot !== null) {
-      sessionTag.textContent = `Platz ${mySlot + 1}: ${players[mySlot].name}`;
-      sessionTag.classList.add('assigned');
-    } else {
-      sessionTag.textContent = 'Nicht angemeldet';
-      sessionTag.classList.remove('assigned');
-    }
-
-    players.forEach((p, i) => {
-      const isActive = i === activeIdx;
-      const isMine = i === mySlot;
-      const scoreNum = Number(p.score ?? 0);
-      const card = document.createElement('div');
-      card.className = 'player-card' + (isActive ? ' active' : '') + (isMine ? ' mine' : '') + (p.eliminated ? ' elim' : '');
-      card.dataset.slot = String(i);
-      card.innerHTML = `
-        <div class="p-top">
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            ${isActive ? '<span class="dran-pill">DRAN</span>' : ''}
-            ${isMine ? '<span class="du-pill">DU</span>' : ''}
-          </div>
-          <span class="pts-pill ${scoreNum < 0 ? 'neg' : ''}">${scoreNum} PTS</span>
-        </div>
-        <div class="p-name">${p.name}</div>
-      `;
-      row.appendChild(card);
-    });
-  }
 
   function renderBoard(categories) {
     const board = document.getElementById('board');
@@ -1604,347 +1282,383 @@
     (categories || []).forEach((cat) => {
       const col = document.createElement('div');
       col.className = 'col';
-      const catBox = document.createElement('div');
-      catBox.className = 'cat-box';
-      catBox.textContent = cat.name || '';
-      col.appendChild(catBox);
+      const catEl = document.createElement('div');
+      catEl.className = 'cat-box';
+      catEl.textContent = cat.name || 'KATEGORIE';
+      col.appendChild(catEl);
 
       (cat.questions || []).forEach((q) => {
         const tile = document.createElement('div');
         tile.className = 'q-tile' + (q.used ? ' used' : '');
-        tile.textContent = q.points;
+        tile.textContent = q.points ?? '';
         col.appendChild(tile);
       });
       board.appendChild(col);
     });
   }
 
-  function renderChoices(q, modalState) {
-    const grid = document.getElementById('mChoicesGrid');
-    const hint = document.getElementById('mChoiceHint');
-    const opts = Array.isArray(q.options) ? q.options.filter(Boolean) : [];
-    const players = normalizePlayers(latestState?.players);
-    const picks = modalState?.picks || {};
+  function renderPlayers(players, activeIdx) {
+    const row = document.getElementById('playersRow');
+    row.innerHTML = '';
+    players.forEach((p, idx) => {
+      const isActive = idx === activeIdx && !p.eliminated;
+      const isMine = idx === mySlot;
+      const card = document.createElement('div');
+      card.className = 'player-card' +
+        (isActive ? ' active' : '') +
+        (isMine ? ' mine' : '') +
+        (p.eliminated ? ' elim' : '');
+      card.dataset.pIdx = String(idx);
 
-    if (!opts.length) {
-      grid.classList.remove('visible');
-      grid.innerHTML = '';
-      hint.textContent = '';
-      return;
-    }
+      const ptsClass = p.score < 0 ? 'pts-pill neg' : 'pts-pill';
+      const badges = [
+        isActive ? '<span class="dran-pill">DRAN</span>' : '',
+        isMine ? '<span class="du-pill">DU</span>' : ''
+      ].join('');
 
-    grid.classList.add('visible');
-    grid.innerHTML = '';
-    const isAllMode = q.mode === 'all';
-    const activeIdx = latestState?.activePlayer ?? 0;
-    const canPick = mySlot !== null && (isAllMode || mySlot === activeIdx);
-
-    hint.textContent = mySlot === null
-      ? 'Melde dich an, um eine Antwortmöglichkeit auszuwählen.'
-      : (canPick
-        ? (isAllMode ? 'Wähle deine Antwortmöglichkeit aus.' : 'Du bist am Zug – wähle eine Antwortmöglichkeit.')
-        : `Aktuell ist ${players[activeIdx]?.name || 'ein anderer Spieler'} am Zug.`);
-
-    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-    opts.forEach((optText, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'choice-card';
-
-      const pickedBySlots = Object.entries(picks)
-        .filter(([, v]) => Number(v) === idx)
-        .map(([k]) => players[Number(k)]?.name)
-        .filter(Boolean);
-
-      if (pickedBySlots.length > 0) btn.classList.add('picked');
-      if (modalState?.showAnswer && Array.isArray(q.answers) && q.answers.some((a) => a && optText.toLowerCase().includes(a.toLowerCase()))) {
-        btn.classList.add('correct-choice');
-      }
-
-      btn.disabled = !canPick || !!modalState?.showAnswer;
-      btn.innerHTML = `
-        <span class="choice-left">
-          <span class="choice-letter">${letters[idx] || idx + 1}</span>
-          <span>${optText}</span>
-        </span>
-        ${pickedBySlots.length ? `<span class="choice-pick-badge">${pickedBySlots.join(', ')}</span>` : ''}
+      card.innerHTML = `
+        <div class="p-top">
+          <span class="${ptsClass}">${p.score} PKT</span>
+          <div style="display:flex;gap:5px;align-items:center;">${badges}</div>
+        </div>
+        <div class="p-name">${p.name}</div>
       `;
-      btn.addEventListener('click', () => {
-        if (!canPick || mySlot === null) return;
-        playSelectSfx();
-        update(ref(db, `rooms/${roomId}/modal/picks`), { [mySlot]: idx });
-        update(ref(db, `rooms/${roomId}/modal/guesses`), { [mySlot]: optText });
-      });
-      grid.appendChild(btn);
+      row.appendChild(card);
     });
   }
 
-  function syncPlayerAnswerUI(st) {
-    const box = document.getElementById('mPlayerAnswerBox');
-    const identityEl = document.getElementById('mPlayerIdentity');
-    const formEl = document.getElementById('mPlayerAnswerForm');
-    const inputEl = document.getElementById('mPlayerAnswerInput');
-    const btnEl = document.getElementById('mSendAnswerBtn');
-    const statusEl = document.getElementById('mPlayerAnswerStatus');
+  const audioEl = document.getElementById('mAudio');
+  const audioCard = document.getElementById('mAudioPlayerCard');
+  const audioStateEl = document.getElementById('mAudioState');
+  const audioCurrentEl = document.getElementById('mAudioCurrent');
+  const audioDurationEl = document.getElementById('mAudioDuration');
+  const audioFillEl = document.getElementById('mAudioFill');
+  const volSlider = document.getElementById('mVolSlider');
+  const volPct = document.getElementById('mVolPct');
 
-    const q = st?.modal ? st.categories?.[st.modal.cIdx]?.questions?.[st.modal.qIdx] : null;
-    if (!st?.modal || !q) {
-      box.classList.remove('visible');
-      return;
+  const savedVol = parseInt(localStorage.getItem('quiz_local_volume') || '80', 10);
+  const initVol = isNaN(savedVol) ? 80 : Math.max(0, Math.min(100, savedVol));
+  volSlider.value = String(initVol);
+  volPct.textContent = `${initVol}%`;
+  audioEl.volume = initVol / 100;
+
+  volSlider.addEventListener('input', () => {
+    const v = parseInt(volSlider.value, 10) || 0;
+    volPct.textContent = `${v}%`;
+    audioEl.volume = v / 100;
+    localStorage.setItem('quiz_local_volume', String(v));
+  });
+
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  audioEl.addEventListener('timeupdate', () => {
+    audioCurrentEl.textContent = formatTime(audioEl.currentTime);
+    if (audioEl.duration > 0) {
+      audioFillEl.style.width = `${Math.min(100, (audioEl.currentTime / audioEl.duration) * 100)}%`;
     }
+  });
+  audioEl.addEventListener('loadedmetadata', () => {
+    audioDurationEl.textContent = formatTime(audioEl.duration);
+  });
+  audioEl.addEventListener('play', () => {
+    audioCard.classList.add('playing');
+    audioStateEl.textContent = 'LÄUFT';
+    audioStateEl.classList.add('playing');
+  });
+  audioEl.addEventListener('pause', () => {
+    audioCard.classList.remove('playing');
+    audioStateEl.textContent = 'PAUSIERT';
+    audioStateEl.classList.remove('playing');
+  });
 
-    const players = normalizePlayers(st.players);
-    mySlot = findMySlot(players);
-    const isAllMode = q.mode === 'all';
-    const activeIdx = st.activePlayer ?? 0;
+  const ansVideoStage = document.getElementById('mAnsVideoStage');
+  const ansVideoEl = document.getElementById('mAnsVideo');
+  const videoCodecHint = document.getElementById('mVideoCodecHint');
 
-    box.classList.add('visible');
+  function stopAllMedia() {
+    audioEl.pause();
+    audioEl.removeAttribute('src');
+    audioEl.load();
+    audioCard.classList.remove('visible', 'playing');
+    audioFillEl.style.width = '0%';
+    audioCurrentEl.textContent = '0:00';
+    audioDurationEl.textContent = '0:00';
+
+    ansVideoEl.pause();
+    ansVideoEl.removeAttribute('src');
+    ansVideoEl.load();
+    ansVideoStage.classList.remove('visible');
+    videoCodecHint.classList.remove('show');
+    lastRenderedMediaKey = '';
+  }
+
+  const answerBox = document.getElementById('mPlayerAnswerBox');
+  const answerInput = document.getElementById('mPlayerAnswerInput');
+  const sendAnswerBtn = document.getElementById('mSendAnswerBtn');
+  const answerStatus = document.getElementById('mPlayerAnswerStatus');
+  const playerIdentity = document.getElementById('mPlayerIdentity');
+
+  async function submitAllPlayAnswer() {
+    if (!latestState?.modal) return;
+    const isAllMode = latestState.categories?.[latestState.modal.cIdx]?.questions?.[latestState.modal.qIdx]?.mode === 'all';
+    if (!isAllMode) return; // Bei normalen Fragen keine Eingabe möglich
 
     if (mySlot === null) {
-      identityEl.textContent = 'Nicht angemeldet – klicke auf „Spieler wechseln“';
-      formEl.style.display = 'none';
-      statusEl.textContent = '';
+      openLoginModal();
       return;
     }
-
-    const me = players[mySlot];
-    const allowed = isAllMode || mySlot === activeIdx;
-    identityEl.textContent = `Angemeldet als: ${me.name} (Platz ${mySlot + 1})`;
-    formEl.style.display = allowed ? 'flex' : 'none';
-    btnEl.disabled = !allowed || !!st.modal.showAnswer;
-    inputEl.disabled = !allowed || !!st.modal.showAnswer;
-
-    if (!allowed) {
-      statusEl.textContent = `Warte auf ${players[activeIdx]?.name || 'aktiven Spieler'}...`;
-    } else {
-      const existingGuess = st.modal.guesses?.[mySlot];
-      statusEl.textContent = existingGuess ? `Gesendet: „${existingGuess}“` : '';
-    }
-  }
-
-  function submitPlayerAnswer() {
-    const inputEl = document.getElementById('mPlayerAnswerInput');
-    const text = inputEl.value.trim();
-    if (!text || mySlot === null || !latestState?.modal) return;
+    const text = answerInput.value.trim();
+    if (!text) return;
     playSelectSfx();
-    update(ref(db, `rooms/${roomId}/modal/guesses`), { [mySlot]: text });
-    inputEl.value = '';
+    await update(ref(db, `rooms/${roomId}/modal/guesses`), {
+      [mySlot]: text
+    });
+    answerStatus.textContent = `Gesendet: "${text}"`;
   }
 
-  document.getElementById('mSendAnswerBtn').addEventListener('click', submitPlayerAnswer);
-  document.getElementById('mPlayerAnswerInput').addEventListener('keydown', (e) => {
+  sendAnswerBtn.addEventListener('click', submitAllPlayAnswer);
+  answerInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      submitPlayerAnswer();
+      submitAllPlayAnswer();
     }
   });
 
-  function renderGuessesGrid(q, modalState) {
-    const grid = document.getElementById('mGuessesGrid');
-    const guesses = modalState?.guesses || {};
-    const winners = modalState?.winners || {};
-    const players = normalizePlayers(latestState?.players);
-    const entries = Object.entries(guesses).filter(([, val]) => String(val || '').trim() !== '');
-
-    if (!entries.length) {
-      grid.classList.remove('visible');
-      grid.innerHTML = '';
-      return;
-    }
-
-    grid.classList.add('visible');
-    grid.innerHTML = entries.map(([slotKey, val]) => {
-      const idx = Number(slotKey);
-      const pName = players[idx]?.name || `SPIELER ${idx + 1}`;
-      const isWin = !!winners[idx];
-      return `
-        <div class="guess-card ${isWin ? 'winner' : ''}">
-          <div>
-            <div class="guess-player">${pName}</div>
-            <div class="guess-text">${val}</div>
-          </div>
-          ${isWin ? '<span class="guess-win-tag">★ Richtig</span>' : ''}
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderModal(st) {
+  function renderModal(state) {
     const overlay = document.getElementById('modalOverlay');
-    const modal = st?.modal;
-    const cat = modal ? st.categories?.[modal.cIdx] : null;
-    const q = cat ? cat.questions?.[modal.qIdx] : null;
+    const modal = state?.modal;
+    const cat = state?.categories?.[modal?.cIdx];
+    const q = cat?.questions?.[modal?.qIdx];
 
-    if (!modal || !q || !cat) {
+    if (!modal || !cat || !q) {
       overlay.classList.remove('open');
       activeModalKey = '';
-      resetQuestionMedia();
+      stopAllMedia();
       return;
     }
 
     const modalKey = `${modal.cIdx}_${modal.qIdx}`;
-    if (activeModalKey !== modalKey) {
-      resetQuestionMedia();
+    const isNewQuestion = modalKey !== activeModalKey;
+    if (isNewQuestion) {
       activeModalKey = modalKey;
+      stopAllMedia();
+      answerInput.value = '';
+      answerStatus.textContent = '';
     }
 
     overlay.classList.add('open');
     document.getElementById('mCat').textContent = cat.name || 'KATEGORIE';
-    document.getElementById('mPts').textContent = `${q.points || 10} PUNKTE`;
+    document.getElementById('mPts').textContent = `${q.points ?? 0} PUNKTE`;
     document.getElementById('mPrompt').textContent = q.question || '';
-    document.getElementById('mAllPlayBadge').classList.toggle('visible', q.mode === 'all');
 
-    renderChoices(q, modal);
-    syncPlayerAnswerUI(st);
-    renderGuessesGrid(q, modal);
+    const isAllMode = q.mode === 'all';
+    document.getElementById('mAllPlayBadge').classList.toggle('visible', isAllMode);
 
+    // Eingabefeld nur anzeigen, wenn mode === 'all' ist; bei normalen Fragen komplett ausblenden
+    const guessesGrid = document.getElementById('mGuessesGrid');
+    if (isAllMode) {
+      answerBox.classList.add('visible');
+      guessesGrid.classList.add('visible');
+      const players = normalizePlayers(state.players);
+      if (mySlot !== null) {
+        playerIdentity.textContent = `Angemeldet als ${players[mySlot].name} (Platz ${mySlot + 1})`;
+        answerInput.disabled = false;
+        sendAnswerBtn.disabled = false;
+        const existingGuess = modal.guesses?.[mySlot];
+        if (existingGuess && document.activeElement !== answerInput && !answerInput.value) {
+          answerInput.value = existingGuess;
+        }
+        if (existingGuess) {
+          answerStatus.textContent = `Gespeichert: "${existingGuess}"`;
+        }
+      } else {
+        playerIdentity.textContent = 'Nicht angemeldet – klicke auf „Spieler wechseln“ zum Beitreten.';
+        answerInput.disabled = true;
+        sendAnswerBtn.disabled = true;
+      }
+
+      const guesses = modal.guesses || {};
+      const winners = modal.winners || {};
+      guessesGrid.innerHTML = players.map((p, idx) => {
+        const g = guesses[idx];
+        const isWin = !!winners[idx];
+        return `
+          <div class="guess-card ${isWin ? 'winner' : ''}">
+            <div>
+              <div class="guess-player">${p.name}</div>
+              <div class="guess-text">${g ? g : '–'}</div>
+            </div>
+            ${isWin ? '<span class="guess-win-tag">RICHTIG</span>' : ''}
+          </div>
+        `;
+      }).join('');
+    } else {
+      // Normale Frage: keine Eingabemöglichkeit und kein Tipp-Raster
+      answerBox.classList.remove('visible');
+      guessesGrid.classList.remove('visible');
+      answerInput.value = '';
+      answerStatus.textContent = '';
+    }
+
+    // Multiple-Choice-Optionen (nur Anzeige, kein Texteingabefeld)
+    const choicesGrid = document.getElementById('mChoicesGrid');
+    const options = Array.isArray(q.options) ? q.options.filter(Boolean) : [];
+    const answers = Array.isArray(q.answers) ? q.answers.filter(Boolean) : [];
+    if (options.length > 0) {
+      choicesGrid.classList.add('visible');
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const picks = modal.picks || {};
+      choicesGrid.innerHTML = options.map((opt, i) => {
+        const pickedBy = Object.entries(picks)
+          .filter(([, val]) => Number(val) === i)
+          .map(([pIdx]) => normalizePlayers(state.players)[Number(pIdx)]?.name)
+          .filter(Boolean);
+        const isCorrect = modal.showAnswer && answers.some((a) => opt.toLowerCase().includes(a.toLowerCase()));
+        return `
+          <div class="choice-card ${pickedBy.length ? 'picked' : ''} ${isCorrect ? 'correct-choice' : ''} locked">
+            <div class="choice-left">
+              <span class="choice-letter">${letters[i] || i + 1}</span>
+              <span>${opt}</span>
+            </div>
+            ${pickedBy.length ? `<span class="choice-pick-badge">${pickedBy.join(', ')}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+    } else {
+      choicesGrid.classList.remove('visible');
+      choicesGrid.innerHTML = '';
+    }
+
+    // Bild / Video
     const mediaWrap = document.getElementById('mMedia');
-    const shouldBlur = !modal.unblurred && !modal.showAnswer;
-    const mediaKey = `${q.mediaType || ''}|${q.mediaSrc || ''}`;
-
-    if (q.mediaType === 'image' && q.mediaSrc) {
+    const mediaKey = `${q.mediaType || ''}_${q.mediaSrc || ''}_${modal.unblurred ? '1' : '0'}`;
+    if (q.mediaType && q.mediaSrc) {
       mediaWrap.classList.add('visible');
-      if (lastRenderedMediaKey !== mediaKey) {
-        mediaWrap.innerHTML = `<img src="${q.mediaSrc}" alt="Fragebild">`;
+      if (mediaKey !== lastRenderedMediaKey) {
         lastRenderedMediaKey = mediaKey;
+        const blurCls = modal.unblurred ? '' : 'blurred';
+        if (q.mediaType === 'video') {
+          mediaWrap.innerHTML = `<video src="${q.mediaSrc}" class="${blurCls}" autoplay loop muted playsinline></video>`;
+        } else {
+          mediaWrap.innerHTML = `<img src="${q.mediaSrc}" class="${blurCls}" alt="Fragebild">`;
+        }
       }
-      const imgEl = mediaWrap.querySelector('img');
-      if (imgEl) imgEl.classList.toggle('blurred', shouldBlur);
-    } else if (q.mediaType === 'video' && q.mediaSrc) {
-      mediaWrap.classList.add('visible');
-      if (lastRenderedMediaKey !== mediaKey) {
-        mediaWrap.innerHTML = `<video src="${q.mediaSrc}" controls playsinline preload="auto"></video>`;
-        const vEl = mediaWrap.querySelector('video');
-        if (vEl) vEl.volume = getVolumeGain();
-        lastRenderedMediaKey = mediaKey;
-      }
-      const vEl = mediaWrap.querySelector('video');
-      if (vEl) vEl.classList.toggle('blurred', shouldBlur);
     } else {
       mediaWrap.classList.remove('visible');
       mediaWrap.innerHTML = '';
-      lastRenderedMediaKey = '';
     }
 
+    // Audio-Player
     if (q.audioSrc) {
-      mAudioPlayerCard.classList.add('visible');
-      if (mAudio.getAttribute('src') !== q.audioSrc) {
-        mAudio.src = q.audioSrc;
-        mAudio.volume = getVolumeGain();
+      audioCard.classList.add('visible');
+      if (audioEl.getAttribute('src') !== q.audioSrc) {
+        audioEl.src = q.audioSrc;
+        audioEl.load();
       }
       if (modal.audioCmd?.id && modal.audioCmd.id !== lastAudioCmdId) {
         lastAudioCmdId = modal.audioCmd.id;
         if (modal.audioCmd.action === 'play') {
-          mAudio.play().catch(() => {});
+          audioEl.play().catch(() => {});
         } else if (modal.audioCmd.action === 'pause') {
-          mAudio.pause();
+          audioEl.pause();
         }
       }
     } else {
-      mAudioPlayerCard.classList.remove('visible');
-      mAudio.pause();
+      audioCard.classList.remove('visible');
+      audioEl.pause();
     }
 
-    if (q.answerVideoSrc && (modal.showAnswer || ansVideoRevealedByCmd)) {
-      mAnsVideoStage.classList.add('visible');
-      if (mAnsVideo.getAttribute('src') !== q.answerVideoSrc) {
-        mAnsVideo.src = q.answerVideoSrc;
-        mAnsVideo.volume = getVolumeGain();
+    // Lösungs-Video
+    if (q.answerVideoSrc && modal.showAnswer) {
+      ansVideoStage.classList.add('visible');
+      if (ansVideoEl.getAttribute('src') !== q.answerVideoSrc) {
+        ansVideoEl.src = q.answerVideoSrc;
+        ansVideoEl.load();
       }
       if (modal.answerVideoCmd?.id && modal.answerVideoCmd.id !== lastAnsVidCmdId) {
         lastAnsVidCmdId = modal.answerVideoCmd.id;
-        ansVideoRevealedByCmd = true;
-        mAnsVideoStage.classList.add('visible');
         if (modal.answerVideoCmd.action === 'play') {
-          mAnsVideo.play().catch(() => {});
+          ansVideoEl.play().catch(() => {});
         } else if (modal.answerVideoCmd.action === 'pause') {
-          mAnsVideo.pause();
+          ansVideoEl.pause();
         }
       }
     } else {
-      mAnsVideoStage.classList.remove('visible');
-      mAnsVideo.pause();
+      ansVideoStage.classList.remove('visible');
+      ansVideoEl.pause();
     }
 
+    // Antwortbox
     const ansBox = document.getElementById('mAnswersBox');
     const ansList = document.getElementById('mAnswersList');
-    const showAns = !!modal.showAnswer || autoRevealAnswerOnGrade;
-    ansBox.classList.toggle('show', showAns);
-    if (showAns) {
-      const lines = (q.answers || []).filter(Boolean);
-      ansList.innerHTML = (lines.length ? lines : ['–']).map((line) => `<div class="q-ans-line">${line}</div>`).join('');
+    if (modal.showAnswer && answers.length > 0) {
+      ansBox.classList.add('show');
+      ansList.innerHTML = answers.map((a) => `<div class="q-ans-line">${a}</div>`).join('');
+    } else {
+      ansBox.classList.remove('show');
+      ansList.innerHTML = '';
     }
   }
 
-  function applyRoomState(st) {
-    if (!st) return;
-    latestState = st;
+  function applyState(val) {
+    if (!val) return;
+    latestState = val;
 
-    document.getElementById('showTitle').textContent = st.title || 'ANIME QUIZ';
-    document.getElementById('showRound').textContent = st.round || 'RUNDE 1';
+    document.getElementById('showTitle').textContent = val.title || 'ANIME QUIZ';
+    document.getElementById('showRound').textContent = val.round || 'RUNDE 1';
 
-    const players = normalizePlayers(st.players);
-    const activeIdx = st.activePlayer ?? 0;
-    document.getElementById('turnPlayer').textContent = players[activeIdx]?.name || 'SPIELER 1';
-
-    const cam = st.facecam || {};
-    const camVisible = cam.enabled !== false;
-    document.body.classList.toggle('cam-hidden', !camVisible);
-    document.getElementById('camLabel').textContent = cam.label || st.host || 'MALCOLM';
+    const cam = val.facecam || {};
+    const hideCam = cam.enabled === false;
+    document.body.classList.toggle('cam-hidden', hideCam);
+    document.getElementById('camLabel').textContent = cam.label || val.host || 'MALCOLM';
     syncShowCamera(cam);
 
-    renderBoard(st.categories);
+    const players = normalizePlayers(val.players);
+    const activeIdx = val.activePlayer ?? 0;
+    document.getElementById('turnPlayer').textContent = players[activeIdx]?.name || 'SPIELER 1';
+
+    updateSessionUI(players);
+    renderBoard(val.categories);
     renderPlayers(players, activeIdx);
-    renderModal(st);
+    renderModal(val);
 
-    if (st.catTrigger !== undefined && st.catTrigger !== lastCatCmdId) {
-      const firstRun = lastCatCmdId === undefined;
-      lastCatCmdId = st.catTrigger;
-      if (!firstRun) {
-        spawnFlyingCats(st.catImage || '');
+    if (val.lastEffect?.id && val.lastEffect.id !== lastEffectId) {
+      lastEffectId = val.lastEffect.id;
+      if (val.lastEffect.flash) {
+        triggerFlash(val.lastEffect.flash);
       }
-    }
-
-    if (st.lastEffect?.id && st.lastEffect.id !== lastEffectId) {
-      const firstLoad = lastEffectId === null;
-      lastEffectId = st.lastEffect.id;
-      if (!firstLoad) {
-        const kind = st.lastEffect.flash === 'wrong' ? 'wrong' : 'correct';
-        const pIdx = st.lastEffect.playerIdx ?? activeIdx;
-        triggerFlash(kind, pIdx);
-        if (kind === 'wrong') {
-          playWrongSfx();
-        } else {
-          playCorrectSfx();
+      if (typeof val.lastEffect.playerIdx === 'number') {
+        const card = document.querySelector(`.player-card[data-p-idx="${val.lastEffect.playerIdx}"]`);
+        if (card) {
+          const cls = val.lastEffect.flash === 'wrong' ? 'flash-wrong' : 'flash-right';
+          card.classList.remove('flash-wrong', 'flash-right');
+          void card.offsetWidth;
+          card.classList.add(cls);
+          setTimeout(() => card.classList.remove('flash-wrong', 'flash-right'), 850);
         }
-      }
-    }
-
-    if (!roomSynced && !isClaiming) {
-      roomSynced = true;
-      const existingSlot = findMySlot(players);
-      if (existingSlot === null) {
-        openLoginModal(true);
       }
     }
   }
 
   function subscribeToRoom(newRoomId) {
-    const clean = sanitizeRoom(newRoomId);
-    roomId = clean;
-    roomSynced = false;
-
-    const url = new URL(location.href);
-    url.searchParams.set('room', clean);
-    history.replaceState(null, '', url.toString());
+    roomId = sanitizeRoom(newRoomId);
+    const nextUrl = new URL(location.href);
+    nextUrl.searchParams.set('room', roomId);
+    history.replaceState(null, '', nextUrl.toString());
 
     if (unsubscribeRoom) {
       unsubscribeRoom();
       unsubscribeRoom = null;
     }
-    roomRef = ref(db, `rooms/${clean}`);
+    roomRef = ref(db, `rooms/${roomId}`);
     unsubscribeRoom = onValue(roomRef, (snap) => {
-      applyRoomState(snap.val());
+      const val = snap.val();
+      if (val) applyState(val);
     });
   }
 
