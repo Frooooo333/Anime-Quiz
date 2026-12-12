@@ -1009,18 +1009,39 @@
     const currentWinners = currentState.modal.winners || {};
     const allLocked = areAllActivePlayersLocked(players, currentState.modal);
 
-    const evalKey = `${currentState.modal.cIdx}_${currentState.modal.qIdx}_${allLocked}_${JSON.stringify(picks)}_${JSON.stringify(guesses)}_${answers.join('|')}`;
-    const winnersChanged = [0, 1, 2, 3].some((i) => !!currentWinners[i] !== !!calc.winners[i]);
     const shouldReveal = allLocked && !currentState.modal.showAnswer;
+    const shouldAwardAuto = (allLocked || !!currentState.modal.showAnswer) && !currentState.modal.autoPointsAwarded;
 
-    if ((winnersChanged || shouldReveal) && evalKey !== lastAutoEvalKey) {
+    const evalKey = `${currentState.modal.cIdx}_${currentState.modal.qIdx}_${allLocked}_${!!currentState.modal.showAnswer}_${!!currentState.modal.autoPointsAwarded}_${JSON.stringify(picks)}_${JSON.stringify(guesses)}_${answers.join('|')}`;
+    const winnersChanged = [0, 1, 2, 3].some((i) => !!currentWinners[i] !== !!calc.winners[i]);
+
+    if ((winnersChanged || shouldReveal || shouldAwardAuto) && evalKey !== lastAutoEvalKey) {
       lastAutoEvalKey = evalKey;
-      const patch = { winners: calc.winners };
-      if (allLocked) {
-        patch.showAnswer = true;
-        patch.unblurred = true;
+      const updates = {};
+      if (winnersChanged) {
+        updates['modal/winners'] = calc.winners;
       }
-      update(ref(db, `rooms/${roomId}/modal`), patch).catch(() => {});
+      if (shouldReveal) {
+        updates['modal/showAnswer'] = true;
+        updates['modal/unblurred'] = true;
+      }
+      if (shouldAwardAuto) {
+        const pts = Number(q.points ?? 10);
+        const finalWinners = { ...calc.winners, ...currentWinners };
+        const anyWin = [0, 1, 2, 3].some((i) => !!finalWinners[i] && !players[i]?.eliminated);
+        if (anyWin) {
+          updates['modal/autoPointsAwarded'] = true;
+          updates['lastEffect'] = { id: Date.now(), flash: 'correct' };
+          players.forEach((p, idx) => {
+            if (finalWinners[idx] && !p.eliminated) {
+              updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
+            }
+          });
+        }
+      }
+      if (Object.keys(updates).length > 0) {
+        update(roomRef, updates).catch(() => {});
+      }
     }
   }
 
@@ -1314,7 +1335,8 @@
     update(ref(db, `rooms/${roomId}/modal`), {
       lockedPicks: {},
       lockedGuesses: {},
-      showAnswer: false
+      showAnswer: false,
+      autoPointsAwarded: false
     });
     roomStatusEl.textContent = 'Spieler-Eingaben wieder freigegeben';
   });
@@ -1490,7 +1512,7 @@
         cIdx: selC, qIdx: selQ,
         showAnswer: false, unblurred: false,
         picks: {}, guesses: {}, lockedPicks: {}, lockedGuesses: {},
-        winners: {}, lastPlayerAnswer: ''
+        winners: {}, lastPlayerAnswer: '', autoPointsAwarded: false
       }
     });
     switchTab('liveTab');
@@ -1582,6 +1604,7 @@
       'modal/showAnswer': true,
       'modal/unblurred': true,
       'modal/winners': winners,
+      'modal/autoPointsAwarded': true,
       lastEffect: { id: Date.now(), flash: 'correct' }
     };
     if (activeQ.q.answerVideoSrc && activeQ.q.answerVideoSrc.trim()) {
