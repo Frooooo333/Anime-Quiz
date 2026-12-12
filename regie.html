@@ -958,9 +958,6 @@
     return { winners, diffs, target };
   }
 
-  function areAllActivePlayersLocked(playersList, modalObj) {
-    if (!modalObj) return false;
-    const activeIndices = playersList
   function getActiveParticipantIndices(playersList) {
     const claimedActive = playersList
       .map((p, idx) => (!p.eliminated && p.claimed ? idx : -1))
@@ -969,7 +966,6 @@
     return playersList
       .map((p, idx) => (!p.eliminated ? idx : -1))
       .filter((idx) => idx !== -1);
-    if (!activeIndices.length) return false;
   }
 
   function areAllActivePlayersLocked(playersList, modalObj) {
@@ -978,7 +974,6 @@
     if (!indices.length) return false;
     const lockedPicks = modalObj.lockedPicks || {};
     const lockedGuesses = modalObj.lockedGuesses || {};
-    return activeIndices.every((idx) => !!(lockedPicks[idx] || lockedGuesses[idx]));
     return indices.every((idx) => !!(lockedPicks[idx] || lockedGuesses[idx]));
   }
 
