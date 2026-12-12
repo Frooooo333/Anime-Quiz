@@ -106,6 +106,12 @@
     color: #fbbf24;
     margin-top: 8px;
   }
+  .sync-status-line {
+    font-size: 11px;
+    font-weight: 700;
+    color: #a1a1aa;
+    margin-top: 6px;
+  }
 
   .right-stack {
     display: flex;
@@ -1014,6 +1020,7 @@
     <div class="title-card">
       <div class="show-title" id="showTitle">ANIME QUIZ</div>
       <div class="show-round" id="showRound">RUNDE 1</div>
+      <div class="sync-status-line" id="syncStatusLine">Verbinde mit Raum...</div>
     </div>
     <div class="right-stack">
       <div class="turn-card">
@@ -1033,7 +1040,7 @@
 
 <div class="login-overlay" id="loginOverlay">
   <div class="login-box">
-    <h2>🎮 Raum & Spieler-Anmeldung</h2>
+    <h2>Raum & Spieler-Anmeldung</h2>
     <label>Raum-Code</label>
     <input id="loginRoomInput" placeholder="z. B. default" maxlength="32">
 
@@ -1046,7 +1053,7 @@
     <div id="loginError" style="margin-top:8px;font-size:12px;font-weight:800;color:#f87171;min-height:16px;"></div>
 
     <div class="login-actions">
-      <button type="button" class="send-ans-btn" id="confirmLoginBtn">✅ Beitreten & Platz übernehmen</button>
+      <button type="button" class="send-ans-btn" id="confirmLoginBtn">Beitreten & Platz übernehmen</button>
       <button type="button" class="mini-btn" id="leaveSlotBtn" style="display:none;padding:10px 14px;">Platz freigeben</button>
     </div>
   </div>
@@ -1058,7 +1065,7 @@
       <div class="q-head">
         <div class="q-head-left">
           <div class="q-cat-title" id="mCat">KATEGORIE</div>
-          <div class="all-play-badge" id="mAllPlayBadge">👥 ALLE SPIELER ANTWORTEN • NÄCHSTE ZAHL GEWINNT</div>
+          <div class="all-play-badge" id="mAllPlayBadge">ALLE SPIELER ANTWORTEN • NÄCHSTE ZAHL GEWINNT</div>
         </div>
         <div class="q-badges">
           <div class="q-pts-box" id="mPts">10 PUNKTE</div>
@@ -1081,13 +1088,13 @@
         </div>
         <div class="player-answer-row" id="mPlayerAnswerForm">
           <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Zahl eingeben & einloggen..." autocomplete="off">
-          <button type="button" class="send-ans-btn" id="mSendAnswerBtn">🔒 Einloggen</button>
+          <button type="button" class="send-ans-btn" id="mSendAnswerBtn">Einloggen</button>
         </div>
         <div class="player-answer-status" id="mPlayerAnswerStatus"></div>
       </div>
 
       <div class="spoiler-notice" id="mSpoilerNotice" style="display:none;">
-        🙈 Fremde Antworten sind verborgen, bis du deine eigene Antwort abgegeben & eingeloggt hast!
+        Fremde Antworten sind verborgen, bis du deine eigene Antwort abgegeben & eingeloggt hast.
       </div>
 
       <div class="guesses-grid" id="mGuessesGrid"></div>
@@ -1106,7 +1113,7 @@
           </div>
           <div class="audio-right-controls">
             <div class="mini-vol-wrap">
-              <span class="mini-vol-icon">🔊</span>
+              <span class="mini-vol-icon">VOL</span>
               <input type="range" class="vol-slider" id="mVolSlider" min="0" max="100" value="80">
               <span class="vol-pct" id="mVolPct">80%</span>
             </div>
@@ -1389,7 +1396,6 @@
   let unsubscribeRoom = null;
 
   let latestState = null;
-  let roomSynced = false;
   let mySlot = null;
   let pendingKickNotice = '';
   let activeModalKey = '';
@@ -1406,6 +1412,7 @@
   let ansVideoRevealedByCmd = false;
   let autoRevealAnswerOnGrade = false;
 
+  const syncStatusLine = document.getElementById('syncStatusLine');
   const winnerOverlay = document.getElementById('winnerOverlay');
   const winnerNamesEl = document.getElementById('winnerNames');
   const winnerScoreBadgeEl = document.getElementById('winnerScoreBadge');
@@ -1607,6 +1614,22 @@
   document.getElementById('openLoginBtn').addEventListener('click', () => openLoginDialog());
   document.getElementById('modalLoginBtn').addEventListener('click', () => openLoginDialog());
 
+  function resetMediaElements() {
+    ansVideoRevealedByCmd = false;
+    autoRevealAnswerOnGrade = false;
+    activeModalKey = '';
+    lastRenderedMediaKey = '';
+    lastAnsVideoSrcLoaded = '';
+    qAudioEl.pause();
+    qAudioEl.currentTime = 0;
+    ansVideoEl.pause();
+    ansVideoEl.removeAttribute('src');
+    ansVideoEl.load();
+    ansVidStage.classList.remove('visible');
+    codecHintEl.classList.remove('show');
+    syncAudioPlayerUI();
+  }
+
   function subscribeToRoom(targetCode) {
     const clean = sanitizeRoom(targetCode);
     if (unsubscribeRoom) {
@@ -1614,19 +1637,20 @@
       unsubscribeRoom = null;
     }
     roomId = clean;
-    roomSynced = false;
     mySlot = loadStoredSlot(clean);
     roomRef = ref(db, `rooms/${clean}`);
+    syncStatusLine.textContent = `Raum "${clean}" wird geladen...`;
 
     const url = new URL(location.href);
     url.searchParams.set('room', clean);
     history.replaceState(null, '', url.toString());
 
     unsubscribeRoom = onValue(roomRef, (snap) => {
-      roomSynced = true;
       const s = snap.val();
       if (!s) {
         latestState = null;
+        autoRevealAnswerOnGrade = false;
+        syncStatusLine.textContent = `Raum "${clean}" nicht gefunden – bitte in der Regie erstellen/laden.`;
         renderMain({ title: 'ANIME QUIZ', round: 'RUNDE 1', activePlayer: 0, players: [], categories: [] });
         renderSessionBadge({ players: [] });
         if (loginOverlay.classList.contains('open')) {
@@ -1635,6 +1659,7 @@
         return;
       }
       latestState = s;
+      syncStatusLine.textContent = `Live verbunden mit Raum "${clean}"`;
       const list = normalizePlayers(s.players);
 
       if (mySlot !== null && !ownsSlot(list[mySlot], mySlot)) {
@@ -1644,6 +1669,10 @@
         if (wasKicked) {
           pendingKickNotice = 'Du wurdest vom Game Master aus der Lobby entfernt. Du kannst neu beitreten.';
         }
+      }
+
+      if (!s.modal) {
+        autoRevealAnswerOnGrade = false;
       }
 
       if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
@@ -1682,6 +1711,7 @@
       }
     }, (err) => {
       console.error('Firebase onValue Fehler:', err);
+      syncStatusLine.textContent = `Firebase-Fehler: ${err.message || 'Zugriff verweigert'}`;
     });
   }
 
@@ -1822,7 +1852,7 @@
     if (list[mySlot].eliminated) return;
 
     if (isSlotLocked(latestState.modal, mySlot)) {
-      playerAnsStatus.textContent = '🔒 Deine Antwort ist bereits eingeloggt und gesperrt.';
+      playerAnsStatus.textContent = 'Deine Antwort ist bereits eingeloggt und gesperrt.';
       return;
     }
 
@@ -1870,7 +1900,7 @@
     }
 
     update(ref(db, `rooms/${roomId}`), updates);
-    playerAnsStatus.textContent = `🔒 Eingeloggt & gesperrt: "${text}"`;
+    playerAnsStatus.textContent = `Eingeloggt & gesperrt: "${text}"`;
   }
 
   document.getElementById('mSendAnswerBtn').addEventListener('click', () => submitPlayerAnswer(playerAnsInput.value));
@@ -1892,7 +1922,7 @@
     if (me.eliminated) return;
 
     if (isSlotLocked(latestState.modal, mySlot)) {
-      playerAnsStatus.textContent = '🔒 Deine Wahl ist bereits eingeloggt und gesperrt.';
+      playerAnsStatus.textContent = 'Deine Wahl ist bereits eingeloggt und gesperrt.';
       return;
     }
 
@@ -1914,7 +1944,7 @@
       nextGuesses[mySlot] = optText;
       nextLockedGuesses[mySlot] = true;
       playerAnsInput.value = optText;
-      playerAnsStatus.textContent = `🔒 Direkt eingeloggt & gesperrt: "${optText}"`;
+      playerAnsStatus.textContent = `Direkt eingeloggt & gesperrt: "${optText}"`;
 
       const tempModal = { ...latestState.modal, picks: nextPicks, guesses: nextGuesses, lockedGuesses: nextLockedGuesses };
       if (areAllActivePlayersLocked(list, tempModal)) {
@@ -2192,22 +2222,6 @@
     });
   }
 
-  function resetMediaElements() {
-    ansVideoRevealedByCmd = false;
-    autoRevealAnswerOnGrade = false;
-    activeModalKey = '';
-    lastRenderedMediaKey = '';
-    lastAnsVideoSrcLoaded = '';
-    qAudioEl.pause();
-    qAudioEl.currentTime = 0;
-    ansVideoEl.pause();
-    ansVideoEl.removeAttribute('src');
-    ansVideoEl.load();
-    ansVidStage.classList.remove('visible');
-    codecHintEl.classList.remove('show');
-    syncAudioPlayerUI();
-  }
-
   function playAnswerVideoSafely() {
     qAudioEl.pause();
     ansVideoEl.muted = false;
@@ -2335,11 +2349,11 @@
 
       if (isAllPlay) {
         choiceHint.textContent = myLocked
-          ? `🔒 Deine Wahl ("${myEntry}") ist eingeloggt.`
+          ? `Deine Wahl ("${myEntry}") ist eingeloggt.`
           : 'Klicke auf eine Option – sie wird sofort eingeloggt und gesperrt.';
       } else {
         choiceHint.textContent = activeEntry
-          ? `🔒 Gewählt (${list[activeIdx]?.name || 'Am Zug'}): "${activeEntry}"`
+          ? `Gewählt (${list[activeIdx]?.name || 'Am Zug'}): "${activeEntry}"`
           : (isMyTurn ? 'Klicke auf eine Option.' : `${list[activeIdx]?.name || 'Spieler am Zug'} wählt eine Option...`);
       }
     } else {
@@ -2359,17 +2373,17 @@
           idLabel.textContent = `${me.name} (Spieler ${mySlot + 1}) – ausgeschieden`;
           ansFormWrap.style.display = 'none';
         } else if (myLocked) {
-          idLabel.textContent = `🔒 ${me.name} – Eingeloggt: "${myEntry}" (Gesperrt)`;
+          idLabel.textContent = `${me.name} – Eingeloggt: "${myEntry}" (Gesperrt)`;
           playerAnsInput.value = myEntry;
           playerAnsInput.disabled = true;
           sendAnsBtn.disabled = true;
-          sendAnsBtn.textContent = '🔒 Eingeloggt';
+          sendAnsBtn.textContent = 'Eingeloggt';
           ansFormWrap.style.display = 'flex';
         } else {
           idLabel.textContent = `Zahl als: ${me.name} (Spieler ${mySlot + 1})`;
           playerAnsInput.disabled = false;
           sendAnsBtn.disabled = false;
-          sendAnsBtn.textContent = '🔒 Einloggen';
+          sendAnsBtn.textContent = 'Einloggen';
           ansFormWrap.style.display = 'flex';
         }
       } else {
@@ -2401,13 +2415,13 @@
                   <div class="guess-player">${p.name || `Spieler ${idx + 1}`}</div>
                   <div class="guess-text">${hasEntry ? 'Antwort eingeloggt (Verdeckt)' : 'Überlegt noch...'}</div>
                 </div>
-                ${isLockedEntry ? '<span class="guess-locked-tag">🔒 VERDECKT</span>' : ''}
+                ${isLockedEntry ? '<span class="guess-locked-tag">VERDECKT</span>' : ''}
               </div>
             `;
           }
 
           const gText = String(guesses[idx] || picks[idx] || '').trim();
-          const lockedBadge = isLockedEntry ? ' 🔒' : '';
+          const lockedBadge = isLockedEntry ? ' [LOCK]' : '';
           const isWin = revealAnswerNow && !!winners[idx];
           const showMiss = revealAnswerNow && gText && !isWin;
           const diffInfo = (revealAnswerNow && calc.target !== null && calc.diffs[idx] !== null)
@@ -2421,7 +2435,7 @@
                 <div class="guess-text">${gText || '—'}</div>
                 ${diffInfo}
               </div>
-              ${isWin ? `<span class="guess-win-tag">🏆 +${q.points} PKT • NÄCHSTE ZAHL</span>` : (showMiss ? '<span class="guess-miss-tag">✖ WEITER WEG</span>' : '')}
+              ${isWin ? `<span class="guess-win-tag">+${q.points} PKT • NÄCHSTE ZAHL</span>` : (showMiss ? '<span class="guess-miss-tag">WEITER WEG</span>' : '')}
             </div>
           `;
         }).join('');
@@ -2550,4 +2564,3 @@
 </script>
 </body>
 </html>
-
