@@ -351,6 +351,32 @@
     background: #09090d;
   }
 
+  .wish-summary-box {
+    background: rgba(14, 24, 38, 0.92);
+    border: 1.5px solid #38bdf8;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wish-summary-title {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.9px;
+    color: #7dd3fc;
+    text-transform: uppercase;
+  }
+  .wish-summary-main {
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+    margin-top: 3px;
+  }
+
   .monitor-box {
     background: rgba(18, 15, 32, 0.92);
     border: 1.5px solid #8b5cf6;
@@ -628,13 +654,21 @@
 <div class="tab-panel" id="liveTab">
   <div class="card gold-border" id="liveModalCard">
     <h2>Offene Frage steuern</h2>
-    <div id="liveModalInfo" style="font-size:14px;font-weight:800;color:#fbbf24;margin-bottom:12px;">
+    <div id="liveModalInfo" style="font-size:14px;font-weight:800;color:#fbbf24;margin-bottom:8px;">
       Aktuell ist keine Frage geöffnet.
+    </div>
+
+    <div class="wish-summary-box" id="wishSummaryBox">
+      <div>
+        <div class="wish-summary-title" id="wishSummaryTitle">WAS WILL / LOGGT DER SPIELER EIN?</div>
+        <div class="wish-summary-main" id="wishSummaryMain">Keine Frage geöffnet</div>
+      </div>
+      <button type="button" class="btn purple" id="unlockInputsBtn">🔓 Eingaben entsperren</button>
     </div>
 
     <div class="monitor-box">
       <div style="font-size:11px;font-weight:900;color:#c4b5fd;letter-spacing:0.9px;">
-        📡 LIVE-WAHL, SPIELER-EINGABEN & AUTO-ABGLEICH
+        📡 LIVE-WAHL, SPIELER-EINGABEN, LOCK-STATUS & AUTO-ABGLEICH
       </div>
       <div class="monitor-grid" id="playerInputsMonitor"></div>
     </div>
@@ -1051,6 +1085,8 @@
     if (state.modal) {
       updates[`modal/picks/${idx}`] = null;
       updates[`modal/guesses/${idx}`] = null;
+      updates[`modal/lockedPicks/${idx}`] = null;
+      updates[`modal/lockedGuesses/${idx}`] = null;
       updates[`modal/winners/${idx}`] = false;
     }
     update(roomRef, updates);
@@ -1193,6 +1229,8 @@
   function renderLiveModalControls() {
     const dot = document.getElementById('liveTabDot');
     const info = document.getElementById('liveModalInfo');
+    const wishTitle = document.getElementById('wishSummaryTitle');
+    const wishMain = document.getElementById('wishSummaryMain');
     const monitorGrid = document.getElementById('playerInputsMonitor');
     const allBox = document.getElementById('allPlayBox');
     const allList = document.getElementById('allPlayPlayersList');
@@ -1201,6 +1239,8 @@
     if (!activeQ) {
       dot.classList.remove('show');
       info.textContent = 'Aktuell ist keine Frage geöffnet.';
+      wishTitle.textContent = 'WAS WILL / LOGGT DER SPIELER EIN?';
+      wishMain.textContent = 'Keine Frage geöffnet';
       monitorGrid.innerHTML = '<div style="font-size:12px;color:#a1a1aa;">Keine Frage geöffnet.</div>';
       allBox.style.display = 'none';
       return;
@@ -1212,16 +1252,27 @@
 
     const players = normalizePlayers(state.players);
     const activeIdx = state.activePlayer ?? 0;
+    const activePlayerObj = players[activeIdx];
     const picks = state.modal.picks || {};
     const guesses = state.modal.guesses || {};
+    const lockedPicks = state.modal.lockedPicks || {};
+    const lockedGuesses = state.modal.lockedGuesses || {};
     const winners = state.modal.winners || {};
     const lastActiveAns = state.modal.lastPlayerAnswer || '';
+
+    const activeVal = String(guesses[activeIdx] || picks[activeIdx] || lastActiveAns || '').trim();
+    const activeLocked = !!(lockedGuesses[activeIdx] || lockedPicks[activeIdx]);
+    wishTitle.textContent = `AKTIVER SPIELER (${activePlayerObj?.name || 'SPIELER'}) – EINGELOGGTER WUNSCH:`;
+    wishMain.textContent = activeVal
+      ? `"${activeVal}" ${activeLocked ? '• 🔒 EINGELOGGT & GESPERRT' : '• (Noch nicht gesperrt)'}`
+      : 'Noch keine Antwort eingeloggt';
 
     monitorGrid.innerHTML = players.map((p, idx) => {
       const slotState = p.claimed ? p.name : `SPIELER ${idx + 1} (Frei)`;
       const chosenOpt = picks[idx] || '';
       const typedGuess = guesses[idx] || (idx === activeIdx && !chosenOpt ? lastActiveAns : '');
       const effectiveAnswer = String(typedGuess || chosenOpt || '').trim();
+      const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
 
       const hasSol = answersList.length > 0;
       const isHit = effectiveAnswer ? isAnswerMatch(effectiveAnswer, answersList) : false;
@@ -1243,9 +1294,11 @@
         }
       }
 
+      const lockTag = isLocked ? '🔒 EINGELOGGT' : '⏳ OFFEN';
+
       return `
         <div class="monitor-card ${cardCls}" style="${idx === activeIdx && !cardCls ? 'border-color:#10b981;' : ''}">
-          <div class="monitor-player">${slotState} ${idx === activeIdx ? '• AM ZUG' : ''}</div>
+          <div class="monitor-player">${slotState} ${idx === activeIdx ? '• AM ZUG' : ''} • ${lockTag}</div>
           <div class="monitor-val">${lines.join(' • ')}</div>
           <div class="monitor-sub">${matchBadge || (p.eliminated ? 'Ausgeschieden' : `${p.score} Punkte`)}</div>
         </div>
@@ -1256,10 +1309,11 @@
       allBox.style.display = 'block';
       allList.innerHTML = players.map((p, idx) => {
         const cand = String(guesses[idx] || picks[idx] || '').trim();
+        const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
         const autoHit = cand && answersList.length > 0 ? isAnswerMatch(cand, answersList) : false;
         const checked = !!winners[idx] || autoHit;
         const hintLabel = cand
-          ? `("${cand}" ${answersList.length ? (autoHit ? '• ✔ Treffer' : '• ✖ Daneben') : ''})`
+          ? `("${cand}" ${isLocked ? '🔒 ' : ''}${answersList.length ? (autoHit ? '• ✔ Treffer' : '• ✖ Daneben') : ''})`
           : '(keine Eingabe)';
 
         return `
@@ -1286,6 +1340,15 @@
       allBox.style.display = 'none';
     }
   }
+
+  document.getElementById('unlockInputsBtn').addEventListener('click', () => {
+    if (!state?.modal) return;
+    update(ref(db, `rooms/${roomId}/modal`), {
+      lockedPicks: {},
+      lockedGuesses: {}
+    });
+    roomStatusEl.textContent = 'Spieler-Eingaben wieder freigegeben';
+  });
 
   async function switchToRoom(newCode, createIfMissing = true) {
     const clean = sanitizeRoom(newCode);
@@ -1496,6 +1559,8 @@
         unblurred: false,
         picks: {},
         guesses: {},
+        lockedPicks: {},
+        lockedGuesses: {},
         winners: {},
         lastPlayerAnswer: ''
       }
