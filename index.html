@@ -465,8 +465,8 @@
     cursor: pointer;
     transition: all 0.2s ease;
   }
-  .choice-card:hover:not(.locked) { border-color: #fbbf24; transform: translateY(-1px); }
-  .choice-card.locked { cursor: default; opacity: 0.85; }
+  .choice-card:hover:not(:disabled):not(.locked) { border-color: #fbbf24; transform: translateY(-1px); }
+  .choice-card:disabled, .choice-card.locked { cursor: default; opacity: 0.85; }
   .choice-left { display: flex; align-items: center; gap: 12px; }
   .choice-letter {
     min-width: 30px;
@@ -945,7 +945,7 @@
   </div>
 </div>
 
-<!-- Fragen-Modal (Show + Antwortmöglichkeit anklicken + Antwort-Eingabe nur bei "Alle Spieler antworten") -->
+<!-- Fragen-Modal -->
 <div class="q-modal-overlay" id="modalOverlay">
   <div class="q-modal-panel">
     <div>
@@ -1075,7 +1075,6 @@
     return out;
   }
 
-  // Soundeffekte über Web Audio API (Richtig / Falsch / Klick)
   let audioCtx = null;
   function getAudioContext() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1173,6 +1172,7 @@
   let lastAnsVidCmdId = null;
   let lastCatCmdId = undefined;
   let ansVideoRevealedByCmd = false;
+  let autoRevealAnswerOnGrade = false;
 
   const showCamVideo = document.getElementById('showCamVideo');
   let showCamStream = null;
@@ -1326,6 +1326,18 @@
         saveStoredSlot(clean, null);
       }
 
+      if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
+        lastEffectId = s.lastEffect.id;
+        if (s.lastEffect.flash === 'correct' || s.lastEffect.flash === 'wrong') {
+          autoRevealAnswerOnGrade = true;
+          triggerFlash(s.lastEffect.flash);
+          if (s.lastEffect.flash === 'correct') playCorrectSfx();
+          if (s.lastEffect.flash === 'wrong') playWrongSfx();
+        } else if (s.lastEffect.flash) {
+          triggerFlash(s.lastEffect.flash);
+        }
+      }
+
       renderAll(s);
       if (loginOverlay.classList.contains('open')) {
         rebuildSlotOptions(list, loginSlotSelect.value);
@@ -1336,15 +1348,6 @@
       } else if (s.catTrigger && s.catTrigger !== lastCatCmdId) {
         lastCatCmdId = s.catTrigger;
         showCatForFiveSeconds();
-      }
-
-      if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
-        lastEffectId = s.lastEffect.id;
-        if (s.lastEffect.flash) {
-          triggerFlash(s.lastEffect.flash);
-          if (s.lastEffect.flash === 'correct') playCorrectSfx();
-          if (s.lastEffect.flash === 'wrong') playWrongSfx();
-        }
       }
     });
   }
@@ -1706,6 +1709,7 @@
 
   function resetMediaElements() {
     ansVideoRevealedByCmd = false;
+    autoRevealAnswerOnGrade = false;
     activeModalKey = '';
     lastRenderedMediaKey = '';
     qAudioEl.pause();
@@ -1758,10 +1762,13 @@
     const qKey = `${s.modal.cIdx}_${s.modal.qIdx}`;
     if (qKey !== activeModalKey) {
       activeModalKey = qKey;
+      ansVideoRevealedByCmd = false;
+      autoRevealAnswerOnGrade = false;
       playerAnsInput.value = (mySlot !== null && s.modal.guesses?.[mySlot]) ? s.modal.guesses[mySlot] : '';
       playerAnsStatus.textContent = '';
     }
 
+    const revealAnswerNow = !!s.modal.showAnswer || autoRevealAnswerOnGrade;
     const isAllPlay = q.mode === 'all';
     allPlayBadge.classList.toggle('visible', isAllPlay);
 
@@ -1786,10 +1793,12 @@
 
     if (options.length > 0) {
       choicesGrid.classList.add('visible');
+      choicesGrid.innerHTML = '';
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-      choicesGrid.innerHTML = options.map((opt, i) => {
+
+      options.forEach((opt, i) => {
         const cleanOpt = opt.replace(/^[A-Fa-f][\)\.\:]\s*/, '').trim().toLowerCase();
-        const isMatch = s.modal.showAnswer && correctAnswersNorm.some((ans) =>
+        const isMatch = revealAnswerNow && correctAnswersNorm.some((ans) =>
           ans === opt.toLowerCase() || ans === cleanOpt || opt.toLowerCase().includes(ans)
         );
         const myPickVal = isAllPlay && mySlot !== null ? picks[mySlot] : activePick;
@@ -1798,22 +1807,22 @@
           ? list.map((p, idx) => picks[idx] === opt ? p.name : null).filter(Boolean).join(', ')
           : (activePick === opt ? (activePlayerObj?.name || 'Am Zug') : '');
 
-        return `
-          <div class="choice-card ${isMatch ? 'correct-choice' : ''} ${isPicked ? 'picked' : ''} ${canClickChoice ? '' : 'locked'}" data-pick="${opt.replace(/"/g, '&quot;')}">
-            <div class="choice-left">
-              <span class="choice-letter">${letters[i] || (i + 1)}</span>
-              <span>${opt}</span>
-            </div>
-            ${pickerName ? `<span class="choice-pick-badge">${pickerName}</span>` : ''}
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `choice-card ${isMatch ? 'correct-choice' : ''} ${isPicked ? 'picked' : ''} ${canClickChoice ? '' : 'locked'}`;
+        btn.disabled = !canClickChoice;
+        btn.innerHTML = `
+          <div class="choice-left">
+            <span class="choice-letter">${letters[i] || (i + 1)}</span>
+            <span>${opt}</span>
           </div>
+          ${pickerName ? `<span class="choice-pick-badge">${pickerName}</span>` : ''}
         `;
-      }).join('');
-
-      choicesGrid.querySelectorAll('[data-pick]').forEach((card) => {
-        card.addEventListener('click', () => {
+        btn.addEventListener('click', () => {
           if (!canClickChoice) return;
-          selectChoiceOption(card.dataset.pick, isAllPlay);
+          selectChoiceOption(opt, isAllPlay);
         });
+        choicesGrid.appendChild(btn);
       });
 
       if (isAllPlay) {
@@ -1829,7 +1838,6 @@
       choiceHint.textContent = '';
     }
 
-    // Antwort-Eingabe NUR anzeigen, wenn alle Spieler antworten müssen (mode === 'all')
     if (isAllPlay) {
       ansBoxWrap.classList.add('visible');
       if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
@@ -1905,7 +1913,7 @@
     const mediaBox = document.getElementById('mMedia');
     const mediaSrc = String(q.mediaSrc || '').trim();
     const mediaType = q.mediaType || (mediaSrc ? 'image' : '');
-    const blurCls = s.modal.unblurred ? '' : 'blurred';
+    const blurCls = (s.modal.unblurred || revealAnswerNow) ? '' : 'blurred';
 
     if (mediaSrc && (mediaType === 'image' || mediaType === 'video')) {
       mediaBox.classList.add('visible');
@@ -1934,7 +1942,7 @@
       } else {
         const el = mediaBox.querySelector('img, video');
         if (el) {
-          el.classList.toggle('blurred', !s.modal.unblurred);
+          el.classList.toggle('blurred', !(s.modal.unblurred || revealAnswerNow));
         }
       }
     } else {
@@ -1945,10 +1953,12 @@
 
     const ansBox = document.getElementById('mAnswersBox');
     const ansList = document.getElementById('mAnswersList');
-    ansBox.classList.toggle('show', !!s.modal.showAnswer);
+    ansBox.classList.toggle('show', revealAnswerNow);
     ansList.innerHTML = (q.answers || []).filter(Boolean).map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('');
 
     const ansVideoSrc = (q.answerVideoSrc || '').trim();
+    const prevVidVisible = ansVidStage.classList.contains('visible');
+
     if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id !== lastAnsVidCmdId) {
       lastAnsVidCmdId = s.modal.answerVideoCmd.id;
       if (s.modal.answerVideoCmd.action === 'play') {
@@ -1956,13 +1966,17 @@
       }
     }
 
-    const shouldShowVideoStage = !!ansVideoSrc && (!!s.modal.showAnswer || ansVideoRevealedByCmd);
+    const shouldShowVideoStage = !!ansVideoSrc && (revealAnswerNow || ansVideoRevealedByCmd);
     ansVidStage.classList.toggle('visible', shouldShowVideoStage);
 
     if (ansVideoSrc) {
       if (ansVideoEl.getAttribute('src') !== ansVideoSrc) {
         ansVideoEl.setAttribute('src', ansVideoSrc);
         ansVideoEl.load();
+      }
+      if (autoRevealAnswerOnGrade && shouldShowVideoStage && !prevVidVisible) {
+        qAudioEl.pause();
+        ansVideoEl.play().catch(() => {});
       }
       if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id === lastAnsVidCmdId) {
         if (s.modal.answerVideoCmd.action === 'play') {
