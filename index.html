@@ -362,7 +362,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    margin-bottom: 12px;
+    margin-bottom: 18px;
     flex-wrap: wrap;
   }
   .q-head-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -387,16 +387,6 @@
   }
   .all-play-badge.visible { display: inline-flex; align-items: center; gap: 6px; }
   .q-badges { display: flex; align-items: center; gap: 10px; }
-  .q-timer-box {
-    background: #111116;
-    border: 1px solid #3f3f46;
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 14px;
-    font-weight: 800;
-    color: #e4e4e7;
-    font-variant-numeric: tabular-nums;
-  }
   .q-pts-box {
     background: #141109;
     border: 1.5px solid #f59e0b;
@@ -407,21 +397,6 @@
     letter-spacing: 0.8px;
     text-transform: uppercase;
     color: #fbbf24;
-  }
-
-  .timer-track {
-    width: 100%;
-    height: 4px;
-    background: #18181b;
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 18px;
-  }
-  .timer-fill {
-    height: 100%;
-    width: 100%;
-    background: #a1a1aa;
-    transition: width 0.25s linear;
   }
 
   .q-center {
@@ -826,16 +801,26 @@
     z-index: 9999;
     pointer-events: none;
     overflow: hidden;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .flying-cat,
+  .flying-cat *,
+  .flying-cat img,
+  .flying-cat svg {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
   }
   .flying-cat {
     position: fixed;
     top: 0;
     left: 0;
     pointer-events: none;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
     filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
     will-change: transform, opacity;
   }
@@ -844,10 +829,6 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
   }
   .flying-cat img { object-fit: contain; }
   .flying-cat .cat-paw {
@@ -938,11 +919,9 @@
           <div class="all-play-badge" id="mAllPlayBadge">👥 ALLE SPIELER ANTWORTEN</div>
         </div>
         <div class="q-badges">
-          <div class="q-timer-box" id="mTimer">⏱ 20 s</div>
           <div class="q-pts-box" id="mPts">10 PUNKTE</div>
         </div>
       </div>
-      <div class="timer-track"><div class="timer-fill" id="mTimerBar"></div></div>
     </div>
 
     <div class="q-center">
@@ -1334,7 +1313,7 @@
         lastCatCmdId = s.catTrigger || null;
       } else if (s.catTrigger && s.catTrigger !== lastCatCmdId) {
         lastCatCmdId = s.catTrigger;
-        showCatSwarm();
+        showCatSwarm(28);
       }
     });
   }
@@ -1415,7 +1394,7 @@
       saveStoredSlot(targetRoom, mySlot);
       loginOverlay.classList.remove('open');
       if (latestState) renderAll(latestState);
-    } catch (err) {
+    } catch {
       loginError.textContent = 'Fehler beim Verbinden mit dem Raum.';
     } finally {
       isClaiming = false;
@@ -1484,7 +1463,7 @@
     if (latestState.activePlayer === mySlot) {
       update(ref(db, `rooms/${roomId}/modal`), { lastPlayerAnswer: text });
     }
-    playerAnsStatus.textContent = `✔ Gesendet: "${text}"`;
+    playerAnsStatus.textContent = `✔ Eingeloggt: "${text}"`;
   }
 
   document.getElementById('mSendAnswerBtn').addEventListener('click', () => submitPlayerAnswer(playerAnsInput.value));
@@ -1517,7 +1496,7 @@
     if (isAllPlay) {
       updates[`modal/guesses/${mySlot}`] = optText;
       playerAnsInput.value = optText;
-      playerAnsStatus.textContent = `✔ Gewählt: "${optText}"`;
+      playerAnsStatus.textContent = `✔ Direkt eingeloggt: "${optText}"`;
     }
     if (mySlot === activeIdx) {
       updates['modal/lastPlayerAnswer'] = optText;
@@ -1576,7 +1555,7 @@
     if (!catSwarmLayer) return;
     const w = window.innerWidth || 1280;
     const h = window.innerHeight || 720;
-    const size = 68 + Math.floor(Math.random() * 68);
+    const size = 64 + Math.floor(Math.random() * 68);
     const pad = 160;
 
     const edge = Math.floor(Math.random() * 4);
@@ -1611,17 +1590,17 @@
     el.appendChild(createCatVisual(customCatUrl));
     catSwarmLayer.appendChild(el);
 
-    const duration = 2200 + Math.floor(Math.random() * 2000);
-    const midX = (startX + endX) / 2 + (Math.random() - 0.5) * 280;
-    const midY = (startY + endY) / 2 + (Math.random() - 0.5) * 240;
-    const rotStart = (Math.random() - 0.5) * 35;
-    const rotMid = (Math.random() - 0.5) * 55;
-    const rotEnd = (Math.random() - 0.5) * 70;
+    const duration = 1700 + Math.floor(Math.random() * 1900);
+    const midX = (startX + endX) / 2 + (Math.random() - 0.5) * 320;
+    const midY = (startY + endY) / 2 + (Math.random() - 0.5) * 280;
+    const rotStart = (Math.random() - 0.5) * 40;
+    const rotMid = (Math.random() - 0.5) * 65;
+    const rotEnd = (Math.random() - 0.5) * 80;
 
     const anim = el.animate([
-      { transform: `translate3d(${startX}px, ${startY}px, 0) rotate(${rotStart}deg) scale(0.85)`, opacity: 0.95 },
-      { transform: `translate3d(${midX}px, ${midY}px, 0) rotate(${rotMid}deg) scale(1.08)`, opacity: 1, offset: 0.5 },
-      { transform: `translate3d(${endX}px, ${endY}px, 0) rotate(${rotEnd}deg) scale(0.92)`, opacity: 0.95 }
+      { transform: `translate3d(${startX}px, ${startY}px, 0) rotate(${rotStart}deg) scale(0.85)`, opacity: 0.96 },
+      { transform: `translate3d(${midX}px, ${midY}px, 0) rotate(${rotMid}deg) scale(1.1)`, opacity: 1, offset: 0.5 },
+      { transform: `translate3d(${endX}px, ${endY}px, 0) rotate(${rotEnd}deg) scale(0.92)`, opacity: 0.96 }
     ], {
       duration,
       easing: 'ease-in-out',
@@ -1631,13 +1610,13 @@
     anim.onfinish = () => el.remove();
   }
 
-  function showCatSwarm(count = 18) {
+  function showCatSwarm(count = 28) {
     for (let i = 0; i < count; i++) {
-      setTimeout(() => spawnFlyingCat(), i * 110);
+      setTimeout(() => spawnFlyingCat(), i * 75);
     }
   }
 
-  setInterval(() => showCatSwarm(10), 30 * 60 * 1000);
+  setInterval(() => showCatSwarm(24), 30 * 60 * 1000);
 
   function renderCatImage(s) {
     customCatUrl = (s.catImage || '').trim();
@@ -1864,12 +1843,6 @@
     const isAllPlay = q.mode === 'all';
     allPlayBadge.classList.toggle('visible', isAllPlay);
 
-    const total = Math.max(1, s.timer?.total ?? s.timerSeconds ?? 20);
-    const rem = Math.max(0, s.timer?.remaining ?? total);
-    const sec = Math.ceil(rem);
-    document.getElementById('mTimer').textContent = `⏱ ${sec} s`;
-    document.getElementById('mTimerBar').style.width = `${Math.min(100, (rem / total) * 100)}%`;
-
     document.getElementById('mPrompt').textContent = q.question || '';
 
     const list = normalizePlayers(s.players);
@@ -1918,11 +1891,11 @@
       });
 
       if (isAllPlay) {
-        choiceHint.textContent = 'Klicke auf deine Antwortmöglichkeit, um sie einzuloggen.';
+        choiceHint.textContent = 'Klicke auf eine Antwortmöglichkeit – sie wird sofort eingeloggt.';
       } else if (isMyTurn) {
-        choiceHint.textContent = `Du bist dran – klicke auf deine gewählte Antwort (${activePick ? `Auswahl: ${activePick}` : 'noch nichts gewählt'}).`;
+        choiceHint.textContent = `Du bist dran – Klick loggt deine Wahl direkt ein (${activePick ? `Eingeloggt: ${activePick}` : 'noch nichts gewählt'}).`;
       } else {
-        choiceHint.textContent = `Am Zug: ${activePlayerObj?.name || 'Spieler'} ${activePick ? `• Wahl: "${activePick}"` : '• wählt gerade...'}`;
+        choiceHint.textContent = `Am Zug: ${activePlayerObj?.name || 'Spieler'} ${activePick ? `• Eingeloggt: "${activePick}"` : '• wählt gerade...'}`;
       }
     } else {
       choicesGrid.classList.remove('visible');
