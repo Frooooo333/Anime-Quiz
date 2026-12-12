@@ -380,7 +380,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    margin-bottom: 12px;
+    margin-bottom: 18px;
     flex-wrap: wrap;
   }
   .q-head-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -405,16 +405,6 @@
   }
   .all-play-badge.visible { display: inline-flex; align-items: center; gap: 6px; }
   .q-badges { display: flex; align-items: center; gap: 10px; }
-  .q-timer-box {
-    background: #111116;
-    border: 1px solid #3f3f46;
-    border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 14px;
-    font-weight: 800;
-    color: #e4e4e7;
-    font-variant-numeric: tabular-nums;
-  }
   .q-pts-box {
     background: #141109;
     border: 1.5px solid #f59e0b;
@@ -425,21 +415,6 @@
     letter-spacing: 0.8px;
     text-transform: uppercase;
     color: #fbbf24;
-  }
-
-  .timer-track {
-    width: 100%;
-    height: 4px;
-    background: #18181b;
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 18px;
-  }
-  .timer-fill {
-    height: 100%;
-    width: 100%;
-    background: #a1a1aa;
-    transition: width 0.25s linear;
   }
 
   .q-center {
@@ -767,13 +742,6 @@
     object-fit: contain;
     transition: filter 0.35s ease;
   }
-  .q-media-err {
-    padding: 14px 18px;
-    font-size: 13px;
-    font-weight: 800;
-    color: #fca5a5;
-    background: rgba(127, 29, 29, 0.25);
-  }
   .blurred { filter: blur(22px) brightness(0.78); }
 
   .ans-video-stage {
@@ -838,7 +806,6 @@
   .flash-layer.correct { background: rgba(16, 185, 129, 0.28); opacity: 1; }
   .flash-layer.wrong { background: rgba(239, 68, 68, 0.3); opacity: 1; }
 
-  /* Rahmenlose Katzen, die überall über den Bildschirm fliegen */
   .cat-swarm-layer {
     position: fixed;
     inset: 0;
@@ -927,7 +894,6 @@
   <div class="players-row" id="playersRow"></div>
 </div>
 
-<!-- Zwingender Spieler-Anmelde-Dialog beim Start -->
 <div class="login-overlay" id="loginOverlay">
   <div class="login-box">
     <h2>🎮 Raum & Spieler-Anmeldung</h2>
@@ -949,7 +915,6 @@
   </div>
 </div>
 
-<!-- Fragen-Modal -->
 <div class="q-modal-overlay" id="modalOverlay">
   <div class="q-modal-panel">
     <div>
@@ -959,11 +924,9 @@
           <div class="all-play-badge" id="mAllPlayBadge">👥 ALLE SPIELER ANTWORTEN</div>
         </div>
         <div class="q-badges">
-          <div class="q-timer-box" id="mTimer">⏱ 20 s</div>
           <div class="q-pts-box" id="mPts">10 PUNKTE</div>
         </div>
       </div>
-      <div class="timer-track"><div class="timer-fill" id="mTimerBar"></div></div>
     </div>
 
     <div class="q-center">
@@ -1177,12 +1140,6 @@
   let lastCatCmdId = undefined;
   let ansVideoRevealedByCmd = false;
   let autoRevealAnswerOnGrade = false;
-
-  // Automatischer lokaler Timer-Countdown, damit die Zeit sofort läuft
-  let autoTimerRemaining = null;
-  let autoTimerTotal = 20;
-  let autoTimerModalKey = '';
-  let autoTimerInterval = null;
 
   const showCamVideo = document.getElementById('showCamVideo');
   let showCamStream = null;
@@ -1812,44 +1769,6 @@
     }).join('');
   }
 
-  function updateTimerDisplay(rem, tot) {
-    const safeTot = Math.max(1, Number(tot) || 20);
-    const safeRem = Math.max(0, Number(rem) || 0);
-    document.getElementById('mTimer').textContent = `⏱ ${Math.ceil(safeRem)} s`;
-    document.getElementById('mTimerBar').style.width = `${Math.min(100, (safeRem / safeTot) * 100)}%`;
-  }
-
-  function startAutoTimerForModal(modalKey, q) {
-    const qTot = Math.max(1, Number(q?.timer) || 20);
-    if (autoTimerModalKey !== modalKey) {
-      autoTimerModalKey = modalKey;
-      autoTimerTotal = qTot;
-      autoTimerRemaining = qTot;
-    }
-    updateTimerDisplay(autoTimerRemaining, autoTimerTotal);
-
-    if (autoTimerInterval) clearInterval(autoTimerInterval);
-    autoTimerInterval = setInterval(() => {
-      if (!activeModalKey || activeModalKey !== modalKey) {
-        clearInterval(autoTimerInterval);
-        autoTimerInterval = null;
-        return;
-      }
-      if (autoTimerRemaining === null) return;
-      autoTimerRemaining = Math.max(0, autoTimerRemaining - 0.25);
-      updateTimerDisplay(autoTimerRemaining, autoTimerTotal);
-    }, 250);
-  }
-
-  function stopAutoTimer() {
-    if (autoTimerInterval) {
-      clearInterval(autoTimerInterval);
-      autoTimerInterval = null;
-    }
-    autoTimerRemaining = null;
-    autoTimerModalKey = '';
-  }
-
   function renderModal(st) {
     const overlay = document.getElementById('modalOverlay');
     const modal = st?.modal;
@@ -1859,7 +1778,6 @@
     if (!modal || !q || !cat) {
       overlay.classList.remove('open');
       activeModalKey = '';
-      stopAutoTimer();
       resetQuestionMedia();
       return;
     }
@@ -1875,8 +1793,6 @@
     document.getElementById('mPts').textContent = `${q.points || 10} PUNKTE`;
     document.getElementById('mPrompt').textContent = q.question || '';
     document.getElementById('mAllPlayBadge').classList.toggle('visible', q.mode === 'all');
-
-    startAutoTimerForModal(modalKey, q);
 
     renderChoices(q, modal);
     syncPlayerAnswerUI(st);
@@ -2035,4 +1951,5 @@
   subscribeToRoom(roomId);
 </script>
 </body>
+</html>
 </html>
