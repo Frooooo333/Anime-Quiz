@@ -351,6 +351,27 @@
     background: #09090d;
   }
 
+  .podium-sound-box {
+    margin-top: 14px;
+    background: rgba(18, 15, 32, 0.92);
+    border: 1.5px solid #fbbf24;
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .podium-sound-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .podium-rank-badge {
+    min-width: 112px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fde68a;
+  }
+
   .wish-summary-box {
     background: rgba(14, 24, 38, 0.92);
     border: 1.5px solid #38bdf8;
@@ -645,6 +666,42 @@
       </div>
     </div>
 
+    <!-- Kahoot-Podest: Eigener Sound für jeden Platz -->
+    <div class="podium-sound-box">
+      <h2>🎵 Kahoot-Siegeranimation: Eigener Sound pro Platz</h2>
+      <div style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">
+        Reihenfolge der Enthüllung: <strong>Letzter Platz (4.) → 3. Platz → 2. Platz → Sieger (1.)</strong>. Trage für jeden Platz eine Audio-URL ein oder wähle eine Datei.
+      </div>
+
+      <div class="podium-sound-row">
+        <span class="podium-rank-badge">4. Letzter Platz</span>
+        <input id="soundRank4Input" style="flex:1;min-width:180px;" placeholder="URL / Datei für 4. Platz (leer = Standard-Ton)">
+        <label class="btn purple" style="margin:0;cursor:pointer;">📁 Datei<input type="file" id="soundRank4File" accept="audio/*" style="display:none;"></label>
+        <button type="button" class="btn" id="testSoundRank4Btn">▶ Test</button>
+      </div>
+
+      <div class="podium-sound-row">
+        <span class="podium-rank-badge">🥉 3. Platz</span>
+        <input id="soundRank3Input" style="flex:1;min-width:180px;" placeholder="URL / Datei für 3. Platz (leer = Standard-Ton)">
+        <label class="btn purple" style="margin:0;cursor:pointer;">📁 Datei<input type="file" id="soundRank3File" accept="audio/*" style="display:none;"></label>
+        <button type="button" class="btn" id="testSoundRank3Btn">▶ Test</button>
+      </div>
+
+      <div class="podium-sound-row">
+        <span class="podium-rank-badge">🥈 2. Platz</span>
+        <input id="soundRank2Input" style="flex:1;min-width:180px;" placeholder="URL / Datei für 2. Platz (leer = Standard-Ton)">
+        <label class="btn purple" style="margin:0;cursor:pointer;">📁 Datei<input type="file" id="soundRank2File" accept="audio/*" style="display:none;"></label>
+        <button type="button" class="btn" id="testSoundRank2Btn">▶ Test</button>
+      </div>
+
+      <div class="podium-sound-row">
+        <span class="podium-rank-badge" style="color:#fbbf24;">🏆 1. Sieger</span>
+        <input id="soundRank1Input" style="flex:1;min-width:180px;" placeholder="URL / Datei für Sieger (leer = Fanfare)">
+        <label class="btn purple" style="margin:0;cursor:pointer;">📁 Datei<input type="file" id="soundRank1File" accept="audio/*" style="display:none;"></label>
+        <button type="button" class="btn gold" id="testSoundRank1Btn">▶ Test</button>
+      </div>
+    </div>
+
     <div class="row" style="margin-top:14px;">
       <button type="button" class="btn green" id="saveShowBtn">💾 Einstellungen speichern</button>
       <button type="button" class="btn red" id="resetBoardBtn">↺ Alle Felder zurücksetzen</button>
@@ -777,6 +834,46 @@
   let selQ = 0;
   let lastAutoEvalKey = '';
 
+  const regiePreviewAudio = new Audio();
+  function playPreviewSound(url) {
+    const clean = String(url || '').trim();
+    if (!clean) {
+      roomStatusEl.textContent = 'Kein eigener Sound für diesen Platz hinterlegt (Standard-Ton aktiv).';
+      return;
+    }
+    regiePreviewAudio.pause();
+    regiePreviewAudio.src = clean;
+    regiePreviewAudio.currentTime = 0;
+    regiePreviewAudio.play().catch(() => {
+      roomStatusEl.textContent = 'Sound konnte nicht abgespielt werden (URL/Datei prüfen).';
+    });
+  }
+
+  function bindAudioFileInput(fileInputId, targetInputId) {
+    const fileEl = document.getElementById(fileInputId);
+    const textEl = document.getElementById(targetInputId);
+    fileEl.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        textEl.value = String(ev.target.result || '');
+        roomStatusEl.textContent = `Audio-Datei "${file.name}" geladen – bitte speichern.`;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  bindAudioFileInput('soundRank4File', 'soundRank4Input');
+  bindAudioFileInput('soundRank3File', 'soundRank3Input');
+  bindAudioFileInput('soundRank2File', 'soundRank2Input');
+  bindAudioFileInput('soundRank1File', 'soundRank1Input');
+
+  document.getElementById('testSoundRank4Btn').addEventListener('click', () => playPreviewSound(document.getElementById('soundRank4Input').value));
+  document.getElementById('testSoundRank3Btn').addEventListener('click', () => playPreviewSound(document.getElementById('soundRank3Input').value));
+  document.getElementById('testSoundRank2Btn').addEventListener('click', () => playPreviewSound(document.getElementById('soundRank2Input').value));
+  document.getElementById('testSoundRank1Btn').addEventListener('click', () => playPreviewSound(document.getElementById('soundRank1Input').value));
+
   const roomCodeInput = document.getElementById('roomCodeInput');
   const roomStatusEl = document.getElementById('roomStatus');
   const camDeviceSelect = document.getElementById('camDeviceSelect');
@@ -791,7 +888,6 @@
   let camMirrored = localStorage.getItem('quiz_cam_mirrored') !== 'false';
   let selectedCamId = localStorage.getItem('quiz_cam_device_id') || '';
 
-  // WebRTC Broadcast State (Host -> viele Zuschauer)
   const rtcConfig = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
@@ -1047,6 +1143,12 @@
       host: 'MALCOLM',
       facecam: { enabled: true, label: 'MALCOLM', camActive: false, mirrored: camMirrored, camId: null },
       catImage: '',
+      podiumSounds: {
+        1: '',
+        2: '',
+        3: '',
+        4: ''
+      },
       activePlayer: 0,
       players: [
         { name: 'SPIELER 1', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 },
@@ -1654,6 +1756,21 @@
         document.getElementById('catImageInput').value = catImg;
       }
       updateCatPreview(catImg);
+
+      const ps = state.podiumSounds || {};
+      if (document.activeElement !== document.getElementById('soundRank1Input')) {
+        document.getElementById('soundRank1Input').value = ps[1] || ps['1'] || '';
+      }
+      if (document.activeElement !== document.getElementById('soundRank2Input')) {
+        document.getElementById('soundRank2Input').value = ps[2] || ps['2'] || '';
+      }
+      if (document.activeElement !== document.getElementById('soundRank3Input')) {
+        document.getElementById('soundRank3Input').value = ps[3] || ps['3'] || '';
+      }
+      if (document.activeElement !== document.getElementById('soundRank4Input')) {
+        document.getElementById('soundRank4Input').value = ps[4] || ps['4'] || '';
+      }
+
       renderPlayers();
       renderBoard();
       renderLiveModalControls();
@@ -1765,11 +1882,19 @@
     const enabled = document.getElementById('camEnabledSelect').value === 'true';
     const catImage = document.getElementById('catImageInput').value.trim();
 
+    const podiumSounds = {
+      1: document.getElementById('soundRank1Input').value.trim(),
+      2: document.getElementById('soundRank2Input').value.trim(),
+      3: document.getElementById('soundRank3Input').value.trim(),
+      4: document.getElementById('soundRank4Input').value.trim()
+    };
+
     update(roomRef, {
       title,
       round,
       host: label,
       catImage,
+      podiumSounds,
       facecam: {
         ...(state.facecam || {}),
         enabled,
@@ -1777,7 +1902,7 @@
         mirrored: camMirrored
       }
     });
-    roomStatusEl.textContent = 'Show-Einstellungen gespeichert';
+    roomStatusEl.textContent = 'Show-Einstellungen & Platz-Sounds gespeichert';
   });
 
   document.getElementById('saveQuestionBtn').addEventListener('click', () => {
