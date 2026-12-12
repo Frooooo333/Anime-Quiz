@@ -603,6 +603,19 @@
     min-height: 16px;
   }
 
+  .spoiler-notice {
+    width: 100%;
+    max-width: 860px;
+    background: rgba(24, 20, 42, 0.95);
+    border: 1.5px dashed #a855f7;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #e9d5ff;
+    text-align: center;
+  }
+
   .guesses-grid {
     display: none;
     width: 100%;
@@ -621,6 +634,11 @@
     align-items: center;
     gap: 10px;
     text-align: left;
+  }
+  .guess-card.hidden-other {
+    border-style: dashed;
+    border-color: #52525b;
+    opacity: 0.78;
   }
   .guess-card.winner {
     border-color: #10b981;
@@ -641,6 +659,18 @@
   .guess-card.winner .guess-player { color: #34d399; }
   .guess-card.wrong-guess .guess-player { color: #fca5a5; }
   .guess-text { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 2px; }
+  .guess-locked-tag {
+    background: rgba(168, 85, 247, 0.22);
+    border: 1px solid #a855f7;
+    color: #e9d5ff;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
   .guess-win-tag {
     background: #10b981;
     color: #052e16;
@@ -854,6 +884,113 @@
   }
   .q-ans-line { font-size: 22px; font-weight: 800; color: #ffffff; }
 
+  /* Sieger-Animation Overlay */
+  .winner-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 25%, rgba(68, 42, 12, 0.95) 0%, rgba(12, 10, 24, 0.98) 65%, rgba(0, 0, 0, 0.99) 100%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 95;
+    padding: 24px;
+    overflow: hidden;
+  }
+  .winner-overlay.open { display: flex; }
+  .winner-stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 780px;
+    background: rgba(12, 11, 22, 0.92);
+    border: 2.5px solid #fbbf24;
+    border-radius: 24px;
+    padding: 34px 36px;
+    text-align: center;
+    box-shadow: 0 0 70px rgba(251, 191, 36, 0.35);
+    animation: winnerPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes winnerPop {
+    0% { transform: scale(0.75) translateY(28px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .trophy-icon {
+    font-size: 74px;
+    line-height: 1;
+    display: inline-block;
+    animation: trophyFloat 2.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.7));
+  }
+  @keyframes trophyFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.07); }
+  }
+  .winner-kicker {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: #fbbf24;
+  }
+  .winner-names {
+    margin-top: 8px;
+    font-size: 46px;
+    font-weight: 950;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #fde68a 0%, #fbbf24 45%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.15;
+  }
+  .winner-score-badge {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1.5px solid #10b981;
+    color: #6ee7b7;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .podium-list {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+  }
+  .podium-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(20, 18, 36, 0.9);
+    border: 1px solid #3f3f46;
+    font-weight: 800;
+  }
+  .podium-row.first {
+    border-color: #fbbf24;
+    background: rgba(120, 53, 15, 0.35);
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.22);
+  }
+  .confetti-piece {
+    position: fixed;
+    top: -20px;
+    width: 10px;
+    height: 18px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 1;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(720deg); opacity: 0.9; }
+  }
+
   .flash-layer {
     position: fixed;
     inset: 0;
@@ -920,6 +1057,7 @@
     .players-row { grid-template-columns: repeat(2, 1fr); }
     .choices-grid, .guesses-grid { grid-template-columns: 1fr; }
     .player-answer-row { flex-direction: column; align-items: stretch; }
+    .winner-names { font-size: 32px; }
   }
 </style>
 </head>
@@ -1020,6 +1158,10 @@
         <div class="player-answer-status" id="mPlayerAnswerStatus"></div>
       </div>
 
+      <div class="spoiler-notice" id="mSpoilerNotice" style="display:none;">
+        🙈 Fremde Antworten sind verborgen, bis du deine eigene Antwort eingeloggt hast oder die Auflösung gezeigt wird.
+      </div>
+
       <div class="guesses-grid" id="mGuessesGrid"></div>
 
       <div class="audio-player-card" id="mAudioPlayerCard">
@@ -1070,6 +1212,20 @@
   </div>
 </div>
 
+<!-- Sieger-Animation nach Abschluss aller Fragen -->
+<div class="winner-overlay" id="winnerOverlay">
+  <div class="winner-stage">
+    <div class="trophy-icon">🏆</div>
+    <div class="winner-kicker">ALLE FRAGEN BEANTWORTET • SIEGER STEHT FEST</div>
+    <div class="winner-names" id="winnerNames">SPIELER 1</div>
+    <div class="winner-score-badge" id="winnerScoreBadge">0 PUNKTE</div>
+    <div class="podium-list" id="podiumList"></div>
+    <div style="margin-top:22px;">
+      <button type="button" class="send-ans-btn" id="closeWinnerBtn">Zurück zum Spielbrett</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
   import { getDatabase, ref, onValue, update, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
@@ -1105,7 +1261,7 @@
       const p = Array.isArray(rawPlayers) ? rawPlayers[i] : rawPlayers?.[i] ?? rawPlayers?.[String(i)];
       out.push({
         name: p?.name ?? `SPIELER ${i + 1}`,
-        score: p?.score ?? 0,
+        score: Number(p?.score ?? 0),
         eliminated: !!p?.eliminated,
         claimed: !!p?.claimed,
         ownerId: p?.ownerId ?? null,
@@ -1205,6 +1361,34 @@
     osc.stop(ctx.currentTime + 0.1);
   }
 
+  function playVictoryFanfare() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const baseGain = Math.max(0.06, getVolumeGain() * 0.28);
+    const melody = [
+      { f: 523.25, t: 0.00, d: 0.16 },
+      { f: 659.25, t: 0.16, d: 0.16 },
+      { f: 783.99, t: 0.32, d: 0.16 },
+      { f: 1046.5, t: 0.48, d: 0.45 },
+      { f: 783.99, t: 0.98, d: 0.14 },
+      { f: 1046.5, t: 1.14, d: 0.65 }
+    ];
+    melody.forEach((n) => {
+      const start = ctx.currentTime + n.t;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(n.f, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(baseGain, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + n.d + 0.02);
+    });
+  }
+
   const mySessionId = getOrCreateSessionId();
   const params = new URLSearchParams(location.search);
   let roomId = sanitizeRoom(params.get('room') || 'default');
@@ -1227,8 +1411,91 @@
   let lastAudioCmdId = null;
   let lastAnsVidCmdId = null;
   let lastCatCmdId = undefined;
+  let lastWinnerTriggerId = null;
+  let winnerDismissedByUser = false;
   let ansVideoRevealedByCmd = false;
   let autoRevealAnswerOnGrade = false;
+
+  const winnerOverlay = document.getElementById('winnerOverlay');
+  const winnerNamesEl = document.getElementById('winnerNames');
+  const winnerScoreBadgeEl = document.getElementById('winnerScoreBadge');
+  const podiumListEl = document.getElementById('podiumList');
+  let confettiTimer = null;
+
+  function spawnConfettiBurst(count = 45) {
+    if (!winnerOverlay) return;
+    const colors = ['#fbbf24', '#34d399', '#a855f7', '#38bdf8', '#f472b6', '#f87171'];
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.width = `${8 + Math.floor(Math.random() * 8)}px`;
+      piece.style.height = `${12 + Math.floor(Math.random() * 12)}px`;
+      piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 260}px`);
+      const dur = 2400 + Math.floor(Math.random() * 1800);
+      piece.style.animationDuration = `${dur}ms`;
+      piece.style.animationDelay = `${Math.floor(Math.random() * 450)}ms`;
+      winnerOverlay.appendChild(piece);
+      setTimeout(() => piece.remove(), dur + 600);
+    }
+  }
+
+  function openWinnerAnimation(s, playFanfare = true) {
+    const list = normalizePlayers(s?.players);
+    const sorted = list
+      .map((p, idx) => ({ ...p, idx }))
+      .sort((a, b) => b.score - a.score);
+
+    const topScore = sorted[0]?.score ?? 0;
+    const winners = sorted.filter((p) => p.score === topScore);
+
+    winnerNamesEl.textContent = winners.map((w) => w.name).join(' & ');
+    winnerScoreBadgeEl.textContent = `${topScore} PUNKTE`;
+
+    const medals = ['🥇', '🥈', '🥉', '4.'];
+    podiumListEl.innerHTML = sorted.map((p, rank) => {
+      const isChamp = p.score === topScore;
+      return `
+        <div class="podium-row ${isChamp ? 'first' : ''}">
+          <div>${medals[rank] || `${rank + 1}.`} ${p.name}${p.eliminated ? ' (Eliminiert)' : ''}</div>
+          <div>${p.score} PKT</div>
+        </div>
+      `;
+    }).join('');
+
+    winnerOverlay.classList.add('open');
+    spawnConfettiBurst(55);
+    clearInterval(confettiTimer);
+    confettiTimer = setInterval(() => {
+      if (winnerOverlay.classList.contains('open')) {
+        spawnConfettiBurst(24);
+      } else {
+        clearInterval(confettiTimer);
+      }
+    }, 2200);
+
+    if (playFanfare) playVictoryFanfare();
+  }
+
+  document.getElementById('closeWinnerBtn').addEventListener('click', () => {
+    winnerDismissedByUser = true;
+    winnerOverlay.classList.remove('open');
+    clearInterval(confettiTimer);
+  });
+
+  function areAllQuestionsUsed(s) {
+    const cats = s?.categories || [];
+    let total = 0;
+    let used = 0;
+    cats.forEach((cat) => {
+      (cat.questions || []).forEach((q) => {
+        total++;
+        if (q?.used) used++;
+      });
+    });
+    return total > 0 && used === total;
+  }
 
   const showCamVideo = document.getElementById('showCamVideo');
   let showCamStream = null;
@@ -1412,6 +1679,17 @@
       } else if (s.catTrigger && s.catTrigger !== lastCatCmdId) {
         lastCatCmdId = s.catTrigger;
         showCatSwarm(28);
+      }
+
+      if (!areAllQuestionsUsed(s) && !s.winnerTrigger) {
+        winnerDismissedByUser = false;
+      }
+      if (s.winnerTrigger && s.winnerTrigger !== lastWinnerTriggerId) {
+        lastWinnerTriggerId = s.winnerTrigger;
+        winnerDismissedByUser = false;
+        openWinnerAnimation(s, true);
+      } else if (!s.modal && areAllQuestionsUsed(s) && !winnerDismissedByUser && !winnerOverlay.classList.contains('open')) {
+        openWinnerAnimation(s, true);
       }
     });
   }
@@ -1923,6 +2201,7 @@
     const choicesGrid = document.getElementById('mChoicesGrid');
     const choiceHint = document.getElementById('mChoiceHint');
     const guessesGrid = document.getElementById('mGuessesGrid');
+    const spoilerNotice = document.getElementById('mSpoilerNotice');
     const ansBoxWrap = document.getElementById('mPlayerAnswerBox');
     const ansFormWrap = document.getElementById('mPlayerAnswerForm');
     const sendAnsBtn = document.getElementById('mSendAnswerBtn');
@@ -1940,6 +2219,7 @@
       choicesGrid.classList.remove('visible');
       choiceHint.textContent = '';
       guessesGrid.classList.remove('visible');
+      spoilerNotice.style.display = 'none';
       ansBoxWrap.classList.remove('visible');
       resetMediaElements();
       return;
@@ -1991,6 +2271,8 @@
     const activeEntry = picks[activeIdx] || guesses[activeIdx] || s.modal.lastPlayerAnswer || '';
     const activeLocked = !!(lockedPicks[activeIdx] || lockedGuesses[activeIdx]);
 
+    const canSeeOthersAnswers = revealAnswerNow || myLocked || (mySlot !== null && list[mySlot]?.eliminated);
+
     if (isAllPlay) {
       wishLabel.textContent = mySlot !== null ? `DEIN EINGELOGGTER WUNSCH (${list[mySlot]?.name || ''}):` : 'EINGELOGGTE WÜNSCHE:';
       wishValue.textContent = myEntry ? `"${myEntry}"` : 'Noch nichts eingeloggt';
@@ -2019,9 +2301,17 @@
         const isMatch = revealAnswerNow && isAnswerMatch(opt, correctAnswers);
         const myPickVal = isAllPlay && mySlot !== null ? (picks[mySlot] || guesses[mySlot]) : activeEntry;
         const isPicked = !!myPickVal && myPickVal === opt;
-        const pickerName = isAllPlay
-          ? list.map((p, idx) => (picks[idx] === opt || guesses[idx] === opt) ? p.name : null).filter(Boolean).join(', ')
-          : (activeEntry === opt ? (activePlayerObj?.name || 'Am Zug') : '');
+
+        let pickerName = '';
+        if (isAllPlay) {
+          if (canSeeOthersAnswers) {
+            pickerName = list.map((p, idx) => (picks[idx] === opt || guesses[idx] === opt) ? p.name : null).filter(Boolean).join(', ');
+          } else if (mySlot !== null && (picks[mySlot] === opt || guesses[mySlot] === opt)) {
+            pickerName = list[mySlot].name;
+          }
+        } else if (activeEntry === opt) {
+          pickerName = activePlayerObj?.name || 'Am Zug';
+        }
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2096,12 +2386,29 @@
 
       const hasAnyEntry = activePlayers.some(({ idx }) => (guesses[idx] && String(guesses[idx]).trim()) || (picks[idx] && String(picks[idx]).trim()) || winners[idx]);
       if (hasAnyEntry) {
+        spoilerNotice.style.display = canSeeOthersAnswers ? 'none' : 'block';
         guessesGrid.classList.add('visible');
         guessesGrid.innerHTML = activePlayers.map(({ p, idx }) => {
+          const isMe = idx === mySlot;
+          const hasEntry = !!(String(guesses[idx] || picks[idx] || '').trim());
+          const isLockedEntry = !!(lockedGuesses[idx] || lockedPicks[idx]);
+
+          if (!isMe && !canSeeOthersAnswers) {
+            return `
+              <div class="guess-card hidden-other">
+                <div>
+                  <div class="guess-player">${p.name || `Spieler ${idx + 1}`}</div>
+                  <div class="guess-text">${hasEntry ? 'Antwort eingeloggt' : 'Überlegt noch...'}</div>
+                </div>
+                ${isLockedEntry ? '<span class="guess-locked-tag">🔒 VERDECKT</span>' : ''}
+              </div>
+            `;
+          }
+
           const gText = String(guesses[idx] || picks[idx] || '').trim();
-          const lockedBadge = (lockedGuesses[idx] || lockedPicks[idx]) ? ' 🔒' : '';
+          const lockedBadge = isLockedEntry ? ' 🔒' : '';
           const autoMatched = gText ? isAnswerMatch(gText, correctAnswers) : false;
-          const isWin = !!winners[idx] || (revealAnswerNow && autoMatched);
+          const isWin = revealAnswerNow && (!!winners[idx] || autoMatched);
           const showMiss = revealAnswerNow && gText && !isWin;
 
           return `
@@ -2115,10 +2422,12 @@
           `;
         }).join('');
       } else {
+        spoilerNotice.style.display = 'none';
         guessesGrid.classList.remove('visible');
         guessesGrid.innerHTML = '';
       }
     } else {
+      spoilerNotice.style.display = 'none';
       guessesGrid.classList.remove('visible');
       guessesGrid.innerHTML = '';
     }
