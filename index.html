@@ -1087,7 +1087,7 @@
       </div>
 
       <div class="spoiler-notice" id="mSpoilerNotice" style="display:none;">
-        🙈 Fremde Antworten sind verborgen, bis du deine eigene Antwort eingeloggt hast – sobald alle eingeloggt sind, wird die Lösung automatisch gezeigt!
+        🙈 Fremde Antworten sind verborgen, bis du deine eigene Antwort abgegeben & eingeloggt hast!
       </div>
 
       <div class="guesses-grid" id="mGuessesGrid"></div>
@@ -1826,7 +1826,7 @@
     const cat = latestState.categories?.[latestState.modal.cIdx];
     const q = cat?.questions?.[latestState.modal.qIdx];
     const isAllPlay = q?.mode === 'all';
-    if (!isAllPlay && mySlot !== activeIdx) return;
+    if (!isAllPlay) return;
 
     const text = String(value || '').trim();
     if (!text) {
@@ -1904,7 +1904,7 @@
 
     if (isAllPlay) {
       updates[`modal/guesses/${mySlot}`] = optText;
-      updates[`modal/lockedGuesses/${mySlot}`] = true;
+      updates[`modal/lockedGuesses/${mySlot}`]: true;
       nextGuesses[mySlot] = optText;
       nextLockedGuesses[mySlot] = true;
       playerAnsInput.value = optText;
@@ -2253,12 +2253,6 @@
 
     const list = normalizePlayers(s.players);
     const isAllPlay = q.mode === 'all';
-    const allLockedNow = isAllPlay && areAllActivePlayersLocked(list, s.modal);
-    const revealAnswerNow = !!s.modal.showAnswer || (isAllPlay && allLockedNow) || (!isAllPlay && autoRevealAnswerOnGrade);
-    allPlayBadge.classList.toggle('visible', isAllPlay);
-
-    document.getElementById('mPrompt').textContent = q.question || '';
-
     const activeIdx = s.activePlayer ?? 0;
     const isMyTurn = mySlot !== null && ownsSlot(list[mySlot], mySlot) && mySlot === activeIdx && !list[mySlot].eliminated;
     const picks = s.modal.picks || {};
@@ -2270,7 +2264,14 @@
     const myEntry = mySlot !== null ? (guesses[mySlot] || picks[mySlot] || '') : '';
     const activeEntry = picks[activeIdx] || guesses[activeIdx] || s.modal.lastPlayerAnswer || '';
 
-    const canSeeOthersAnswers = revealAnswerNow || myLocked || (mySlot !== null && list[mySlot]?.eliminated);
+    const iHaveSubmitted = myLocked || (mySlot !== null && !!list[mySlot]?.eliminated);
+    const canSeeOthersAnswers = iHaveSubmitted;
+    const revealAnswerNow = isAllPlay
+      ? (iHaveSubmitted && !!s.modal.showAnswer)
+      : (!!s.modal.showAnswer || autoRevealAnswerOnGrade);
+
+    allPlayBadge.classList.toggle('visible', isAllPlay);
+    document.getElementById('mPrompt').textContent = q.question || '';
 
     const canClickChoice = isAllPlay
       ? (mySlot !== null && ownsSlot(list[mySlot], mySlot) && !list[mySlot].eliminated && !myLocked)
@@ -2290,6 +2291,8 @@
         let pickerName = '';
         if (isAllPlay && canSeeOthersAnswers) {
           pickerName = list.map((p, idx) => (picks[idx] === opt || guesses[idx] === opt) ? p.name : null).filter(Boolean).join(', ');
+        } else if (!isAllPlay && activeEntry === opt) {
+          pickerName = list[activeIdx]?.name || '';
         } else if (mySlot !== null && (picks[mySlot] === opt || guesses[mySlot] === opt)) {
           pickerName = list[mySlot].name;
         }
@@ -2312,16 +2315,23 @@
         choicesGrid.appendChild(btn);
       });
 
-      choiceHint.textContent = myLocked
-        ? `🔒 Deine Wahl ("${myEntry}") ist eingeloggt.`
-        : 'Klicke auf eine Option – sie wird sofort eingeloggt und gesperrt.';
+      if (isAllPlay) {
+        choiceHint.textContent = myLocked
+          ? `🔒 Deine Wahl ("${myEntry}") ist eingeloggt.`
+          : 'Klicke auf eine Option – sie wird sofort eingeloggt und gesperrt.';
+      } else {
+        choiceHint.textContent = activeEntry
+          ? `🔒 Gewählt (${list[activeIdx]?.name || 'Am Zug'}): "${activeEntry}"`
+          : (isMyTurn ? 'Klicke auf eine Option.' : `${list[activeIdx]?.name || 'Spieler am Zug'} wählt eine Option...`);
+      }
     } else {
       choicesGrid.classList.remove('visible');
       choicesGrid.innerHTML = '';
       choiceHint.textContent = '';
     }
 
-    const showInputBox = isAllPlay || isMyTurn;
+    // Eingabefeld NUR bei "Alle"-Fragen ohne Klick-Optionen anzeigen; bei normalen Fragen wird mündlich geantwortet oder geklickt
+    const showInputBox = isAllPlay && options.length === 0;
     ansBoxWrap.classList.toggle('visible', showInputBox);
     ansBoxWrap.classList.toggle('is-locked', myLocked);
 
@@ -2358,13 +2368,12 @@
       const winners = calc.winners;
       const participantIndices = getActiveParticipantIndices(list);
 
-      const hasAnyEntry = participantIndices.some((idx) => (guesses[idx] && String(guesses[idx]).trim()) || (picks[idx] && String(picks[idx]).trim()));
-      if (hasAnyEntry) {
+      if (participantIndices.length > 0) {
         spoilerNotice.style.display = canSeeOthersAnswers ? 'none' : 'block';
         guessesGrid.classList.add('visible');
         guessesGrid.innerHTML = participantIndices.map((idx) => {
           const p = list[idx];
-          const isMe = idx === mySlot;
+          const isMe = idx === mySlot && ownsSlot(p, idx);
           const hasEntry = !!(String(guesses[idx] || picks[idx] || '').trim());
           const isLockedEntry = !!(lockedGuesses[idx] || lockedPicks[idx]);
 
@@ -2373,7 +2382,7 @@
               <div class="guess-card hidden-other">
                 <div>
                   <div class="guess-player">${p.name || `Spieler ${idx + 1}`}</div>
-                  <div class="guess-text">${hasEntry ? 'Antwort eingeloggt' : 'Überlegt noch...'}</div>
+                  <div class="guess-text">${hasEntry ? 'Antwort eingeloggt (Verdeckt)' : 'Überlegt noch...'}</div>
                 </div>
                 ${isLockedEntry ? '<span class="guess-locked-tag">🔒 VERDECKT</span>' : ''}
               </div>
