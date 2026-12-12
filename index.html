@@ -820,34 +820,43 @@
   .flash-layer.correct { background: rgba(16, 185, 129, 0.25); opacity: 1; }
   .flash-layer.wrong { background: rgba(239, 68, 68, 0.25); opacity: 1; }
 
-  .corner-cat {
+  .cat-swarm-layer {
     position: fixed;
-    right: 26px;
-    bottom: -170px;
-    width: 130px;
-    height: 130px;
+    inset: 0;
     z-index: 9999;
     pointer-events: none;
-    transition: bottom 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.8));
+    overflow: hidden;
   }
-  .corner-cat.peek { bottom: 6px; }
-  .corner-cat .cat-custom-img {
-    width: 130px;
-    height: 130px;
-    object-fit: cover;
-    border-radius: 16px;
-    border: 2px solid #a855f7;
-    background: #121218;
-    display: none;
+  .flying-cat {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+    will-change: transform, opacity;
   }
-  .corner-cat.has-custom .cat-custom-img { display: block; }
-  .corner-cat.has-custom .cat-svg { display: none; }
-  .corner-cat .cat-paw { transform-origin: 82px 84px; }
-  .corner-cat.peek .cat-paw { animation: catWave 0.7s ease-in-out infinite alternate; }
+  .flying-cat img,
+  .flying-cat svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .flying-cat img { object-fit: contain; }
+  .flying-cat .cat-paw {
+    transform-origin: 82px 84px;
+    animation: catWave 0.45s ease-in-out infinite alternate;
+  }
   @keyframes catWave {
-    0% { transform: rotate(-10deg); }
-    100% { transform: rotate(22deg); }
+    0% { transform: rotate(-14deg); }
+    100% { transform: rotate(24deg); }
   }
 
   @media (max-width: 1100px) {
@@ -866,33 +875,7 @@
 <body>
 
 <div class="flash-layer" id="flashLayer"></div>
-
-<div class="corner-cat" id="cornerCat" aria-hidden="true">
-  <img class="cat-custom-img" id="catCustomImg" alt="Katze">
-  <svg class="cat-svg" viewBox="0 0 120 120" width="130" height="130">
-    <polygon points="24,48 34,14 54,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
-    <polygon points="96,48 86,14 66,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
-    <polygon points="30,44 36,22 49,40" fill="#f472b6"/>
-    <polygon points="90,44 84,22 71,40" fill="#f472b6"/>
-    <ellipse cx="60" cy="68" rx="40" ry="34" fill="#18181b" stroke="#a855f7" stroke-width="2.5"/>
-    <ellipse cx="45" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
-    <ellipse cx="75" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
-    <circle cx="45" cy="64" r="3" fill="#09090b"/>
-    <circle cx="75" cy="64" r="3" fill="#09090b"/>
-    <circle cx="43.5" cy="62" r="1.3" fill="#ffffff"/>
-    <circle cx="73.5" cy="62" r="1.3" fill="#ffffff"/>
-    <polygon points="56,74 64,74 60,79" fill="#f472b6"/>
-    <path d="M51,82 Q56,87 60,81 Q64,87 69,82" fill="none" stroke="#e4e4e7" stroke-width="2.2" stroke-linecap="round"/>
-    <line x1="16" y1="72" x2="34" y2="74" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="16" y1="80" x2="34" y2="79" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="86" y1="74" x2="104" y2="72" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-    <line x1="86" y1="79" x2="104" y2="80" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
-    <g class="cat-paw">
-      <ellipse cx="88" cy="92" rx="11" ry="14" fill="#27272a" stroke="#a855f7" stroke-width="2.2"/>
-      <circle cx="88" cy="89" r="4" fill="#f472b6"/>
-    </g>
-  </svg>
-</div>
+<div class="cat-swarm-layer" id="catSwarmLayer" aria-hidden="true"></div>
 
 <div class="cam-dock" id="camDock">
   <div class="cam-frame">
@@ -1165,6 +1148,7 @@
   let mySlot = null;
   let activeModalKey = '';
   let lastRenderedMediaKey = '';
+  let lastAnsVideoSrcLoaded = '';
   let isClaiming = false;
 
   let lastEffectId = null;
@@ -1333,6 +1317,9 @@
           triggerFlash(s.lastEffect.flash);
           if (s.lastEffect.flash === 'correct') playCorrectSfx();
           if (s.lastEffect.flash === 'wrong') playWrongSfx();
+          if (s.modal && !s.modal.showAnswer) {
+            update(ref(db, `rooms/${roomId}/modal`), { showAnswer: true }).catch(() => {});
+          }
         } else if (s.lastEffect.flash) {
           triggerFlash(s.lastEffect.flash);
         }
@@ -1347,7 +1334,7 @@
         lastCatCmdId = s.catTrigger || null;
       } else if (s.catTrigger && s.catTrigger !== lastCatCmdId) {
         lastCatCmdId = s.catTrigger;
-        showCatForFiveSeconds();
+        showCatSwarm();
       }
     });
   }
@@ -1538,29 +1525,122 @@
     update(ref(db, `rooms/${roomId}`), updates);
   }
 
-  const catEl = document.getElementById('cornerCat');
-  const catCustomImgEl = document.getElementById('catCustomImg');
-  let catHideTimer = null;
+  const catSwarmLayer = document.getElementById('catSwarmLayer');
+  let customCatUrl = '';
 
-  function showCatForFiveSeconds() {
-    if (!catEl) return;
-    catEl.classList.add('peek');
-    if (catHideTimer) clearTimeout(catHideTimer);
-    catHideTimer = setTimeout(() => { catEl.classList.remove('peek'); }, 5000);
+  function createCatVisual(customUrl) {
+    if (customUrl) {
+      const img = document.createElement('img');
+      img.src = customUrl;
+      img.alt = '';
+      img.onerror = () => {
+        const svg = createSvgCat();
+        img.replaceWith(svg);
+      };
+      return img;
+    }
+    return createSvgCat();
   }
-  setInterval(showCatForFiveSeconds, 30 * 60 * 1000);
 
-  catCustomImgEl.addEventListener('error', () => { catEl.classList.remove('has-custom'); });
+  function createSvgCat() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 120 120');
+    svg.innerHTML = `
+      <polygon points="24,48 34,14 54,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="96,48 86,14 66,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="30,44 36,22 49,40" fill="#f472b6"/>
+      <polygon points="90,44 84,22 71,40" fill="#f472b6"/>
+      <ellipse cx="60" cy="68" rx="40" ry="34" fill="#18181b" stroke="#a855f7" stroke-width="2.5"/>
+      <ellipse cx="45" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
+      <ellipse cx="75" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
+      <circle cx="45" cy="64" r="3" fill="#09090b"/>
+      <circle cx="75" cy="64" r="3" fill="#09090b"/>
+      <circle cx="43.5" cy="62" r="1.3" fill="#ffffff"/>
+      <circle cx="73.5" cy="62" r="1.3" fill="#ffffff"/>
+      <polygon points="56,74 64,74 60,79" fill="#f472b6"/>
+      <path d="M51,82 Q56,87 60,81 Q64,87 69,82" fill="none" stroke="#e4e4e7" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="16" y1="72" x2="34" y2="74" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="16" y1="80" x2="34" y2="79" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="86" y1="74" x2="104" y2="72" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="86" y1="79" x2="104" y2="80" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+      <g class="cat-paw">
+        <ellipse cx="88" cy="92" rx="11" ry="14" fill="#27272a" stroke="#a855f7" stroke-width="2.2"/>
+        <circle cx="88" cy="89" r="4" fill="#f472b6"/>
+      </g>
+    `;
+    return svg;
+  }
+
+  function spawnFlyingCat() {
+    if (!catSwarmLayer) return;
+    const w = window.innerWidth || 1280;
+    const h = window.innerHeight || 720;
+    const size = 68 + Math.floor(Math.random() * 68);
+    const pad = 160;
+
+    const edge = Math.floor(Math.random() * 4);
+    let startX = 0, startY = 0, endX = 0, endY = 0;
+
+    if (edge === 0) {
+      startX = Math.random() * w;
+      startY = -pad;
+      endX = Math.random() * w;
+      endY = h + pad;
+    } else if (edge === 1) {
+      startX = w + pad;
+      startY = Math.random() * h;
+      endX = -pad;
+      endY = Math.random() * h;
+    } else if (edge === 2) {
+      startX = Math.random() * w;
+      startY = h + pad;
+      endX = Math.random() * w;
+      endY = -pad;
+    } else {
+      startX = -pad;
+      startY = Math.random() * h;
+      endX = w + pad;
+      endY = Math.random() * h;
+    }
+
+    const el = document.createElement('div');
+    el.className = 'flying-cat';
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    el.appendChild(createCatVisual(customCatUrl));
+    catSwarmLayer.appendChild(el);
+
+    const duration = 2200 + Math.floor(Math.random() * 2000);
+    const midX = (startX + endX) / 2 + (Math.random() - 0.5) * 280;
+    const midY = (startY + endY) / 2 + (Math.random() - 0.5) * 240;
+    const rotStart = (Math.random() - 0.5) * 35;
+    const rotMid = (Math.random() - 0.5) * 55;
+    const rotEnd = (Math.random() - 0.5) * 70;
+
+    const anim = el.animate([
+      { transform: `translate3d(${startX}px, ${startY}px, 0) rotate(${rotStart}deg) scale(0.85)`, opacity: 0.95 },
+      { transform: `translate3d(${midX}px, ${midY}px, 0) rotate(${rotMid}deg) scale(1.08)`, opacity: 1, offset: 0.5 },
+      { transform: `translate3d(${endX}px, ${endY}px, 0) rotate(${rotEnd}deg) scale(0.92)`, opacity: 0.95 }
+    ], {
+      duration,
+      easing: 'ease-in-out',
+      fill: 'forwards'
+    });
+
+    anim.onfinish = () => el.remove();
+  }
+
+  function showCatSwarm(count = 18) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => spawnFlyingCat(), i * 110);
+    }
+  }
+
+  setInterval(() => showCatSwarm(10), 30 * 60 * 1000);
 
   function renderCatImage(s) {
-    const imgUrl = (s.catImage || '').trim();
-    if (imgUrl) {
-      if (catCustomImgEl.getAttribute('src') !== imgUrl) { catCustomImgEl.setAttribute('src', imgUrl); }
-      catEl.classList.add('has-custom');
-    } else {
-      catCustomImgEl.removeAttribute('src');
-      catEl.classList.remove('has-custom');
-    }
+    customCatUrl = (s.catImage || '').trim();
   }
 
   const qAudioEl = document.getElementById('mAudio');
@@ -1712,6 +1792,7 @@
     autoRevealAnswerOnGrade = false;
     activeModalKey = '';
     lastRenderedMediaKey = '';
+    lastAnsVideoSrcLoaded = '';
     qAudioEl.pause();
     qAudioEl.currentTime = 0;
     ansVideoEl.pause();
@@ -1720,6 +1801,15 @@
     ansVidStage.classList.remove('visible');
     codecHintEl.classList.remove('show');
     syncAudioPlayerUI();
+  }
+
+  function playAnswerVideoSafely() {
+    qAudioEl.pause();
+    ansVideoEl.muted = false;
+    ansVideoEl.play().catch(() => {
+      ansVideoEl.muted = true;
+      ansVideoEl.play().catch(() => {});
+    });
   }
 
   function renderModal(s) {
@@ -1764,11 +1854,13 @@
       activeModalKey = qKey;
       ansVideoRevealedByCmd = false;
       autoRevealAnswerOnGrade = false;
+      lastAnsVideoSrcLoaded = '';
       playerAnsInput.value = (mySlot !== null && s.modal.guesses?.[mySlot]) ? s.modal.guesses[mySlot] : '';
       playerAnsStatus.textContent = '';
     }
 
-    const revealAnswerNow = !!s.modal.showAnswer || autoRevealAnswerOnGrade;
+    const hasAnyWinnerOrGrade = !!(s.modal.winners && Object.values(s.modal.winners).some(Boolean));
+    const revealAnswerNow = !!s.modal.showAnswer || autoRevealAnswerOnGrade || hasAnyWinnerOrGrade;
     const isAllPlay = q.mode === 'all';
     allPlayBadge.classList.toggle('visible', isAllPlay);
 
@@ -1953,8 +2045,11 @@
 
     const ansBox = document.getElementById('mAnswersBox');
     const ansList = document.getElementById('mAnswersList');
+    const answerTexts = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
     ansBox.classList.toggle('show', revealAnswerNow);
-    ansList.innerHTML = (q.answers || []).filter(Boolean).map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('');
+    ansList.innerHTML = answerTexts.length
+      ? answerTexts.map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('')
+      : '<div class="q-ans-line">✔ (Keine Textantwort hinterlegt)</div>';
 
     const ansVideoSrc = (q.answerVideoSrc || '').trim();
     const prevVidVisible = ansVidStage.classList.contains('visible');
@@ -1970,18 +2065,18 @@
     ansVidStage.classList.toggle('visible', shouldShowVideoStage);
 
     if (ansVideoSrc) {
-      if (ansVideoEl.getAttribute('src') !== ansVideoSrc) {
-        ansVideoEl.setAttribute('src', ansVideoSrc);
+      if (lastAnsVideoSrcLoaded !== ansVideoSrc) {
+        lastAnsVideoSrcLoaded = ansVideoSrc;
+        ansVideoEl.src = ansVideoSrc;
         ansVideoEl.load();
       }
-      if (autoRevealAnswerOnGrade && shouldShowVideoStage && !prevVidVisible) {
-        qAudioEl.pause();
-        ansVideoEl.play().catch(() => {});
+      if (shouldShowVideoStage && (!prevVidVisible || autoRevealAnswerOnGrade)) {
+        autoRevealAnswerOnGrade = false;
+        playAnswerVideoSafely();
       }
       if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id === lastAnsVidCmdId) {
         if (s.modal.answerVideoCmd.action === 'play') {
-          qAudioEl.pause();
-          ansVideoEl.play().catch(() => {});
+          playAnswerVideoSafely();
         }
         if (s.modal.answerVideoCmd.action === 'pause') {
           ansVideoEl.pause();
@@ -1990,6 +2085,7 @@
     } else {
       ansVideoEl.pause();
       ansVideoEl.removeAttribute('src');
+      lastAnsVideoSrcLoaded = '';
     }
   }
 
