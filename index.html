@@ -416,49 +416,6 @@
     line-height: 1.25;
   }
 
-  .wish-banner {
-    width: 100%;
-    max-width: 860px;
-    background: rgba(16, 15, 30, 0.96);
-    border: 1.5px solid #38bdf8;
-    border-radius: 12px;
-    padding: 10px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    font-size: 13px;
-  }
-  .wish-banner.locked {
-    border-color: #10b981;
-    background: rgba(6, 95, 70, 0.22);
-  }
-  .wish-label {
-    font-weight: 800;
-    color: #bae6fd;
-  }
-  .wish-banner.locked .wish-label { color: #6ee7b7; }
-  .wish-value {
-    font-weight: 900;
-    color: #ffffff;
-    font-size: 15px;
-  }
-  .wish-state-pill {
-    font-size: 11px;
-    font-weight: 900;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.18);
-    border: 1px solid #38bdf8;
-    color: #e0f2fe;
-  }
-  .wish-banner.locked .wish-state-pill {
-    background: rgba(16, 185, 129, 0.25);
-    border-color: #10b981;
-    color: #a7f3d0;
-  }
-
   .choices-grid {
     display: none;
     width: 100%;
@@ -525,12 +482,16 @@
     box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
   }
   .choice-card.correct-choice .choice-letter { background: #10b981; color: #052e16; }
+  .choice-card.wrong-choice {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+  }
 
   .choice-hint {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
-    color: #c4b5fd;
-    min-height: 16px;
+    color: #34d399;
+    min-height: 18px;
   }
 
   .player-answer-box {
@@ -884,7 +845,6 @@
   }
   .q-ans-line { font-size: 22px; font-weight: 800; color: #ffffff; }
 
-  /* Sieger-Animation Overlay */
   .winner-overlay {
     position: fixed;
     inset: 0;
@@ -1135,17 +1095,12 @@
     <div class="q-center">
       <div class="q-prompt" id="mPrompt"></div>
 
-      <div class="wish-banner" id="mWishBanner">
-        <span class="wish-label" id="mWishLabel">AKTUELLER WUNSCH / ANTWORT:</span>
-        <span class="wish-value" id="mWishValue">Noch nichts eingeloggt</span>
-        <span class="wish-state-pill" id="mWishState">OFFEN</span>
-      </div>
-
       <div class="choices-grid" id="mChoicesGrid"></div>
       <div class="choice-hint" id="mChoiceHint"></div>
 
       <div class="q-media-wrap" id="mMedia"></div>
 
+      <!-- Nur sichtbar bei Fragen für alle -->
       <div class="player-answer-box" id="mPlayerAnswerBox">
         <div class="player-answer-top">
           <span id="mPlayerIdentity">Bitte anmelden, um eine Antwort abzugeben.</span>
@@ -1827,6 +1782,10 @@
 
   function submitPlayerAnswer(value) {
     if (!latestState?.modal) return;
+    const cat = latestState.categories?.[latestState.modal.cIdx];
+    const q = cat?.questions?.[latestState.modal.qIdx];
+    if (!q || q.mode !== 'all') return;
+
     const list = normalizePlayers(latestState?.players);
     if (mySlot === null || !ownsSlot(list[mySlot], mySlot)) {
       openLoginDialog();
@@ -1839,12 +1798,6 @@
       return;
     }
 
-    const activeIdx = latestState.activePlayer ?? 0;
-    const cat = latestState.categories?.[latestState.modal.cIdx];
-    const q = cat?.questions?.[latestState.modal.qIdx];
-    const isAllPlay = q?.mode === 'all';
-    if (!isAllPlay && mySlot !== activeIdx) return;
-
     const text = String(value || '').trim();
     if (!text) {
       playerAnsStatus.textContent = 'Bitte zuerst eine Antwort eingeben.';
@@ -1852,6 +1805,7 @@
     }
 
     playSelectSfx();
+    const activeIdx = latestState.activePlayer ?? 0;
     const updates = {
       [`modal/guesses/${mySlot}`]: text,
       [`modal/lockedGuesses/${mySlot}`]: true
@@ -1882,7 +1836,6 @@
     if (me.eliminated) return;
 
     if (isSlotLocked(latestState.modal, mySlot)) {
-      playerAnsStatus.textContent = '🔒 Deine Wahl ist bereits eingeloggt und gesperrt.';
       return;
     }
 
@@ -1891,20 +1844,41 @@
       return;
     }
 
-    playSelectSfx();
+    const cat = latestState.categories?.[latestState.modal.cIdx];
+    const q = cat?.questions?.[latestState.modal.qIdx];
+    const pts = Number(q?.points ?? 10);
+    const correctAnswers = (q?.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+    const hasSolution = correctAnswers.length > 0;
+    const isCorrect = hasSolution ? isAnswerMatch(optText, correctAnswers) : null;
+
     const updates = {
       [`modal/picks/${mySlot}`]: optText,
-      [`modal/lockedPicks/${mySlot}`]: true
+      [`modal/lockedPicks/${mySlot}`]: true,
+      [`modal/guesses/${mySlot}`]: optText,
+      [`modal/lockedGuesses/${mySlot}`]: true,
+      'modal/lastPlayerAnswer': optText
     };
-    if (isAllPlay) {
-      updates[`modal/guesses/${mySlot}`] = optText;
-      updates[`modal/lockedGuesses/${mySlot}`] = true;
-      playerAnsInput.value = optText;
-      playerAnsStatus.textContent = `🔒 Direkt eingeloggt & gesperrt: "${optText}"`;
+
+    if (!isAllPlay && hasSolution) {
+      const delta = isCorrect ? pts : -pts;
+      updates[`players/${mySlot}/score`] = Number(me.score ?? 0) + delta;
+      updates['modal/showAnswer'] = true;
+      updates['modal/unblurred'] = true;
+      updates['lastEffect'] = {
+        id: Date.now(),
+        flash: isCorrect ? 'correct' : 'wrong',
+        playerIdx: mySlot,
+        delta
+      };
+      if (q?.answerVideoSrc && q.answerVideoSrc.trim()) {
+        updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
+      }
+      if (isCorrect) playCorrectSfx();
+      else playWrongSfx();
+    } else {
+      playSelectSfx();
     }
-    if (mySlot === activeIdx) {
-      updates['modal/lastPlayerAnswer'] = optText;
-    }
+
     update(ref(db, `rooms/${roomId}`), updates);
   }
 
@@ -2207,11 +2181,6 @@
     const sendAnsBtn = document.getElementById('mSendAnswerBtn');
     const idLabel = document.getElementById('mPlayerIdentity');
 
-    const wishBanner = document.getElementById('mWishBanner');
-    const wishLabel = document.getElementById('mWishLabel');
-    const wishValue = document.getElementById('mWishValue');
-    const wishState = document.getElementById('mWishState');
-
     if (!s.modal) {
       overlay.classList.remove('open');
       audioCardEl.classList.remove('visible');
@@ -2267,23 +2236,10 @@
     const lockedGuesses = s.modal.lockedGuesses || {};
 
     const myLocked = mySlot !== null && !!(lockedPicks[mySlot] || lockedGuesses[mySlot]);
-    const myEntry = mySlot !== null ? (guesses[mySlot] || picks[mySlot] || '') : '';
+    const myEntry = mySlot !== null ? (picks[mySlot] || guesses[mySlot] || '') : '';
     const activeEntry = picks[activeIdx] || guesses[activeIdx] || s.modal.lastPlayerAnswer || '';
-    const activeLocked = !!(lockedPicks[activeIdx] || lockedGuesses[activeIdx]);
 
     const canSeeOthersAnswers = revealAnswerNow || myLocked || (mySlot !== null && list[mySlot]?.eliminated);
-
-    if (isAllPlay) {
-      wishLabel.textContent = mySlot !== null ? `DEIN EINGELOGGTER WUNSCH (${list[mySlot]?.name || ''}):` : 'EINGELOGGTE WÜNSCHE:';
-      wishValue.textContent = myEntry ? `"${myEntry}"` : 'Noch nichts eingeloggt';
-      wishState.textContent = myLocked ? '🔒 EINGELOGGT' : 'OFFEN';
-      wishBanner.classList.toggle('locked', myLocked);
-    } else {
-      wishLabel.textContent = `WUNSCH VON ${activePlayerObj?.name || 'AKTIVEM SPIELER'}:`;
-      wishValue.textContent = activeEntry ? `"${activeEntry}"` : 'Noch nichts eingeloggt';
-      wishState.textContent = activeLocked ? '🔒 EINGELOGGT' : 'WARTET';
-      wishBanner.classList.toggle('locked', activeLocked);
-    }
 
     const canClickChoice = isAllPlay
       ? (mySlot !== null && ownsSlot(list[mySlot], mySlot) && !list[mySlot].eliminated && !myLocked)
@@ -2291,6 +2247,7 @@
 
     const options = (q.options || []).map((o) => String(o || '').trim()).filter(Boolean);
     const correctAnswers = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+    const hasSolution = correctAnswers.length > 0;
 
     if (options.length > 0) {
       choicesGrid.classList.add('visible');
@@ -2298,9 +2255,10 @@
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
       options.forEach((opt, i) => {
-        const isMatch = revealAnswerNow && isAnswerMatch(opt, correctAnswers);
+        const isMatch = revealAnswerNow && hasSolution && isAnswerMatch(opt, correctAnswers);
         const myPickVal = isAllPlay && mySlot !== null ? (picks[mySlot] || guesses[mySlot]) : activeEntry;
         const isPicked = !!myPickVal && myPickVal === opt;
+        const isWrongPicked = revealAnswerNow && hasSolution && isPicked && !isMatch;
 
         let pickerName = '';
         if (isAllPlay) {
@@ -2310,19 +2268,19 @@
             pickerName = list[mySlot].name;
           }
         } else if (activeEntry === opt) {
-          pickerName = activePlayerObj?.name || 'Am Zug';
+          pickerName = `${activePlayerObj?.name || 'Am Zug'} • EINGELOGGT`;
         }
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `choice-card ${isMatch ? 'correct-choice' : ''} ${isPicked ? 'picked' : ''} ${canClickChoice ? '' : 'locked'}`;
+        btn.className = `choice-card ${isMatch ? 'correct-choice' : ''} ${isWrongPicked ? 'wrong-choice' : ''} ${isPicked ? 'picked' : ''} ${canClickChoice ? '' : 'locked'}`;
         btn.disabled = !canClickChoice;
         btn.innerHTML = `
           <div class="choice-left">
             <span class="choice-letter">${letters[i] || (i + 1)}</span>
             <span>${opt}</span>
           </div>
-          ${pickerName ? `<span class="choice-pick-badge">${pickerName}${activeLocked && !isAllPlay ? ' 🔒' : ''}</span>` : ''}
+          ${pickerName ? `<span class="choice-pick-badge">${pickerName}</span>` : ''}
         `;
         btn.addEventListener('click', () => {
           if (!canClickChoice) return;
@@ -2331,14 +2289,30 @@
         choicesGrid.appendChild(btn);
       });
 
-      if (myLocked) {
-        choiceHint.textContent = `🔒 Deine Wahl ("${myEntry}") ist eingeloggt und kann nicht mehr geändert werden.`;
+      if (!isAllPlay && activeEntry) {
+        const hit = hasSolution ? isAnswerMatch(activeEntry, correctAnswers) : null;
+        if (hit === true) {
+          choiceHint.style.color = '#34d399';
+          choiceHint.textContent = `✔ Eingeloggt: "${activeEntry}" (+${q.points} Punkte)`;
+        } else if (hit === false) {
+          choiceHint.style.color = '#f87171';
+          choiceHint.textContent = `✖ Eingeloggt: "${activeEntry}" (-${q.points} Punkte)`;
+        } else {
+          choiceHint.style.color = '#c4b5fd';
+          choiceHint.textContent = `🔒 Eingeloggt: "${activeEntry}"`;
+        }
+      } else if (myLocked && isAllPlay) {
+        choiceHint.style.color = '#34d399';
+        choiceHint.textContent = `🔒 Deine Wahl ("${myEntry}") ist eingeloggt.`;
       } else if (isAllPlay) {
-        choiceHint.textContent = 'Klicke auf eine Option – sie wird sofort eingeloggt und gesperrt.';
+        choiceHint.style.color = '#c4b5fd';
+        choiceHint.textContent = 'Klicke auf eine Option – sie wird sofort eingeloggt.';
       } else if (isMyTurn) {
-        choiceHint.textContent = 'Du bist dran – dein Klick loggt deine Wahl direkt ein und sperrt sie.';
+        choiceHint.style.color = '#c4b5fd';
+        choiceHint.textContent = 'Klicke deine Antwort an – sie wird sofort eingeloggt und gewertet.';
       } else {
-        choiceHint.textContent = `Am Zug: ${activePlayerObj?.name || 'Spieler'} ${activeEntry ? `• Eingeloggt: "${activeEntry}"` : '• wählt gerade...'}`;
+        choiceHint.style.color = '#c4b5fd';
+        choiceHint.textContent = `Am Zug: ${activePlayerObj?.name || 'Spieler'}`;
       }
     } else {
       choicesGrid.classList.remove('visible');
@@ -2346,7 +2320,7 @@
       choiceHint.textContent = '';
     }
 
-    const showInputBox = isAllPlay || isMyTurn;
+    const showInputBox = isAllPlay;
     ansBoxWrap.classList.toggle('visible', showInputBox);
     ansBoxWrap.classList.toggle('is-locked', myLocked);
 
@@ -2357,7 +2331,7 @@
           idLabel.textContent = `${me.name} (Spieler ${mySlot + 1}) – ausgeschieden`;
           ansFormWrap.style.display = 'none';
         } else if (myLocked) {
-          idLabel.textContent = `🔒 ${me.name} – Eingeloggt: "${myEntry}" (Gesperrt)`;
+          idLabel.textContent = `🔒 ${me.name} – Eingeloggt: "${myEntry}"`;
           playerAnsInput.value = myEntry;
           playerAnsInput.disabled = true;
           sendAnsBtn.disabled = true;
@@ -2560,3 +2534,4 @@
 </script>
 </body>
 </html>
+```[cite: 2]
