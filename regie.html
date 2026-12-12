@@ -401,45 +401,45 @@
 
 <div class="admin-lock-overlay" id="adminLockOverlay">
   <div class="admin-lock-box">
-    <h2>🔐 Admin-Zugang</h2>
+    <h2>Admin-Zugang</h2>
     <p>Bitte gib den Regie-/Admin-Code ein, um Räume zu erstellen und die Show zu steuern.</p>
     <label for="adminCodeInput">Zugangscode</label>
     <input type="password" id="adminCodeInput" placeholder="Code eingeben..." autocomplete="off">
     <div class="admin-lock-error" id="adminLockError"></div>
     <div class="row" style="margin-top:14px;">
-      <button type="button" class="btn green" id="adminUnlockBtn">🔓 Entsperren</button>
+      <button type="button" class="btn green" id="adminUnlockBtn">Entsperren</button>
     </div>
   </div>
 </div>
 
 <div class="top-header">
-  <div class="top-title"><span>🎛️ QUIZ REGIE</span> • GAME MASTER</div>
+  <div class="top-title"><span>QUIZ REGIE</span> • GAME MASTER</div>
   <div class="row">
     <span class="pill" id="roomLabel">Raum: default</span>
-    <span class="pill" id="camStatusPill">📷 Cam: Aus</span>
-    <button type="button" class="btn gold" id="triggerWinnerBtn">🏆 Sieger-Animation</button>
-    <button type="button" class="btn purple" id="testCatBtn">🐱 Schwarm testen</button>
-    <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
-    <button type="button" class="btn red" id="lockAdminBtn">🔒 Sperren</button>
+    <span class="pill" id="camStatusPill">Cam: Aus</span>
+    <button type="button" class="btn gold" id="triggerWinnerBtn">Sieger-Animation</button>
+    <button type="button" class="btn purple" id="testCatBtn">Schwarm testen</button>
+    <button type="button" class="btn gold" id="openShowBtn">Show-Fenster öffnen</button>
+    <button type="button" class="btn red" id="lockAdminBtn">Sperren</button>
   </div>
 </div>
 
 <div class="room-bar">
-  <label for="roomCodeInput">🏠 Raum erstellen / wechseln:</label>
+  <label for="roomCodeInput">Raum erstellen / wechseln:</label>
   <input id="roomCodeInput" class="room-code-input" placeholder="z. B. anime-abend" maxlength="32">
-  <button type="button" class="btn" id="randomRoomBtn">🎲 Zufall</button>
-  <button type="button" class="btn green" id="createRoomBtn">➕ Raum erstellen / laden</button>
-  <button type="button" class="btn purple" id="copyInviteBtn">🔗 Spieler-Link kopieren</button>
+  <button type="button" class="btn" id="randomRoomBtn">Zufall</button>
+  <button type="button" class="btn green" id="createRoomBtn">Raum erstellen / laden</button>
+  <button type="button" class="btn purple" id="copyInviteBtn">Spieler-Link kopieren</button>
   <span class="room-status" id="roomStatus"></span>
 </div>
 
 <div class="tabs">
-  <button class="tab-btn active" data-tab="boardTab">🎯 Spielbrett & Fragen</button>
-  <button class="tab-btn" data-tab="playersTab">👥 Teilnehmer & Punkte</button>
-  <button class="tab-btn" data-tab="showTab">⚙️ Show, Facecam & Bild</button>
+  <button class="tab-btn active" data-tab="boardTab">Spielbrett & Fragen</button>
+  <button class="tab-btn" data-tab="playersTab">Teilnehmer & Punkte</button>
+  <button class="tab-btn" data-tab="showTab">Show, Facecam & Bild</button>
   <button class="tab-btn" data-tab="liveTab">
     <span class="live-dot" id="liveTabDot"></span>
-    🎬 Offene Frage
+    Offene Frage
   </button>
 </div>
 
@@ -503,9 +503,9 @@
       </div>
 
       <div class="row" style="margin-top:14px;">
-        <button type="button" class="btn green" id="saveQuestionBtn">💾 Frage speichern</button>
-        <button type="button" class="btn gold" id="openQuestionBtn">📺 Frage öffnen</button>
-        <button type="button" class="btn" id="toggleUsedBtn">✔/✖ Als gespielt markieren</button>
+        <button type="button" class="btn green" id="saveQuestionBtn">Frage speichern</button>
+        <button type="button" class="btn gold" id="openQuestionBtn">Frage öffnen</button>
+        <button type="button" class="btn" id="toggleUsedBtn">Als gespielt markieren</button>
       </div>
     </div>
   </div>
@@ -516,9 +516,9 @@
     <h2>Teilnehmer, Lobby-Plätze & Punkte</h2>
     <div id="playersList"></div>
     <div class="row" style="margin-top:12px;">
-      <button type="button" class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
-      <button type="button" class="btn green" id="fxCorrectBtn">✔ Richtig-Effekt (Grün)</button>
-      <button type="button" class="btn red" id="fxWrongBtn">✖ Falsch-Effekt (Rot)</button>
+      <button type="button" class="btn" id="nextTurnBtn">Nächster Spieler</button>
+      <button type="button" class="btn green" id="fxCorrectBtn">Richtig-Effekt (Grün)</button>
+      <button type="button" class="btn red" id="fxWrongBtn">Falsch-Effekt (Rot)</button>
     </div>
   </div>
 </div>
@@ -555,10 +555,10 @@
       <select id="camDeviceSelect" style="flex:1;min-width:200px;">
         <option value="">Kamera wird gesucht...</option>
       </select>
-      <button type="button" class="btn" id="refreshCamsBtn">🔄 Kameras laden</button>
-      <button type="button" class="btn green" id="startCamBtn">📷 Kamera starten</button>
-      <button type="button" class="btn red" id="stopCamBtn">⏹ Stoppen</button>
-      <button type="button" class="btn purple" id="mirrorCamBtn">↔ Spiegeln: An</button>
+      <button type="button" class="btn" id="refreshCamsBtn">Kameras laden</button>
+      <button type="button" class="btn green" id="startCamBtn">Kamera starten</button>
+      <button type="button" class="btn red" id="stopCamBtn">Stoppen</button>
+      <button type="button" class="btn purple" id="mirrorCamBtn">Spiegeln: An</button>
     </div>
 
     <div class="cam-preview-wrap">
@@ -568,7 +568,7 @@
       </div>
       <div class="cam-meta">
         <strong>Live-Vorschau Host-Kamera:</strong><br>
-        Starte hier deine Kamera – das Bild wird direkt in der Show-Ansicht (<code>index.html</code>) im Facecam-Rahmen oben links angezeigt.
+        Starte hier deine Kamera für die lokale Vorschau in der Regie.
         <div class="cam-err" id="camErrorMsg"></div>
       </div>
     </div>
@@ -577,7 +577,7 @@
     <div class="row">
       <input id="catImageInput" style="flex:1" placeholder="z. B. media/mein-bild.png oder https://...">
       <label class="btn purple" style="margin:0;cursor:pointer;">
-        📁 Datei wählen
+        Datei wählen
         <input type="file" id="catImageFile" accept="image/*" style="display:none;">
       </label>
       <button type="button" class="btn red" id="clearCatImageBtn">Löschen</button>
@@ -592,8 +592,8 @@
     </div>
 
     <div class="row" style="margin-top:14px;">
-      <button type="button" class="btn green" id="saveShowBtn">💾 Einstellungen speichern</button>
-      <button type="button" class="btn red" id="resetBoardBtn">↺ Alle Felder zurücksetzen</button>
+      <button type="button" class="btn green" id="saveShowBtn">Einstellungen speichern</button>
+      <button type="button" class="btn red" id="resetBoardBtn">Alle Felder zurücksetzen</button>
     </div>
   </div>
 </div>
@@ -610,42 +610,42 @@
         <div class="wish-summary-title" id="wishSummaryTitle">WAS WILL / LOGGT DER SPIELER EIN?</div>
         <div class="wish-summary-main" id="wishSummaryMain">Keine Frage geöffnet</div>
       </div>
-      <button type="button" class="btn purple" id="unlockInputsBtn">🔓 Eingaben entsperren</button>
+      <button type="button" class="btn purple" id="unlockInputsBtn">Eingaben entsperren</button>
     </div>
 
     <div class="monitor-box">
       <div style="font-size:11px;font-weight:900;color:#c4b5fd;letter-spacing:0.9px;">
-        📡 LIVE-WAHL, SPIELER-EINGABEN, LOCK-STATUS & NÄCHSTE ZAHL
+        LIVE-WAHL, SPIELER-EINGABEN, LOCK-STATUS & NÄCHSTE ZAHL
       </div>
       <div class="monitor-grid" id="playerInputsMonitor"></div>
     </div>
 
     <div class="row" style="margin-top:12px;margin-bottom:10px;">
-      <button type="button" class="btn purple" id="unblurBtn">👁 Entpixeln</button>
-      <button type="button" class="btn gold" id="showAnsBtn">💡 Lösung & Video zeigen</button>
+      <button type="button" class="btn purple" id="unblurBtn">Entpixeln</button>
+      <button type="button" class="btn gold" id="showAnsBtn">Lösung & Video zeigen</button>
     </div>
 
     <div class="row" style="margin-bottom:10px;">
-      <button type="button" class="btn purple" id="audioPlayBtn">🔊 Ton Play</button>
-      <button type="button" class="btn" id="audioPauseBtn">🔇 Ton Pause</button>
-      <button type="button" class="btn purple" id="ansVidPlayBtn">🎬 Lösungs-Video Play</button>
-      <button type="button" class="btn" id="ansVidPauseBtn">⏸ Video Pause</button>
+      <button type="button" class="btn purple" id="audioPlayBtn">Ton Play</button>
+      <button type="button" class="btn" id="audioPauseBtn">Ton Pause</button>
+      <button type="button" class="btn purple" id="ansVidPlayBtn">Lösungs-Video Play</button>
+      <button type="button" class="btn" id="ansVidPauseBtn">Video Pause</button>
     </div>
 
     <div class="all-play-box" id="allPlayBox" style="display:none;">
       <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:0.9px;margin-bottom:8px;">
-        👥 GEWINNER (NÄCHSTE ZAHL AN DER LÖSUNG – GLEICHSTAND BEIDE)
+        GEWINNER (NÄCHSTE ZAHL AN DER LÖSUNG – GLEICHSTAND BEIDE)
       </div>
       <div id="allPlayPlayersList"></div>
       <div class="row" style="margin-top:10px;">
-        <button type="button" class="btn green" id="awardWinnersBtn">🏆 Punkte an nächste Zahl(en) vergeben</button>
+        <button type="button" class="btn green" id="awardWinnersBtn">Punkte an nächste Zahl(en) vergeben</button>
       </div>
     </div>
 
     <div class="row" style="margin-top:14px;">
-      <button type="button" class="btn green" id="awardActiveBtn">✔ Aktiver Spieler richtig (+Punkte)</button>
-      <button type="button" class="btn red" id="wrongActiveBtn">✖ Aktiver Spieler falsch (-Punkte / Rot)</button>
-      <button type="button" class="btn" id="closeModalBtn">✖ Frage schließen</button>
+      <button type="button" class="btn green" id="awardActiveBtn">Aktiver Spieler richtig (+Punkte)</button>
+      <button type="button" class="btn red" id="wrongActiveBtn">Aktiver Spieler falsch (-Punkte / Rot)</button>
+      <button type="button" class="btn" id="closeModalBtn">Frage schließen</button>
     </div>
   </div>
 </div>
@@ -718,6 +718,7 @@
   let selC = 0;
   let selQ = 0;
   let lastAutoEvalKey = '';
+  let lastEndWinnerRoomKey = '';
 
   const camDeviceSelect = document.getElementById('camDeviceSelect');
   const regieCamVideo = document.getElementById('regieCamVideo');
@@ -732,14 +733,14 @@
 
   function syncMirrorUI() {
     regieCamVideo.classList.toggle('mirrored', camMirrored);
-    mirrorCamBtn.textContent = `↔ Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
+    mirrorCamBtn.textContent = `Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
     localStorage.setItem('quiz_cam_mirrored', String(camMirrored));
     if (state) {
-      update(roomRef, { facecam: { ...(state.facecam || {}), mirrored: camMirrored } });
+      update(roomRef, { 'facecam/mirrored': camMirrored });
     }
   }
   regieCamVideo.classList.toggle('mirrored', camMirrored);
-  mirrorCamBtn.textContent = `↔ Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
+  mirrorCamBtn.textContent = `Spiegeln: ${camMirrored ? 'An' : 'Aus'}`;
 
   async function refreshCameraDevices() {
     camErrorMsg.textContent = '';
@@ -785,7 +786,7 @@
       regieCamVideo.srcObject = camStream;
       regieCamVideo.classList.add('active');
       regieCamPlaceholder.style.display = 'none';
-      camStatusPill.textContent = '📷 Cam: Live';
+      camStatusPill.textContent = 'Cam: Live';
       camStatusPill.style.borderColor = '#10b981';
       camStatusPill.style.color = '#6ee7b7';
 
@@ -814,12 +815,12 @@
     regieCamVideo.srcObject = null;
     regieCamVideo.classList.remove('active');
     regieCamPlaceholder.style.display = 'block';
-    camStatusPill.textContent = '📷 Cam: Aus';
+    camStatusPill.textContent = 'Cam: Aus';
     camStatusPill.style.borderColor = '#7c3aed';
     camStatusPill.style.color = '#e9d5ff';
 
     if (updateDb && state) {
-      update(roomRef, { facecam: { ...(state.facecam || {}), camActive: false, camId: Date.now() } });
+      update(roomRef, { 'facecam/camActive': false, 'facecam/camId': Date.now() });
     }
   }
 
@@ -877,8 +878,11 @@
   }
 
   function getInviteUrl() {
-    const base = location.href.replace(/regie\.html(\?.*)?$/i, 'index.html');
-    const url = new URL(base);
+    const currentFile = location.pathname.split('/').pop() || '';
+    const playerFile = currentFile.toLowerCase().includes('regie')
+      ? currentFile.replace(/regie/i, 'index')
+      : 'index.html';
+    const url = new URL(playerFile, location.href);
     url.searchParams.set('room', roomId);
     return url.toString();
   }
@@ -995,7 +999,9 @@
         if (q?.used) used++;
       });
     });
-    if (total > 0 && used === total && !currentState.winnerTrigger) {
+    const sig = `${roomId}_${total}_${used}`;
+    if (total > 0 && used === total && !currentState.winnerTrigger && lastEndWinnerRoomKey !== sig) {
+      lastEndWinnerRoomKey = sig;
       update(roomRef, { winnerTrigger: Date.now() }).catch(() => {});
     }
   }
@@ -1131,10 +1137,10 @@
         <input type="text" value="${p.name}" data-name="${idx}" placeholder="Spieler ${idx + 1} (${statusText})">
         <input type="number" step="5" value="${p.score}" data-score="${idx}">
         <button type="button" class="btn ${isTurn ? 'green' : ''}" data-turn="${idx}">${isTurn ? '★ Dran' : 'Dran'}</button>
-        <button type="button" class="btn green" data-right="${idx}">✔ Richtig (+${qPts})</button>
-        <button type="button" class="btn red" data-wrong="${idx}">✖ Falsch (-${qPts})</button>
+        <button type="button" class="btn green" data-right="${idx}">Richtig (+${qPts})</button>
+        <button type="button" class="btn red" data-wrong="${idx}">Falsch (-${qPts})</button>
         <button type="button" class="btn ${p.eliminated ? 'gold' : ''}" data-elim="${idx}">${p.eliminated ? 'Rein' : 'Eliminieren'}</button>
-        <button type="button" class="btn red" data-kick="${idx}" title="Spieler komplett aus der Lobby kicken">🚪 Kick</button>
+        <button type="button" class="btn red" data-kick="${idx}" title="Spieler komplett aus der Lobby kicken">Kick</button>
       `;
       list.appendChild(row);
     });
@@ -1267,7 +1273,7 @@
     const activeLocked = !!(lockedGuesses[activeIdx] || lockedPicks[activeIdx]);
     wishTitle.textContent = `AKTIVER SPIELER (${activePlayerObj?.name || 'SPIELER'}) – EINGELOGGTER WUNSCH:`;
     wishMain.textContent = activeVal
-      ? `"${activeVal}" ${activeLocked ? '• 🔒 EINGELOGGT & GESPERRT' : '• (Noch nicht gesperrt)'}`
+      ? `"${activeVal}" ${activeLocked ? '• EINGELOGGT & GESPERRT' : '• (Noch nicht gesperrt)'}`
       : 'Noch keine Antwort eingeloggt';
 
     monitorGrid.innerHTML = players.map((p, idx) => {
@@ -1284,15 +1290,15 @@
         if (isClosestWin) {
           cardCls = 'match';
           const dTxt = calc.diffs[idx] !== null ? ` (Abstand: ${calc.diffs[idx]})` : '';
-          matchBadge = `<span class="auto-tag-ok">🏆 Nächste Zahl${dTxt}</span>`;
+          matchBadge = `<span class="auto-tag-ok">Nächste Zahl${dTxt}</span>`;
         } else {
           cardCls = 'mismatch';
           const dTxt = calc.diffs[idx] !== null ? ` (Abstand: ${calc.diffs[idx]})` : '';
-          matchBadge = `<span class="auto-tag-no">✖ Weiter weg${dTxt}</span>`;
+          matchBadge = `<span class="auto-tag-no">Weiter weg${dTxt}</span>`;
         }
       }
 
-      const lockTag = isLocked ? '🔒 EINGELOGGT' : '⏳ OFFEN';
+      const lockTag = isLocked ? 'EINGELOGGT' : 'OFFEN';
       return `
         <div class="monitor-card ${cardCls}" style="${idx === activeIdx && !cardCls ? 'border-color:#10b981;' : ''}">
           <div class="monitor-player">${slotState} ${idx === activeIdx ? '• AM ZUG' : ''} • ${lockTag}</div>
@@ -1310,7 +1316,7 @@
         const isHit = !!(winners[idx] || calc.winners[idx]);
         const diffPart = calc.diffs[idx] !== null ? ` • Abstand: ${calc.diffs[idx]}` : '';
         const hintLabel = cand
-          ? `("${cand}" ${isLocked ? '🔒' : ''}${diffPart})`
+          ? `("${cand}" ${isLocked ? '[LOCK]' : ''}${diffPart})`
           : '(keine Eingabe)';
 
         return `
@@ -1355,6 +1361,7 @@
     roomId = clean;
     roomCodeInput.value = clean;
     document.getElementById('roomLabel').textContent = `Raum: ${clean}`;
+    lastEndWinnerRoomKey = '';
 
     const nextUrl = new URL(location.href);
     nextUrl.searchParams.set('room', clean);
@@ -1545,6 +1552,7 @@
 
   document.getElementById('resetBoardBtn').addEventListener('click', () => {
     if (!state?.categories) return;
+    lastEndWinnerRoomKey = '';
     const nextCats = state.categories.map((cat) => ({
       ...cat,
       questions: (cat.questions || []).map((q) => ({ ...q, used: false }))
@@ -1656,7 +1664,6 @@
     if (activeQ?.q?.answerVideoSrc && activeQ.q.answerVideoSrc.trim()) {
       updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
     }
-    update(ref(db, `rooms/${roomId}/modal`), updates);
     update(roomRef, updates);
   });
 
@@ -1702,4 +1709,3 @@
 </script>
 </body>
 </html>
-```[cite: 7]
