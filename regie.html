@@ -259,7 +259,7 @@
 
   .player-row {
     display: grid;
-    grid-template-columns: 1fr 95px auto auto auto auto;
+    grid-template-columns: 1fr 95px auto auto auto auto auto;
     gap: 8px;
     align-items: center;
     margin-bottom: 10px;
@@ -392,7 +392,7 @@
   <div class="row">
     <span class="pill" id="roomLabel">Raum: default</span>
     <span class="pill" id="camStatusPill">📷 Cam: Aus</span>
-    <button type="button" class="btn purple" id="testCatBtn">🖼️ Bild / Katze testen</button>
+    <button type="button" class="btn purple" id="testCatBtn">🐱 Schwarm testen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
     <button type="button" class="btn red" id="lockAdminBtn">🔒 Sperren</button>
   </div>
@@ -489,7 +489,7 @@
 <!-- TAB 2: TEILNEHMER & PUNKTE -->
 <div class="tab-panel" id="playersTab">
   <div class="card green-border">
-    <h2>Teilnehmer & Punkte</h2>
+    <h2>Teilnehmer, Plätze & Punkte</h2>
     <div id="playersList"></div>
     <div class="row" style="margin-top:12px;">
       <button type="button" class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
@@ -563,8 +563,8 @@
     <div class="img-preview-box">
       <img id="catPreviewImg" class="img-preview" alt="Vorschau">
       <div style="font-size:12px;color:#d4d4d8;line-height:1.4;">
-        <strong>Einblendung alle 30 Min. (5 Sek.):</strong><br>
-        Zeigt dein gewähltes Bild unten rechts (oder die Standard-Katze, wenn leer).
+        <strong>Schwarm alle 30 Min.:</strong><br>
+        Lässt dein gewähltes Bild oder die Standard-Katze über den ganzen Bildschirm fliegen.
       </div>
     </div>
 
@@ -585,7 +585,7 @@
 
     <div class="row" style="margin-bottom:10px;">
       <button type="button" class="btn purple" id="unblurBtn">👁 Entpixeln</button>
-      <button type="button" class="btn gold" id="showAnsBtn">💡 Antwort zeigen</button>
+      <button type="button" class="btn gold" id="showAnsBtn">💡 Antwort & Video zeigen</button>
     </div>
 
     <div class="row" style="margin-bottom:10px;">
@@ -922,13 +922,30 @@
     if (state.modal) {
       updates['modal/showAnswer'] = true;
       updates['modal/unblurred'] = true;
-      if (activeQ?.q?.answerVideoSrc) {
+      if (activeQ?.q?.answerVideoSrc && activeQ.q.answerVideoSrc.trim()) {
         updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
       }
     }
 
     update(roomRef, updates);
     flashPlayerRow(playerIdx, isCorrect ? 'right' : 'wrong');
+  }
+
+  function kickPlayerFromSlot(idx) {
+    if (!state) return;
+    const updates = {
+      [`players/${idx}/claimed`]: false,
+      [`players/${idx}/ownerId`]: null,
+      [`players/${idx}/eliminated`]: false,
+      [`players/${idx}/name`]: `SPIELER ${idx + 1}`
+    };
+    if (state.modal) {
+      updates[`modal/picks/${idx}`] = null;
+      updates[`modal/guesses/${idx}`] = null;
+      updates[`modal/winners/${idx}`] = false;
+    }
+    update(roomRef, updates);
+    roomStatusEl.textContent = `Spieler ${idx + 1} gekickt – Platz ist frei`;
   }
 
   function renderPlayers() {
@@ -952,6 +969,7 @@
         <button type="button" class="btn green" data-right="${idx}">✔ Richtig (+${qPts})</button>
         <button type="button" class="btn red" data-wrong="${idx}">✖ Falsch (-${qPts})</button>
         <button type="button" class="btn ${p.eliminated ? 'gold' : ''}" data-elim="${idx}">${p.eliminated ? 'Rein' : 'Eliminieren'}</button>
+        <button type="button" class="btn red" data-kick="${idx}" title="Spieler aus Spot entfernen und Platz freigeben">🚪 Kick</button>
       `;
       list.appendChild(row);
     });
@@ -995,6 +1013,13 @@
       btn.addEventListener('click', () => {
         const i = parseInt(btn.dataset.elim, 10);
         update(roomRef, { [`players/${i}/eliminated`]: !players[i]?.eliminated });
+      });
+    });
+
+    list.querySelectorAll('[data-kick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.kick, 10);
+        kickPlayerFromSlot(i);
       });
     });
   }
@@ -1303,6 +1328,7 @@
         showAnswer: false,
         unblurred: false,
         picks: {},
+        guesses: {},
         winners: {}
       }
     });
@@ -1339,7 +1365,18 @@
 
   document.getElementById('fxCorrectBtn').addEventListener('click', () => {
     const idx = state?.activePlayer ?? 0;
-    update(roomRef, { lastEffect: { id: Date.now(), flash: 'correct', playerIdx: idx } });
+    const activeQ = getActiveQuestionObj();
+    const updates = {
+      lastEffect: { id: Date.now(), flash: 'correct', playerIdx: idx }
+    };
+    if (state?.modal) {
+      updates['modal/showAnswer'] = true;
+      updates['modal/unblurred'] = true;
+      if (activeQ?.q?.answerVideoSrc && activeQ.q.answerVideoSrc.trim()) {
+        updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
+      }
+    }
+    update(roomRef, updates);
     flashPlayerRow(idx, 'right');
   });
 
@@ -1375,6 +1412,9 @@
       'modal/unblurred': true,
       lastEffect: { id: Date.now(), flash: 'correct' }
     };
+    if (activeQ.q.answerVideoSrc && activeQ.q.answerVideoSrc.trim()) {
+      updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
+    }
     players.forEach((p, idx) => {
       if (winners[idx]) {
         updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
@@ -1393,7 +1433,7 @@
     if (!state?.modal) return;
     const activeQ = getActiveQuestionObj();
     const updates = { 'modal/showAnswer': true, 'modal/unblurred': true };
-    if (activeQ?.q?.answerVideoSrc) {
+    if (activeQ?.q?.answerVideoSrc && activeQ.q.answerVideoSrc.trim()) {
       updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
     }
     update(ref(db, `rooms/${roomId}/modal`), updates);
