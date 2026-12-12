@@ -1475,11 +1475,12 @@
   });
 
   function areAllQuestionsUsed(s) {
-    const cats = s?.categories || [];
+    const cats = Array.isArray(s?.categories) ? s.categories : Object.values(s?.categories || {});
     let total = 0;
     let used = 0;
     cats.forEach((cat) => {
-      (cat.questions || []).forEach((q) => {
+      const qs = Array.isArray(cat?.questions) ? cat.questions : Object.values(cat?.questions || {});
+      qs.forEach((q) => {
         total++;
         if (q?.used) used++;
       });
@@ -1626,10 +1627,11 @@
       const s = snap.val();
       if (!s) {
         latestState = null;
+        renderMain({ title: 'ANIME QUIZ', round: 'RUNDE 1', activePlayer: 0, players: [], categories: [] });
+        renderSessionBadge({ players: [] });
         if (loginOverlay.classList.contains('open')) {
           rebuildSlotOptions(null, loginSlotSelect.value);
         }
-        maybePromptLogin();
         return;
       }
       latestState = s;
@@ -1678,6 +1680,8 @@
       } else if (!s.modal && areAllQuestionsUsed(s) && !winnerDismissedByUser && !winnerOverlay.classList.contains('open')) {
         openWinnerAnimation(s, true);
       }
+    }, (err) => {
+      console.error('Firebase onValue Fehler:', err);
     });
   }
 
@@ -1823,8 +1827,10 @@
     }
 
     const activeIdx = latestState.activePlayer ?? 0;
-    const cat = latestState.categories?.[latestState.modal.cIdx];
-    const q = cat?.questions?.[latestState.modal.qIdx];
+    const cats = Array.isArray(latestState.categories) ? latestState.categories : Object.values(latestState.categories || {});
+    const cat = cats[latestState.modal.cIdx];
+    const qs = Array.isArray(cat?.questions) ? cat.questions : Object.values(cat?.questions || {});
+    const q = qs[latestState.modal.qIdx];
     const isAllPlay = q?.mode === 'all';
     if (!isAllPlay) return;
 
@@ -1912,8 +1918,10 @@
 
       const tempModal = { ...latestState.modal, picks: nextPicks, guesses: nextGuesses, lockedGuesses: nextLockedGuesses };
       if (areAllActivePlayersLocked(list, tempModal)) {
-        const cat = latestState.categories?.[latestState.modal.cIdx];
-        const q = cat?.questions?.[latestState.modal.qIdx];
+        const cats = Array.isArray(latestState.categories) ? latestState.categories : Object.values(latestState.categories || {});
+        const cat = cats[latestState.modal.cIdx];
+        const qs = Array.isArray(cat?.questions) ? cat.questions : Object.values(cat?.questions || {});
+        const q = qs[latestState.modal.qIdx];
         const calc = computeClosestWinners(list, nextPicks, nextGuesses, q?.answers || []);
         updates['modal/showAnswer'] = true;
         updates['modal/unblurred'] = true;
@@ -2137,19 +2145,27 @@
     const activeP = list[s.activePlayer] || { name: 'FRO' };
     document.getElementById('turnPlayer').textContent = activeP.eliminated ? `${activeP.name} (OUT)` : activeP.name;
 
+    const rawCats = Array.isArray(s.categories) ? s.categories : Object.values(s.categories || {});
+    const fallbackCats = ['SCHÄTZFRAGEN', 'INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'ANIME MIX'].map((name) => ({
+      name,
+      questions: [10, 20, 30, 50].map((points) => ({ points, used: false }))
+    }));
+    const cats = rawCats.length > 0 ? rawCats : fallbackCats;
+
     const boardEl = document.getElementById('board');
     boardEl.innerHTML = '';
-    (s.categories || []).forEach((cat) => {
+    cats.forEach((cat, cIdx) => {
       const col = document.createElement('div');
       col.className = 'col';
       const head = document.createElement('div');
       head.className = 'cat-box';
-      head.textContent = cat.name || 'KATEGORIE';
+      head.textContent = cat?.name || `KATEGORIE ${cIdx + 1}`;
       col.appendChild(head);
-      (cat.questions || []).forEach((q) => {
+      const qs = Array.isArray(cat?.questions) ? cat.questions : Object.values(cat?.questions || {});
+      qs.forEach((q) => {
         const tile = document.createElement('div');
-        tile.className = 'q-tile' + (q.used ? ' used' : '');
-        tile.textContent = q.points;
+        tile.className = 'q-tile' + (q?.used ? ' used' : '');
+        tile.textContent = q?.points ?? 10;
         col.appendChild(tile);
       });
       boardEl.appendChild(col);
@@ -2226,8 +2242,10 @@
       return;
     }
 
-    const cat = s.categories?.[s.modal.cIdx];
-    const q = cat?.questions?.[s.modal.qIdx];
+    const cats = Array.isArray(s.categories) ? s.categories : Object.values(s.categories || {});
+    const cat = cats[s.modal.cIdx];
+    const qs = Array.isArray(cat?.questions) ? cat.questions : Object.values(cat?.questions || {});
+    const q = qs[s.modal.qIdx];
     if (!q) {
       overlay.classList.remove('open');
       audioCardEl.classList.remove('visible');
@@ -2330,7 +2348,6 @@
       choiceHint.textContent = '';
     }
 
-    // Eingabefeld NUR bei "Alle"-Fragen ohne Klick-Optionen anzeigen; bei normalen Fragen wird mündlich geantwortet oder geklickt
     const showInputBox = isAllPlay && options.length === 0;
     ansBoxWrap.classList.toggle('visible', showInputBox);
     ansBoxWrap.classList.toggle('is-locked', myLocked);
@@ -2521,25 +2538,16 @@
     }
   }
 
-  function maybePromptLogin() {
-    if (!roomSynced) return;
-    const list = normalizePlayers(latestState?.players);
-    const hasValidSlot = mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot);
-    if (!hasValidSlot && !loginOverlay.classList.contains('open')) {
-      openLoginDialog();
-    }
-  }
-
   function renderAll(s) {
     renderCam(s);
     renderCatImage(s);
     renderSessionBadge(s);
     renderMain(s);
     renderModal(s);
-    maybePromptLogin();
   }
 
   subscribeToRoom(roomId);
 </script>
 </body>
 </html>
+```[cite: 8]
