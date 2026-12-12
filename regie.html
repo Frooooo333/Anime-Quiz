@@ -26,28 +26,6 @@
     padding: 18px 20px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
-  .card.flash-red {
-    border-color: #ef4444;
-    background: rgba(127, 29, 29, 0.28);
-    box-shadow: 0 0 32px rgba(239, 68, 68, 0.42);
-  }
-  .card.flash-green {
-    border-color: #10b981;
-    background: rgba(6, 78, 59, 0.28);
-    box-shadow: 0 0 32px rgba(16, 185, 129, 0.35);
-  }
-  .wrong-flash-banner {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(circle, rgba(239, 68, 68, 0.34) 0%, rgba(127, 29, 29, 0.14) 70%, transparent 100%);
-    opacity: 0;
-    z-index: 90;
-    transition: opacity 0.25s ease;
-  }
-  .wrong-flash-banner.active {
-    opacity: 1;
-  }
   h1 {
     font-size: 22px;
     font-weight: 900;
@@ -101,11 +79,15 @@
   button:active { transform: scale(0.98); }
 
   .btn-purple { background: #7c3aed; color: #ffffff; }
-  .btn-green { background: #10b981; color: #052e16; }
+  .btn-green {
+    background: #10b981;
+    color: #052e16;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
+  }
   .btn-red {
     background: #ef4444;
     color: #ffffff;
-    box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.42);
   }
   .btn-amber { background: #f59e0b; color: #181002; }
   .btn-ghost {
@@ -132,11 +114,23 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   }
   .p-box.active { border-color: #10b981; }
   .p-box.elim { opacity: 0.45; }
+  .p-box.flash-wrong {
+    border-color: #ef4444 !important;
+    background: rgba(153, 27, 27, 0.34) !important;
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.55) !important;
+  }
+  .p-box.flash-right {
+    border-color: #10b981 !important;
+    background: rgba(6, 95, 70, 0.34) !important;
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.45) !important;
+  }
   .p-name { font-size: 15px; font-weight: 900; text-transform: uppercase; }
-  .p-score { font-size: 13px; color: #fbbf24; font-weight: 800; }
+  .p-score { font-size: 14px; color: #fbbf24; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .p-score.neg { color: #f87171; }
   .p-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .p-actions button { padding: 6px 10px; font-size: 11px; }
 
@@ -184,12 +178,12 @@
     color: #e4e4e7;
   }
   .status-pill.red {
-    background: rgba(239, 68, 68, 0.22);
+    background: rgba(239, 68, 68, 0.24);
     border-color: #ef4444;
     color: #fca5a5;
   }
   .status-pill.green {
-    background: rgba(16, 185, 129, 0.22);
+    background: rgba(16, 185, 129, 0.24);
     border-color: #10b981;
     color: #6ee7b7;
   }
@@ -215,8 +209,6 @@
 </style>
 </head>
 <body>
-<div class="wrong-flash-banner" id="wrongFlashBanner"></div>
-
 <div class="wrap">
   <div class="card top-bar">
     <div>
@@ -240,8 +232,10 @@
     <div class="meta-line" id="activeAnsText" style="color:#34d399;font-weight:800;"></div>
 
     <div class="eval-bar">
-      <button type="button" class="btn-green" id="markCorrectBtn">✔ Richtig</button>
-      <button type="button" class="btn-red" id="markWrongBtn">✖ Falsch (Roter Effekt)</button>
+      <label style="font-size:12px;font-weight:800;color:#d4d4d8;">Spieler:</label>
+      <select id="targetPlayerSelect" style="width:auto;min-width:170px;"></select>
+      <button type="button" class="btn-green" id="markCorrectBtn">✔ Richtig (+Punkte)</button>
+      <button type="button" class="btn-red" id="markWrongBtn">✖ Falsch (-Punkte / Rot)</button>
       <button type="button" class="btn-ghost" id="revealAnsBtn">👁 Lösung & Video zeigen</button>
       <button type="button" class="btn-ghost" id="unblurBtn">🔍 Unblur</button>
       <button type="button" class="btn-ghost" id="closeModalBtn">Frage schließen</button>
@@ -394,6 +388,7 @@
   const db = getDatabase(app);
   let unsub = null;
   let state = null;
+  let manualPlayerOverride = false;
 
   let audioCtx = null;
   function playFeedbackSound(type) {
@@ -408,53 +403,43 @@
       if (type === 'wrong') {
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(195, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(120, audioCtx.currentTime + 0.28);
-        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+        osc.frequency.linearRampToValueAtTime(115, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.32);
       } else {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
         osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.09);
-        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.13, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.24);
       }
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.31);
+      osc.stop(audioCtx.currentTime + 0.33);
     } catch {}
   }
 
-  function triggerWrongRedEffect(labelText) {
-    const banner = document.getElementById('wrongFlashBanner');
-    if (banner) {
-      banner.classList.remove('active');
-      void banner.offsetWidth;
-      banner.classList.add('active');
-      setTimeout(() => banner.classList.remove('active'), 550);
-    }
-
-    const card = document.getElementById('evalCard');
-    const pill = document.getElementById('evalStatus');
-    card.classList.remove('flash-red', 'flash-green');
-    pill.classList.remove('red', 'green');
-    void card.offsetWidth;
-    card.classList.add('flash-red');
-    pill.classList.add('red');
-    pill.textContent = labelText || '✖ FALSCH • ROTER EFFEKT';
-    setTimeout(() => card.classList.remove('flash-red'), 650);
+  function flashPlayerCard(playerIdx, kind) {
+    const box = document.querySelector(`.p-box[data-player-idx="${playerIdx}"]`);
+    if (!box) return;
+    box.classList.remove('flash-wrong', 'flash-right');
+    void box.offsetWidth;
+    box.classList.add(kind === 'wrong' ? 'flash-wrong' : 'flash-right');
+    setTimeout(() => {
+      box.classList.remove('flash-wrong', 'flash-right');
+    }, 900);
   }
 
-  function flashGreenEffect(labelText) {
-    const card = document.getElementById('evalCard');
+  function setStatusPill(kind, text) {
     const pill = document.getElementById('evalStatus');
-    card.classList.remove('flash-red', 'flash-green');
     pill.classList.remove('red', 'green');
-    void card.offsetWidth;
-    card.classList.add('flash-green');
-    pill.classList.add('green');
-    pill.textContent = labelText || '✔ RICHTIG MARKIERT';
-    setTimeout(() => card.classList.remove('flash-green'), 650);
+    if (kind === 'wrong') {
+      pill.classList.add('red');
+    } else if (kind === 'right') {
+      pill.classList.add('green');
+    }
+    pill.textContent = text;
   }
 
   function normalizePlayers(raw) {
@@ -478,6 +463,15 @@
     const q = cat?.questions?.[state.modal.qIdx];
     if (!cat || !q) return null;
     return { cat, q, cIdx: state.modal.cIdx, qIdx: state.modal.qIdx };
+  }
+
+  function getSelectedPlayerIndex(players) {
+    const sel = document.getElementById('targetPlayerSelect');
+    const parsed = parseInt(sel.value, 10);
+    if (!isNaN(parsed) && parsed >= 0 && parsed < players.length) {
+      return parsed;
+    }
+    return state?.activePlayer ?? 0;
   }
 
   function render() {
@@ -507,7 +501,7 @@
         ? `Lösung: ${ansList.join(' / ')}${activeQ.q.answerVideoSrc ? ' • Antwortvideo vorhanden' : ''}`
         : (activeQ.q.answerVideoSrc ? 'Antwortvideo vorhanden' : 'Keine Lösung hinterlegt');
     } else {
-      qTextEl.textContent = 'Keine Frage geöffnet (Effekte funktionieren trotzdem).';
+      qTextEl.textContent = 'Keine Frage geöffnet (Punkte-Wert für Falsch/Richtig: 10 Pkt).';
       ansTextEl.textContent = '';
     }
 
@@ -516,15 +510,24 @@
       `Timer: ${Math.ceil(t.remaining ?? 0)}s / ${t.total ?? 20}s (${t.running ? 'läuft' : 'pausiert'})`;
 
     const players = normalizePlayers(state.players);
+    const targetSel = document.getElementById('targetPlayerSelect');
+    const currentTarget = manualPlayerOverride ? parseInt(targetSel.value, 10) : (state.activePlayer ?? 0);
+    targetSel.innerHTML = players
+      .map((p, i) => `<option value="${i}">${p.name} (Spieler ${i + 1})</option>`)
+      .join('');
+    targetSel.value = String(!isNaN(currentTarget) && currentTarget >= 0 && currentTarget < 4 ? currentTarget : (state.activePlayer ?? 0));
+
     const pGrid = document.getElementById('playersGrid');
     pGrid.innerHTML = '';
     players.forEach((p, idx) => {
       const isActive = idx === (state.activePlayer ?? 0);
+      const isNeg = (p.score ?? 0) < 0;
       const box = document.createElement('div');
       box.className = 'p-box' + (isActive ? ' active' : '') + (p.eliminated ? ' elim' : '');
+      box.dataset.playerIdx = String(idx);
       box.innerHTML = `
         <div class="p-name">${p.name}${isActive ? ' • DRAN' : ''}${p.eliminated ? ' (OUT)' : ''}</div>
-        <div class="p-score">${p.score} Punkte</div>
+        <div class="p-score ${isNeg ? 'neg' : ''}">${p.score} Punkte</div>
         <div class="p-actions">
           <button type="button" class="btn-ghost" data-turn="${idx}">Dran</button>
           <button type="button" class="btn-green" data-plus="${idx}">+Pts</button>
@@ -537,7 +540,9 @@
 
     pGrid.querySelectorAll('[data-turn]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        update(ref(db, `rooms/${roomId}`), { activePlayer: parseInt(btn.dataset.turn, 10) });
+        const idx = parseInt(btn.dataset.turn, 10);
+        manualPlayerOverride = false;
+        update(ref(db, `rooms/${roomId}`), { activePlayer: idx });
       });
     });
     pGrid.querySelectorAll('[data-plus]').forEach((btn) => {
@@ -545,6 +550,7 @@
         const idx = parseInt(btn.dataset.plus, 10);
         const pts = activeQ?.q?.points ?? 10;
         update(ref(db, `rooms/${roomId}/players/${idx}`), { score: (players[idx]?.score ?? 0) + pts });
+        flashPlayerCard(idx, 'right');
       });
     });
     pGrid.querySelectorAll('[data-minus]').forEach((btn) => {
@@ -552,6 +558,7 @@
         const idx = parseInt(btn.dataset.minus, 10);
         const pts = activeQ?.q?.points ?? 10;
         update(ref(db, `rooms/${roomId}/players/${idx}`), { score: (players[idx]?.score ?? 0) - pts });
+        flashPlayerCard(idx, 'wrong');
       });
     });
     pGrid.querySelectorAll('[data-elim]').forEach((btn) => {
@@ -611,9 +618,14 @@
     }
   }
 
+  document.getElementById('targetPlayerSelect').addEventListener('change', () => {
+    manualPlayerOverride = true;
+  });
+
   function connectRoom(code) {
     roomId = sanitizeRoom(code);
     roomInput.value = roomId;
+    manualPlayerOverride = false;
     const url = new URL(location.href);
     url.searchParams.set('room', roomId);
     history.replaceState(null, '', url.toString());
@@ -647,30 +659,40 @@
   document.getElementById('markCorrectBtn').addEventListener('click', () => {
     const activeQ = getActiveQuestion();
     const players = normalizePlayers(state?.players);
-    const activeIdx = state?.activePlayer ?? 0;
+    const targetIdx = getSelectedPlayerIndex(players);
+    const pts = activeQ?.q?.points ?? 10;
+
     const updates = {
-      lastEffect: { id: Date.now(), flash: 'correct' }
+      lastEffect: { id: Date.now(), flash: 'correct', playerIdx: targetIdx }
     };
+    if (players[targetIdx]) {
+      updates[`players/${targetIdx}/score`] = (players[targetIdx].score ?? 0) + pts;
+    }
     if (state?.modal) {
       updates['modal/showAnswer'] = true;
       updates['modal/unblurred'] = true;
       if (activeQ?.q?.answerVideoSrc) {
         updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
       }
-      if (activeQ?.q?.points && players[activeIdx]) {
-        updates[`players/${activeIdx}/score`] = (players[activeIdx].score ?? 0) + activeQ.q.points;
-      }
     }
     update(ref(db, `rooms/${roomId}`), updates);
-    flashGreenEffect('✔ RICHTIG MARKIERT');
+    flashPlayerCard(targetIdx, 'right');
+    setStatusPill('right', `✔ RICHTIG (+${pts} PKT • ${players[targetIdx]?.name || ''})`);
     playFeedbackSound('correct');
   });
 
   document.getElementById('markWrongBtn').addEventListener('click', () => {
     const activeQ = getActiveQuestion();
+    const players = normalizePlayers(state?.players);
+    const targetIdx = getSelectedPlayerIndex(players);
+    const pts = activeQ?.q?.points ?? 10;
+
     const updates = {
-      lastEffect: { id: Date.now(), flash: 'wrong' }
+      lastEffect: { id: Date.now(), flash: 'wrong', playerIdx: targetIdx }
     };
+    if (players[targetIdx]) {
+      updates[`players/${targetIdx}/score`] = (players[targetIdx].score ?? 0) - pts;
+    }
     if (state?.modal) {
       updates['modal/showAnswer'] = true;
       updates['modal/unblurred'] = true;
@@ -679,7 +701,8 @@
       }
     }
     update(ref(db, `rooms/${roomId}`), updates);
-    triggerWrongRedEffect('✖ FALSCH • ROTER EFFEKT');
+    flashPlayerCard(targetIdx, 'wrong');
+    setStatusPill('wrong', `✖ FALSCH (-${pts} PKT • ${players[targetIdx]?.name || ''})`);
     playFeedbackSound('wrong');
   });
 
