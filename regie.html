@@ -777,6 +777,8 @@
   let selQ = 0;
   let lastAutoEvalKey = '';
 
+  const roomCodeInput = document.getElementById('roomCodeInput');
+  const roomStatusEl = document.getElementById('roomStatus');
   const camDeviceSelect = document.getElementById('camDeviceSelect');
   const regieCamVideo = document.getElementById('regieCamVideo');
   const regieCamPlaceholder = document.getElementById('regieCamPlaceholder');
@@ -931,7 +933,7 @@
       const devices = await navigator.mediaDevices.enumerateDevices();
       const cams = devices.filter((d) => d.kind === 'videoinput');
       if (cams.length === 0) {
-        camDeviceSelect.innerHTML = '<option value="">Keine Kamera gefunden</option>';
+        camDeviceSelect.innerHTML = '<option value="">Keine Kamera gefunden (Standard/Handy)</option>';
         return;
       }
       camDeviceSelect.innerHTML = cams.map((c, i) => {
@@ -957,12 +959,12 @@
     }
     stopHostCamera(false);
     const devId = camDeviceSelect.value || selectedCamId;
-    const videoConstraint = devId
-      ? { deviceId: { exact: devId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }
-      : { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+    const constraints = devId
+      ? { video: { deviceId: { exact: devId }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false }
+      : { video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false };
 
     try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
+      camStream = await navigator.mediaDevices.getUserMedia(constraints);
       selectedCamId = devId;
       localStorage.setItem('quiz_cam_device_id', selectedCamId);
       regieCamVideo.srcObject = camStream;
@@ -987,9 +989,9 @@
       });
 
       startWebRtcBroadcast(newSessionId);
-      roomStatusEl.textContent = 'Kamera gestartet – Live-Stream an alle Spieler aktiv!';
+      if (roomStatusEl) roomStatusEl.textContent = 'Kamera gestartet – Live-Stream an alle Spieler aktiv!';
     } catch {
-      camErrorMsg.textContent = 'Kamera-Zugriff verweigert oder Kamera belegt. Bitte Browser-Berechtigung prüfen.';
+      camErrorMsg.textContent = 'Kamera-Zugriff verweigert oder keine Kamera verbunden. Bitte Browser-Berechtigung prüfen.';
     }
   }
 
@@ -1034,9 +1036,6 @@
   });
   window.addEventListener('beforeunload', () => stopHostCamera(true));
   refreshCameraDevices();
-
-  const roomCodeInput = document.getElementById('roomCodeInput');
-  const roomStatusEl = document.getElementById('roomStatus');
 
   function createDefaultState(code) {
     const defaultCats = ['INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'SCHÄTZFRAGEN', 'ANIME MIX'];
