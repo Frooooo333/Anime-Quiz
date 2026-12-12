@@ -465,8 +465,8 @@
     cursor: pointer;
     transition: all 0.2s ease;
   }
-  .choice-card:hover:not(.locked) { border-color: #fbbf24; transform: translateY(-1px); }
-  .choice-card.locked { cursor: default; opacity: 0.85; }
+  .choice-card:hover:not(:disabled):not(.locked) { border-color: #fbbf24; transform: translateY(-1px); }
+  .choice-card:disabled, .choice-card.locked { cursor: default; opacity: 0.85; }
   .choice-left { display: flex; align-items: center; gap: 12px; }
   .choice-letter {
     min-width: 30px;
@@ -945,7 +945,7 @@
   </div>
 </div>
 
-<!-- Fragen-Modal (Show + Antwortmöglichkeit anklicken + Antwort-Eingabe nur bei "Alle Spieler antworten") -->
+<!-- Fragen-Modal -->
 <div class="q-modal-overlay" id="modalOverlay">
   <div class="q-modal-panel">
     <div>
@@ -1075,7 +1075,6 @@
     return out;
   }
 
-  // Soundeffekte über Web Audio API (Richtig / Falsch / Klick)
   let audioCtx = null;
   function getAudioContext() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1786,8 +1785,10 @@
 
     if (options.length > 0) {
       choicesGrid.classList.add('visible');
+      choicesGrid.innerHTML = '';
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-      choicesGrid.innerHTML = options.map((opt, i) => {
+
+      options.forEach((opt, i) => {
         const cleanOpt = opt.replace(/^[A-Fa-f][\)\.\:]\s*/, '').trim().toLowerCase();
         const isMatch = s.modal.showAnswer && correctAnswersNorm.some((ans) =>
           ans === opt.toLowerCase() || ans === cleanOpt || opt.toLowerCase().includes(ans)
@@ -1798,22 +1799,22 @@
           ? list.map((p, idx) => picks[idx] === opt ? p.name : null).filter(Boolean).join(', ')
           : (activePick === opt ? (activePlayerObj?.name || 'Am Zug') : '');
 
-        return `
-          <div class="choice-card ${isMatch ? 'correct-choice' : ''} ${isPicked ? 'picked' : ''} ${canClickChoice ? '' : 'locked'}" data-pick="${opt.replace(/"/g, '&quot;')}">
-            <div class="choice-left">
-              <span class="choice-letter">${letters[i] || (i + 1)}</span>
-              <span>${opt}</span>
-            </div>
-            ${pickerName ? `<span class="choice-pick-badge">${pickerName}</span>` : ''}
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `choice-card ${isMatch ? 'correct-choice' : ''} ${isPicked ? 'picked' : ''} ${canClickChoice ? '' : 'locked'}`;
+        btn.disabled = !canClickChoice;
+        btn.innerHTML = `
+          <div class="choice-left">
+            <span class="choice-letter">${letters[i] || (i + 1)}</span>
+            <span>${opt}</span>
           </div>
+          ${pickerName ? `<span class="choice-pick-badge">${pickerName}</span>` : ''}
         `;
-      }).join('');
-
-      choicesGrid.querySelectorAll('[data-pick]').forEach((card) => {
-        card.addEventListener('click', () => {
+        btn.addEventListener('click', () => {
           if (!canClickChoice) return;
-          selectChoiceOption(card.dataset.pick, isAllPlay);
+          selectChoiceOption(opt, isAllPlay);
         });
+        choicesGrid.appendChild(btn);
       });
 
       if (isAllPlay) {
@@ -1829,7 +1830,6 @@
       choiceHint.textContent = '';
     }
 
-    // Antwort-Eingabe NUR anzeigen, wenn alle Spieler antworten müssen (mode === 'all')
     if (isAllPlay) {
       ansBoxWrap.classList.add('visible');
       if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
