@@ -359,17 +359,16 @@
     margin-top: 12px;
   }
   .all-play-row {
-    display: grid;
-    grid-template-columns: 130px 1fr auto;
-    gap: 8px;
+    display: flex;
+    justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 8px;
   }
 
   @media (max-width: 1000px) {
     .board { grid-template-columns: repeat(2, 1fr); }
     .player-row { grid-template-columns: 1fr 80px auto auto; }
-    .all-play-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -438,7 +437,7 @@
           <label>Frage-Modus</label>
           <select id="edMode">
             <option value="single">Normal (1 Spieler dran)</option>
-            <option value="all">Alle Spieler antworten (Schätzen / Mehrere Gewinner)</option>
+            <option value="all">Frage für alle (für Spieler ausgeblendet)</option>
           </select>
         </div>
       </div>
@@ -598,7 +597,7 @@
 
     <div class="all-play-box" id="allPlayBox" style="display:none;">
       <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:0.9px;margin-bottom:8px;">
-        👥 ALLE SPIELER ANTWORTEN (MEHRERE GEWINNER MÖGLICH)
+        👥 FRAGE FÜR ALLE (IN SPIELERANSICHT AUSGEBLENDET)
       </div>
       <div id="allPlayPlayersList"></div>
       <div class="row" style="margin-top:10px;">
@@ -1076,12 +1075,10 @@
     if (activeQ.q.mode === 'all') {
       allBox.style.display = 'block';
       const players = normalizePlayers(state.players);
-      const guesses = state.modal.guesses || {};
       const winners = state.modal.winners || {};
       allList.innerHTML = players.map((p, idx) => `
         <div class="all-play-row">
           <strong>${p.name}</strong>
-          <span style="font-size:12px;color:#d4d4d8;">Tipp: ${guesses[idx] || '–'}</span>
           <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;color:#34d399;">
             <input type="checkbox" data-win="${idx}" ${winners[idx] ? 'checked' : ''} style="width:auto;">
             Richtig
@@ -1306,7 +1303,6 @@
         showAnswer: false,
         unblurred: false,
         picks: {},
-        guesses: {},
         winners: {}
       }
     });
