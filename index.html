@@ -1020,7 +1020,7 @@
     <div class="title-card">
       <div class="show-title" id="showTitle">ANIME QUIZ</div>
       <div class="show-round" id="showRound">RUNDE 1</div>
-      <div class="sync-status-line" id="syncStatusLine">Verbinde mit Raum...</div>
+      <div class="sync-status-line" id="syncStatusLine">Starte Brett...</div>
     </div>
     <div class="right-stack">
       <div class="turn-card">
@@ -1639,7 +1639,7 @@
     roomId = clean;
     mySlot = loadStoredSlot(clean);
     roomRef = ref(db, `rooms/${clean}`);
-    syncStatusLine.textContent = `Raum "${clean}" wird geladen...`;
+    syncStatusLine.textContent = `Raum "${clean}" wird verbunden...`;
 
     const url = new URL(location.href);
     url.searchParams.set('room', clean);
@@ -1650,7 +1650,7 @@
       if (!s) {
         latestState = null;
         autoRevealAnswerOnGrade = false;
-        syncStatusLine.textContent = `Raum "${clean}" nicht gefunden – bitte in der Regie erstellen/laden.`;
+        syncStatusLine.textContent = `Raum "${clean}" noch leer – bitte in der Regie erstellen/laden.`;
         renderMain({ title: 'ANIME QUIZ', round: 'RUNDE 1', activePlayer: 0, players: [], categories: [] });
         renderSessionBadge({ players: [] });
         if (loginOverlay.classList.contains('open')) {
@@ -2560,6 +2560,9 @@
     renderModal(s);
   }
 
+  // Sofortiges Basis-Brett anzeigen, damit der Bildschirm nie leer oder nur halb gefüllt bleibt
+  renderMain({ title: 'ANIME QUIZ', round: 'RUNDE 1', activePlayer: 0, players: [], categories: [] });
+  renderSessionBadge({ players: [] });
   subscribeToRoom(roomId);
 </script>
 </body>
