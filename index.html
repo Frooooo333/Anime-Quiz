@@ -574,6 +574,10 @@
     background: rgba(16, 185, 129, 0.14);
     box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
   }
+  .guess-card.wrong-guess {
+    border-color: rgba(239, 68, 68, 0.65);
+    background: rgba(127, 29, 29, 0.16);
+  }
   .guess-player {
     font-size: 12px;
     font-weight: 900;
@@ -582,10 +586,23 @@
     color: #a1a1aa;
   }
   .guess-card.winner .guess-player { color: #34d399; }
+  .guess-card.wrong-guess .guess-player { color: #fca5a5; }
   .guess-text { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 2px; }
   .guess-win-tag {
     background: #10b981;
     color: #052e16;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .guess-miss-tag {
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
     border-radius: 6px;
     padding: 3px 8px;
     font-size: 11px;
@@ -1031,10 +1048,26 @@
         score: p?.score ?? 0,
         eliminated: !!p?.eliminated,
         claimed: !!p?.claimed,
-        ownerId: p?.ownerId ?? null
+        ownerId: p?.ownerId ?? null,
+        kickedAt: p?.kickedAt ?? 0
       });
     }
     return out;
+  }
+
+  function normalizeText(val) {
+    return String(val || '')
+      .replace(/^[A-Fa-f][\)\.\:]\s*/, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  function isAnswerMatch(candidate, answersList) {
+    const normCand = normalizeText(candidate);
+    if (!normCand) return false;
+    const validAnswers = (answersList || []).map(normalizeText).filter(Boolean);
+    if (!validAnswers.length) return false;
+    return validAnswers.some((ans) => normCand === ans);
   }
 
   let audioCtx = null;
@@ -1085,7 +1118,6 @@
       const gain = ctx.createGain();
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq, start);
-      osc.frequency.linearRampToValueAtTime(freq * 0.85, start + 0.24);
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.exponentialRampToValueAtTime(baseGain, start + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.26);
@@ -1125,6 +1157,7 @@
   let latestState = null;
   let roomSynced = false;
   let mySlot = null;
+  let pendingKickNotice = '';
   let activeModalKey = '';
   let lastRenderedMediaKey = '';
   let lastAnsVideoSrcLoaded = '';
@@ -1219,7 +1252,7 @@
     list.forEach((p, i) => {
       const taken = isSlotTakenByOther(list, i);
       const isMine = ownsSlot(p, i);
-      let label = `Spieler ${i + 1}`;
+      let label = `Spieler ${i + 1} (Frei)`;
       if (isMine) label = `Spieler ${i + 1} (${p.name}) – Dein Platz`;
       else if (taken) label = `Spieler ${i + 1} (${p.name}) – Belegt`;
       opts.push(`<option value="${i}" ${taken ? 'disabled' : ''}>${label}</option>`);
@@ -1235,8 +1268,9 @@
     loginSlotSelect.value = hasAnyFree ? 'auto' : '';
   }
 
-  function openLoginDialog() {
-    loginError.textContent = '';
+  function openLoginDialog(kickMessage = '') {
+    loginError.textContent = kickMessage || pendingKickNotice || '';
+    pendingKickNotice = '';
     loginRoomInput.value = roomId;
     const list = normalizePlayers(latestState?.players);
     if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
@@ -1252,8 +1286,8 @@
     loginNameInput.focus();
   }
 
-  document.getElementById('openLoginBtn').addEventListener('click', openLoginDialog);
-  document.getElementById('modalLoginBtn').addEventListener('click', openLoginDialog);
+  document.getElementById('openLoginBtn').addEventListener('click', () => openLoginDialog());
+  document.getElementById('modalLoginBtn').addEventListener('click', () => openLoginDialog());
 
   function subscribeToRoom(targetCode) {
     const clean = sanitizeRoom(targetCode);
@@ -1285,8 +1319,12 @@
       const list = normalizePlayers(s.players);
 
       if (mySlot !== null && !ownsSlot(list[mySlot], mySlot)) {
+        const wasKicked = !list[mySlot]?.claimed && (list[mySlot]?.ownerId === null);
         mySlot = null;
         saveStoredSlot(clean, null);
+        if (wasKicked) {
+          pendingKickNotice = 'Du wurdest vom Game Master aus der Lobby entfernt. Du kannst neu beitreten.';
+        }
       }
 
       if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
@@ -1459,10 +1497,13 @@
       return;
     }
     playSelectSfx();
-    update(ref(db, `rooms/${roomId}/modal/guesses`), { [mySlot]: text });
+    const updates = {
+      [`modal/guesses/${mySlot}`]: text
+    };
     if (latestState.activePlayer === mySlot) {
-      update(ref(db, `rooms/${roomId}/modal`), { lastPlayerAnswer: text });
+      updates['modal/lastPlayerAnswer'] = text;
     }
+    update(ref(db, `rooms/${roomId}`), updates);
     playerAnsStatus.textContent = `✔ Eingeloggt: "${text}"`;
   }
 
@@ -1760,7 +1801,7 @@
             ${isTurn ? '<span class="dran-pill">DRAN</span>' : ''}
           </div>
         </div>
-        <div class="p-name">${p.name || `TEILNEHMER ${idx + 1}`}</div>
+        <div class="p-name">${p.claimed ? p.name : `SPIELER ${idx + 1} (FREI)`}</div>
       `;
       playersRow.appendChild(card);
     });
@@ -1854,7 +1895,7 @@
     const activePick = picks[activeIdx] || (isAllPlay ? '' : s.modal.lastPlayerAnswer || '');
 
     const options = (q.options || []).map((o) => String(o || '').trim()).filter(Boolean);
-    const correctAnswersNorm = (q.answers || []).map((a) => String(a || '').trim().toLowerCase()).filter(Boolean);
+    const correctAnswers = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
 
     if (options.length > 0) {
       choicesGrid.classList.add('visible');
@@ -1862,10 +1903,7 @@
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
       options.forEach((opt, i) => {
-        const cleanOpt = opt.replace(/^[A-Fa-f][\)\.\:]\s*/, '').trim().toLowerCase();
-        const isMatch = revealAnswerNow && correctAnswersNorm.some((ans) =>
-          ans === opt.toLowerCase() || ans === cleanOpt || opt.toLowerCase().includes(ans)
-        );
+        const isMatch = revealAnswerNow && isAnswerMatch(opt, correctAnswers);
         const myPickVal = isAllPlay && mySlot !== null ? picks[mySlot] : activePick;
         const isPicked = !!myPickVal && myPickVal === opt;
         const pickerName = isAllPlay
@@ -1930,19 +1968,22 @@
         .map((p, idx) => ({ p, idx }))
         .filter(({ p }) => !p.eliminated);
 
-      const hasAnyEntry = activePlayers.some(({ idx }) => (guesses[idx] && String(guesses[idx]).trim()) || winners[idx]);
+      const hasAnyEntry = activePlayers.some(({ idx }) => (guesses[idx] && String(guesses[idx]).trim()) || (picks[idx] && String(picks[idx]).trim()) || winners[idx]);
       if (hasAnyEntry) {
         guessesGrid.classList.add('visible');
         guessesGrid.innerHTML = activePlayers.map(({ p, idx }) => {
-          const gText = (guesses[idx] && String(guesses[idx]).trim()) ? String(guesses[idx]).trim() : '—';
-          const isWin = !!winners[idx];
+          const gText = String(guesses[idx] || picks[idx] || '').trim();
+          const autoMatched = gText ? isAnswerMatch(gText, correctAnswers) : false;
+          const isWin = !!winners[idx] || (revealAnswerNow && autoMatched);
+          const showMiss = revealAnswerNow && gText && !isWin;
+
           return `
-            <div class="guess-card ${isWin ? 'winner' : ''}">
+            <div class="guess-card ${isWin ? 'winner' : ''} ${showMiss ? 'wrong-guess' : ''}">
               <div>
                 <div class="guess-player">${p.name || `Spieler ${idx + 1}`}</div>
-                <div class="guess-text">${gText}</div>
+                <div class="guess-text">${gText || '—'}</div>
               </div>
-              ${isWin ? '<span class="guess-win-tag">🏆 GEWINNER</span>' : ''}
+              ${isWin ? '<span class="guess-win-tag">✔ RICHTIG</span>' : (showMiss ? '<span class="guess-miss-tag">✖ FALSCH</span>' : '')}
             </div>
           `;
         }).join('');
@@ -2018,10 +2059,9 @@
 
     const ansBox = document.getElementById('mAnswersBox');
     const ansList = document.getElementById('mAnswersList');
-    const answerTexts = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
     ansBox.classList.toggle('show', revealAnswerNow);
-    ansList.innerHTML = answerTexts.length
-      ? answerTexts.map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('')
+    ansList.innerHTML = correctAnswers.length
+      ? correctAnswers.map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('')
       : '<div class="q-ans-line">✔ (Keine Textantwort hinterlegt)</div>';
 
     const ansVideoSrc = (q.answerVideoSrc || '').trim();
