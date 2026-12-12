@@ -1257,15 +1257,23 @@
     return { winners, diffs, target };
   }
 
-  function areAllActivePlayersLocked(playersList, modalObj) {
-    if (!modalObj) return false;
-    const activeIndices = playersList
+  function getActiveParticipantIndices(playersList) {
+    const claimedActive = playersList
+      .map((p, idx) => (!p.eliminated && p.claimed ? idx : -1))
+      .filter((idx) => idx !== -1);
+    if (claimedActive.length > 0) return claimedActive;
+    return playersList
       .map((p, idx) => (!p.eliminated ? idx : -1))
       .filter((idx) => idx !== -1);
-    if (!activeIndices.length) return false;
+  }
+
+  function areAllActivePlayersLocked(playersList, modalObj) {
+    if (!modalObj) return false;
+    const indices = getActiveParticipantIndices(playersList);
+    if (!indices.length) return false;
     const lockedPicks = modalObj.lockedPicks || {};
     const lockedGuesses = modalObj.lockedGuesses || {};
-    return activeIndices.every((idx) => !!(lockedPicks[idx] || lockedGuesses[idx]));
+    return indices.every((idx) => !!(lockedPicks[idx] || lockedGuesses[idx]));
   }
 
   let audioCtx = null;
@@ -1643,9 +1651,6 @@
           triggerFlash(s.lastEffect.flash);
           if (s.lastEffect.flash === 'correct') playCorrectSfx();
           if (s.lastEffect.flash === 'wrong') playWrongSfx();
-          if (s.modal && !s.modal.showAnswer) {
-            update(ref(db, `rooms/${roomId}/modal`), { showAnswer: true }).catch(() => {});
-          }
         } else if (s.lastEffect.flash) {
           triggerFlash(s.lastEffect.flash);
         }
@@ -1830,8 +1835,8 @@
     }
 
     playSelectSfx();
-    const nextLockedGuesses = { ...(latestState.modal.lockedGuesses || {}), [mySlot]: true };
     const nextGuesses = { ...(latestState.modal.guesses || {}), [mySlot]: text };
+    const nextLockedGuesses = { ...(latestState.modal.lockedGuesses || {}), [mySlot]: true };
     const updates = {
       [`modal/guesses/${mySlot}`]: text,
       [`modal/lockedGuesses/${mySlot}`]: true
@@ -1840,11 +1845,22 @@
       updates['modal/lastPlayerAnswer'] = text;
     }
 
-    if (isAllPlay && areAllActivePlayersLocked(list, { ...latestState.modal, lockedGuesses: nextLockedGuesses })) {
+    const tempModal = { ...latestState.modal, guesses: nextGuesses, lockedGuesses: nextLockedGuesses };
+    if (isAllPlay && areAllActivePlayersLocked(list, tempModal)) {
+      const calc = computeClosestWinners(list, tempModal.picks || {}, nextGuesses, q?.answers || []);
       updates['modal/showAnswer'] = true;
       updates['modal/unblurred'] = true;
-      const calc = computeClosestWinners(list, latestState.modal.picks || {}, nextGuesses, q.answers || []);
       updates['modal/winners'] = calc.winners;
+      if (!tempModal.autoPointsAwarded) {
+        const pts = Number(q?.points ?? 10);
+        updates['modal/autoPointsAwarded'] = true;
+        updates['lastEffect'] = { id: Date.now(), flash: 'correct' };
+        list.forEach((p, idx) => {
+          if (calc.winners[idx] && !p.eliminated) {
+            updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
+          }
+        });
+      }
     }
 
     update(ref(db, `rooms/${roomId}`), updates);
@@ -1882,8 +1898,9 @@
       [`modal/picks/${mySlot}`]: optText,
       [`modal/lockedPicks/${mySlot}`]: true
     };
-    let nextGuesses = { ...(latestState.modal.guesses || {}) };
-    let nextLockedGuesses = { ...(latestState.modal.lockedGuesses || {}) };
+    const nextPicks = { ...(latestState.modal.picks || {}), [mySlot]: optText };
+    const nextGuesses = { ...(latestState.modal.guesses || {}) };
+    const nextLockedGuesses = { ...(latestState.modal.lockedGuesses || {}) };
 
     if (isAllPlay) {
       updates[`modal/guesses/${mySlot}`] = optText;
@@ -1893,13 +1910,24 @@
       playerAnsInput.value = optText;
       playerAnsStatus.textContent = `🔒 Direkt eingeloggt & gesperrt: "${optText}"`;
 
-      const cat = latestState.categories?.[latestState.modal.cIdx];
-      const q = cat?.questions?.[latestState.modal.qIdx];
-      if (areAllActivePlayersLocked(list, { ...latestState.modal, lockedGuesses: nextLockedGuesses })) {
+      const tempModal = { ...latestState.modal, picks: nextPicks, guesses: nextGuesses, lockedGuesses: nextLockedGuesses };
+      if (areAllActivePlayersLocked(list, tempModal)) {
+        const cat = latestState.categories?.[latestState.modal.cIdx];
+        const q = cat?.questions?.[latestState.modal.qIdx];
+        const calc = computeClosestWinners(list, nextPicks, nextGuesses, q?.answers || []);
         updates['modal/showAnswer'] = true;
         updates['modal/unblurred'] = true;
-        const calc = computeClosestWinners(list, { ...(latestState.modal.picks || {}), [mySlot]: optText }, nextGuesses, q?.answers || []);
         updates['modal/winners'] = calc.winners;
+        if (!tempModal.autoPointsAwarded) {
+          const pts = Number(q?.points ?? 10);
+          updates['modal/autoPointsAwarded'] = true;
+          updates['lastEffect'] = { id: Date.now(), flash: 'correct' };
+          list.forEach((p, idx) => {
+            if (calc.winners[idx] && !p.eliminated) {
+              updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
+            }
+          });
+        }
       }
     }
     if (mySlot === activeIdx) {
@@ -2226,8 +2254,7 @@
     const list = normalizePlayers(s.players);
     const isAllPlay = q.mode === 'all';
     const allLockedNow = isAllPlay && areAllActivePlayersLocked(list, s.modal);
-    const hasAnyWinnerOrGrade = !!(s.modal.winners && Object.values(s.modal.winners).some(Boolean));
-    const revealAnswerNow = !!s.modal.showAnswer || autoRevealAnswerOnGrade || hasAnyWinnerOrGrade || allLockedNow;
+    const revealAnswerNow = !!s.modal.showAnswer || (isAllPlay && allLockedNow) || (!isAllPlay && autoRevealAnswerOnGrade);
     allPlayBadge.classList.toggle('visible', isAllPlay);
 
     document.getElementById('mPrompt').textContent = q.question || '';
@@ -2328,16 +2355,15 @@
 
     if (isAllPlay) {
       const calc = computeClosestWinners(list, picks, guesses, correctAnswers);
-      const winners = s.modal.winners || calc.winners;
-      const activePlayers = list
-        .map((p, idx) => ({ p, idx }))
-        .filter(({ p }) => !p.eliminated);
+      const winners = calc.winners;
+      const participantIndices = getActiveParticipantIndices(list);
 
-      const hasAnyEntry = activePlayers.some(({ idx }) => (guesses[idx] && String(guesses[idx]).trim()) || (picks[idx] && String(picks[idx]).trim()) || winners[idx]);
+      const hasAnyEntry = participantIndices.some((idx) => (guesses[idx] && String(guesses[idx]).trim()) || (picks[idx] && String(picks[idx]).trim()));
       if (hasAnyEntry) {
         spoilerNotice.style.display = canSeeOthersAnswers ? 'none' : 'block';
         guessesGrid.classList.add('visible');
-        guessesGrid.innerHTML = activePlayers.map(({ p, idx }) => {
+        guessesGrid.innerHTML = participantIndices.map((idx) => {
+          const p = list[idx];
           const isMe = idx === mySlot;
           const hasEntry = !!(String(guesses[idx] || picks[idx] || '').trim());
           const isLockedEntry = !!(lockedGuesses[idx] || lockedPicks[idx]);
