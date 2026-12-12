@@ -406,7 +406,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 18px;
+    gap: 16px;
   }
   .q-prompt {
     font-size: 36px;
@@ -414,6 +414,49 @@
     color: #ffffff;
     max-width: 960px;
     line-height: 1.25;
+  }
+
+  .wish-banner {
+    width: 100%;
+    max-width: 860px;
+    background: rgba(16, 15, 30, 0.96);
+    border: 1.5px solid #38bdf8;
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .wish-banner.locked {
+    border-color: #10b981;
+    background: rgba(6, 95, 70, 0.22);
+  }
+  .wish-label {
+    font-weight: 800;
+    color: #bae6fd;
+  }
+  .wish-banner.locked .wish-label { color: #6ee7b7; }
+  .wish-value {
+    font-weight: 900;
+    color: #ffffff;
+    font-size: 15px;
+  }
+  .wish-state-pill {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid #38bdf8;
+    color: #e0f2fe;
+  }
+  .wish-banner.locked .wish-state-pill {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: #10b981;
+    color: #a7f3d0;
   }
 
   .choices-grid {
@@ -501,6 +544,10 @@
     text-align: left;
   }
   .player-answer-box.visible { display: block; }
+  .player-answer-box.is-locked {
+    border-color: #10b981;
+    background: rgba(10, 22, 20, 0.98);
+  }
   .player-answer-top {
     display: flex;
     justify-content: space-between;
@@ -528,6 +575,12 @@
   .player-answer-input:focus {
     outline: none;
     border-color: #10b981;
+  }
+  .player-answer-input:disabled {
+    opacity: 0.65;
+    background: #111818;
+    border-color: #10b981;
+    cursor: not-allowed;
   }
   .send-ans-btn {
     background: #10b981;
@@ -943,6 +996,13 @@
 
     <div class="q-center">
       <div class="q-prompt" id="mPrompt"></div>
+
+      <div class="wish-banner" id="mWishBanner">
+        <span class="wish-label" id="mWishLabel">AKTUELLER WUNSCH / ANTWORT:</span>
+        <span class="wish-value" id="mWishValue">Noch nichts eingeloggt</span>
+        <span class="wish-state-pill" id="mWishState">OFFEN</span>
+      </div>
+
       <div class="choices-grid" id="mChoicesGrid"></div>
       <div class="choice-hint" id="mChoiceHint"></div>
 
@@ -954,8 +1014,8 @@
           <button type="button" class="mini-btn" id="modalLoginBtn">Spieler wechseln</button>
         </div>
         <div class="player-answer-row" id="mPlayerAnswerForm">
-          <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Deine Antwort eintippen..." autocomplete="off">
-          <button type="button" class="send-ans-btn" id="mSendAnswerBtn">Antwort senden</button>
+          <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Deine Antwort eintippen & einloggen..." autocomplete="off">
+          <button type="button" class="send-ans-btn" id="mSendAnswerBtn">🔒 Einloggen</button>
         </div>
         <div class="player-answer-status" id="mPlayerAnswerStatus"></div>
       </div>
@@ -1480,31 +1540,49 @@
   const playerAnsInput = document.getElementById('mPlayerAnswerInput');
   const playerAnsStatus = document.getElementById('mPlayerAnswerStatus');
 
+  function isSlotLocked(modalObj, slotIdx) {
+    if (!modalObj) return false;
+    const lockedPicks = modalObj.lockedPicks || {};
+    const lockedGuesses = modalObj.lockedGuesses || {};
+    return !!(lockedPicks[slotIdx] || lockedGuesses[slotIdx]);
+  }
+
   function submitPlayerAnswer(value) {
     if (!latestState?.modal) return;
-    const cat = latestState.categories?.[latestState.modal.cIdx];
-    const q = cat?.questions?.[latestState.modal.qIdx];
-    if (q?.mode !== 'all') return;
-
     const list = normalizePlayers(latestState?.players);
     if (mySlot === null || !ownsSlot(list[mySlot], mySlot)) {
       openLoginDialog();
       return;
     }
+    if (list[mySlot].eliminated) return;
+
+    if (isSlotLocked(latestState.modal, mySlot)) {
+      playerAnsStatus.textContent = '🔒 Deine Antwort ist bereits eingeloggt und gesperrt.';
+      return;
+    }
+
+    const activeIdx = latestState.activePlayer ?? 0;
+    const cat = latestState.categories?.[latestState.modal.cIdx];
+    const q = cat?.questions?.[latestState.modal.qIdx];
+    const isAllPlay = q?.mode === 'all';
+    if (!isAllPlay && mySlot !== activeIdx) return;
+
     const text = String(value || '').trim();
     if (!text) {
       playerAnsStatus.textContent = 'Bitte zuerst eine Antwort eingeben.';
       return;
     }
+
     playSelectSfx();
     const updates = {
-      [`modal/guesses/${mySlot}`]: text
+      [`modal/guesses/${mySlot}`]: text,
+      [`modal/lockedGuesses/${mySlot}`]: true
     };
-    if (latestState.activePlayer === mySlot) {
+    if (mySlot === activeIdx) {
       updates['modal/lastPlayerAnswer'] = text;
     }
     update(ref(db, `rooms/${roomId}`), updates);
-    playerAnsStatus.textContent = `✔ Eingeloggt: "${text}"`;
+    playerAnsStatus.textContent = `🔒 Eingeloggt & gesperrt: "${text}"`;
   }
 
   document.getElementById('mSendAnswerBtn').addEventListener('click', () => submitPlayerAnswer(playerAnsInput.value));
@@ -1525,6 +1603,11 @@
     const me = list[mySlot];
     if (me.eliminated) return;
 
+    if (isSlotLocked(latestState.modal, mySlot)) {
+      playerAnsStatus.textContent = '🔒 Deine Wahl ist bereits eingeloggt und gesperrt.';
+      return;
+    }
+
     const activeIdx = latestState.activePlayer ?? 0;
     if (!isAllPlay && mySlot !== activeIdx) {
       return;
@@ -1532,12 +1615,14 @@
 
     playSelectSfx();
     const updates = {
-      [`modal/picks/${mySlot}`]: optText
+      [`modal/picks/${mySlot}`]: optText,
+      [`modal/lockedPicks/${mySlot}`]: true
     };
     if (isAllPlay) {
       updates[`modal/guesses/${mySlot}`] = optText;
+      updates[`modal/lockedGuesses/${mySlot}`] = true;
       playerAnsInput.value = optText;
-      playerAnsStatus.textContent = `✔ Direkt eingeloggt: "${optText}"`;
+      playerAnsStatus.textContent = `🔒 Direkt eingeloggt & gesperrt: "${optText}"`;
     }
     if (mySlot === activeIdx) {
       updates['modal/lastPlayerAnswer'] = optText;
@@ -1840,7 +1925,13 @@
     const guessesGrid = document.getElementById('mGuessesGrid');
     const ansBoxWrap = document.getElementById('mPlayerAnswerBox');
     const ansFormWrap = document.getElementById('mPlayerAnswerForm');
+    const sendAnsBtn = document.getElementById('mSendAnswerBtn');
     const idLabel = document.getElementById('mPlayerIdentity');
+
+    const wishBanner = document.getElementById('mWishBanner');
+    const wishLabel = document.getElementById('mWishLabel');
+    const wishValue = document.getElementById('mWishValue');
+    const wishState = document.getElementById('mWishState');
 
     if (!s.modal) {
       overlay.classList.remove('open');
@@ -1875,7 +1966,7 @@
       ansVideoRevealedByCmd = false;
       autoRevealAnswerOnGrade = false;
       lastAnsVideoSrcLoaded = '';
-      playerAnsInput.value = (mySlot !== null && s.modal.guesses?.[mySlot]) ? s.modal.guesses[mySlot] : '';
+      playerAnsInput.value = '';
       playerAnsStatus.textContent = '';
     }
 
@@ -1890,9 +1981,31 @@
     const activeIdx = s.activePlayer ?? 0;
     const activePlayerObj = list[activeIdx];
     const isMyTurn = mySlot !== null && ownsSlot(list[mySlot], mySlot) && mySlot === activeIdx && !list[mySlot].eliminated;
-    const canClickChoice = isAllPlay ? (mySlot !== null && ownsSlot(list[mySlot], mySlot) && !list[mySlot].eliminated) : isMyTurn;
     const picks = s.modal.picks || {};
-    const activePick = picks[activeIdx] || (isAllPlay ? '' : s.modal.lastPlayerAnswer || '');
+    const guesses = s.modal.guesses || {};
+    const lockedPicks = s.modal.lockedPicks || {};
+    const lockedGuesses = s.modal.lockedGuesses || {};
+
+    const myLocked = mySlot !== null && !!(lockedPicks[mySlot] || lockedGuesses[mySlot]);
+    const myEntry = mySlot !== null ? (guesses[mySlot] || picks[mySlot] || '') : '';
+    const activeEntry = picks[activeIdx] || guesses[activeIdx] || s.modal.lastPlayerAnswer || '';
+    const activeLocked = !!(lockedPicks[activeIdx] || lockedGuesses[activeIdx]);
+
+    if (isAllPlay) {
+      wishLabel.textContent = mySlot !== null ? `DEIN EINGELOGGTER WUNSCH (${list[mySlot]?.name || ''}):` : 'EINGELOGGTE WÜNSCHE:';
+      wishValue.textContent = myEntry ? `"${myEntry}"` : 'Noch nichts eingeloggt';
+      wishState.textContent = myLocked ? '🔒 EINGELOGGT' : 'OFFEN';
+      wishBanner.classList.toggle('locked', myLocked);
+    } else {
+      wishLabel.textContent = `WUNSCH VON ${activePlayerObj?.name || 'AKTIVEM SPIELER'}:`;
+      wishValue.textContent = activeEntry ? `"${activeEntry}"` : 'Noch nichts eingeloggt';
+      wishState.textContent = activeLocked ? '🔒 EINGELOGGT' : 'WARTET';
+      wishBanner.classList.toggle('locked', activeLocked);
+    }
+
+    const canClickChoice = isAllPlay
+      ? (mySlot !== null && ownsSlot(list[mySlot], mySlot) && !list[mySlot].eliminated && !myLocked)
+      : (isMyTurn && !myLocked);
 
     const options = (q.options || []).map((o) => String(o || '').trim()).filter(Boolean);
     const correctAnswers = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
@@ -1904,11 +2017,11 @@
 
       options.forEach((opt, i) => {
         const isMatch = revealAnswerNow && isAnswerMatch(opt, correctAnswers);
-        const myPickVal = isAllPlay && mySlot !== null ? picks[mySlot] : activePick;
+        const myPickVal = isAllPlay && mySlot !== null ? (picks[mySlot] || guesses[mySlot]) : activeEntry;
         const isPicked = !!myPickVal && myPickVal === opt;
         const pickerName = isAllPlay
-          ? list.map((p, idx) => picks[idx] === opt ? p.name : null).filter(Boolean).join(', ')
-          : (activePick === opt ? (activePlayerObj?.name || 'Am Zug') : '');
+          ? list.map((p, idx) => (picks[idx] === opt || guesses[idx] === opt) ? p.name : null).filter(Boolean).join(', ')
+          : (activeEntry === opt ? (activePlayerObj?.name || 'Am Zug') : '');
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1919,7 +2032,7 @@
             <span class="choice-letter">${letters[i] || (i + 1)}</span>
             <span>${opt}</span>
           </div>
-          ${pickerName ? `<span class="choice-pick-badge">${pickerName}</span>` : ''}
+          ${pickerName ? `<span class="choice-pick-badge">${pickerName}${activeLocked && !isAllPlay ? ' 🔒' : ''}</span>` : ''}
         `;
         btn.addEventListener('click', () => {
           if (!canClickChoice) return;
@@ -1928,12 +2041,14 @@
         choicesGrid.appendChild(btn);
       });
 
-      if (isAllPlay) {
-        choiceHint.textContent = 'Klicke auf eine Antwortmöglichkeit – sie wird sofort eingeloggt.';
+      if (myLocked) {
+        choiceHint.textContent = `🔒 Deine Wahl ("${myEntry}") ist eingeloggt und kann nicht mehr geändert werden.`;
+      } else if (isAllPlay) {
+        choiceHint.textContent = 'Klicke auf eine Option – sie wird sofort eingeloggt und gesperrt.';
       } else if (isMyTurn) {
-        choiceHint.textContent = `Du bist dran – Klick loggt deine Wahl direkt ein (${activePick ? `Eingeloggt: ${activePick}` : 'noch nichts gewählt'}).`;
+        choiceHint.textContent = 'Du bist dran – dein Klick loggt deine Wahl direkt ein und sperrt sie.';
       } else {
-        choiceHint.textContent = `Am Zug: ${activePlayerObj?.name || 'Spieler'} ${activePick ? `• Eingeloggt: "${activePick}"` : '• wählt gerade...'}`;
+        choiceHint.textContent = `Am Zug: ${activePlayerObj?.name || 'Spieler'} ${activeEntry ? `• Eingeloggt: "${activeEntry}"` : '• wählt gerade...'}`;
       }
     } else {
       choicesGrid.classList.remove('visible');
@@ -1941,15 +2056,28 @@
       choiceHint.textContent = '';
     }
 
-    if (isAllPlay) {
-      ansBoxWrap.classList.add('visible');
+    const showInputBox = isAllPlay || isMyTurn;
+    ansBoxWrap.classList.toggle('visible', showInputBox);
+    ansBoxWrap.classList.toggle('is-locked', myLocked);
+
+    if (showInputBox) {
       if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
         const me = list[mySlot];
         if (me.eliminated) {
           idLabel.textContent = `${me.name} (Spieler ${mySlot + 1}) – ausgeschieden`;
           ansFormWrap.style.display = 'none';
+        } else if (myLocked) {
+          idLabel.textContent = `🔒 ${me.name} – Eingeloggt: "${myEntry}" (Gesperrt)`;
+          playerAnsInput.value = myEntry;
+          playerAnsInput.disabled = true;
+          sendAnsBtn.disabled = true;
+          sendAnsBtn.textContent = '🔒 Eingeloggt';
+          ansFormWrap.style.display = 'flex';
         } else {
           idLabel.textContent = `Antwort als: ${me.name} (Spieler ${mySlot + 1})`;
+          playerAnsInput.disabled = false;
+          sendAnsBtn.disabled = false;
+          sendAnsBtn.textContent = '🔒 Einloggen';
           ansFormWrap.style.display = 'flex';
         }
       } else {
@@ -1957,12 +2085,10 @@
         ansFormWrap.style.display = 'none';
       }
     } else {
-      ansBoxWrap.classList.remove('visible');
       ansFormWrap.style.display = 'none';
     }
 
     if (isAllPlay) {
-      const guesses = s.modal.guesses || {};
       const winners = s.modal.winners || {};
       const activePlayers = list
         .map((p, idx) => ({ p, idx }))
@@ -1973,6 +2099,7 @@
         guessesGrid.classList.add('visible');
         guessesGrid.innerHTML = activePlayers.map(({ p, idx }) => {
           const gText = String(guesses[idx] || picks[idx] || '').trim();
+          const lockedBadge = (lockedGuesses[idx] || lockedPicks[idx]) ? ' 🔒' : '';
           const autoMatched = gText ? isAnswerMatch(gText, correctAnswers) : false;
           const isWin = !!winners[idx] || (revealAnswerNow && autoMatched);
           const showMiss = revealAnswerNow && gText && !isWin;
@@ -1980,7 +2107,7 @@
           return `
             <div class="guess-card ${isWin ? 'winner' : ''} ${showMiss ? 'wrong-guess' : ''}">
               <div>
-                <div class="guess-player">${p.name || `Spieler ${idx + 1}`}</div>
+                <div class="guess-player">${p.name || `Spieler ${idx + 1}`}${lockedBadge}</div>
                 <div class="guess-text">${gText || '—'}</div>
               </div>
               ${isWin ? '<span class="guess-win-tag">✔ RICHTIG</span>' : (showMiss ? '<span class="guess-miss-tag">✖ FALSCH</span>' : '')}
