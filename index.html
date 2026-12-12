@@ -434,16 +434,9 @@
     border-color: #10b981;
     background: rgba(6, 95, 70, 0.22);
   }
-  .wish-label {
-    font-weight: 800;
-    color: #bae6fd;
-  }
+  .wish-label { font-weight: 800; color: #bae6fd; }
   .wish-banner.locked .wish-label { color: #6ee7b7; }
-  .wish-value {
-    font-weight: 900;
-    color: #ffffff;
-    font-size: 15px;
-  }
+  .wish-value { font-weight: 900; color: #ffffff; font-size: 15px; }
   .wish-state-pill {
     font-size: 11px;
     font-weight: 900;
@@ -503,10 +496,7 @@
     border-color: #a855f7;
     box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
   }
-  .choice-card.picked .choice-letter {
-    background: #a855f7;
-    color: #ffffff;
-  }
+  .choice-card.picked .choice-letter { background: #a855f7; color: #ffffff; }
   .choice-pick-badge {
     font-size: 10px;
     font-weight: 900;
@@ -558,11 +548,7 @@
     font-weight: 800;
     color: #e9d5ff;
   }
-  .player-answer-row {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
+  .player-answer-row { display: flex; gap: 10px; align-items: center; }
   .player-answer-input {
     flex: 1;
     background: #090811;
@@ -572,10 +558,7 @@
     padding: 10px 14px;
     font-size: 16px;
   }
-  .player-answer-input:focus {
-    outline: none;
-    border-color: #10b981;
-  }
+  .player-answer-input:focus { outline: none; border-color: #10b981; }
   .player-answer-input:disabled {
     opacity: 0.65;
     background: #111818;
@@ -659,6 +642,7 @@
   .guess-card.winner .guess-player { color: #34d399; }
   .guess-card.wrong-guess .guess-player { color: #fca5a5; }
   .guess-text { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 2px; }
+  .guess-diff { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
   .guess-locked-tag {
     background: rgba(168, 85, 247, 0.22);
     border: 1px solid #a855f7;
@@ -884,7 +868,6 @@
   }
   .q-ans-line { font-size: 22px; font-weight: 800; color: #ffffff; }
 
-  /* Sieger-Animation Overlay */
   .winner-overlay {
     position: fixed;
     inset: 0;
@@ -1032,11 +1015,7 @@
     will-change: transform, opacity;
   }
   .flying-cat img,
-  .flying-cat svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
+  .flying-cat svg { display: block; width: 100%; height: 100%; }
   .flying-cat img { object-fit: contain; }
   .flying-cat .cat-paw {
     transform-origin: 82px 84px;
@@ -1095,7 +1074,6 @@
   <div class="players-row" id="playersRow"></div>
 </div>
 
-<!-- Zwingender Spieler-Anmelde-Dialog beim Start -->
 <div class="login-overlay" id="loginOverlay">
   <div class="login-box">
     <h2>🎮 Raum & Spieler-Anmeldung</h2>
@@ -1117,14 +1095,13 @@
   </div>
 </div>
 
-<!-- Fragen-Modal -->
 <div class="q-modal-overlay" id="modalOverlay">
   <div class="q-modal-panel">
     <div>
       <div class="q-head">
         <div class="q-head-left">
           <div class="q-cat-title" id="mCat">KATEGORIE</div>
-          <div class="all-play-badge" id="mAllPlayBadge">👥 ALLE SPIELER ANTWORTEN</div>
+          <div class="all-play-badge" id="mAllPlayBadge">👥 ALLE SPIELER ANTWORTEN • NÄCHSTE ZAHL GEWINNT</div>
         </div>
         <div class="q-badges">
           <div class="q-pts-box" id="mPts">10 PUNKTE</div>
@@ -1152,14 +1129,14 @@
           <button type="button" class="mini-btn" id="modalLoginBtn">Spieler wechseln</button>
         </div>
         <div class="player-answer-row" id="mPlayerAnswerForm">
-          <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Deine Antwort eintippen & einloggen..." autocomplete="off">
+          <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Zahl eingeben & einloggen..." autocomplete="off">
           <button type="button" class="send-ans-btn" id="mSendAnswerBtn">🔒 Einloggen</button>
         </div>
         <div class="player-answer-status" id="mPlayerAnswerStatus"></div>
       </div>
 
       <div class="spoiler-notice" id="mSpoilerNotice" style="display:none;">
-        🙈 Fremde Antworten sind verborgen, bis du deine eigene Antwort eingeloggt hast oder die Auflösung gezeigt wird.
+        🙈 Fremde Antworten sind verborgen, bis du deine eigene Antwort eingeloggt hast – sobald alle eingeloggt sind, wird die Lösung automatisch gezeigt!
       </div>
 
       <div class="guesses-grid" id="mGuessesGrid"></div>
@@ -1203,7 +1180,7 @@
       </div>
 
       <div class="q-answers" id="mAnswersBox">
-        <div class="q-ans-label">ANTWORT</div>
+        <div class="q-ans-label">LÖSUNG</div>
         <div id="mAnswersList"></div>
       </div>
     </div>
@@ -1212,7 +1189,6 @@
   </div>
 </div>
 
-<!-- Sieger-Animation nach Abschluss aller Fragen -->
 <div class="winner-overlay" id="winnerOverlay">
   <div class="winner-stage">
     <div class="trophy-icon">🏆</div>
@@ -1271,19 +1247,74 @@
     return out;
   }
 
-  function normalizeText(val) {
-    return String(val || '')
-      .replace(/^[A-Fa-f][\)\.\:]\s*/, '')
-      .trim()
-      .toLowerCase();
+  function parseNumberGuess(val) {
+    if (val === null || val === undefined) return null;
+    const cleaned = String(val).trim().replace(',', '.');
+    if (!cleaned) return null;
+    if (!/^[+-]?\d+(\.\d+)?$/.test(cleaned)) return null;
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : null;
   }
 
-  function isAnswerMatch(candidate, answersList) {
-    const normCand = normalizeText(candidate);
-    if (!normCand) return false;
-    const validAnswers = (answersList || []).map(normalizeText).filter(Boolean);
-    if (!validAnswers.length) return false;
-    return validAnswers.some((ans) => normCand === ans);
+  function getTargetNumber(answersList) {
+    for (const ans of (answersList || [])) {
+      const n = parseNumberGuess(ans);
+      if (n !== null) return n;
+    }
+    return null;
+  }
+
+  function computeClosestWinners(playersList, picks, guesses, answersList) {
+    const winners = { 0: false, 1: false, 2: false, 3: false };
+    const diffs = { 0: null, 1: null, 2: null, 3: null };
+    const target = getTargetNumber(answersList);
+
+    if (target === null) {
+      const normValid = (answersList || [])
+        .map((a) => String(a || '').trim().toLowerCase())
+        .filter(Boolean);
+      for (let i = 0; i < 4; i++) {
+        if (playersList[i]?.eliminated) continue;
+        const cand = String(guesses?.[i] ?? picks?.[i] ?? '').trim().toLowerCase();
+        if (cand && normValid.includes(cand)) {
+          winners[i] = true;
+        }
+      }
+      return { winners, diffs, target: null };
+    }
+
+    let minDiff = Infinity;
+    for (let i = 0; i < 4; i++) {
+      if (playersList[i]?.eliminated) continue;
+      const rawCand = guesses?.[i] ?? picks?.[i] ?? '';
+      const num = parseNumberGuess(rawCand);
+      if (num === null) continue;
+      const d = Math.abs(num - target);
+      diffs[i] = d;
+      if (d < minDiff) minDiff = d;
+    }
+
+    if (minDiff !== Infinity) {
+      for (let i = 0; i < 4; i++) {
+        if (playersList[i]?.eliminated) continue;
+        if (diffs[i] !== null && diffs[i] === minDiff) {
+          winners[i] = true;
+        }
+      }
+    }
+
+    return { winners, diffs, target };
+  }
+
+  function areAllActivePlayersLocked(playersList, modalObj) {
+    if (!modalObj) return false;
+    const activeIndices = playersList
+      .map((p, idx) => (!p.eliminated ? idx : -1))
+      .filter((idx) => idx !== -1);
+    if (!activeIndices.length) return false;
+    const lockedPicks = modalObj.lockedPicks || {};
+    const lockedGuesses = modalObj.lockedGuesses || {};
+    return activeIndices.every((idx) => !!(lockedPicks[idx] || lockedGuesses[idx]));
   }
 
   let audioCtx = null;
@@ -1741,11 +1772,7 @@
 
         for (let i = 0; i < list.length; i++) {
           if (i !== chosenIdx && ownsSlot(list[i], i)) {
-            list[i] = {
-              ...list[i],
-              claimed: false,
-              ownerId: null
-            };
+            list[i] = { ...list[i], claimed: false, ownerId: null };
           }
         }
 
@@ -1847,11 +1874,13 @@
 
     const text = String(value || '').trim();
     if (!text) {
-      playerAnsStatus.textContent = 'Bitte zuerst eine Antwort eingeben.';
+      playerAnsStatus.textContent = 'Bitte zuerst eine Zahl/Antwort eingeben.';
       return;
     }
 
     playSelectSfx();
+    const nextLockedGuesses = { ...(latestState.modal.lockedGuesses || {}), [mySlot]: true };
+    const nextGuesses = { ...(latestState.modal.guesses || {}), [mySlot]: text };
     const updates = {
       [`modal/guesses/${mySlot}`]: text,
       [`modal/lockedGuesses/${mySlot}`]: true
@@ -1859,6 +1888,14 @@
     if (mySlot === activeIdx) {
       updates['modal/lastPlayerAnswer'] = text;
     }
+
+    if (isAllPlay && areAllActivePlayersLocked(list, { ...latestState.modal, lockedGuesses: nextLockedGuesses })) {
+      updates['modal/showAnswer'] = true;
+      updates['modal/unblurred'] = true;
+      const calc = computeClosestWinners(list, latestState.modal.picks || {}, nextGuesses, q.answers || []);
+      updates['modal/winners'] = calc.winners;
+    }
+
     update(ref(db, `rooms/${roomId}`), updates);
     playerAnsStatus.textContent = `🔒 Eingeloggt & gesperrt: "${text}"`;
   }
@@ -1887,20 +1924,32 @@
     }
 
     const activeIdx = latestState.activePlayer ?? 0;
-    if (!isAllPlay && mySlot !== activeIdx) {
-      return;
-    }
+    if (!isAllPlay && mySlot !== activeIdx) return;
 
     playSelectSfx();
     const updates = {
       [`modal/picks/${mySlot}`]: optText,
       [`modal/lockedPicks/${mySlot}`]: true
     };
+    let nextGuesses = { ...(latestState.modal.guesses || {}) };
+    let nextLockedGuesses = { ...(latestState.modal.lockedGuesses || {}) };
+
     if (isAllPlay) {
       updates[`modal/guesses/${mySlot}`] = optText;
       updates[`modal/lockedGuesses/${mySlot}`] = true;
+      nextGuesses[mySlot] = optText;
+      nextLockedGuesses[mySlot] = true;
       playerAnsInput.value = optText;
       playerAnsStatus.textContent = `🔒 Direkt eingeloggt & gesperrt: "${optText}"`;
+
+      const cat = latestState.categories?.[latestState.modal.cIdx];
+      const q = cat?.questions?.[latestState.modal.qIdx];
+      if (areAllActivePlayersLocked(list, { ...latestState.modal, lockedGuesses: nextLockedGuesses })) {
+        updates['modal/showAnswer'] = true;
+        updates['modal/unblurred'] = true;
+        const calc = computeClosestWinners(list, { ...(latestState.modal.picks || {}), [mySlot]: optText }, nextGuesses, q?.answers || []);
+        updates['modal/winners'] = calc.winners;
+      }
     }
     if (mySlot === activeIdx) {
       updates['modal/lastPlayerAnswer'] = optText;
@@ -1961,31 +2010,13 @@
     const h = window.innerHeight || 720;
     const size = 64 + Math.floor(Math.random() * 68);
     const pad = 160;
-
     const edge = Math.floor(Math.random() * 4);
     let startX = 0, startY = 0, endX = 0, endY = 0;
 
-    if (edge === 0) {
-      startX = Math.random() * w;
-      startY = -pad;
-      endX = Math.random() * w;
-      endY = h + pad;
-    } else if (edge === 1) {
-      startX = w + pad;
-      startY = Math.random() * h;
-      endX = -pad;
-      endY = Math.random() * h;
-    } else if (edge === 2) {
-      startX = Math.random() * w;
-      startY = h + pad;
-      endX = Math.random() * w;
-      endY = -pad;
-    } else {
-      startX = -pad;
-      startY = Math.random() * h;
-      endX = w + pad;
-      endY = Math.random() * h;
-    }
+    if (edge === 0) { startX = Math.random() * w; startY = -pad; endX = Math.random() * w; endY = h + pad; }
+    else if (edge === 1) { startX = w + pad; startY = Math.random() * h; endX = -pad; endY = Math.random() * h; }
+    else if (edge === 2) { startX = Math.random() * w; startY = h + pad; endX = Math.random() * w; endY = -pad; }
+    else { startX = -pad; startY = Math.random() * h; endX = w + pad; endY = Math.random() * h; }
 
     const el = document.createElement('div');
     el.className = 'flying-cat';
@@ -2005,11 +2036,7 @@
       { transform: `translate3d(${startX}px, ${startY}px, 0) rotate(${rotStart}deg) scale(0.85)`, opacity: 0.96 },
       { transform: `translate3d(${midX}px, ${midY}px, 0) rotate(${rotMid}deg) scale(1.1)`, opacity: 1, offset: 0.5 },
       { transform: `translate3d(${endX}px, ${endY}px, 0) rotate(${rotEnd}deg) scale(0.92)`, opacity: 0.96 }
-    ], {
-      duration,
-      easing: 'ease-in-out',
-      fill: 'forwards'
-    });
+    ], { duration, easing: 'ease-in-out', fill: 'forwards' });
 
     anim.onfinish = () => el.remove();
   }
@@ -2250,14 +2277,15 @@
       playerAnsStatus.textContent = '';
     }
 
-    const hasAnyWinnerOrGrade = !!(s.modal.winners && Object.values(s.modal.winners).some(Boolean));
-    const revealAnswerNow = !!s.modal.showAnswer || autoRevealAnswerOnGrade || hasAnyWinnerOrGrade;
+    const list = normalizePlayers(s.players);
     const isAllPlay = q.mode === 'all';
+    const allLockedNow = isAllPlay && areAllActivePlayersLocked(list, s.modal);
+    const hasAnyWinnerOrGrade = !!(s.modal.winners && Object.values(s.modal.winners).some(Boolean));
+    const revealAnswerNow = !!s.modal.showAnswer || autoRevealAnswerOnGrade || hasAnyWinnerOrGrade || allLockedNow;
     allPlayBadge.classList.toggle('visible', isAllPlay);
 
     document.getElementById('mPrompt').textContent = q.question || '';
 
-    const list = normalizePlayers(s.players);
     const activeIdx = s.activePlayer ?? 0;
     const activePlayerObj = list[activeIdx];
     const isMyTurn = mySlot !== null && ownsSlot(list[mySlot], mySlot) && mySlot === activeIdx && !list[mySlot].eliminated;
@@ -2274,7 +2302,7 @@
     const canSeeOthersAnswers = revealAnswerNow || myLocked || (mySlot !== null && list[mySlot]?.eliminated);
 
     if (isAllPlay) {
-      wishLabel.textContent = mySlot !== null ? `DEIN EINGELOGGTER WUNSCH (${list[mySlot]?.name || ''}):` : 'EINGELOGGTE WÜNSCHE:';
+      wishLabel.textContent = mySlot !== null ? `DEINE ZAHL / SCHÄTZUNG (${list[mySlot]?.name || ''}):` : 'EINGELOGGTE SCHÄTZUNGEN:';
       wishValue.textContent = myEntry ? `"${myEntry}"` : 'Noch nichts eingeloggt';
       wishState.textContent = myLocked ? '🔒 EINGELOGGT' : 'OFFEN';
       wishBanner.classList.toggle('locked', myLocked);
@@ -2298,31 +2326,25 @@
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
       options.forEach((opt, i) => {
-        const isMatch = revealAnswerNow && isAnswerMatch(opt, correctAnswers);
         const myPickVal = isAllPlay && mySlot !== null ? (picks[mySlot] || guesses[mySlot]) : activeEntry;
         const isPicked = !!myPickVal && myPickVal === opt;
-
         let pickerName = '';
-        if (isAllPlay) {
-          if (canSeeOthersAnswers) {
-            pickerName = list.map((p, idx) => (picks[idx] === opt || guesses[idx] === opt) ? p.name : null).filter(Boolean).join(', ');
-          } else if (mySlot !== null && (picks[mySlot] === opt || guesses[mySlot] === opt)) {
-            pickerName = list[mySlot].name;
-          }
-        } else if (activeEntry === opt) {
-          pickerName = activePlayerObj?.name || 'Am Zug';
+        if (isAllPlay && canSeeOthersAnswers) {
+          pickerName = list.map((p, idx) => (picks[idx] === opt || guesses[idx] === opt) ? p.name : null).filter(Boolean).join(', ');
+        } else if (mySlot !== null && (picks[mySlot] === opt || guesses[mySlot] === opt)) {
+          pickerName = list[mySlot].name;
         }
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `choice-card ${isMatch ? 'correct-choice' : ''} ${isPicked ? 'picked' : ''} ${canClickChoice ? '' : 'locked'}`;
+        btn.className = `choice-card ${isPicked ? 'picked' : ''} ${canClickChoice ? '' : 'locked'}`;
         btn.disabled = !canClickChoice;
         btn.innerHTML = `
           <div class="choice-left">
             <span class="choice-letter">${letters[i] || (i + 1)}</span>
             <span>${opt}</span>
           </div>
-          ${pickerName ? `<span class="choice-pick-badge">${pickerName}${activeLocked && !isAllPlay ? ' 🔒' : ''}</span>` : ''}
+          ${pickerName ? `<span class="choice-pick-badge">${pickerName}</span>` : ''}
         `;
         btn.addEventListener('click', () => {
           if (!canClickChoice) return;
@@ -2331,15 +2353,9 @@
         choicesGrid.appendChild(btn);
       });
 
-      if (myLocked) {
-        choiceHint.textContent = `🔒 Deine Wahl ("${myEntry}") ist eingeloggt und kann nicht mehr geändert werden.`;
-      } else if (isAllPlay) {
-        choiceHint.textContent = 'Klicke auf eine Option – sie wird sofort eingeloggt und gesperrt.';
-      } else if (isMyTurn) {
-        choiceHint.textContent = 'Du bist dran – dein Klick loggt deine Wahl direkt ein und sperrt sie.';
-      } else {
-        choiceHint.textContent = `Am Zug: ${activePlayerObj?.name || 'Spieler'} ${activeEntry ? `• Eingeloggt: "${activeEntry}"` : '• wählt gerade...'}`;
-      }
+      choiceHint.textContent = myLocked
+        ? `🔒 Deine Wahl ("${myEntry}") ist eingeloggt.`
+        : 'Klicke auf eine Option – sie wird sofort eingeloggt und gesperrt.';
     } else {
       choicesGrid.classList.remove('visible');
       choicesGrid.innerHTML = '';
@@ -2364,7 +2380,7 @@
           sendAnsBtn.textContent = '🔒 Eingeloggt';
           ansFormWrap.style.display = 'flex';
         } else {
-          idLabel.textContent = `Antwort als: ${me.name} (Spieler ${mySlot + 1})`;
+          idLabel.textContent = `Zahl/Antwort als: ${me.name} (Spieler ${mySlot + 1})`;
           playerAnsInput.disabled = false;
           sendAnsBtn.disabled = false;
           sendAnsBtn.textContent = '🔒 Einloggen';
@@ -2379,7 +2395,8 @@
     }
 
     if (isAllPlay) {
-      const winners = s.modal.winners || {};
+      const calc = computeClosestWinners(list, picks, guesses, correctAnswers);
+      const winners = s.modal.winners || calc.winners;
       const activePlayers = list
         .map((p, idx) => ({ p, idx }))
         .filter(({ p }) => !p.eliminated);
@@ -2407,17 +2424,20 @@
 
           const gText = String(guesses[idx] || picks[idx] || '').trim();
           const lockedBadge = isLockedEntry ? ' 🔒' : '';
-          const autoMatched = gText ? isAnswerMatch(gText, correctAnswers) : false;
-          const isWin = revealAnswerNow && (!!winners[idx] || autoMatched);
+          const isWin = revealAnswerNow && !!winners[idx];
           const showMiss = revealAnswerNow && gText && !isWin;
+          const diffInfo = (revealAnswerNow && calc.target !== null && calc.diffs[idx] !== null)
+            ? `<div class="guess-diff">Abstand zur Lösung: ${calc.diffs[idx]}</div>`
+            : '';
 
           return `
             <div class="guess-card ${isWin ? 'winner' : ''} ${showMiss ? 'wrong-guess' : ''}">
               <div>
                 <div class="guess-player">${p.name || `Spieler ${idx + 1}`}${lockedBadge}</div>
                 <div class="guess-text">${gText || '—'}</div>
+                ${diffInfo}
               </div>
-              ${isWin ? '<span class="guess-win-tag">✔ RICHTIG</span>' : (showMiss ? '<span class="guess-miss-tag">✖ FALSCH</span>' : '')}
+              ${isWin ? '<span class="guess-win-tag">🏆 NÄCHSTE ZAHL</span>' : (showMiss ? '<span class="guess-miss-tag">✖ WEITER WEG</span>' : '')}
             </div>
           `;
         }).join('');
@@ -2498,7 +2518,7 @@
     ansBox.classList.toggle('show', revealAnswerNow);
     ansList.innerHTML = correctAnswers.length
       ? correctAnswers.map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('')
-      : '<div class="q-ans-line">✔ (Keine Textantwort hinterlegt)</div>';
+      : '<div class="q-ans-line">✔ (Keine Lösung hinterlegt)</div>';
 
     const ansVideoSrc = (q.answerVideoSrc || '').trim();
     const prevVidVisible = ansVidStage.classList.contains('visible');
@@ -2524,12 +2544,8 @@
         playAnswerVideoSafely();
       }
       if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id === lastAnsVidCmdId) {
-        if (s.modal.answerVideoCmd.action === 'play') {
-          playAnswerVideoSafely();
-        }
-        if (s.modal.answerVideoCmd.action === 'pause') {
-          ansVideoEl.pause();
-        }
+        if (s.modal.answerVideoCmd.action === 'play') playAnswerVideoSafely();
+        if (s.modal.answerVideoCmd.action === 'pause') ansVideoEl.pause();
       }
     } else {
       ansVideoEl.pause();
