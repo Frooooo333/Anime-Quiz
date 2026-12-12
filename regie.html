@@ -958,15 +958,23 @@
     return { winners, diffs, target };
   }
 
-  function areAllActivePlayersLocked(playersList, modalObj) {
-    if (!modalObj) return false;
-    const activeIndices = playersList
+  function getActiveParticipantIndices(playersList) {
+    const claimedActive = playersList
+      .map((p, idx) => (!p.eliminated && p.claimed ? idx : -1))
+      .filter((idx) => idx !== -1);
+    if (claimedActive.length > 0) return claimedActive;
+    return playersList
       .map((p, idx) => (!p.eliminated ? idx : -1))
       .filter((idx) => idx !== -1);
-    if (!activeIndices.length) return false;
+  }
+
+  function areAllActivePlayersLocked(playersList, modalObj) {
+    if (!modalObj) return false;
+    const indices = getActiveParticipantIndices(playersList);
+    if (!indices.length) return false;
     const lockedPicks = modalObj.lockedPicks || {};
     const lockedGuesses = modalObj.lockedGuesses || {};
-    return activeIndices.every((idx) => !!(lockedPicks[idx] || lockedGuesses[idx]));
+    return indices.every((idx) => !!(lockedPicks[idx] || lockedGuesses[idx]));
   }
 
   function getActiveQuestionObj() {
@@ -1035,6 +1043,7 @@
           players.forEach((p, idx) => {
             if (finalWinners[idx] && !p.eliminated) {
               updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
+              flashPlayerRow(idx, 'right');
             }
           });
         }
@@ -1628,10 +1637,26 @@
     if (!state?.modal) return;
     const activeQ = getActiveQuestionObj();
     const updates = { 'modal/showAnswer': true, 'modal/unblurred': true };
+    if (activeQ?.q?.mode === 'all' && activeQ?.q && !state.modal.autoPointsAwarded) {
+      const players = normalizePlayers(state.players);
+      const answersList = (activeQ.q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+      const calc = computeClosestWinners(players, state.modal.picks || {}, state.modal.guesses || {}, answersList);
+      const winners = { ...calc.winners, ...(state.modal.winners || {}) };
+      const pts = Number(activeQ.q.points ?? 10);
+      updates['modal/winners'] = winners;
+      updates['modal/autoPointsAwarded'] = true;
+      updates['lastEffect'] = { id: Date.now(), flash: 'correct' };
+      players.forEach((p, idx) => {
+        if (winners[idx] && !p.eliminated) {
+          updates[`players/${idx}/score`] = Number(p.score ?? 0) + pts;
+          flashPlayerRow(idx, 'right');
+        }
+      });
+    }
     if (activeQ?.q?.answerVideoSrc && activeQ.q.answerVideoSrc.trim()) {
       updates['modal/answerVideoCmd'] = { action: 'play', id: Date.now() };
     }
-    update(ref(db, `rooms/${roomId}/modal`), updates);
+    update(roomRef, updates);
   });
 
   document.getElementById('audioPlayBtn').addEventListener('click', () => {
