@@ -182,6 +182,14 @@
     display: none;
   }
   .live-dot.show { display: inline-block; }
+  .buzz-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #ef4444;
+    display: none;
+  }
+  .buzz-dot.show { display: inline-block; }
 
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
@@ -221,6 +229,42 @@
     border-color: #a855f7;
   }
   textarea { min-height: 62px; resize: vertical; }
+
+  .buzzer-regie-box {
+    background: rgba(24, 14, 24, 0.92);
+    border: 1.5px solid #ef4444;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .buzzer-regie-status {
+    font-size: 13px;
+    font-weight: 900;
+    color: #fca5a5;
+    margin-bottom: 10px;
+  }
+  .buzzer-regie-status.active { color: #fbbf24; }
+  .buzz-feed {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .buzz-feed-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: rgba(12, 11, 20, 0.95);
+    border: 1px solid #3f3f46;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .buzz-feed-row.first {
+    border-color: #fbbf24;
+    color: #fde68a;
+  }
 
   .board {
     display: grid;
@@ -489,6 +533,7 @@
     <span class="pill" id="roomLabel">Raum: default</span>
     <span class="pill" id="camStatusPill">📷 Cam: Aus</span>
     <span class="pill" id="viewerCountPill">👁 Zuschauer: 0</span>
+    <button type="button" class="btn red" id="quickBuzzStartBtn">🚨 Buzzer-Sequenz</button>
     <button type="button" class="btn gold" id="triggerWinnerBtn">🏆 Sieger-Animation</button>
     <button type="button" class="btn purple" id="testCatBtn">🐱 Schwarm testen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
@@ -510,8 +555,9 @@
   <button class="tab-btn" data-tab="playersTab">👥 Teilnehmer & Punkte</button>
   <button class="tab-btn" data-tab="showTab">⚙️ Show, Facecam & Bild</button>
   <button class="tab-btn" data-tab="liveTab">
+    <span class="buzz-dot" id="buzzTabDot"></span>
     <span class="live-dot" id="liveTabDot"></span>
-    🎬 Offene Frage
+    🎬 Offene Frage & Buzzer
   </button>
 </div>
 
@@ -708,8 +754,40 @@
   </div>
 </div>
 
-<!-- TAB 4: OFFENE FRAGE -->
+<!-- TAB 4: OFFENE FRAGE & BUZZER-ZWISCHENSEQUENZ -->
 <div class="tab-panel" id="liveTab">
+  <div class="buzzer-regie-box">
+    <h2>🚨 Buzzer-Zwischensequenz steuern</h2>
+    <div class="buzzer-regie-status" id="buzzerRegieStatus">Buzzer-Zwischensequenz aktuell inaktiv.</div>
+
+    <div class="row">
+      <div style="flex:1;min-width:180px;">
+        <label>Titel der Sequenz</label>
+        <input id="buzzTitleInput" value="🚨 BUZZER-ZWISCHENSEQUENZ" placeholder="Titel...">
+      </div>
+      <div style="flex:2;min-width:220px;">
+        <label>Hinweis für Spieler</label>
+        <input id="buzzPromptInput" value="Wer buzzert als Erstes? Leertaste oder Button drücken!" placeholder="Hinweis...">
+      </div>
+      <div style="width:170px;">
+        <label>Nach 1. Buzzer</label>
+        <select id="buzzAutoLockSelect">
+          <option value="true">Sofort sperren (1. gewinnt)</option>
+          <option value="false">Offen lassen (Reihenfolge)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;">
+      <button type="button" class="btn green" id="startBuzzSeqBtn">▶ Sequenz starten / Reset</button>
+      <button type="button" class="btn gold" id="toggleBuzzLockBtn">🔒 / 🔓 Sperre umschalten</button>
+      <button type="button" class="btn purple" id="buzzFirstToTurnBtn">⭐ Ersten Buzzer als „Am Zug“</button>
+      <button type="button" class="btn red" id="stopBuzzSeqBtn">⏹ Sequenz beenden</button>
+    </div>
+
+    <div class="buzz-feed" id="buzzRegieFeed"></div>
+  </div>
+
   <div class="card gold-border" id="liveModalCard">
     <h2>Offene Frage steuern</h2>
     <div id="liveModalInfo" style="font-size:14px;font-weight:800;color:#fbbf24;margin-bottom:8px;">
@@ -936,9 +1014,7 @@
     if (!camStream || !hostSessionId || !peerData || !peerData.offer) return;
 
     const offerKey = `${viewerId}_${peerData.offer.sdp || ''}`;
-    if (processedOffers.has(offerKey) && peerConnections.has(viewerId)) {
-      // Nur neue ICE-Kandidaten verarbeiten
-    } else if (!processedOffers.has(offerKey)) {
+    if (!processedOffers.has(offerKey)) {
       processedOffers.add(offerKey);
       closePeerConnection(viewerId);
 
@@ -1197,6 +1273,16 @@
           used: false
         }))
       })),
+      buzzer: {
+        active: false,
+        locked: false,
+        autoLock: true,
+        title: '🚨 BUZZER-ZWISCHENSEQUENZ',
+        prompt: 'Wer buzzert als Erstes? Leertaste oder Button drücken!',
+        hits: {},
+        firstAt: null,
+        firstPlayerIdx: null
+      },
       modal: null,
       lastEffect: null,
       winnerTrigger: null
@@ -1224,6 +1310,109 @@
       });
     }
     return out;
+  }
+
+  function getSortedBuzzEntries(buzzerObj, playersList) {
+    if (!buzzerObj || typeof buzzerObj !== 'object') return [];
+    const entries = [];
+    for (const [k, v] of Object.entries(buzzerObj)) {
+      const slotIdx = parseInt(k, 10);
+      if (isNaN(slotIdx) || slotIdx < 0 || slotIdx > 3 || !v) continue;
+      const ts = Number(v.at ?? v);
+      if (!Number.isFinite(ts)) continue;
+      entries.push({
+        slotIdx,
+        name: v.name || playersList[slotIdx]?.name || `SPIELER ${slotIdx + 1}`,
+        at: ts
+      });
+    }
+    entries.sort((a, b) => a.at - b.at);
+    return entries;
+  }
+
+  function startBuzzerSequence() {
+    if (!state) return;
+    const title = document.getElementById('buzzTitleInput').value.trim() || '🚨 BUZZER-ZWISCHENSEQUENZ';
+    const prompt = document.getElementById('buzzPromptInput').value.trim() || 'Wer buzzert als Erstes? Leertaste oder Button drücken!';
+    const autoLock = document.getElementById('buzzAutoLockSelect').value !== 'false';
+
+    update(roomRef, {
+      buzzer: {
+        active: true,
+        locked: false,
+        autoLock,
+        title,
+        prompt,
+        hits: {},
+        firstAt: null,
+        firstPlayerIdx: null,
+        startedAt: Date.now()
+      }
+    });
+    switchTab('liveTab');
+    roomStatusEl.textContent = 'Buzzer-Zwischensequenz gestartet!';
+  }
+
+  document.getElementById('startBuzzSeqBtn').addEventListener('click', startBuzzerSequence);
+  document.getElementById('quickBuzzStartBtn').addEventListener('click', startBuzzerSequence);
+
+  document.getElementById('toggleBuzzLockBtn').addEventListener('click', () => {
+    if (!state?.buzzer) return;
+    const nextLocked = !state.buzzer.locked;
+    update(ref(db, `rooms/${roomId}/buzzer`), { locked: nextLocked });
+    roomStatusEl.textContent = nextLocked ? 'Buzzer gesperrt' : 'Buzzer entsperrt';
+  });
+
+  document.getElementById('buzzFirstToTurnBtn').addEventListener('click', () => {
+    if (!state?.buzzer?.hits) return;
+    const sorted = getSortedBuzzEntries(state.buzzer.hits, normalizePlayers(state.players));
+    if (!sorted.length) return;
+    const firstSlot = sorted[0].slotIdx;
+    update(roomRef, { activePlayer: firstSlot });
+    roomStatusEl.textContent = `${sorted[0].name} ist jetzt AM ZUG`;
+  });
+
+  document.getElementById('stopBuzzSeqBtn').addEventListener('click', () => {
+    update(ref(db, `rooms/${roomId}/buzzer`), { active: false, locked: false });
+    roomStatusEl.textContent = 'Buzzer-Zwischensequenz beendet';
+  });
+
+  function renderBuzzerRegie() {
+    const dot = document.getElementById('buzzTabDot');
+    const statusEl = document.getElementById('buzzerRegieStatus');
+    const feedEl = document.getElementById('buzzRegieFeed');
+    const b = state?.buzzer;
+
+    if (!b || !b.active) {
+      dot.classList.remove('show');
+      statusEl.classList.remove('active');
+      statusEl.textContent = 'Buzzer-Zwischensequenz aktuell inaktiv.';
+      feedEl.innerHTML = '';
+      return;
+    }
+
+    dot.classList.add('show');
+    statusEl.classList.add('active');
+    const players = normalizePlayers(state.players);
+    const sorted = getSortedBuzzEntries(b.hits, players);
+    const lockTxt = b.locked ? '🔒 GESPERRT' : '🟢 OFFEN';
+    statusEl.textContent = `AKTIV (${lockTxt}) • Buzzer eingegangen: ${sorted.length}`;
+
+    if (!sorted.length) {
+      feedEl.innerHTML = '<div class="buzz-feed-row" style="color:#a1a1aa;">Warte auf ersten Buzzer...</div>';
+      return;
+    }
+
+    const baseTs = sorted[0].at;
+    feedEl.innerHTML = sorted.map((item, idx) => {
+      const diffMs = Math.max(0, item.at - baseTs);
+      return `
+        <div class="buzz-feed-row ${idx === 0 ? 'first' : ''}">
+          <span>#${idx + 1} • ${item.name}</span>
+          <span>${idx === 0 ? '⚡ ERSTER' : `+${diffMs} ms`}</span>
+        </div>
+      `;
+    }).join('');
   }
 
   function getNextTurnIndex(currentState) {
@@ -1812,6 +2001,7 @@
 
       renderPlayers();
       renderBoard();
+      renderBuzzerRegie();
       renderLiveModalControls();
     });
   }
@@ -2165,6 +2355,10 @@
 
   switchToRoom(roomId, true).then(() => {
     loadQuestionIntoEditor(0, 0);
+  });
+</script>
+</body>
+</html>
   });
 </script>
 </body>
