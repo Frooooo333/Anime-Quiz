@@ -1,1 +1,2387 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Show – Streamer Ansicht</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  :root {
+    --cam-w: 365px;
+    --cam-h: 215px;
+  }
+  body {
+    background: radial-gradient(circle at 55% 10%, #161429 0%, #050508 62%, #000000 100%);
+    color: #fafafa;
+    min-height: 100vh;
+    padding: 18px 22px;
+    overflow-x: hidden;
+  }
 
+  .cam-dock {
+    position: fixed;
+    top: 18px;
+    left: 22px;
+    width: var(--cam-w);
+    z-index: 65;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  body.cam-hidden .cam-dock { display: none; }
+  .cam-frame {
+    width: 100%;
+    height: var(--cam-h);
+    border: 2px solid #8b5cf6;
+    border-radius: 12px;
+    background: #060609;
+    box-shadow: 0 0 26px rgba(139, 92, 246, 0.25);
+    overflow: hidden;
+    position: relative;
+  }
+  .cam-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .cam-video.active { display: block; }
+  .cam-video.mirrored { transform: scaleX(-1); }
+  .cam-label-box {
+    border: 1.5px solid #7c3aed;
+    border-radius: 8px;
+    background: #08080d;
+    padding: 6px 12px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #e4e4e7;
+  }
+
+  .page-wrap {
+    min-height: calc(100vh - 36px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .top-row {
+    display: flex;
+    align-items: stretch;
+    gap: 18px;
+    padding-left: calc(var(--cam-w) + 18px);
+    transition: padding-left 0.2s ease;
+  }
+  body.cam-hidden .top-row { padding-left: 0; }
+
+  .title-card {
+    flex: 1;
+    min-height: var(--cam-h);
+    background: rgba(10, 10, 15, 0.92);
+    border: 1.5px solid #f59e0b;
+    border-radius: 14px;
+    padding: 20px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
+  }
+  .show-title {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+  .show-round {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fbbf24;
+    margin-top: 8px;
+  }
+
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 310px;
+  }
+  .turn-card {
+    width: 100%;
+    min-height: 110px;
+    background: rgba(10, 10, 15, 0.95);
+    border: 2px solid #10b981;
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.18);
+  }
+  .turn-sub {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #34d399;
+    margin-bottom: 4px;
+  }
+  .turn-player {
+    font-size: 26px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+
+  .pov-switcher {
+    background: rgba(14, 12, 26, 0.96);
+    border: 1.5px solid #a855f7;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .pov-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #e9d5ff;
+  }
+  .pov-buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .pov-btn {
+    background: rgba(24, 21, 42, 0.95);
+    border: 1px solid #3f3f46;
+    color: #d4d4d8;
+    border-radius: 8px;
+    padding: 6px 4px;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pov-btn:hover {
+    border-color: #a855f7;
+    color: #ffffff;
+  }
+  .pov-btn.active {
+    background: rgba(168, 85, 247, 0.32);
+    border-color: #c084fc;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+  }
+  .pov-btn.neutral-btn.active {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: #34d399;
+    color: #ecfdf5;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .cat-box {
+    background: rgba(12, 12, 18, 0.92);
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    padding: 12px 10px;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #e4e4e7;
+  }
+  .q-tile {
+    background: rgba(11, 11, 17, 0.95);
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: #fbbf24;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+  }
+  .q-tile.used {
+    background: #060608;
+    border-color: #18181b;
+    color: #3f3f46;
+    opacity: 0.35;
+  }
+
+  .players-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .player-card {
+    background: rgba(10, 10, 15, 0.95);
+    border: 1.5px solid #27272a;
+    border-radius: 12px;
+    padding: 12px 16px;
+    min-height: 82px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .player-card.active {
+    border-color: #10b981;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
+  }
+  .player-card.pov-selected {
+    border-style: dashed;
+    border-color: #c084fc;
+  }
+  .player-card.elim { opacity: 0.35; filter: grayscale(1); }
+  .p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pts-pill {
+    background: #18181b;
+    border: 1px solid #3f3f46;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #d4d4d8;
+    font-variant-numeric: tabular-nums;
+  }
+  .dran-pill {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid #10b981;
+    color: #34d399;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .du-pill {
+    background: rgba(168, 85, 247, 0.22);
+    border: 1px solid #a855f7;
+    color: #e9d5ff;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .p-name {
+    font-size: 18px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #ffffff;
+    margin-top: 8px;
+  }
+
+  .q-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    z-index: 40;
+    padding: 18px 22px 22px 22px;
+  }
+  .q-modal-overlay.open { display: block; }
+  .q-modal-panel {
+    position: relative;
+    margin-left: calc(var(--cam-w) + 22px);
+    height: calc(100vh - 40px);
+    background: #08080c;
+    border: 2px solid #f59e0b;
+    border-radius: 16px;
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
+    transition: margin-left 0.2s ease;
+  }
+  body.cam-hidden .q-modal-panel { margin-left: 0; }
+
+  .q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .q-head-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .q-cat-title {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #10b981;
+  }
+  .all-play-badge {
+    display: none;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1.5px solid #f59e0b;
+    color: #fcd34d;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .all-play-badge.visible { display: inline-flex; align-items: center; gap: 6px; }
+  .pov-pill-badge {
+    background: rgba(168, 85, 247, 0.18);
+    border: 1.5px solid #a855f7;
+    color: #f3e8ff;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+  }
+  .q-badges { display: flex; align-items: center; gap: 10px; }
+  .q-pts-box {
+    background: #141109;
+    border: 1.5px solid #f59e0b;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #fbbf24;
+  }
+
+  .q-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+  }
+  .q-prompt {
+    font-size: 36px;
+    font-weight: 800;
+    color: #ffffff;
+    max-width: 960px;
+    line-height: 1.25;
+  }
+
+  .choices-grid {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .choices-grid.visible { display: grid; }
+  .choice-card {
+    background: rgba(17, 17, 26, 0.95);
+    border: 1.5px solid #3f3f46;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    font-size: 18px;
+    font-weight: 800;
+    color: #f4f4f5;
+  }
+  .choice-left { display: flex; align-items: center; gap: 12px; }
+  .choice-letter {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #27272a;
+    color: #fbbf24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .choice-card.picked {
+    background: rgba(168, 85, 247, 0.22);
+    border-color: #a855f7;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
+  }
+  .choice-card.picked .choice-letter {
+    background: #a855f7;
+    color: #ffffff;
+  }
+  .choice-pick-badge {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    background: rgba(168, 85, 247, 0.28);
+    border: 1px solid #c084fc;
+    color: #f3e8ff;
+    border-radius: 999px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  .choice-card.correct-choice {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #10b981;
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+  }
+  .choice-card.correct-choice .choice-letter { background: #10b981; color: #052e16; }
+  .choice-card.wrong-choice {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+  }
+
+  .choice-hint {
+    font-size: 13px;
+    font-weight: 800;
+    color: #c4b5fd;
+    min-height: 18px;
+  }
+
+  .player-pov-banner {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    background: rgba(16, 14, 28, 0.98);
+    border: 1.5px solid #a855f7;
+    border-radius: 14px;
+    padding: 12px 18px;
+    text-align: left;
+  }
+  .player-pov-banner.visible { display: block; }
+  .player-pov-top {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #c4b5fd;
+  }
+  .player-pov-val {
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 4px;
+  }
+
+  .spoiler-notice {
+    width: 100%;
+    max-width: 860px;
+    background: rgba(24, 20, 42, 0.95);
+    border: 1.5px dashed #a855f7;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #e9d5ff;
+    text-align: center;
+  }
+
+  .guesses-grid {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .guesses-grid.visible { display: grid; }
+  .guess-card {
+    background: rgba(13, 13, 20, 0.94);
+    border: 1.5px solid #27272a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+  .guess-card.hidden-other {
+    border-style: dashed;
+    border-color: #52525b;
+    opacity: 0.78;
+  }
+  .guess-card.winner {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.14);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
+  }
+  .guess-card.wrong-guess {
+    border-color: rgba(239, 68, 68, 0.65);
+    background: rgba(127, 29, 29, 0.16);
+  }
+  .guess-player {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+  .guess-card.winner .guess-player { color: #34d399; }
+  .guess-card.wrong-guess .guess-player { color: #fca5a5; }
+  .guess-text { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 2px; }
+  .guess-locked-tag {
+    background: rgba(168, 85, 247, 0.22);
+    border: 1px solid #a855f7;
+    color: #e9d5ff;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .guess-win-tag {
+    background: #10b981;
+    color: #052e16;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .guess-miss-tag {
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .audio-player-card {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    background: rgba(18, 15, 32, 0.98);
+    border: 2px solid #a855f7;
+    border-radius: 18px;
+    padding: 18px 24px;
+    box-shadow: 0 0 36px rgba(168, 85, 247, 0.28);
+  }
+  .audio-player-card.visible { display: flex; flex-direction: column; gap: 12px; }
+  .audio-player-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .audio-player-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #f3e8ff;
+  }
+  .audio-right-controls { display: flex; align-items: center; gap: 12px; }
+  .mini-vol-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(10, 8, 18, 0.65);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .mini-vol-icon { font-size: 11px; color: #e9d5ff; line-height: 1; }
+  input[type="range"].vol-slider {
+    width: 68px;
+    accent-color: #a855f7;
+    cursor: pointer;
+    height: 3px;
+  }
+  .vol-pct {
+    min-width: 30px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 800;
+    color: #e9d5ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .audio-state-pill {
+    background: rgba(168, 85, 247, 0.2);
+    border: 1.5px solid #a855f7;
+    color: #e9d5ff;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+  }
+  .audio-state-pill.playing {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #10b981;
+    color: #6ee7b7;
+  }
+  .eq-bars { display: flex; align-items: flex-end; gap: 5px; height: 26px; }
+  .eq-bar {
+    width: 7px;
+    height: 8px;
+    border-radius: 999px;
+    background: #a855f7;
+    transition: height 0.2s ease;
+  }
+  .audio-player-card.playing .eq-bar {
+    background: #34d399;
+    animation: eqBounce 0.7s infinite ease-in-out;
+  }
+  .audio-player-card.playing .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+  .audio-player-card.playing .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+  .audio-player-card.playing .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+  .audio-player-card.playing .eq-bar:nth-child(5) { animation-delay: 0.6s; }
+  @keyframes eqBounce {
+    0%, 100% { height: 8px; }
+    50% { height: 26px; }
+  }
+  .audio-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #e9d5ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .audio-track {
+    flex: 1;
+    height: 11px;
+    background: #231d38;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .audio-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #a855f7 0%, #c084fc 50%, #22d3ee 100%);
+    transition: width 0.2s linear;
+  }
+
+  .q-media-wrap {
+    display: none;
+    max-width: 780px;
+    max-height: 300px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid #3f3f46;
+    background: #000;
+  }
+  .q-media-wrap.visible { display: inline-flex; align-items: center; justify-content: center; }
+  .q-media-wrap img, .q-media-wrap video {
+    max-width: 100%;
+    max-height: 300px;
+    display: block;
+    object-fit: contain;
+    transition: filter 0.35s ease;
+  }
+  .q-media-err {
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fca5a5;
+    background: rgba(127, 29, 29, 0.25);
+  }
+  .blurred { filter: blur(22px) brightness(0.78); }
+
+  .ans-video-stage {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    background: rgba(10, 15, 14, 0.96);
+    border: 2px solid #10b981;
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.22);
+  }
+  .ans-video-stage.visible { display: block; }
+  .ans-video-stage video {
+    width: 100%;
+    max-height: 320px;
+    display: block;
+    border-radius: 10px;
+    background: #000;
+    object-fit: contain;
+  }
+  .video-codec-hint {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .video-codec-hint.show { display: block; }
+
+  .q-answers {
+    display: none;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1.5px solid #10b981;
+    border-radius: 12px;
+    padding: 14px 20px;
+    max-width: 860px;
+    width: 100%;
+  }
+  .q-answers.show { display: block; }
+  .q-ans-label {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    color: #34d399;
+    margin-bottom: 6px;
+  }
+  .q-ans-line { font-size: 22px; font-weight: 800; color: #ffffff; }
+
+  .winner-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 25%, rgba(68, 42, 12, 0.95) 0%, rgba(12, 10, 24, 0.98) 65%, rgba(0, 0, 0, 0.99) 100%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 95;
+    padding: 24px;
+    overflow: hidden;
+  }
+  .winner-overlay.open { display: flex; }
+  .winner-stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 780px;
+    background: rgba(12, 11, 22, 0.92);
+    border: 2.5px solid #fbbf24;
+    border-radius: 24px;
+    padding: 32px 36px;
+    text-align: center;
+    box-shadow: 0 0 70px rgba(251, 191, 36, 0.35);
+    animation: winnerPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes winnerPop {
+    0% { transform: scale(0.75) translateY(28px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .trophy-icon {
+    font-size: 72px;
+    line-height: 1;
+    display: inline-block;
+    animation: trophyFloat 2.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.7));
+  }
+  @keyframes trophyFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.07); }
+  }
+  .winner-kicker {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: #fbbf24;
+    min-height: 20px;
+  }
+  .winner-names {
+    margin-top: 8px;
+    font-size: 44px;
+    font-weight: 950;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #fde68a 0%, #fbbf24 45%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.15;
+    min-height: 52px;
+  }
+  .winner-score-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1.5px solid #10b981;
+    color: #6ee7b7;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .podium-list {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+  }
+  .podium-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(20, 18, 36, 0.9);
+    border: 1px solid #3f3f46;
+    font-weight: 800;
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+    transition: opacity 0.42s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  }
+  .podium-row.revealed {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .podium-row.suspense {
+    opacity: 1;
+    transform: scale(1.02);
+    border-color: #a855f7;
+    box-shadow: 0 0 24px rgba(168, 85, 247, 0.45);
+    animation: suspensePulse 0.45s ease-in-out infinite alternate;
+  }
+  @keyframes suspensePulse {
+    0% { transform: scale(1.01); }
+    100% { transform: scale(1.04); }
+  }
+  .podium-row.first.revealed {
+    border-color: #fbbf24;
+    background: rgba(120, 53, 15, 0.42);
+    box-shadow: 0 0 26px rgba(251, 191, 36, 0.35);
+  }
+  .confetti-piece {
+    position: fixed;
+    top: -20px;
+    width: 10px;
+    height: 18px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 1;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(720deg); opacity: 0.9; }
+  }
+
+  .flash-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 55;
+    transition: opacity 0.25s ease;
+  }
+  .flash-layer.correct { background: rgba(16, 185, 129, 0.25); opacity: 1; }
+  .flash-layer.wrong { background: rgba(239, 68, 68, 0.25); opacity: 1; }
+
+  .cat-swarm-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    overflow: hidden;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .flying-cat,
+  .flying-cat *,
+  .flying-cat img,
+  .flying-cat svg {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .flying-cat {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+    will-change: transform, opacity;
+  }
+  .flying-cat img,
+  .flying-cat svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .flying-cat img { object-fit: contain; }
+  .flying-cat .cat-paw {
+    transform-origin: 82px 84px;
+    animation: catWave 0.45s ease-in-out infinite alternate;
+  }
+  @keyframes catWave {
+    0% { transform: rotate(-14deg); }
+    100% { transform: rotate(24deg); }
+  }
+
+  @media (max-width: 1100px) {
+    .cam-dock { position: static; width: 100%; max-width: 365px; margin-bottom: 12px; }
+    .top-row { padding-left: 0; flex-direction: column; }
+    .right-stack { width: 100%; }
+    .q-modal-panel { margin-left: 0; padding: 18px; }
+    .q-prompt { font-size: 26px; }
+    .board { grid-template-columns: repeat(2, 1fr); }
+    .players-row { grid-template-columns: repeat(2, 1fr); }
+    .choices-grid, .guesses-grid { grid-template-columns: 1fr; }
+    .winner-names { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="flash-layer" id="flashLayer"></div>
+<div class="cat-swarm-layer" id="catSwarmLayer" aria-hidden="true"></div>
+
+<div class="cam-dock" id="camDock">
+  <div class="cam-frame">
+    <video id="showCamVideo" class="cam-video mirrored" autoplay playsinline muted></video>
+  </div>
+  <div class="cam-label-box" id="camLabel">MALCOLM</div>
+</div>
+
+<div class="page-wrap">
+  <div class="top-row">
+    <div class="title-card">
+      <div class="show-title" id="showTitle">ANIME QUIZ</div>
+      <div class="show-round" id="showRound">RUNDE 1</div>
+    </div>
+    <div class="right-stack">
+      <div class="turn-card">
+        <div class="turn-sub">AM ZUG</div>
+        <div class="turn-player" id="turnPlayer">FRO</div>
+      </div>
+
+      <div class="pov-switcher" id="povSwitcher">
+        <div class="pov-header">
+          <span>👁 PERSPEKTIVE (OHNE LOGIN)</span>
+          <span id="povStatusLabel">ZUSCHAUER</span>
+        </div>
+        <div class="pov-buttons" id="povButtons"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+  <div class="players-row" id="playersRow"></div>
+</div>
+
+<div class="q-modal-overlay" id="modalOverlay">
+  <div class="q-modal-panel">
+    <div>
+      <div class="q-head">
+        <div class="q-head-left">
+          <div class="q-cat-title" id="mCat">KATEGORIE</div>
+          <div class="all-play-badge" id="mAllPlayBadge">👥 ALLE SPIELER ANTWORTEN</div>
+          <div class="pov-pill-badge" id="mPovBadge">👁 ZUSCHAUER-SICHT</div>
+        </div>
+        <div class="q-badges">
+          <div class="q-pts-box" id="mPts">10 PUNKTE</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-center">
+      <div class="q-prompt" id="mPrompt"></div>
+
+      <div class="choices-grid" id="mChoicesGrid"></div>
+      <div class="choice-hint" id="mChoiceHint"></div>
+
+      <div class="q-media-wrap" id="mMedia"></div>
+
+      <div class="player-pov-banner" id="mPlayerPovBanner">
+        <div class="player-pov-top" id="mPlayerPovTop">TEILNEHMER-BILDSCHIRM</div>
+        <div class="player-pov-val" id="mPlayerPovVal">—</div>
+      </div>
+
+      <div class="spoiler-notice" id="mSpoilerNotice" style="display:none;">
+        ⏳ Die Antwort und alle Tipps werden angezeigt, sobald alle Spieler ihre Antwort eingeloggt haben.
+      </div>
+
+      <div class="guesses-grid" id="mGuessesGrid"></div>
+
+      <div class="audio-player-card" id="mAudioPlayerCard">
+        <div class="audio-player-top">
+          <div class="audio-player-title">
+            <div class="eq-bars" aria-hidden="true">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <span>TON ERKENNEN • AUDIO-PLAYER</span>
+          </div>
+          <div class="audio-right-controls">
+            <div class="mini-vol-wrap">
+              <span class="mini-vol-icon">🔊</span>
+              <input type="range" class="vol-slider" id="mVolSlider" min="0" max="100" value="80">
+              <span class="vol-pct" id="mVolPct">80%</span>
+            </div>
+            <span class="audio-state-pill" id="mAudioState">BEREIT</span>
+          </div>
+        </div>
+
+        <div class="audio-progress-row">
+          <span id="mAudioCurrent">0:00</span>
+          <div class="audio-track"><div class="audio-fill" id="mAudioFill"></div></div>
+          <span id="mAudioDuration">0:00</span>
+        </div>
+      </div>
+
+      <audio id="mAudio" preload="auto"></audio>
+
+      <div class="ans-video-stage" id="mAnsVideoStage">
+        <video id="mAnsVideo" controls playsinline preload="auto"></video>
+        <div class="video-codec-hint" id="mVideoCodecHint">
+          Hinweis: Ton läuft, aber das Bild wird vom Browser nicht dekodiert. Wandle das Video in MP4 mit H.264-Video + AAC-Audio um.
+        </div>
+      </div>
+
+      <div class="q-answers" id="mAnswersBox">
+        <div class="q-ans-label">ANTWORT</div>
+        <div id="mAnswersList"></div>
+      </div>
+    </div>
+
+    <div style="height:8px;"></div>
+  </div>
+</div>
+
+<div class="winner-overlay" id="winnerOverlay">
+  <div class="winner-stage">
+    <div class="trophy-icon">🏆</div>
+    <div class="winner-kicker" id="winnerKicker">PODEST WIRD ENTHÜLLT...</div>
+    <div class="winner-names" id="winnerNames">...</div>
+    <div class="winner-score-badge" id="winnerScoreBadge">SPANNUNG STEIGT</div>
+    <div class="podium-list" id="podiumList"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getDatabase, ref, onValue, set, push, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAU7dtiAr9KDQmhdRH-cjR6tnDG8kLvTcw",
+    authDomain: "anime-quiz-4493d.firebaseapp.com",
+    databaseURL: "https://anime-quiz-4493d-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "anime-quiz-4493d",
+    storageBucket: "anime-quiz-4493d.firebasestorage.app",
+    messagingSenderId: "1015653686178",
+    appId: "1:1015653686178:web:ea128fb2eca382e86ab0fb",
+    measurementId: "G-6C1ME2PJK2"
+  };
+
+  function sanitizeRoom(raw) {
+    return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'default';
+  }
+
+  function getOrCreateStreamViewerId() {
+    const key = 'quiz_stream_viewer_id';
+    let id = sessionStorage.getItem(key);
+    if (!id) {
+      id = 'stream_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      sessionStorage.setItem(key, id);
+    }
+    return id;
+  }
+
+  function normalizePlayers(rawPlayers) {
+    const out = [];
+    for (let i = 0; i < 4; i++) {
+      const p = Array.isArray(rawPlayers) ? rawPlayers[i] : rawPlayers?.[i] ?? rawPlayers?.[String(i)];
+      out.push({
+        name: p?.name ?? `SPIELER ${i + 1}`,
+        score: Number(p?.score ?? 0),
+        eliminated: !!p?.eliminated,
+        claimed: !!p?.claimed
+      });
+    }
+    return out;
+  }
+
+  function normalizeText(val) {
+    return String(val || '')
+      .replace(/^[A-Fa-f][\)\.\:]\s*/, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  function parseStrictNumber(val) {
+    const cleaned = String(val ?? '')
+      .trim()
+      .replace(/\s+/g, '')
+      .replace(',', '.');
+    if (!cleaned || !/^[+-]?\d+(\.\d+)?$/.test(cleaned)) return null;
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  function areAnswersNumericOnly(answersList) {
+    const valid = (answersList || []).map((a) => String(a || '').trim()).filter(Boolean);
+    if (!valid.length) return false;
+    return valid.every((a) => parseStrictNumber(a) !== null);
+  }
+
+  function computeClosestNumericWinners(candidatesBySlot, answersList) {
+    const targetNums = (answersList || []).map(parseStrictNumber).filter((n) => n !== null);
+    const winners = { 0: false, 1: false, 2: false, 3: false };
+    if (!targetNums.length) return winners;
+
+    const diffs = {};
+    let bestDiff = Infinity;
+    for (let i = 0; i < 4; i++) {
+      const pNum = parseStrictNumber(candidatesBySlot[i]);
+      if (pNum === null) continue;
+      let minForPlayer = Infinity;
+      for (const t of targetNums) {
+        const d = Math.abs(pNum - t);
+        if (d < minForPlayer) minForPlayer = d;
+      }
+      diffs[i] = minForPlayer;
+      if (minForPlayer < bestDiff) bestDiff = minForPlayer;
+    }
+
+    if (!Number.isFinite(bestDiff)) return winners;
+    for (let i = 0; i < 4; i++) {
+      if (diffs[i] !== undefined && Math.abs(diffs[i] - bestDiff) < 1e-9) {
+        winners[i] = true;
+      }
+    }
+    return winners;
+  }
+
+  function getActivePlayersForAllPlay(currentState) {
+    const players = normalizePlayers(currentState?.players);
+    const claimedActive = players
+      .map((p, idx) => ({ p, idx }))
+      .filter(({ p }) => p.claimed && !p.eliminated);
+    if (claimedActive.length > 0) return claimedActive;
+    return players
+      .map((p, idx) => ({ p, idx }))
+      .filter(({ p }) => !p.eliminated);
+  }
+
+  function haveAllPlayersAnswered(modalObj, currentState) {
+    if (!modalObj) return false;
+    const targets = getActivePlayersForAllPlay(currentState);
+    if (!targets.length) return false;
+    const lockedPicks = modalObj.lockedPicks || {};
+    const lockedGuesses = modalObj.lockedGuesses || {};
+    const picks = modalObj.picks || {};
+    const guesses = modalObj.guesses || {};
+    return targets.every(({ idx }) => {
+      const hasVal = String(guesses[idx] || picks[idx] || '').trim().length > 0;
+      const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
+      return hasVal || isLocked;
+    });
+  }
+
+  function isAnswerMatch(candidate, answersList, allCandidatesMap = null, slotIdx = null) {
+    const normCand = normalizeText(candidate);
+    if (!normCand) return false;
+    const validAnswers = (answersList || []).map(normalizeText).filter(Boolean);
+    if (!validAnswers.length) return false;
+
+    if (areAnswersNumericOnly(answersList) && allCandidatesMap && slotIdx !== null) {
+      const numWinners = computeClosestNumericWinners(allCandidatesMap, answersList);
+      return !!numWinners[slotIdx];
+    }
+
+    return validAnswers.some((ans) => normCand === ans);
+  }
+
+  // 'neutral' = Zuschauer-Ansicht, 0..3 = Teilnehmer-Bildschirm
+  let streamPov = 'neutral';
+  let lastSnapshot = null;
+
+  function setStreamPov(nextPov) {
+    streamPov = nextPov;
+    if (lastSnapshot) {
+      renderAll(lastSnapshot);
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === '0' || e.key.toLowerCase() === 'z') {
+      setStreamPov('neutral');
+    } else if (['1', '2', '3', '4'].includes(e.key)) {
+      setStreamPov(parseInt(e.key, 10) - 1);
+    }
+  });
+
+  let audioCtx = null;
+  function getAudioContext() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  window.addEventListener('pointerdown', () => getAudioContext(), { once: true });
+
+  function getVolumeGain() {
+    const savedVol = parseInt(localStorage.getItem('quiz_local_volume') || '80', 10);
+    return (isNaN(savedVol) ? 80 : Math.max(0, Math.min(100, savedVol))) / 100;
+  }
+
+  function playCorrectSfx() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const baseGain = Math.max(0.05, getVolumeGain() * 0.25);
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const start = ctx.currentTime + idx * 0.08;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(baseGain, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.25);
+    });
+  }
+
+  function playWrongSfx() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const baseGain = Math.max(0.05, getVolumeGain() * 0.28);
+    const tones = [220, 164.81];
+    tones.forEach((freq, idx) => {
+      const start = ctx.currentTime + idx * 0.14;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(baseGain, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.26);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.27);
+    });
+  }
+
+  function playDefaultRankTone(rank, onDone) {
+    const ctx = getAudioContext();
+    const fallbackMs = rank === 1 ? 1050 : 420;
+    if (!ctx) {
+      setTimeout(() => onDone && onDone(), fallbackMs);
+      return;
+    }
+    const baseGain = Math.max(0.05, getVolumeGain() * 0.24);
+    if (rank === 1) {
+      const melody = [
+        { f: 523.25, t: 0.00, d: 0.15 },
+        { f: 659.25, t: 0.15, d: 0.15 },
+        { f: 783.99, t: 0.30, d: 0.15 },
+        { f: 1046.5, t: 0.45, d: 0.55 }
+      ];
+      melody.forEach((n) => {
+        const start = ctx.currentTime + n.t;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(baseGain, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + n.d + 0.02);
+      });
+    } else {
+      const freqMap = { 2: 440, 3: 349.23, 4: 261.63 };
+      const freq = freqMap[rank] || 330;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(baseGain * 0.8, ctx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    }
+    setTimeout(() => onDone && onDone(), fallbackMs);
+  }
+
+  const podiumAudioEl = new Audio();
+  let podiumSoundDoneCb = null;
+
+  function finishCurrentPodiumSound() {
+    const cb = podiumSoundDoneCb;
+    podiumSoundDoneCb = null;
+    podiumAudioEl.onended = null;
+    podiumAudioEl.onerror = null;
+    if (cb) cb();
+  }
+
+  podiumAudioEl.addEventListener('ended', finishCurrentPodiumSound);
+
+  function playRankSoundAndWait(rank, customUrl, onFinished) {
+    const clean = String(customUrl || '').trim();
+    podiumSoundDoneCb = onFinished || null;
+    podiumAudioEl.pause();
+    podiumAudioEl.onended = finishCurrentPodiumSound;
+    podiumAudioEl.onerror = () => {
+      playDefaultRankTone(rank, () => finishCurrentPodiumSound());
+    };
+
+    if (clean) {
+      podiumAudioEl.src = clean;
+      podiumAudioEl.volume = getVolumeGain();
+      podiumAudioEl.currentTime = 0;
+      podiumAudioEl.play().catch(() => {
+        playDefaultRankTone(rank, () => finishCurrentPodiumSound());
+      });
+    } else {
+      playDefaultRankTone(rank, () => finishCurrentPodiumSound());
+    }
+  }
+
+  const myViewerId = getOrCreateStreamViewerId();
+  const params = new URLSearchParams(location.search);
+  const roomId = sanitizeRoom(params.get('room') || 'default');
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const roomRef = ref(db, `rooms/${roomId}`);
+
+  let activeModalKey = '';
+  let lastRenderedMediaKey = '';
+  let lastAnsVideoSrcLoaded = '';
+
+  let lastEffectId = null;
+  let lastAudioCmdId = null;
+  let lastAnsVidCmdId = null;
+  let lastCatCmdId = undefined;
+  let lastWinnerTriggerId = null;
+  let ansVideoRevealedByCmd = false;
+  let autoRevealAnswerOnGrade = false;
+
+  const winnerOverlay = document.getElementById('winnerOverlay');
+  const winnerKickerEl = document.getElementById('winnerKicker');
+  const winnerNamesEl = document.getElementById('winnerNames');
+  const winnerScoreBadgeEl = document.getElementById('winnerScoreBadge');
+  const podiumListEl = document.getElementById('podiumList');
+  let confettiTimer = null;
+  let kahootTimers = [];
+  let kahootSequenceActive = false;
+
+  function scheduleKahootTimer(fn, ms) {
+    const id = setTimeout(() => {
+      if (!kahootSequenceActive) return;
+      fn();
+    }, ms);
+    kahootTimers.push(id);
+    return id;
+  }
+
+  function clearKahootSequence() {
+    kahootSequenceActive = false;
+    podiumSoundDoneCb = null;
+    kahootTimers.forEach((id) => clearTimeout(id));
+    kahootTimers = [];
+    clearInterval(confettiTimer);
+    podiumAudioEl.pause();
+    podiumAudioEl.removeAttribute('src');
+  }
+
+  function spawnConfettiBurst(count = 45) {
+    if (!winnerOverlay) return;
+    const colors = ['#fbbf24', '#34d399', '#a855f7', '#38bdf8', '#f472b6', '#f87171'];
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.width = `${8 + Math.floor(Math.random() * 8)}px`;
+      piece.style.height = `${12 + Math.floor(Math.random() * 12)}px`;
+      piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 260}px`);
+      const dur = 2400 + Math.floor(Math.random() * 1800);
+      piece.style.animationDuration = `${dur}ms`;
+      piece.style.animationDelay = `${Math.floor(Math.random() * 450)}ms`;
+      winnerOverlay.appendChild(piece);
+      setTimeout(() => piece.remove(), dur + 600);
+    }
+  }
+
+  function openWinnerAnimation(s) {
+    clearKahootSequence();
+    kahootSequenceActive = true;
+
+    const list = normalizePlayers(s?.players);
+    const sorted = list
+      .map((p, idx) => ({ ...p, idx }))
+      .sort((a, b) => b.score - a.score);
+
+    const topScore = sorted[0]?.score ?? 0;
+    const winners = sorted.filter((p) => p.score === topScore);
+    const podiumSounds = s?.podiumSounds || {};
+    const medals = ['🥇', '🥈', '🥉', '4.'];
+
+    winnerKickerEl.textContent = 'KAHOOT-PODEST • SPANNUNG STEIGT...';
+    winnerNamesEl.textContent = 'WER MACHT DAS RENNEN?';
+    winnerScoreBadgeEl.textContent = 'AUFLÖSUNG LÄUFT';
+
+    podiumListEl.innerHTML = sorted.map((p, rank) => {
+      const isChamp = p.score === topScore;
+      return `
+        <div class="podium-row ${isChamp ? 'first' : ''}" data-rank="${rank}">
+          <div>${medals[rank] || `${rank + 1}.`} ${p.name}${p.eliminated ? ' (Eliminiert)' : ''}</div>
+          <div>${p.score} PKT</div>
+        </div>
+      `;
+    }).join('');
+
+    winnerOverlay.classList.add('open');
+
+    const revealOrder = [];
+    for (let r = sorted.length - 1; r >= 0; r--) {
+      revealOrder.push(r);
+    }
+
+    function revealRankStep(stepIndex) {
+      if (!kahootSequenceActive) return;
+
+      if (stepIndex >= revealOrder.length) {
+        winnerKickerEl.textContent = 'ALLE FRAGEN BEANTWORTET • SIEGER STEHT FEST';
+        winnerNamesEl.textContent = winners.map((w) => w.name).join(' & ');
+        winnerScoreBadgeEl.textContent = `${topScore} PUNKTE`;
+        spawnConfettiBurst(60);
+        confettiTimer = setInterval(() => {
+          if (winnerOverlay.classList.contains('open')) {
+            spawnConfettiBurst(24);
+          } else {
+            clearInterval(confettiTimer);
+          }
+        }, 2200);
+        return;
+      }
+
+      const rankIdx = revealOrder[stepIndex];
+      const humanPlace = rankIdx + 1;
+      const isFinalWinner = rankIdx === 0;
+      const soundUrl = podiumSounds[humanPlace] || podiumSounds[String(humanPlace)] || '';
+
+      document.querySelectorAll('.podium-row').forEach((el) => el.classList.remove('suspense'));
+      const targetRow = podiumListEl.querySelector(`.podium-row[data-rank="${rankIdx}"]`);
+      if (targetRow) targetRow.classList.add('suspense');
+
+      winnerKickerEl.textContent = isFinalWinner
+        ? '🥁 DER SIEGER STEHT GLEICH FEST...'
+        : `🥁 PLATZ ${humanPlace} WIRD AUFGEDECKT...`;
+
+      scheduleKahootTimer(() => {
+        if (!kahootSequenceActive) return;
+        if (targetRow) {
+          targetRow.classList.remove('suspense');
+          targetRow.classList.add('revealed');
+        }
+
+        if (isFinalWinner) {
+          winnerKickerEl.textContent = '🏆 DER SIEGER STEHT FEST';
+          winnerNamesEl.textContent = winners.map((w) => w.name).join(' & ');
+          winnerScoreBadgeEl.textContent = `${topScore} PUNKTE`;
+        } else {
+          winnerKickerEl.textContent = `PLATZ ${humanPlace} ENTHÜLLT`;
+          winnerNamesEl.textContent = `PLATZ ${humanPlace}: ${sorted[rankIdx].name}`;
+          winnerScoreBadgeEl.textContent = `${sorted[rankIdx].score} PUNKTE`;
+        }
+
+        playRankSoundAndWait(humanPlace, soundUrl, () => {
+          scheduleKahootTimer(() => {
+            revealRankStep(stepIndex + 1);
+          }, 450);
+        });
+      }, 650);
+    }
+
+    scheduleKahootTimer(() => {
+      revealRankStep(0);
+    }, 650);
+  }
+
+  function areAllQuestionsUsed(s) {
+    const cats = s?.categories || [];
+    let total = 0;
+    let used = 0;
+    cats.forEach((cat) => {
+      (cat.questions || []).forEach((q) => {
+        total++;
+        if (q?.used) used++;
+      });
+    });
+    return total > 0 && used === total;
+  }
+
+  const showCamVideo = document.getElementById('showCamVideo');
+  const rtcConfig = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' }
+    ]
+  };
+  let viewerPc = null;
+  let activeRemoteCamSession = null;
+  let unsubscribePeerReply = null;
+  const handledHostIceIds = new Set();
+
+  function cleanupWebRtcViewer(removeFromDb = true) {
+    if (unsubscribePeerReply) {
+      unsubscribePeerReply();
+      unsubscribePeerReply = null;
+    }
+    if (viewerPc) {
+      try { viewerPc.close(); } catch {}
+      viewerPc = null;
+    }
+    if (removeFromDb && activeRemoteCamSession) {
+      remove(ref(db, `rooms/${roomId}/webrtc/${activeRemoteCamSession}/peers/${myViewerId}`)).catch(() => {});
+    }
+    activeRemoteCamSession = null;
+    handledHostIceIds.clear();
+    showCamVideo.srcObject = null;
+    showCamVideo.classList.remove('active');
+  }
+
+  async function connectToHostCamera(camSessionId) {
+    cleanupWebRtcViewer(false);
+    activeRemoteCamSession = camSessionId;
+
+    const peerRef = ref(db, `rooms/${roomId}/webrtc/${camSessionId}/peers/${myViewerId}`);
+    await remove(peerRef).catch(() => {});
+
+    const pc = new RTCPeerConnection(rtcConfig);
+    viewerPc = pc;
+    pc.addTransceiver('video', { direction: 'recvonly' });
+
+    pc.ontrack = (event) => {
+      const stream = event.streams?.[0] || new MediaStream([event.track]);
+      showCamVideo.srcObject = stream;
+      showCamVideo.classList.add('active');
+      showCamVideo.play().catch(() => {});
+    };
+
+    const viewerCandsRef = ref(db, `rooms/${roomId}/webrtc/${camSessionId}/peers/${myViewerId}/viewerCandidates`);
+
+    pc.onicecandidate = (event) => {
+      if (event.candidate && activeRemoteCamSession === camSessionId) {
+        push(viewerCandsRef, event.candidate.toJSON()).catch(() => {});
+      }
+    };
+
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+        showCamVideo.classList.remove('active');
+      }
+    };
+
+    try {
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await set(peerRef, {
+        offer: { type: offer.type, sdp: offer.sdp },
+        createdAt: Date.now()
+      });
+
+      const pendingHostIce = [];
+      unsubscribePeerReply = onValue(peerRef, async (snap) => {
+        const val = snap.val();
+        if (!val || viewerPc !== pc) return;
+
+        if (val.answer && !pc.currentRemoteDescription) {
+          try {
+            await pc.setRemoteDescription(new RTCSessionDescription(val.answer));
+            for (const c of pendingHostIce) {
+              await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+            }
+            pendingHostIce.length = 0;
+          } catch {}
+        }
+
+        if (val.hostCandidates) {
+          for (const [cKey, cObj] of Object.entries(val.hostCandidates)) {
+            if (handledHostIceIds.has(cKey)) continue;
+            handledHostIceIds.add(cKey);
+            if (pc.remoteDescription) {
+              await pc.addIceCandidate(new RTCIceCandidate(cObj)).catch(() => {});
+            } else {
+              pendingHostIce.push(cObj);
+            }
+          }
+        }
+      });
+    } catch {
+      cleanupWebRtcViewer(false);
+    }
+  }
+
+  window.addEventListener('beforeunload', () => cleanupWebRtcViewer(true));
+
+  function syncShowCamera(cam) {
+    const active = cam?.enabled !== false && !!cam?.camActive && !!cam?.camId;
+    const mirrored = cam?.mirrored !== false;
+    showCamVideo.classList.toggle('mirrored', mirrored);
+
+    if (!active) {
+      if (activeRemoteCamSession || viewerPc) {
+        cleanupWebRtcViewer(false);
+      }
+      return;
+    }
+
+    if (activeRemoteCamSession !== cam.camId) {
+      connectToHostCamera(cam.camId);
+    }
+  }
+
+  const catSwarmLayer = document.getElementById('catSwarmLayer');
+  let customCatUrl = '';
+
+  function createCatVisual(customUrl) {
+    if (customUrl) {
+      const img = document.createElement('img');
+      img.src = customUrl;
+      img.alt = '';
+      img.onerror = () => {
+        const svg = createSvgCat();
+        img.replaceWith(svg);
+      };
+      return img;
+    }
+    return createSvgCat();
+  }
+
+  function createSvgCat() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 120 120');
+    svg.innerHTML = `
+      <polygon points="24,48 34,14 54,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="96,48 86,14 66,40" fill="#27272a" stroke="#a855f7" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="30,44 36,22 49,40" fill="#f472b6"/>
+      <polygon points="90,44 84,22 71,40" fill="#f472b6"/>
+      <ellipse cx="60" cy="68" rx="40" ry="34" fill="#18181b" stroke="#a855f7" stroke-width="2.5"/>
+      <ellipse cx="45" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
+      <ellipse cx="75" cy="64" rx="6" ry="7.5" fill="#fbbf24"/>
+      <circle cx="45" cy="64" r="3" fill="#09090b"/>
+      <circle cx="75" cy="64" r="3" fill="#09090b"/>
+      <circle cx="43.5" cy="62" r="1.3" fill="#ffffff"/>
+      <circle cx="73.5" cy="62" r="1.3" fill="#ffffff"/>
+      <polygon points="56,74 64,74 60,79" fill="#f472b6"/>
+      <path d="M51,82 Q56,87 60,81 Q64,87 69,82" fill="none" stroke="#e4e4e7" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="16" y1="72" x2="34" y2="74" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="16" y1="80" x2="34" y2="79" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="86" y1="74" x2="104" y2="72" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="86" y1="79" x2="104" y2="80" stroke="#a1a1aa" stroke-width="1.8" stroke-linecap="round"/>
+      <g class="cat-paw">
+        <ellipse cx="88" cy="92" rx="11" ry="14" fill="#27272a" stroke="#a855f7" stroke-width="2.2"/>
+        <circle cx="88" cy="89" r="4" fill="#f472b6"/>
+      </g>
+    `;
+    return svg;
+  }
+
+  function spawnFlyingCat() {
+    if (!catSwarmLayer) return;
+    const w = window.innerWidth || 1280;
+    const h = window.innerHeight || 720;
+    const size = 64 + Math.floor(Math.random() * 68);
+    const pad = 160;
+
+    const edge = Math.floor(Math.random() * 4);
+    let startX = 0, startY = 0, endX = 0, endY = 0;
+
+    if (edge === 0) {
+      startX = Math.random() * w;
+      startY = -pad;
+      endX = Math.random() * w;
+      endY = h + pad;
+    } else if (edge === 1) {
+      startX = w + pad;
+      startY = Math.random() * h;
+      endX = -pad;
+      endY = Math.random() * h;
+    } else if (edge === 2) {
+      startX = Math.random() * w;
+      startY = h + pad;
+      endX = Math.random() * w;
+      endY = -pad;
+    } else {
+      startX = -pad;
+      startY = Math.random() * h;
+      endX = w + pad;
+      endY = Math.random() * h;
+    }
+
+    const el = document.createElement('div');
+    el.className = 'flying-cat';
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    el.appendChild(createCatVisual(customCatUrl));
+    catSwarmLayer.appendChild(el);
+
+    const duration = 1700 + Math.floor(Math.random() * 1900);
+    const midX = (startX + endX) / 2 + (Math.random() - 0.5) * 320;
+    const midY = (startY + endY) / 2 + (Math.random() - 0.5) * 280;
+    const rotStart = (Math.random() - 0.5) * 40;
+    const rotMid = (Math.random() - 0.5) * 65;
+    const rotEnd = (Math.random() - 0.5) * 80;
+
+    const anim = el.animate([
+      { transform: `translate3d(${startX}px, ${startY}px, 0) rotate(${rotStart}deg) scale(0.85)`, opacity: 0.96 },
+      { transform: `translate3d(${midX}px, ${midY}px, 0) rotate(${rotMid}deg) scale(1.1)`, opacity: 1, offset: 0.5 },
+      { transform: `translate3d(${endX}px, ${endY}px, 0) rotate(${rotEnd}deg) scale(0.92)`, opacity: 0.96 }
+    ], {
+      duration,
+      easing: 'ease-in-out',
+      fill: 'forwards'
+    });
+
+    anim.onfinish = () => el.remove();
+  }
+
+  function showCatSwarm(count = 28) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => spawnFlyingCat(), i * 75);
+    }
+  }
+
+  setInterval(() => showCatSwarm(24), 30 * 60 * 1000);
+
+  const qAudioEl = document.getElementById('mAudio');
+  const ansVideoEl = document.getElementById('mAnsVideo');
+  const ansVidStage = document.getElementById('mAnsVideoStage');
+  const codecHintEl = document.getElementById('mVideoCodecHint');
+  const audioCardEl = document.getElementById('mAudioPlayerCard');
+  const audioStateEl = document.getElementById('mAudioState');
+  const audioCurEl = document.getElementById('mAudioCurrent');
+  const audioDurEl = document.getElementById('mAudioDuration');
+  const audioFillEl = document.getElementById('mAudioFill');
+  const volSliderEl = document.getElementById('mVolSlider');
+  const volPctEl = document.getElementById('mVolPct');
+
+  ansVideoEl.addEventListener('loadedmetadata', () => {
+    const noVideoTrack = ansVideoEl.videoWidth === 0 || ansVideoEl.videoHeight === 0;
+    codecHintEl.classList.toggle('show', noVideoTrack);
+  });
+
+  const savedVol = parseInt(localStorage.getItem('quiz_local_volume') || '80', 10);
+  const initialVol = isNaN(savedVol) ? 80 : Math.max(0, Math.min(100, savedVol));
+
+  function applyLocalVolume(pct) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    volSliderEl.value = String(clamped);
+    volPctEl.textContent = `${clamped}%`;
+    localStorage.setItem('quiz_local_volume', String(clamped));
+    const gain = clamped / 100;
+    qAudioEl.volume = gain;
+    ansVideoEl.volume = gain;
+    podiumAudioEl.volume = gain;
+  }
+  applyLocalVolume(initialVol);
+
+  volSliderEl.addEventListener('input', () => {
+    applyLocalVolume(parseInt(volSliderEl.value, 10) || 0);
+  });
+
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function syncAudioPlayerUI() {
+    const isPlaying = !qAudioEl.paused && !qAudioEl.ended;
+    audioCardEl.classList.toggle('playing', isPlaying);
+    audioStateEl.classList.toggle('playing', isPlaying);
+    if (qAudioEl.ended) audioStateEl.textContent = 'BEENDET';
+    else if (isPlaying) audioStateEl.textContent = 'TON LÄUFT';
+    else if (qAudioEl.currentTime > 0) audioStateEl.textContent = 'PAUSE';
+    else audioStateEl.textContent = 'BEREIT';
+
+    const cur = qAudioEl.currentTime || 0;
+    const dur = qAudioEl.duration || 0;
+    audioCurEl.textContent = formatTime(cur);
+    audioDurEl.textContent = formatTime(dur);
+    audioFillEl.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100)}%` : '0%';
+  }
+
+  qAudioEl.addEventListener('play', syncAudioPlayerUI);
+  qAudioEl.addEventListener('pause', syncAudioPlayerUI);
+  qAudioEl.addEventListener('ended', syncAudioPlayerUI);
+  qAudioEl.addEventListener('timeupdate', syncAudioPlayerUI);
+  qAudioEl.addEventListener('loadedmetadata', syncAudioPlayerUI);
+
+  function triggerFlash(kind) {
+    const el = document.getElementById('flashLayer');
+    el.className = 'flash-layer';
+    if (kind) {
+      void el.offsetWidth;
+      el.classList.add(kind);
+      setTimeout(() => { el.className = 'flash-layer'; }, 420);
+    }
+  }
+
+  function renderCam(s) {
+    const cam = s.facecam || { enabled: true, label: s.host || 'MALCOLM' };
+    document.body.classList.toggle('cam-hidden', cam.enabled === false);
+    document.getElementById('camLabel').textContent = cam.label || s.host || 'MALCOLM';
+    syncShowCamera(cam);
+  }
+
+  function renderPovControls(s) {
+    const list = normalizePlayers(s?.players);
+    const povButtonsEl = document.getElementById('povButtons');
+    const povStatusLabel = document.getElementById('povStatusLabel');
+
+    if (streamPov === 'neutral') {
+      povStatusLabel.textContent = 'ZUSCHAUER';
+    } else {
+      const p = list[streamPov];
+      povStatusLabel.textContent = `S${streamPov + 1}: ${p?.name || `SPIELER ${streamPov + 1}`}`;
+    }
+
+    povButtonsEl.innerHTML = `
+      <button type="button" class="pov-btn neutral-btn ${streamPov === 'neutral' ? 'active' : ''}" data-pov="neutral" title="Neutrale Zuschauer-Ansicht (Taste 0 / Z)">👁</button>
+      ${list.map((p, idx) => `
+        <button type="button" class="pov-btn ${streamPov === idx ? 'active' : ''}" data-pov="${idx}" title="${p.name} (Taste ${idx + 1})">S${idx + 1}</button>
+      `).join('')}
+    `;
+
+    povButtonsEl.querySelectorAll('[data-pov]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.pov;
+        setStreamPov(val === 'neutral' ? 'neutral' : parseInt(val, 10));
+      });
+    });
+  }
+
+  function renderMain(s) {
+    document.getElementById('showTitle').textContent = s.title || 'ANIME QUIZ';
+    document.getElementById('showRound').textContent = s.round || 'RUNDE 1';
+
+    const list = normalizePlayers(s.players);
+    const activeP = list[s.activePlayer] || { name: 'FRO' };
+    document.getElementById('turnPlayer').textContent = activeP.eliminated ? `${activeP.name} (OUT)` : activeP.name;
+
+    renderPovControls(s);
+
+    const boardEl = document.getElementById('board');
+    boardEl.innerHTML = '';
+    (s.categories || []).forEach((cat) => {
+      const col = document.createElement('div');
+      col.className = 'col';
+      const head = document.createElement('div');
+      head.className = 'cat-box';
+      head.textContent = cat.name || 'KATEGORIE';
+      col.appendChild(head);
+      (cat.questions || []).forEach((q) => {
+        const tile = document.createElement('div');
+        tile.className = 'q-tile' + (q.used ? ' used' : '');
+        tile.textContent = q.points;
+        col.appendChild(tile);
+      });
+      boardEl.appendChild(col);
+    });
+
+    const playersRow = document.getElementById('playersRow');
+    playersRow.innerHTML = '';
+    list.forEach((p, idx) => {
+      const isTurn = idx === s.activePlayer;
+      const isPov = streamPov === idx;
+      const card = document.createElement('div');
+      card.className = 'player-card' + (isTurn ? ' active' : '') + (isPov ? ' pov-selected' : '') + (p.eliminated ? ' elim' : '');
+      card.innerHTML = `
+        <div class="p-top">
+          <span class="pts-pill">${p.score ?? 0} PKT</span>
+          <div style="display:flex;gap:5px;">
+            ${isPov ? '<span class="du-pill">SICHT</span>' : ''}
+            ${isTurn ? '<span class="dran-pill">DRAN</span>' : ''}
+          </div>
+        </div>
+        <div class="p-name">${p.claimed ? p.name : `SPIELER ${idx + 1} (FREI)`}</div>
+      `;
+      playersRow.appendChild(card);
+    });
+  }
+
+  function resetMediaElements() {
+    ansVideoRevealedByCmd = false;
+    autoRevealAnswerOnGrade = false;
+    activeModalKey = '';
+    lastRenderedMediaKey = '';
+    lastAnsVideoSrcLoaded = '';
+    qAudioEl.pause();
+    qAudioEl.currentTime = 0;
+    ansVideoEl.pause();
+    ansVideoEl.removeAttribute('src');
+    ansVideoEl.load();
+    ansVidStage.classList.remove('visible');
+    codecHintEl.classList.remove('show');
+    syncAudioPlayerUI();
+  }
+
+  function playAnswerVideoSafely() {
+    qAudioEl.pause();
+    ansVideoEl.muted = false;
+    ansVideoEl.play().catch(() => {
+      ansVideoEl.muted = true;
+      ansVideoEl.play().catch(() => {});
+    });
+  }
+
+  function renderModal(s) {
+    const overlay = document.getElementById('modalOverlay');
+    const allPlayBadge = document.getElementById('mAllPlayBadge');
+    const povBadge = document.getElementById('mPovBadge');
+    const choicesGrid = document.getElementById('mChoicesGrid');
+    const choiceHint = document.getElementById('mChoiceHint');
+    const guessesGrid = document.getElementById('mGuessesGrid');
+    const spoilerNotice = document.getElementById('mSpoilerNotice');
+    const povBanner = document.getElementById('mPlayerPovBanner');
+    const povBannerTop = document.getElementById('mPlayerPovTop');
+    const povBannerVal = document.getElementById('mPlayerPovVal');
+
+    if (!s.modal) {
+      overlay.classList.remove('open');
+      audioCardEl.classList.remove('visible');
+      allPlayBadge.classList.remove('visible');
+      choicesGrid.classList.remove('visible');
+      choiceHint.textContent = '';
+      guessesGrid.classList.remove('visible');
+      spoilerNotice.style.display = 'none';
+      povBanner.classList.remove('visible');
+      resetMediaElements();
+      return;
+    }
+
+    const cat = s.categories?.[s.modal.cIdx];
+    const q = cat?.questions?.[s.modal.qIdx];
+    if (!q) {
+      overlay.classList.remove('open');
+      audioCardEl.classList.remove('visible');
+      povBanner.classList.remove('visible');
+      resetMediaElements();
+      return;
+    }
+
+    overlay.classList.add('open');
+    const catName = cat.name || 'KATEGORIE';
+    document.getElementById('mCat').textContent = catName;
+    document.getElementById('mPts').textContent = `${q.points} PUNKTE`;
+
+    const qKey = `${s.modal.cIdx}_${s.modal.qIdx}`;
+    if (qKey !== activeModalKey) {
+      activeModalKey = qKey;
+      ansVideoRevealedByCmd = false;
+      autoRevealAnswerOnGrade = false;
+      lastAnsVideoSrcLoaded = '';
+    }
+
+    const isAllPlay = q.mode === 'all';
+    const allAnswered = isAllPlay ? haveAllPlayersAnswered(s.modal, s) : true;
+    const hasAnyWinnerOrGrade = !!(s.modal.winners && Object.values(s.modal.winners).some(Boolean));
+    const revealAnswerNow = isAllPlay
+      ? (allAnswered || !!s.modal.showAnswer || autoRevealAnswerOnGrade)
+      : (!!s.modal.showAnswer || autoRevealAnswerOnGrade || hasAnyWinnerOrGrade);
+
+    allPlayBadge.classList.toggle('visible', isAllPlay);
+    document.getElementById('mPrompt').textContent = q.question || '';
+
+    const list = normalizePlayers(s.players);
+    const activeIdx = s.activePlayer ?? 0;
+    const activePlayerObj = list[activeIdx];
+    const picks = s.modal.picks || {};
+    const guesses = s.modal.guesses || {};
+    const lockedPicks = s.modal.lockedPicks || {};
+    const lockedGuesses = s.modal.lockedGuesses || {};
+    const activeEntry = picks[activeIdx] || guesses[activeIdx] || s.modal.lastPlayerAnswer || '';
+
+    const povPlayerIdx = typeof streamPov === 'number' ? streamPov : null;
+    const povPlayerObj = povPlayerIdx !== null ? list[povPlayerIdx] : null;
+    const povLocked = povPlayerIdx !== null && !!(lockedPicks[povPlayerIdx] || lockedGuesses[povPlayerIdx]);
+    const povEntry = povPlayerIdx !== null ? String(picks[povPlayerIdx] || guesses[povPlayerIdx] || '').trim() : '';
+
+    if (povPlayerObj) {
+      povBadge.textContent = `👁 BILDSCHIRM: ${povPlayerObj.name} (S${povPlayerIdx + 1})`;
+    } else {
+      povBadge.textContent = '👁 ZUSCHAUER-SICHT (NEUTRAL)';
+    }
+
+    const canSeeOthersAnswers = revealAnswerNow || (povLocked && (!isAllPlay || allAnswered)) || (povPlayerObj && povPlayerObj.eliminated);
+
+    const options = (q.options || []).map((o) => String(o || '').trim()).filter(Boolean);
+    const correctAnswers = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+    const hasSolution = correctAnswers.length > 0;
+    const numericMode = areAnswersNumericOnly(correctAnswers);
+
+    const candidatesMap = {};
+    for (let i = 0; i < 4; i++) {
+      candidatesMap[i] = String(guesses[i] || picks[i] || '').trim();
+    }
+    const numWinnersMap = numericMode ? computeClosestNumericWinners(candidatesMap, correctAnswers) : null;
+
+    if (options.length > 0) {
+      choicesGrid.classList.add('visible');
+      choicesGrid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      options.forEach((opt, i) => {
+        const isMatch = revealAnswerNow && hasSolution && isAnswerMatch(opt, correctAnswers);
+        let isPicked = false;
+        let pickerName = '';
+
+        if (isAllPlay) {
+          if (povPlayerIdx !== null) {
+            isPicked = (picks[povPlayerIdx] === opt || guesses[povPlayerIdx] === opt);
+            if (canSeeOthersAnswers) {
+              pickerName = list.map((p, idx) => (picks[idx] === opt || guesses[idx] === opt) ? p.name : null).filter(Boolean).join(', ');
+            } else if (isPicked) {
+              pickerName = `${povPlayerObj.name} • AUSWAHL`;
+            }
+          } else {
+            isPicked = revealAnswerNow && Object.values(picks).includes(opt);
+            if (revealAnswerNow) {
+              pickerName = list.map((p, idx) => (picks[idx] === opt || guesses[idx] === opt) ? p.name : null).filter(Boolean).join(', ');
+            }
+          }
+        } else {
+          isPicked = !!activeEntry && activeEntry === opt;
+          if (activeEntry === opt) {
+            pickerName = `${activePlayerObj?.name || 'Am Zug'} • EINGELOGGT`;
+          }
+        }
+
+        const isWrongPicked = revealAnswerNow && hasSolution && isPicked && !isMatch;
+        const card = document.createElement('div');
+        card.className = `choice-card ${isMatch ? 'correct-choice' : ''} ${isWrongPicked ? 'wrong-choice' : ''} ${isPicked ? 'picked' : ''}`;
+        card.innerHTML = `
+          <div class="choice-left">
+            <span class="choice-letter">${letters[i] || (i + 1)}</span>
+            <span>${opt}</span>
+          </div>
+          ${pickerName ? `<span class="choice-pick-badge">${pickerName}</span>` : ''}
+        `;
+        choicesGrid.appendChild(card);
+      });
+
+      if (!isAllPlay && activeEntry) {
+        const hit = hasSolution ? isAnswerMatch(activeEntry, correctAnswers) : null;
+        if (hit === true) {
+          choiceHint.style.color = '#34d399';
+          choiceHint.textContent = `✔ Eingeloggt: "${activeEntry}" (+${q.points} Punkte)`;
+        } else if (hit === false) {
+          choiceHint.style.color = '#f87171';
+          choiceHint.textContent = `✖ Eingeloggt: "${activeEntry}" (-${q.points} Punkte)`;
+        } else {
+          choiceHint.style.color = '#c4b5fd';
+          choiceHint.textContent = `🔒 Eingeloggt: "${activeEntry}"`;
+        }
+      } else if (isAllPlay) {
+        if (povPlayerObj) {
+          choiceHint.style.color = povLocked ? '#34d399' : '#c4b5fd';
+          choiceHint.textContent = povLocked
+            ? `🔒 ${povPlayerObj.name} hat eingeloggt: "${povEntry || '—'}"`
+            : `${povPlayerObj.name} hat noch nicht eingeloggt.`;
+        } else {
+          choiceHint.style.color = revealAnswerNow ? '#34d399' : '#c4b5fd';
+          choiceHint.textContent = revealAnswerNow
+            ? 'Alle Spieler haben geantwortet – Auflösung angezeigt!'
+            : 'Neutrale Zuschauer-Ansicht: Spieler wählen ihre Antwort...';
+        }
+      } else {
+        choiceHint.style.color = '#c4b5fd';
+        choiceHint.textContent = `Am Zug: ${activePlayerObj?.name || 'Spieler'}`;
+      }
+    } else {
+      choicesGrid.classList.remove('visible');
+      choicesGrid.innerHTML = '';
+      choiceHint.textContent = '';
+    }
+
+    if (isAllPlay && povPlayerObj) {
+      povBanner.classList.add('visible');
+      povBannerTop.textContent = `BILDSCHIRM VON ${povPlayerObj.name} (SPIELER ${povPlayerIdx + 1}) • ${povLocked ? '🔒 EINGELOGGT' : '⏳ OFFEN'}`;
+      povBannerVal.textContent = povEntry ? `"${povEntry}"` : (povPlayerObj.eliminated ? 'Ausgeschieden' : 'Noch keine Eingabe');
+    } else {
+      povBanner.classList.remove('visible');
+    }
+
+    if (isAllPlay) {
+      const winners = s.modal.winners || {};
+      const activePlayers = list
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p }) => !p.eliminated);
+
+      const hasAnyEntry = activePlayers.some(({ idx }) => (guesses[idx] && String(guesses[idx]).trim()) || (picks[idx] && String(picks[idx]).trim()) || winners[idx]);
+      if (hasAnyEntry) {
+        spoilerNotice.style.display = canSeeOthersAnswers ? 'none' : 'block';
+        spoilerNotice.textContent = povPlayerObj
+          ? `🙈 Du siehst gerade ${povPlayerObj.name}s Bildschirm – fremde Antworten bleiben bis zum eigenen Einloggen oder der Auflösung verdeckt.`
+          : '⏳ Neutrale Zuschauer-Ansicht: Die Antwort und alle Tipps werden angezeigt, sobald alle Spieler geantwortet haben.';
+
+        guessesGrid.classList.add('visible');
+        guessesGrid.innerHTML = activePlayers.map(({ p, idx }) => {
+          const isPovTarget = povPlayerIdx !== null && idx === povPlayerIdx;
+          const hasEntry = !!(String(guesses[idx] || picks[idx] || '').trim());
+          const isLockedEntry = !!(lockedGuesses[idx] || lockedPicks[idx]);
+
+          if (!isPovTarget && !canSeeOthersAnswers) {
+            return `
+              <div class="guess-card hidden-other">
+                <div>
+                  <div class="guess-player">${p.name || `Spieler ${idx + 1}`}</div>
+                  <div class="guess-text">${hasEntry ? 'Antwort eingeloggt' : 'Überlegt noch...'}</div>
+                </div>
+                ${isLockedEntry ? '<span class="guess-locked-tag">🔒 VERDECKT</span>' : ''}
+              </div>
+            `;
+          }
+
+          const gText = candidatesMap[idx];
+          const lockedBadge = isLockedEntry ? ' 🔒' : '';
+          const autoMatched = gText
+            ? (numericMode ? !!numWinnersMap[idx] : isAnswerMatch(gText, correctAnswers))
+            : false;
+          const isWin = revealAnswerNow && (!!winners[idx] || autoMatched);
+          const showMiss = revealAnswerNow && gText && !isWin;
+
+          return `
+            <div class="guess-card ${isWin ? 'winner' : ''} ${showMiss ? 'wrong-guess' : ''}">
+              <div>
+                <div class="guess-player">${p.name || `Spieler ${idx + 1}`}${lockedBadge}</div>
+                <div class="guess-text">${gText || '—'}</div>
+              </div>
+              ${isWin ? '<span class="guess-win-tag">✔ RICHTIG</span>' : (showMiss ? '<span class="guess-miss-tag">✖ FALSCH</span>' : '')}
+            </div>
+          `;
+        }).join('');
+      } else {
+        spoilerNotice.style.display = 'none';
+        guessesGrid.classList.remove('visible');
+        guessesGrid.innerHTML = '';
+      }
+    } else {
+      spoilerNotice.style.display = 'none';
+      guessesGrid.classList.remove('visible');
+      guessesGrid.innerHTML = '';
+    }
+
+    const hasAudioSrc = !!(q.audioSrc && q.audioSrc.trim());
+    const isIntroCat = catName.toUpperCase().includes('INTRO');
+    const showAudioCard = hasAudioSrc || isIntroCat;
+
+    audioCardEl.classList.toggle('visible', showAudioCard);
+    if (hasAudioSrc && qAudioEl.getAttribute('src') !== q.audioSrc) {
+      qAudioEl.setAttribute('src', q.audioSrc);
+      qAudioEl.load();
+    } else if (!hasAudioSrc) {
+      qAudioEl.pause();
+      qAudioEl.removeAttribute('src');
+    }
+
+    if (s.modal.audioCmd && s.modal.audioCmd.id !== lastAudioCmdId) {
+      lastAudioCmdId = s.modal.audioCmd.id;
+      if (s.modal.audioCmd.action === 'play') qAudioEl.play().catch(() => {});
+      if (s.modal.audioCmd.action === 'pause') qAudioEl.pause();
+    }
+    syncAudioPlayerUI();
+
+    const mediaBox = document.getElementById('mMedia');
+    const mediaSrc = String(q.mediaSrc || '').trim();
+    const mediaType = q.mediaType || (mediaSrc ? 'image' : '');
+    const blurCls = (s.modal.unblurred || revealAnswerNow) ? '' : 'blurred';
+
+    if (mediaSrc && (mediaType === 'image' || mediaType === 'video')) {
+      mediaBox.classList.add('visible');
+      const mediaKey = `${qKey}_${mediaType}_${mediaSrc}`;
+      if (mediaKey !== lastRenderedMediaKey) {
+        lastRenderedMediaKey = mediaKey;
+        if (mediaType === 'image') {
+          const img = document.createElement('img');
+          img.alt = 'Fragenbild';
+          img.className = blurCls;
+          img.onerror = () => {
+            mediaBox.innerHTML = `<div class="q-media-err">Bild konnte nicht geladen werden: ${mediaSrc}</div>`;
+          };
+          img.src = mediaSrc;
+          mediaBox.innerHTML = '';
+          mediaBox.appendChild(img);
+        } else {
+          const vid = document.createElement('video');
+          vid.src = mediaSrc;
+          vid.className = blurCls;
+          vid.controls = true;
+          vid.playsinline = true;
+          mediaBox.innerHTML = '';
+          mediaBox.appendChild(vid);
+        }
+      } else {
+        const el = mediaBox.querySelector('img, video');
+        if (el) {
+          el.classList.toggle('blurred', !(s.modal.unblurred || revealAnswerNow));
+        }
+      }
+    } else {
+      lastRenderedMediaKey = '';
+      mediaBox.classList.remove('visible');
+      mediaBox.innerHTML = '';
+    }
+
+    const ansBox = document.getElementById('mAnswersBox');
+    const ansList = document.getElementById('mAnswersList');
+    ansBox.classList.toggle('show', revealAnswerNow);
+    ansList.innerHTML = correctAnswers.length
+      ? correctAnswers.map((a) => `<div class="q-ans-line">✔ ${a}</div>`).join('')
+      : '<div class="q-ans-line">✔ (Keine Textantwort hinterlegt)</div>';
+
+    const ansVideoSrc = (q.answerVideoSrc || '').trim();
+    const prevVidVisible = ansVidStage.classList.contains('visible');
+
+    if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id !== lastAnsVidCmdId) {
+      lastAnsVidCmdId = s.modal.answerVideoCmd.id;
+      if (s.modal.answerVideoCmd.action === 'play') {
+        ansVideoRevealedByCmd = true;
+      }
+    }
+
+    const shouldShowVideoStage = !!ansVideoSrc && (revealAnswerNow || ansVideoRevealedByCmd);
+    ansVidStage.classList.toggle('visible', shouldShowVideoStage);
+
+    if (ansVideoSrc) {
+      if (lastAnsVideoSrcLoaded !== ansVideoSrc) {
+        lastAnsVideoSrcLoaded = ansVideoSrc;
+        ansVideoEl.src = ansVideoSrc;
+        ansVideoEl.load();
+      }
+      if (shouldShowVideoStage && (!prevVidVisible || autoRevealAnswerOnGrade)) {
+        autoRevealAnswerOnGrade = false;
+        playAnswerVideoSafely();
+      }
+      if (s.modal.answerVideoCmd && s.modal.answerVideoCmd.id === lastAnsVidCmdId) {
+        if (s.modal.answerVideoCmd.action === 'play') {
+          playAnswerVideoSafely();
+        }
+        if (s.modal.answerVideoCmd.action === 'pause') {
+          ansVideoEl.pause();
+        }
+      }
+    } else {
+      ansVideoEl.pause();
+      ansVideoEl.removeAttribute('src');
+      lastAnsVideoSrcLoaded = '';
+    }
+  }
+
+  function renderAll(s) {
+    renderCam(s);
+    renderMain(s);
+    renderModal(s);
+  }
+
+  onValue(roomRef, (snap) => {
+    const s = snap.val();
+    if (!s) return;
+    lastSnapshot = s;
+
+    customCatUrl = (s.catImage || '').trim();
+
+    if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
+      lastEffectId = s.lastEffect.id;
+      if (s.lastEffect.flash === 'correct' || s.lastEffect.flash === 'wrong') {
+        autoRevealAnswerOnGrade = true;
+        triggerFlash(s.lastEffect.flash);
+        if (s.lastEffect.flash === 'correct') playCorrectSfx();
+        if (s.lastEffect.flash === 'wrong') playWrongSfx();
+      } else if (s.lastEffect.flash) {
+        triggerFlash(s.lastEffect.flash);
+      }
+    }
+
+    renderAll(s);
+
+    if (lastCatCmdId === undefined) {
+      lastCatCmdId = s.catTrigger || null;
+    } else if (s.catTrigger && s.catTrigger !== lastCatCmdId) {
+      lastCatCmdId = s.catTrigger;
+      showCatSwarm(28);
+    }
+
+    if (s.winnerTrigger && s.winnerTrigger !== lastWinnerTriggerId) {
+      lastWinnerTriggerId = s.winnerTrigger;
+      openWinnerAnimation(s);
+    } else if (!s.modal && !s.winnerTrigger && !areAllQuestionsUsed(s) && winnerOverlay.classList.contains('open')) {
+      clearKahootSequence();
+      winnerOverlay.classList.remove('open');
+    }
+  });
+</script>
+</body>
+</html>
