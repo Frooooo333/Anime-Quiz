@@ -6,8 +6,8 @@
 <title>Quiz • Spieler-Ansicht</title>
 <style>
   :root {
-    --cam-w: 365px;
-    --cam-h: 205px;
+    --cam-w: 360px;
+    --cam-h: 202px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   body {
@@ -100,8 +100,9 @@
 
   .page-wrap { max-width: 1520px; margin: 0 auto; }
   .top-row {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    align-items: start;
     gap: 20px;
     padding-right: calc(var(--cam-w) + 22px);
     margin-bottom: 20px;
@@ -110,8 +111,7 @@
   body.cam-hidden .top-row { padding-right: 0; }
 
   .right-stack {
-    width: 310px;
-    flex-shrink: 0;
+    width: 100%;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -174,7 +174,7 @@
   .mini-btn:hover { background: #2e294d; }
 
   .title-card {
-    flex: 1;
+    width: 100%;
     min-width: 0;
     background: #0b0a14;
     border: 1.5px solid #27272a;
@@ -1212,9 +1212,9 @@
   }
 
   @media (max-width: 1100px) {
-    .cam-dock { position: static; width: 100%; max-width: 365px; margin-bottom: 12px; }
-    .top-row { padding-right: 0; flex-direction: column; }
-    .right-stack { width: 100%; order: 2; }
+    .cam-dock { position: static; width: 100%; max-width: 360px; margin-bottom: 12px; }
+    .top-row { padding-right: 0; grid-template-columns: 1fr; }
+    .right-stack { order: 2; }
     .title-card { order: 1; }
     .q-modal-panel { margin-right: 0; padding: 18px; }
     .q-prompt { font-size: 26px; }
