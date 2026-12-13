@@ -3,46 +3,81 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Show Live</title>
+<title>Quiz • Spieler-Ansicht</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   :root {
     --cam-w: 365px;
-    --cam-h: 215px;
+    --cam-h: 205px;
   }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   body {
-    background: radial-gradient(circle at 55% 10%, #161429 0%, #050508 62%, #000000 100%);
-    color: #fafafa;
+    background: #06060a;
+    color: #ffffff;
     min-height: 100vh;
-    padding: 18px 22px;
+    padding: 20px 24px 36px 24px;
     overflow-x: hidden;
   }
 
-  /* Kamera auf der RECHTEN Seite */
+  .pause-banner {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 10, 0.88);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 92;
+    padding: 24px;
+  }
+  .pause-banner.open { display: flex; }
+  .pause-card {
+    background: #0d0c1a;
+    border: 2px solid #a855f7;
+    border-radius: 20px;
+    padding: 28px 36px;
+    text-align: center;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 0 45px rgba(168, 85, 247, 0.35);
+  }
+  .pause-title {
+    font-size: 32px;
+    font-weight: 950;
+    letter-spacing: 1.5px;
+    color: #f3e8ff;
+    text-transform: uppercase;
+  }
+  .pause-sub {
+    margin-top: 8px;
+    font-size: 14px;
+    color: #c4b5fd;
+    font-weight: 700;
+  }
+
   .cam-dock {
     position: fixed;
-    top: 18px;
-    right: 22px;
-    left: auto;
+    top: 20px;
+    right: 24px;
     width: var(--cam-w);
-    z-index: 65;
+    z-index: 50;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    pointer-events: none;
   }
   body.cam-hidden .cam-dock { display: none; }
   .cam-frame {
+    position: relative;
     width: 100%;
     height: var(--cam-h);
-    border: 2px solid #8b5cf6;
-    border-radius: 12px;
-    background: #060609;
-    box-shadow: 0 0 26px rgba(139, 92, 246, 0.25);
+    border-radius: 14px;
     overflow: hidden;
-    position: relative;
+    background: #0b0a12;
+    border: 2px solid #a855f7;
+    box-shadow: 0 0 26px rgba(168, 85, 247, 0.35);
   }
   .cam-video {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -51,109 +86,66 @@
   .cam-video.active { display: block; }
   .cam-video.mirrored { transform: scaleX(-1); }
   .cam-label-box {
-    border: 1.5px solid #7c3aed;
-    border-radius: 8px;
-    background: #08080d;
-    padding: 6px 12px;
+    background: #0b0a14;
+    border: 1.5px solid #3f3f46;
+    border-radius: 10px;
+    padding: 7px 12px;
     text-align: center;
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 13px;
+    font-weight: 900;
     letter-spacing: 1.4px;
     text-transform: uppercase;
-    color: #e4e4e7;
+    color: #e9d5ff;
   }
 
-  .page-wrap {
-    min-height: calc(100vh - 36px);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 18px;
-  }
-
-  /* Platz rechts für die Kamera lassen; was rechts war, steht links */
+  .page-wrap { max-width: 1520px; margin: 0 auto; }
   .top-row {
     display: flex;
     align-items: flex-start;
-    gap: 18px;
-    padding-right: calc(var(--cam-w) + 18px);
-    padding-left: 0;
+    gap: 20px;
+    padding-right: calc(var(--cam-w) + 22px);
+    margin-bottom: 20px;
     transition: padding-right 0.2s ease;
   }
   body.cam-hidden .top-row { padding-right: 0; }
 
   .right-stack {
-    order: 1;
+    width: 310px;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: 270px;
   }
-  .title-card {
-    order: 2;
-    flex: 1;
-    min-height: var(--cam-h);
-    background: rgba(10, 10, 15, 0.92);
-    border: 1.5px solid #f59e0b;
-    border-radius: 14px;
-    padding: 20px 26px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
-  }
-  .show-title {
-    font-size: 40px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #ffffff;
-    line-height: 1.1;
-  }
-  .show-round {
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: #fbbf24;
-    margin-top: 8px;
-  }
-
   .turn-card {
-    width: 100%;
-    height: 112px;
-    background: rgba(10, 10, 15, 0.95);
+    background: #0d0c16;
     border: 2px solid #10b981;
     border-radius: 14px;
-    padding: 12px 18px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    padding: 14px 18px;
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.22);
     text-align: center;
-    box-shadow: 0 0 22px rgba(16, 185, 129, 0.18);
   }
   .turn-sub {
     font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
+    font-weight: 900;
+    letter-spacing: 1.5px;
     color: #34d399;
+    text-transform: uppercase;
     margin-bottom: 4px;
   }
   .turn-player {
     font-size: 26px;
-    font-weight: 900;
+    font-weight: 950;
     text-transform: uppercase;
     color: #ffffff;
-    line-height: 1.1;
+    letter-spacing: 0.6px;
+    line-height: 1.15;
   }
 
   .player-session-bar {
-    background: rgba(14, 12, 26, 0.95);
-    border: 1.5px solid #8b5cf6;
-    border-radius: 12px;
-    padding: 10px 14px;
+    background: #0c0b14;
+    border: 1px solid #2e2a45;
+    border-radius: 10px;
+    padding: 8px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -161,70 +153,64 @@
     font-size: 12px;
   }
   .player-session-tag {
-    font-weight: 800;
-    color: #e9d5ff;
+    color: #d4d4d8;
+    font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .player-session-tag.assigned { color: #34d399; }
   .mini-btn {
-    background: rgba(124, 58, 237, 0.3);
-    border: 1px solid #a855f7;
-    color: #ffffff;
-    border-radius: 8px;
+    background: #1e1b33;
+    color: #e9d5ff;
+    border: 1px solid #7e22ce;
+    border-radius: 7px;
     padding: 5px 10px;
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
   }
-  .mini-btn:hover { background: rgba(168, 85, 247, 0.45); }
+  .mini-btn:hover { background: #2e294d; }
 
-  /* Kurze Pause-Einblendung */
-  .pause-banner {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 88;
-    background: rgba(5, 5, 12, 0.88);
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-  }
-  .pause-banner.open { display: flex; }
-  .pause-card {
-    background: rgba(14, 12, 28, 0.98);
-    border: 2.5px solid #fbbf24;
-    border-radius: 20px;
-    padding: 28px 46px;
+  .title-card {
+    flex: 1;
+    min-width: 0;
+    background: #0b0a14;
+    border: 1.5px solid #27272a;
+    border-radius: 14px;
+    padding: 16px 22px;
     text-align: center;
-    box-shadow: 0 0 50px rgba(251, 191, 36, 0.35);
   }
-  .pause-title {
-    font-size: 46px;
+  .show-title {
+    font-size: 36px;
     font-weight: 950;
-    letter-spacing: 3px;
-    color: #fbbf24;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ffffff 0%, #d8b4fe 55%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.15;
+  }
+  .show-round {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #a1a1aa;
     text-transform: uppercase;
   }
-  .pause-sub {
-    font-size: 14px;
-    font-weight: 800;
-    color: #e9d5ff;
-    margin-top: 8px;
-  }
 
-  /* Bo3 Buzzer-Arena für die 2 neuen Buzzer-Spieler */
   .bo3-arena {
     display: none;
-    background: rgba(12, 14, 26, 0.96);
+    background: linear-gradient(180deg, rgba(16, 20, 38, 0.98) 0%, rgba(10, 10, 20, 0.99) 100%);
     border: 2px solid #38bdf8;
-    border-radius: 16px;
-    padding: 20px 24px;
-    box-shadow: 0 0 32px rgba(56, 189, 248, 0.2);
+    border-radius: 18px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 0 38px rgba(56, 189, 248, 0.22);
   }
-  .bo3-arena.visible { display: flex; flex-direction: column; gap: 16px; }
+  .bo3-arena.visible { display: flex; flex-direction: column; gap: 18px; }
   .bo3-top {
     display: flex;
     justify-content: space-between;
@@ -233,13 +219,14 @@
     flex-wrap: wrap;
   }
   .bo3-round-pill {
-    background: rgba(56, 189, 248, 0.18);
+    background: rgba(56, 189, 248, 0.16);
     border: 1.5px solid #38bdf8;
     color: #bae6fd;
     border-radius: 999px;
     padding: 5px 14px;
     font-size: 12px;
     font-weight: 900;
+    letter-spacing: 1px;
     text-transform: uppercase;
   }
   .bo3-scoreboard {
@@ -248,21 +235,22 @@
     gap: 14px;
   }
   .bo3-slot-box {
-    background: rgba(8, 9, 16, 0.95);
-    border: 2px solid #3f3f46;
+    background: rgba(14, 15, 28, 0.95);
+    border: 2px solid #334155;
     border-radius: 14px;
     padding: 14px 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
   }
   .bo3-slot-box.responder {
     border-color: #fbbf24;
-    box-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.28);
   }
   .bo3-slot-box.winner {
     border-color: #10b981;
-    background: rgba(6, 95, 70, 0.25);
+    background: rgba(16, 185, 129, 0.14);
   }
   .bo3-pts {
     font-size: 28px;
@@ -270,24 +258,24 @@
     color: #fbbf24;
   }
   .bo3-question-box {
-    background: rgba(18, 15, 34, 0.95);
-    border: 1.5px solid #a855f7;
+    background: rgba(8, 9, 18, 0.95);
+    border: 1.5px solid #27273a;
     border-radius: 14px;
-    padding: 18px 22px;
+    padding: 20px;
     text-align: center;
   }
   .bo3-question-text {
-    font-size: 28px;
-    font-weight: 900;
+    font-size: 26px;
+    font-weight: 850;
     color: #ffffff;
-    line-height: 1.25;
+    line-height: 1.3;
   }
   .bo3-answer-reveal {
     display: none;
-    background: rgba(16, 185, 129, 0.16);
+    background: rgba(16, 185, 129, 0.14);
     border: 1.5px solid #10b981;
     border-radius: 12px;
-    padding: 12px 18px;
+    padding: 12px 16px;
     text-align: center;
     font-size: 20px;
     font-weight: 900;
@@ -296,51 +284,55 @@
   .bo3-answer-reveal.show { display: block; }
   .bo3-buzzer-row {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 10px;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: rgba(15, 14, 28, 0.95);
+    border: 1.5px solid #fbbf24;
+    border-radius: 14px;
+    padding: 14px 18px;
   }
 
   .board {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
   }
   .col { display: flex; flex-direction: column; gap: 10px; }
   .cat-box {
-    background: rgba(12, 12, 18, 0.92);
-    border: 1px solid #27272a;
+    background: #111118;
+    border: 1.5px solid #27272a;
     border-radius: 10px;
     padding: 12px 10px;
-    min-height: 46px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #38bdf8;
+    min-height: 52px;
     display: flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.9px;
-    text-transform: uppercase;
-    color: #e4e4e7;
   }
   .q-tile {
-    background: rgba(11, 11, 17, 0.95);
-    border: 1px solid #27272a;
+    background: #0d0c14;
+    border: 1.5px solid #2e2a40;
     border-radius: 10px;
-    height: 62px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
+    padding: 16px 10px;
+    text-align: center;
+    font-size: 22px;
     font-weight: 900;
-    color: #fbbf24;
-    transition: opacity 0.2s ease, border-color 0.2s ease;
+    color: #f4f4f5;
+    user-select: none;
   }
   .q-tile.used {
-    background: #060608;
+    background: #09090b;
     border-color: #18181b;
     color: #3f3f46;
-    opacity: 0.35;
+    text-decoration: line-through;
   }
 
   .players-row {
@@ -349,27 +341,15 @@
     gap: 14px;
   }
   .player-card {
-    background: rgba(10, 10, 15, 0.95);
+    background: #0d0c14;
     border: 1.5px solid #27272a;
     border-radius: 12px;
-    padding: 12px 16px;
-    min-height: 82px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    padding: 14px 16px;
+    transition: all 0.2s ease;
   }
   .player-card.active {
     border-color: #10b981;
-    box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
-  }
-  .player-card.buzzed-first {
-    border-color: #fbbf24;
-    box-shadow: 0 0 26px rgba(251, 191, 36, 0.45);
-  }
-  .player-card.buzz-ding-anim {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 0 32px rgba(251, 191, 36, 0.75);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.22);
   }
   .player-card.mine { border-style: dashed; }
   .player-card.elim { opacity: 0.35; filter: grayscale(1); }
@@ -404,17 +384,6 @@
     font-size: 10px;
     font-weight: 900;
     letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .buzz-order-pill {
-    background: rgba(251, 191, 36, 0.22);
-    border: 1px solid #fbbf24;
-    color: #fde68a;
-    border-radius: 6px;
-    padding: 2px 7px;
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 0.8px;
     text-transform: uppercase;
   }
   .p-name {
@@ -583,18 +552,9 @@
     box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
     transition: transform 0.12s ease, filter 0.15s ease;
   }
-  .buzzer-btn:hover:not(:disabled) {
-    transform: scale(1.04);
-    filter: brightness(1.08);
-  }
-  .buzzer-btn:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-  .buzzer-btn:disabled {
-    opacity: 0.48;
-    cursor: not-allowed;
-    box-shadow: none;
-  }
+  .buzzer-btn:hover:not(:disabled) { transform: scale(1.04); filter: brightness(1.08); }
+  .buzzer-btn:active:not(:disabled) { transform: scale(0.97); }
+  .buzzer-btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
   .buzzer-seq-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -693,10 +653,7 @@
     border-color: #a855f7;
     box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
   }
-  .choice-card.picked .choice-letter {
-    background: #a855f7;
-    color: #ffffff;
-  }
+  .choice-card.picked .choice-letter { background: #a855f7; color: #ffffff; }
   .choice-pick-badge {
     font-size: 10px;
     font-weight: 900;
@@ -766,10 +723,7 @@
     padding: 10px 14px;
     font-size: 16px;
   }
-  .player-answer-input:focus {
-    outline: none;
-    border-color: #10b981;
-  }
+  .player-answer-input:focus { outline: none; border-color: #10b981; }
   .player-answer-input:disabled {
     opacity: 0.65;
     background: #111818;
@@ -1169,10 +1123,7 @@
     transform: translateY(18px) scale(0.96);
     transition: opacity 0.42s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
   }
-  .podium-row.revealed {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  .podium-row.revealed { opacity: 1; transform: translateY(0) scale(1); }
   .podium-row.suspense {
     opacity: 1;
     transform: scale(1.02);
@@ -1283,7 +1234,7 @@
 <div class="pause-banner" id="pauseBanner">
   <div class="pause-card">
     <div class="pause-title">⏸ PAUSE</div>
-    <div class="pause-sub" id="pauseSubText">Bo3-Buzzer-Sequenz startet gleich...</div>
+    <div class="pause-sub" id="pauseSubText">Buzzer-Sequenz startet gleich...</div>
   </div>
 </div>
 
@@ -1317,15 +1268,11 @@
       <div class="q-cat-title" style="color:#38bdf8;" id="bo3ArenaTitle">⚔️ BEST OF 3 • BUZZER-DUELL</div>
       <div class="bo3-round-pill" id="bo3ArenaRound">RUNDE 1 / 3 • ERSTE 2 PUNKTE</div>
     </div>
-
     <div class="bo3-scoreboard" id="bo3Scoreboard"></div>
-
     <div class="bo3-question-box">
       <div class="bo3-question-text" id="bo3ArenaQuestion">Warte auf Frage...</div>
     </div>
-
     <div class="bo3-answer-reveal" id="bo3ArenaAnswer"></div>
-
     <div class="bo3-buzzer-row">
       <div class="buzzer-status-text" id="bo3ArenaBuzzerStatus">Buzzer gesperrt</div>
       <button type="button" class="buzzer-btn" id="bo3ArenaBuzzerBtn" disabled>🔔 BUZZERN (SPACE)</button>
@@ -1554,18 +1501,8 @@
       lockedOutSlots: rawBo3?.lockedOutSlots || {},
       winnerSlot: rawBo3?.winnerSlot === 0 || rawBo3?.winnerSlot === 1 ? rawBo3.winnerSlot : null,
       players: [
-        {
-          name: String(p0?.name || 'BUZZER SPIELER 1'),
-          score: Number(p0?.score ?? 0),
-          claimed: !!p0?.claimed,
-          ownerId: p0?.ownerId ?? null
-        },
-        {
-          name: String(p1?.name || 'BUZZER SPIELER 2'),
-          score: Number(p1?.score ?? 0),
-          claimed: !!p1?.claimed,
-          ownerId: p1?.ownerId ?? null
-        }
+        { name: String(p0?.name || 'BUZZER SPIELER 1'), score: Number(p0?.score ?? 0), claimed: !!p0?.claimed, ownerId: p0?.ownerId ?? null },
+        { name: String(p1?.name || 'BUZZER SPIELER 2'), score: Number(p1?.score ?? 0), claimed: !!p1?.claimed, ownerId: p1?.ownerId ?? null }
       ],
       questions: [0, 1, 2].map((idx) => ({
         question: String(qList[idx]?.question ?? ''),
@@ -1878,15 +1815,6 @@
   let ansVideoRevealedByCmd = false;
   let autoRevealAnswerOnGrade = false;
 
-  function pulsePlayerCardDing(slotIdx) {
-    const card = document.querySelector(`.player-card[data-slot="${slotIdx}"]`);
-    if (!card) return;
-    card.classList.remove('buzz-ding-anim');
-    void card.offsetWidth;
-    card.classList.add('buzz-ding-anim');
-    setTimeout(() => card.classList.remove('buzz-ding-anim'), 500);
-  }
-
   async function triggerPlayerBuzz() {
     if (isBuzzing || !latestState) return;
     const bo3 = normalizeBo3State(latestState.bo3);
@@ -1911,7 +1839,6 @@
           if (normBo3.currentResponder !== null) return curr;
           if (normBo3.lockedOutSlots?.[myBo3Slot]) return curr;
 
-          const pName = normBo3.players[myBo3Slot]?.name || `BUZZER SPIELER ${myBo3Slot + 1}`;
           return {
             ...normBo3,
             buzzerOpen: false,
@@ -1942,7 +1869,6 @@
     }
     const me = list[mySlot];
     if (me.eliminated) return;
-
     if (bz.sequence.some((item) => item.slot === mySlot)) return;
 
     getAudioContext();
@@ -1958,26 +1884,14 @@
         const nowTs = Date.now();
         const nextSeq = [
           ...norm.sequence,
-          {
-            slot: mySlot,
-            name: me.name,
-            at: nowTs,
-            buzzId,
-            isBo3: false
-          }
+          { slot: mySlot, name: me.name, at: nowTs, buzzId, isBo3: false }
         ].sort((a, b) => a.at - b.at);
 
         return {
           ...norm,
           open: true,
           sequence: nextSeq,
-          lastBuzz: {
-            id: buzzId,
-            slot: mySlot,
-            name: me.name,
-            rank: nextSeq.length,
-            isBo3: false
-          }
+          lastBuzz: { id: buzzId, slot: mySlot, name: me.name, rank: nextSeq.length, isBo3: false }
         };
       });
     } finally {
@@ -2475,7 +2389,6 @@
       if (bz.lastBuzz && bz.lastBuzz.id && bz.lastBuzz.id !== lastBuzzDingId) {
         lastBuzzDingId = bz.lastBuzz.id;
         playBuzzerDingSfx(Math.max(0, (bz.lastBuzz.rank || 1) - 1));
-        setTimeout(() => pulsePlayerCardDing(bz.lastBuzz.slot), 30);
       }
 
       if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
@@ -2607,11 +2520,7 @@
 
         for (let i = 0; i < list.length; i++) {
           if (i !== chosenIdx && ownsSlot(list[i], i)) {
-            list[i] = {
-              ...list[i],
-              claimed: false,
-              ownerId: null
-            };
+            list[i] = { ...list[i], claimed: false, ownerId: null };
           }
         }
 
@@ -2767,15 +2676,10 @@
     }
     const me = list[mySlot];
     if (me.eliminated) return;
-
-    if (isSlotLocked(latestState.modal, mySlot)) {
-      return;
-    }
+    if (isSlotLocked(latestState.modal, mySlot)) return;
 
     const activeIdx = latestState.activePlayer ?? 0;
-    if (!isAllPlay && mySlot !== activeIdx) {
-      return;
-    }
+    if (!isAllPlay && mySlot !== activeIdx) return;
 
     const cat = latestState.categories?.[latestState.modal.cIdx];
     const q = cat?.questions?.[latestState.modal.qIdx];
@@ -2818,513 +2722,703 @@
   const catSwarmLayer = document.getElementById('catSwarmLayer');
   let customCatUrl = '';
 
-  function createCatVisual(customUrl) {
-    if (customUrl) {
-      const img = document.createElement('img');
-      img.src = customUrl;
-      img.alt = '';
-      img.onerror = () => {
-        const svg = createSvgCat();
-        img.replaceWith(svg);
-      };
-      return img;
-    }
-    return createSvgCat();
-  }
-
-  function createSvgCat() {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 120 120');
-
-    const addEl = (tag, attrs, parent = svg) => {
-      const el = document.createElementNS(ns, tag);
-      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-      parent.appendChild(el);
-      return el;
-    };
-
-    addEl('path', { d: 'M 28 84 Q 8 76 14 54', fill: 'none', stroke: '#f59e0b', 'stroke-width': '8', 'stroke-linecap': 'round' });
-    addEl('ellipse', { cx: '56', cy: '82', rx: '26', ry: '22', fill: '#fbbf24' });
-    addEl('ellipse', { cx: '58', cy: '85', rx: '15', ry: '14', fill: '#fef3c7' });
-    addEl('polygon', { points: '34,46 28,20 48,36', fill: '#f59e0b' });
-    addEl('polygon', { points: '74,36 92,20 86,46', fill: '#f59e0b' });
-    addEl('polygon', { points: '36,44 32,26 45,38', fill: '#fda4af' });
-    addEl('polygon', { points: '76,38 88,26 84,44', fill: '#fda4af' });
-    addEl('circle', { cx: '60', cy: '52', r: '26', fill: '#fbbf24' });
-    addEl('circle', { cx: '50', cy: '50', r: '4.5', fill: '#18181b' });
-    addEl('circle', { cx: '70', cy: '50', r: '4.5', fill: '#18181b' });
-    addEl('circle', { cx: '48.5', cy: '48.5', r: '1.6', fill: '#ffffff' });
-    addEl('circle', { cx: '68.5', cy: '48.5', r: '1.6', fill: '#ffffff' });
-    addEl('polygon', { points: '57,56 63,56 60,60', fill: '#fb7185' });
-    addEl('path', { d: 'M 53 62 Q 56.5 66 60 62 Q 63.5 66 67 62', fill: 'none', stroke: '#18181b', 'stroke-width': '2.2', 'stroke-linecap': 'round' });
-    addEl('line', { x1: '26', y1: '54', x2: '42', y2: '57', stroke: '#18181b', 'stroke-width': '2', 'stroke-linecap': 'round' });
-    addEl('line', { x1: '26', y1: '62', x2: '42', y2: '61', stroke: '#18181b', 'stroke-width': '2', 'stroke-linecap': 'round' });
-    addEl('line', { x1: '78', y1: '57', x2: '94', y2: '54', stroke: '#18181b', 'stroke-width': '2', 'stroke-linecap': 'round' });
-    addEl('line', { x1: '78', y1: '61', x2: '94', y2: '62', stroke: '#18181b', 'stroke-width': '2', 'stroke-linecap': 'round' });
-    addEl('ellipse', { cx: '44', cy: '102', rx: '8', ry: '5', fill: '#f59e0b' });
-    addEl('ellipse', { cx: '66', cy: '102', rx: '8', ry: '5', fill: '#f59e0b' });
-
-    const pawGroup = addEl('g', { class: 'cat-paw' });
-    addEl('path', { d: 'M 80 82 Q 98 66 104 48', fill: 'none', stroke: '#f59e0b', 'stroke-width': '10', 'stroke-linecap': 'round' }, pawGroup);
-    addEl('circle', { cx: '104', cy: '46', r: '7', fill: '#fef3c7' }, pawGroup);
-
-    return svg;
+  function createCatSvgMarkup() {
+    return `
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M22 86 C 6 76, 8 48, 24 52 C 30 54, 24 72, 34 78 Z" fill="#f97316"/>
+        <path d="M12 62 C 15 56, 20 56, 22 62 C 18 66, 14 66, 12 62 Z" fill="#fed7aa"/>
+        <ellipse cx="60" cy="76" rx="28" ry="24" fill="#fb923c"/>
+        <ellipse cx="62" cy="80" rx="16" ry="14" fill="#ffedd5"/>
+        <ellipse cx="42" cy="98" rx="9" ry="6" fill="#fb923c"/>
+        <ellipse cx="74" cy="98" rx="9" ry="6" fill="#fb923c"/>
+        <g class="cat-paw">
+          <ellipse cx="88" cy="74" rx="10" ry="7" transform="rotate(-28 88 74)" fill="#fb923c"/>
+          <circle cx="94" cy="68" r="2.2" fill="#fed7aa"/>
+          <circle cx="97" cy="72" r="2.2" fill="#fed7aa"/>
+          <circle cx="93" cy="75" r="2.2" fill="#fed7aa"/>
+        </g>
+        <polygon points="34,46 28,18 52,35" fill="#fb923c"/>
+        <polygon points="36,42 32,24 47,36" fill="#f472b6"/>
+        <polygon points="86,46 92,18 68,35" fill="#fb923c"/>
+        <polygon points="84,42 88,24 73,36" fill="#f472b6"/>
+        <circle cx="60" cy="48" r="27" fill="#fb923c"/>
+        <path d="M56 22 L60 32 L64 22 Z" fill="#ea580c"/>
+        <circle cx="49" cy="46" r="6.5" fill="#fef08a"/>
+        <circle cx="71" cy="46" r="6.5" fill="#fef08a"/>
+        <circle cx="49" cy="46.5" r="4.2" fill="#111827"/>
+        <circle cx="71" cy="46.5" r="4.2" fill="#111827"/>
+        <circle cx="47.2" cy="44.2" r="1.8" fill="#ffffff"/>
+        <circle cx="69.2" cy="44.2" r="1.8" fill="#ffffff"/>
+        <polygon points="56.5,53 63.5,53 60,57.5" fill="#f472b6"/>
+        <path d="M52 59 Q56 64 60 59 Q64 64 68 59" fill="none" stroke="#451a03" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="24" y1="50" x2="42" y2="53" stroke="#fff7ed" stroke-width="2" stroke-linecap="round"/>
+        <line x1="23" y1="57" x2="42" y2="57" stroke="#fff7ed" stroke-width="2" stroke-linecap="round"/>
+        <line x1="78" y1="53" x2="96" y2="50" stroke="#fff7ed" stroke-width="2" stroke-linecap="round"/>
+        <line x1="78" y1="57" x2="97" y2="57" stroke="#fff7ed" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    `;
   }
 
   function spawnFlyingCat(customUrl) {
     if (!catSwarmLayer) return;
-    const el = document.createElement('div');
-    el.className = 'flying-cat';
-    const size = 68 + Math.floor(Math.random() * 64);
-    el.style.width = `${size}px`;
-    el.style.height = `${size}px`;
-    el.appendChild(createCatVisual(customUrl));
-    catSwarmLayer.appendChild(el);
+    const cat = document.createElement('div');
+    cat.className = 'flying-cat';
+
+    const size = 68 + Math.floor(Math.random() * 58);
+    cat.style.width = `${size}px`;
+    cat.style.height = `${size}px`;
+
+    if (customUrl && customUrl.trim()) {
+      const img = document.createElement('img');
+      img.src = customUrl.trim();
+      img.alt = '';
+      cat.appendChild(img);
+    } else {
+      cat.innerHTML = createCatSvgMarkup();
+    }
 
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 720;
-    const startX = -size - Math.random() * 140;
-    const startY = Math.random() * Math.max(80, vh - size - 40);
-    const endX = vw + size + Math.random() * 140;
-    const amp = 24 + Math.random() * 55;
-    const freq = 0.004 + Math.random() * 0.005;
-    const duration = 2600 + Math.random() * 2200;
+    const edge = Math.floor(Math.random() * 4);
+    let startX = 0, startY = 0, endX = 0, endY = 0;
+
+    if (edge === 0) {
+      startX = Math.random() * vw; startY = -size - 20;
+      endX = Math.random() * vw; endY = vh + size + 20;
+    } else if (edge === 1) {
+      startX = vw + size + 20; startY = Math.random() * vh;
+      endX = -size - 20; endY = Math.random() * vh;
+    } else if (edge === 2) {
+      startX = Math.random() * vw; startY = vh + size + 20;
+      endX = Math.random() * vw; endY = -size - 20;
+    } else {
+      startX = -size - 20; startY = Math.random() * vh;
+      endX = vw + size + 20; endY = Math.random() * vh;
+    }
+
+    const duration = 2600 + Math.floor(Math.random() * 2000);
+    const rotStart = (Math.random() - 0.5) * 35;
+    const rotEnd = rotStart + (Math.random() - 0.5) * 90;
     const startTime = performance.now();
 
-    function frame(now) {
-      const t = (now - startTime) / duration;
-      if (t >= 1) {
-        el.remove();
-        return;
-      }
-      const x = startX + (endX - startX) * t;
-      const y = startY + Math.sin(now * freq) * amp;
-      const tilt = Math.cos(now * freq) * 14;
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg)`;
-      requestAnimationFrame(frame);
+    catSwarmLayer.appendChild(cat);
+
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const wave = Math.sin(t * Math.PI * 3) * 28;
+      const x = startX + (endX - startX) * t + wave;
+      const y = startY + (endY - startY) * t - Math.sin(t * Math.PI) * 24;
+      const rot = rotStart + (rotEnd - rotStart) * t;
+      const opacity = t > 0.85 ? Math.max(0, (1 - t) / 0.15) : 1;
+
+      cat.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+      cat.style.opacity = opacity.toFixed(2);
+
+      if (t < 1) requestAnimationFrame(step);
+      else cat.remove();
     }
-    requestAnimationFrame(frame);
+
+    requestAnimationFrame(step);
   }
 
   function showCatSwarm(count = 26) {
-    const url = (customCatUrl || '').trim();
+    const activeCustom = customCatUrl || (latestState && latestState.catImage) || '';
     for (let i = 0; i < count; i++) {
-      setTimeout(() => spawnFlyingCat(url), i * 110);
+      setTimeout(() => spawnFlyingCat(activeCustom), i * 95);
     }
   }
 
-  setInterval(() => {
-    showCatSwarm(26);
-  }, 30 * 60 * 1000);
+  setInterval(() => showCatSwarm(26), 30 * 60 * 1000);
+
+  function triggerFlash(type) {
+    const layer = document.getElementById('flashLayer');
+    layer.className = 'flash-layer ' + type;
+    setTimeout(() => { layer.className = 'flash-layer'; }, 650);
+  }
 
   const audioEl = document.getElementById('mAudio');
-  const audioCardEl = document.getElementById('mAudioPlayerCard');
-  const audioStateEl = document.getElementById('mAudioState');
-  const audioCurEl = document.getElementById('mAudioCurrent');
-  const audioDurEl = document.getElementById('mAudioDuration');
-  const audioFillEl = document.getElementById('mAudioFill');
+  const audioCard = document.getElementById('mAudioPlayerCard');
+  const audioStatePill = document.getElementById('mAudioState');
+  const audioFill = document.getElementById('mAudioFill');
+  const audioCurrent = document.getElementById('mAudioCurrent');
+  const audioDuration = document.getElementById('mAudioDuration');
   const volSlider = document.getElementById('mVolSlider');
-  const volPctEl = document.getElementById('mVolPct');
+  const volPct = document.getElementById('mVolPct');
 
   const ansVideoStage = document.getElementById('mAnsVideoStage');
   const ansVideoEl = document.getElementById('mAnsVideo');
   const videoCodecHint = document.getElementById('mVideoCodecHint');
 
-  let currentAudioSrcLoaded = '';
+  const savedVol = parseInt(localStorage.getItem('quiz_local_volume') || '80', 10);
+  const initVol = isNaN(savedVol) ? 80 : Math.max(0, Math.min(100, savedVol));
+  volSlider.value = String(initVol);
+  volPct.textContent = `${initVol}%`;
+  audioEl.volume = initVol / 100;
+  ansVideoEl.volume = initVol / 100;
+
+  volSlider.addEventListener('input', () => {
+    const v = parseInt(volSlider.value, 10) || 0;
+    volPct.textContent = `${v}%`;
+    audioEl.volume = v / 100;
+    ansVideoEl.volume = v / 100;
+    localStorage.setItem('quiz_local_volume', String(v));
+  });
 
   function formatTime(sec) {
     if (!isFinite(sec) || sec < 0) return '0:00';
-    const s = Math.floor(sec);
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${m}:${r < 10 ? '0' : ''}${r}`;
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
   }
 
-  function syncAudioProgressUI() {
-    const cur = audioEl.currentTime || 0;
-    const dur = audioEl.duration || 0;
-    audioCurEl.textContent = formatTime(cur);
-    audioDurEl.textContent = formatTime(dur);
-    const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-    audioFillEl.style.width = `${pct}%`;
+  function syncAudioUI() {
+    const isPlaying = !audioEl.paused && !audioEl.ended && audioEl.currentTime > 0;
+    audioCard.classList.toggle('playing', isPlaying);
+    audioStatePill.classList.toggle('playing', isPlaying);
+    audioStatePill.textContent = isPlaying ? 'LÄUFT' : (audioEl.currentTime > 0 ? 'PAUSIERT' : 'BEREIT');
+    audioCurrent.textContent = formatTime(audioEl.currentTime);
+    audioDuration.textContent = formatTime(audioEl.duration);
+    const pct = isFinite(audioEl.duration) && audioEl.duration > 0
+      ? Math.min(100, Math.max(0, (audioEl.currentTime / audioEl.duration) * 100))
+      : 0;
+    audioFill.style.width = `${pct}%`;
   }
 
-  function syncAudioPlayingState() {
-    const playing = !audioEl.paused && !audioEl.ended && audioEl.readyState >= 2;
-    audioCardEl.classList.toggle('playing', playing);
-    if (audioEl.ended) {
-      audioStateEl.textContent = 'BEENDET';
-      audioStateEl.classList.remove('playing');
-    } else if (playing) {
-      audioStateEl.textContent = 'LÄUFT';
-      audioStateEl.classList.add('playing');
-    } else {
-      audioStateEl.textContent = 'PAUSIERT';
-      audioStateEl.classList.remove('playing');
-    }
-  }
+  audioEl.addEventListener('timeupdate', syncAudioUI);
+  audioEl.addEventListener('loadedmetadata', syncAudioUI);
+  audioEl.addEventListener('play', syncAudioUI);
+  audioEl.addEventListener('pause', syncAudioUI);
+  audioEl.addEventListener('ended', syncAudioUI);
 
-  function applySavedVolume() {
-    const savedVol = parseInt(localStorage.getItem('quiz_local_volume') || '80', 10);
-    const cleanVol = isNaN(savedVol) ? 80 : Math.max(0, Math.min(100, savedVol));
-    volSlider.value = String(cleanVol);
-    volPctEl.textContent = `${cleanVol}%`;
-    audioEl.volume = cleanVol / 100;
-    ansVideoEl.volume = cleanVol / 100;
-    podiumAudioEl.volume = cleanVol / 100;
-  }
-
-  volSlider.addEventListener('input', () => {
-    const val = parseInt(volSlider.value, 10) || 0;
-    localStorage.setItem('quiz_local_volume', String(val));
-    volPctEl.textContent = `${val}%`;
-    audioEl.volume = val / 100;
-    ansVideoEl.volume = val / 100;
-    podiumAudioEl.volume = val / 100;
-  });
-
-  audioEl.addEventListener('timeupdate', syncAudioProgressUI);
-  audioEl.addEventListener('loadedmetadata', syncAudioProgressUI);
-  audioEl.addEventListener('play', syncAudioPlayingState);
-  audioEl.addEventListener('pause', syncAudioPlayingState);
-  audioEl.addEventListener('ended', () => {
-    syncAudioProgressUI();
-    syncAudioPlayingState();
-  });
-
-  function checkVideoDecodeHealth() {
-    setTimeout(() => {
-      if (ansVideoEl.readyState >= 2 && ansVideoEl.videoWidth === 0) {
-        videoCodecHint.classList.add('show');
-      }
-    }, 600);
-  }
-  ansVideoEl.addEventListener('loadedmetadata', checkVideoDecodeHealth);
-  ansVideoEl.addEventListener('error', () => videoCodecHint.classList.add('show'));
-
-  function resetModalMediaElements() {
+  function stopAndResetAudio() {
     audioEl.pause();
     audioEl.removeAttribute('src');
     audioEl.load();
-    currentAudioSrcLoaded = '';
-    audioCardEl.classList.remove('visible', 'playing');
-    audioStateEl.textContent = 'BEREIT';
-    audioStateEl.classList.remove('playing');
-    audioCurEl.textContent = '0:00';
-    audioDurEl.textContent = '0:00';
-    audioFillEl.style.width = '0%';
+    audioFill.style.width = '0%';
+    audioCurrent.textContent = '0:00';
+    audioDuration.textContent = '0:00';
+    syncAudioUI();
+  }
 
+  function stopAndResetAnswerVideo() {
     ansVideoEl.pause();
     ansVideoEl.removeAttribute('src');
     ansVideoEl.load();
-    lastAnsVideoSrcLoaded = '';
-    ansVideoStage.classList.remove('visible');
     videoCodecHint.classList.remove('show');
-    ansVideoRevealedByCmd = false;
-    autoRevealAnswerOnGrade = false;
-
-    lastRenderedMediaKey = '';
-    document.getElementById('mMedia').innerHTML = '';
-    document.getElementById('mMedia').classList.remove('visible');
+    ansVideoStage.classList.remove('visible');
+    lastAnsVideoSrcLoaded = '';
   }
 
-  function triggerFlash(type) {
-    const fl = document.getElementById('flashLayer');
-    if (!fl) return;
-    fl.className = 'flash-layer ' + type;
-    setTimeout(() => { fl.className = 'flash-layer'; }, 650);
-  }
+  ansVideoEl.addEventListener('loadedmetadata', () => {
+    if (ansVideoEl.videoWidth === 0 && ansVideoEl.videoHeight === 0) {
+      videoCodecHint.classList.add('show');
+    } else {
+      videoCodecHint.classList.remove('show');
+    }
+  });
 
-  function renderBo3Arena(s) {
-    const bo3 = normalizeBo3State(s?.bo3);
-    const bz = normalizeBuzzerState(s?.buzzer);
-    const arena = document.getElementById('bo3Arena');
-    const scoreboard = document.getElementById('bo3Scoreboard');
-    const roundPill = document.getElementById('bo3ArenaRound');
-    const qTextEl = document.getElementById('bo3ArenaQuestion');
-    const ansEl = document.getElementById('bo3ArenaAnswer');
-    const statusEl = document.getElementById('bo3ArenaBuzzerStatus');
-    const buzzBtn = document.getElementById('bo3ArenaBuzzerBtn');
-
-    if (!bo3.active) {
-      arena.classList.remove('visible');
+  function maybePromptLogin() {
+    if (!roomSynced || !latestState) return;
+    if (isBuzzerLinkMode) {
+      const bo3 = normalizeBo3State(latestState.bo3);
+      if (myBo3Slot === null || !ownsBo3Slot(bo3.players[myBo3Slot])) {
+        if (!loginOverlay.classList.contains('open')) openLoginDialog();
+      }
       return;
     }
+    const list = normalizePlayers(latestState.players);
+    if (mySlot === null || !ownsSlot(list[mySlot], mySlot)) {
+      if (!loginOverlay.classList.contains('open')) openLoginDialog();
+    }
+  }
 
-    arena.classList.add('visible');
-    roundPill.textContent = `RUNDE ${bo3.roundIndex + 1} / 3 • ERSTE ${bo3.targetWins} PUNKTE`;
+  function renderBo3Arena(s, bo3) {
+    const arena = document.getElementById('bo3Arena');
+    const pauseBanner = document.getElementById('pauseBanner');
+    const pauseSubText = document.getElementById('pauseSubText');
+    const boardEl = document.getElementById('board');
+    const playersRowEl = document.getElementById('playersRow');
 
-    scoreboard.innerHTML = [0, 1].map((idx) => {
+    const now = Date.now();
+    const isPaused = !!bo3.paused || (bo3.pauseUntil > now);
+    pauseBanner.classList.toggle('open', isPaused);
+    if (isPaused) {
+      pauseSubText.textContent = bo3.active
+        ? 'Best-of-3 Buzzer-Duell startet gleich...'
+        : 'Kurze Show-Pause...';
+    }
+
+    const showArena = !!bo3.active && !s.modal;
+    arena.classList.toggle('visible', showArena);
+    if (boardEl) boardEl.style.display = showArena ? 'none' : 'grid';
+    if (playersRowEl) playersRowEl.style.display = showArena ? 'none' : 'grid';
+
+    if (!showArena) return;
+
+    document.getElementById('bo3ArenaRound').textContent = `RUNDE ${bo3.roundIndex + 1} / 3 • ERSTE ${bo3.targetWins} PUNKTE`;
+    const curQ = bo3.questions[bo3.roundIndex] || { question: '', answer: '' };
+    document.getElementById('bo3ArenaQuestion').textContent = curQ.question || `Bo3 Frage ${bo3.roundIndex + 1} wird vorbereitet...`;
+
+    const ansReveal = document.getElementById('bo3ArenaAnswer');
+    ansReveal.classList.toggle('show', !!bo3.showAnswer);
+    ansReveal.textContent = `LÖSUNG: ${curQ.answer || '—'}`;
+
+    const sb = document.getElementById('bo3Scoreboard');
+    sb.innerHTML = [0, 1].map((idx) => {
       const bp = bo3.players[idx];
+      const isMine = myBo3Slot === idx && ownsBo3Slot(bp);
       const isResp = bo3.currentResponder === idx;
       const isWin = bo3.winnerSlot === idx;
-      const isMine = ownsBo3Slot(bp);
-      const lockedOut = !!bo3.lockedOutSlots?.[idx];
       const statusBadge = isWin
         ? '🏆 SIEGER'
-        : (isResp ? '⚡ DRAN' : (lockedOut ? '✖ FALSCH' : (bo3.buzzerOpen ? '🔔 BEREIT' : 'WARTET')));
+        : (isResp ? '⚡ ANTWORTET...' : (bp.claimed ? (isMine ? 'DU' : 'BEREIT') : 'FREIER PLATZ'));
       return `
         <div class="bo3-slot-box ${isResp ? 'responder' : ''} ${isWin ? 'winner' : ''}">
           <div>
-            <div style="font-size:18px;font-weight:900;color:#ffffff;text-transform:uppercase;">
-              ${bp.name} ${isMine ? '<span class="du-pill">DU</span>' : ''}
-            </div>
-            <div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-top:4px;">${statusBadge}</div>
+            <div style="font-size:11px;font-weight:900;color:#7dd3fc;text-transform:uppercase;">${statusBadge}</div>
+            <div style="font-size:20px;font-weight:900;color:#ffffff;margin-top:2px;">${bp.name}</div>
           </div>
-          <div class="bo3-pts">${bp.score}</div>
+          <div class="bo3-pts">${bp.score} / ${bo3.targetWins}</div>
         </div>
       `;
     }).join('');
 
-    const curQ = bo3.questions[bo3.roundIndex] || { question: '', answer: '' };
-    qTextEl.textContent = curQ.question || `Best of 3 – Frage ${bo3.roundIndex + 1}`;
-
-    if (bo3.showAnswer && curQ.answer) {
-      ansEl.textContent = `Lösung: ${curQ.answer}`;
-      ansEl.classList.add('show');
-    } else {
-      ansEl.textContent = '';
-      ansEl.classList.remove('show');
-    }
-
-    const canBuzzBo3 = bo3.active && !bo3.paused && bo3.buzzerOpen && bo3.winnerSlot === null && bo3.currentResponder === null;
-    const amBo3Player = myBo3Slot !== null && ownsBo3Slot(bo3.players[myBo3Slot]);
-    const amLockedOut = amBo3Player && !!bo3.lockedOutSlots?.[myBo3Slot];
+    const bzBtn = document.getElementById('bo3ArenaBuzzerBtn');
+    const bzStatus = document.getElementById('bo3ArenaBuzzerStatus');
 
     if (bo3.winnerSlot !== null) {
-      statusEl.textContent = `🏆 ${bo3.players[bo3.winnerSlot]?.name || 'Spieler'} hat das Best-of-3 gewonnen!`;
-      buzzBtn.disabled = true;
-    } else if (bo3.currentResponder !== null) {
-      statusEl.textContent = `⚡ ${bo3.players[bo3.currentResponder]?.name || 'Spieler'} ist am Zug zum Antworten!`;
-      buzzBtn.disabled = true;
-    } else if (canBuzzBo3) {
-      if (amBo3Player && !amLockedOut) {
-        statusEl.textContent = '🔔 BUZZER FREI FÜR DIE 2 BO3-SPIELER – DRÜCKE SPACE ODER DEN BUTTON!';
-        buzzBtn.disabled = false;
-      } else if (amLockedOut) {
-        statusEl.textContent = '✖ Du hast in dieser Frage bereits falsch geantwortet.';
-        buzzBtn.disabled = true;
-      } else {
-        statusEl.textContent = '🔔 Buzzer nur für die 2 angemeldeten Bo3-Spieler freigegeben.';
-        buzzBtn.disabled = true;
-      }
+      bzBtn.disabled = true;
+      bzBtn.textContent = '🏆 DUEL BEENDET';
+      bzStatus.textContent = `Sieger: ${bo3.players[bo3.winnerSlot]?.name || ''}`;
+      return;
+    }
+
+    if (bo3.currentResponder !== null) {
+      const rName = bo3.players[bo3.currentResponder]?.name || `Spieler ${bo3.currentResponder + 1}`;
+      bzBtn.disabled = true;
+      bzBtn.textContent = `⚡ ${rName} DRAN`;
+      bzStatus.textContent = `${rName} hat zuerst gebuzzert und antwortet jetzt!`;
+      return;
+    }
+
+    const amLockedOut = myBo3Slot !== null && !!bo3.lockedOutSlots?.[myBo3Slot];
+    const hasBo3Slot = myBo3Slot !== null && ownsBo3Slot(bo3.players[myBo3Slot]);
+
+    if (!bo3.buzzerOpen) {
+      bzBtn.disabled = true;
+      bzBtn.textContent = '🔒 BUZZER GESPERRT';
+      bzStatus.textContent = 'Warte bis der Game Master den Buzzer freigibt...';
+    } else if (!hasBo3Slot) {
+      bzBtn.disabled = false;
+      bzBtn.textContent = '🔔 BUZZER-PLATZ ÜBERNEHMEN';
+      bzStatus.textContent = 'Buzzer ist offen! Klicke zum Anmelden & Buzzern.';
+    } else if (amLockedOut) {
+      bzBtn.disabled = true;
+      bzBtn.textContent = '✖ GESPERRT';
+      bzStatus.textContent = 'Du hast in dieser Frage bereits falsch geantwortet.';
     } else {
-      statusEl.textContent = bz.open ? '🔔 Buzzer aktiv...' : '🔒 Buzzer aktuell gesperrt – warte auf Game Master';
-      buzzBtn.disabled = true;
+      bzBtn.disabled = false;
+      bzBtn.textContent = '🔔 BUZZERN (SPACE)';
+      bzStatus.textContent = 'BUZZER FREI! Drücke jetzt Buzzer oder LEERTASTE!';
     }
   }
 
   function renderAll(s) {
-    customCatUrl = s.catImage || '';
+    const list = normalizePlayers(s.players);
     const bo3 = normalizeBo3State(s.bo3);
     const bz = normalizeBuzzerState(s.buzzer);
 
-    const pauseBanner = document.getElementById('pauseBanner');
-    const isPaused = !!bo3.paused || (bo3.pauseUntil && Date.now() < bo3.pauseUntil);
-    pauseBanner.classList.toggle('open', isPaused);
+    const cam = s.facecam || {};
+    const showCam = cam.enabled !== false;
+    document.body.classList.toggle('cam-hidden', !showCam);
+    document.getElementById('camLabel').textContent = cam.label || s.host || 'MALCOLM';
+    syncShowCamera(cam);
+
+    customCatUrl = s.catImage || '';
 
     document.getElementById('showTitle').textContent = s.title || 'ANIME QUIZ';
     document.getElementById('showRound').textContent = s.round || 'RUNDE 1';
 
-    const cam = s.facecam || {};
-    const camEnabled = cam.enabled !== false;
-    document.body.classList.toggle('cam-hidden', !camEnabled);
-    document.getElementById('camLabel').textContent = cam.label || s.host || 'MALCOLM';
-    syncShowCamera(cam);
-
-    const list = normalizePlayers(s.players);
-    const activeIdx = s.activePlayer ?? 0;
-    const activePlayerObj = list[activeIdx];
     const turnSubEl = document.getElementById('turnCardSub');
-    const turnPlayerEl = document.getElementById('turnPlayer');
-    const sessionTag = document.getElementById('sessionTag');
-
+    const turnEl = document.getElementById('turnPlayer');
     if (bo3.active) {
-      turnSubEl.textContent = 'BO3 DUO';
-      turnPlayerEl.textContent = `${bo3.players[0]?.name || 'P1'} VS ${bo3.players[1]?.name || 'P2'}`;
+      turnSubEl.textContent = 'BO3 BUZZER';
+      turnEl.textContent = `${bo3.players[0].score} : ${bo3.players[1].score}`;
     } else {
       turnSubEl.textContent = 'AM ZUG';
-      turnPlayerEl.textContent = activePlayerObj ? activePlayerObj.name : 'SPIELER 1';
+      const activeIdx = s.activePlayer ?? 0;
+      turnEl.textContent = list[activeIdx]?.name || 'SPIELER 1';
     }
 
+    const sessionTag = document.getElementById('sessionTag');
     if (isBuzzerLinkMode) {
-      if (myBo3Slot !== null && bo3.players[myBo3Slot] && ownsBo3Slot(bo3.players[myBo3Slot])) {
-        sessionTag.textContent = `🔔 ${bo3.players[myBo3Slot].name} (Bo3 #${myBo3Slot + 1})`;
+      if (myBo3Slot !== null && ownsBo3Slot(bo3.players[myBo3Slot])) {
+        sessionTag.textContent = `🔔 ${bo3.players[myBo3Slot].name} (Buzzer ${myBo3Slot + 1})`;
         sessionTag.classList.add('assigned');
       } else {
-        sessionTag.textContent = 'Buzzer-Platz wählen';
+        sessionTag.textContent = 'Buzzer-Platz frei';
         sessionTag.classList.remove('assigned');
       }
-    } else if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
-      sessionTag.textContent = `✔ ${list[mySlot].name} (Platz ${mySlot + 1})`;
+    } else if (mySlot !== null && ownsSlot(list[mySlot], mySlot)) {
+      sessionTag.textContent = `Du: ${list[mySlot].name} (P${mySlot + 1})`;
       sessionTag.classList.add('assigned');
     } else {
       sessionTag.textContent = 'Nicht angemeldet';
       sessionTag.classList.remove('assigned');
     }
 
-    renderBo3Arena(s);
+    renderBo3Arena(s, bo3);
 
     const board = document.getElementById('board');
-    board.style.display = bo3.active ? 'none' : 'grid';
-    board.innerHTML = '';
-    (s.categories || []).forEach((cat) => {
-      const col = document.createElement('div');
-      col.className = 'col';
-      const catBox = document.createElement('div');
-      catBox.className = 'cat-box';
-      catBox.textContent = cat.name || 'KATEGORIE';
-      col.appendChild(catBox);
+    if (board && Array.isArray(s.categories)) {
+      board.innerHTML = '';
+      s.categories.forEach((cat) => {
+        const col = document.createElement('div');
+        col.className = 'col';
+        const catBox = document.createElement('div');
+        catBox.className = 'cat-box';
+        catBox.textContent = cat.name || 'KATEGORIE';
+        col.appendChild(catBox);
 
-      (cat.questions || []).forEach((q) => {
-        const tile = document.createElement('div');
-        tile.className = 'q-tile' + (q.used ? ' used' : '');
-        tile.textContent = q.points;
-        col.appendChild(tile);
+        (cat.questions || []).forEach((q) => {
+          const tile = document.createElement('div');
+          tile.className = 'q-tile' + (q.used ? ' used' : '');
+          tile.textContent = q.points ?? 10;
+          col.appendChild(tile);
+        });
+        board.appendChild(col);
       });
-      board.appendChild(col);
-    });
+    }
 
     const playersRow = document.getElementById('playersRow');
-    playersRow.innerHTML = '';
-    const firstBuzzSlot = bz.sequence[0]?.slot ?? null;
-    list.forEach((p, idx) => {
-      const card = document.createElement('div');
-      card.dataset.slot = String(idx);
-      const isTurn = idx === activeIdx;
-      const isMine = !isBuzzerLinkMode && ownsSlot(p, idx);
-      const buzzRankIdx = bz.sequence.findIndex((item) => item.slot === idx);
-      const isFirstBuzzer = firstBuzzSlot === idx;
-      card.className = 'player-card' +
-        (isTurn ? ' active' : '') +
-        (isFirstBuzzer ? ' buzzed-first' : '') +
-        (isMine ? ' mine' : '') +
-        (p.eliminated ? ' elim' : '');
+    if (playersRow) {
+      playersRow.innerHTML = '';
+      const activeIdx = s.activePlayer ?? 0;
+      list.forEach((p, idx) => {
+        const isActive = idx === activeIdx && !p.eliminated;
+        const isMine = !isBuzzerLinkMode && ownsSlot(p, idx);
 
-      const topLeft = [];
-      if (isTurn) topLeft.push('<span class="dran-pill">DRAN</span>');
-      if (isMine) topLeft.push('<span class="du-pill">DU</span>');
-      if (buzzRankIdx !== -1) topLeft.push(`<span class="buzz-order-pill">#${buzzRankIdx + 1} BUZZ</span>`);
+        const card = document.createElement('div');
+        card.className =
+          'player-card' +
+          (isActive ? ' active' : '') +
+          (isMine ? ' mine' : '') +
+          (p.eliminated ? ' elim' : '');
 
-      card.innerHTML = `
-        <div class="p-top">
-          <span class="pts-pill">${p.score} PKT</span>
-          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">${topLeft.join('')}</div>
-        </div>
-        <div class="p-name">${p.name}</div>
-      `;
-      playersRow.appendChild(card);
-    });
+        const badges = [];
+        if (isMine) badges.push('<span class="du-pill">DU</span>');
+        if (isActive) badges.push('<span class="dran-pill">DRAN</span>');
+        badges.push(`<span class="pts-pill">${p.score} PKT</span>`);
+
+        card.innerHTML = `
+          <div class="p-top">
+            <span style="font-size:10px;font-weight:800;color:#71717a;">${p.claimed ? 'BELEGT' : 'FREI'}</span>
+            <div style="display:flex;gap:5px;align-items:center;">${badges.join('')}</div>
+          </div>
+          <div class="p-name">${p.name}</div>
+        `;
+        playersRow.appendChild(card);
+      });
+    }
+
+    maybePromptLogin();
 
     const overlay = document.getElementById('modalOverlay');
-    const modal = s.modal;
-    const cat = modal ? s.categories?.[modal.cIdx] : null;
-    const q = modal ? cat?.questions?.[modal.qIdx] : null;
-
-    if (!modal || !cat || !q || bo3.active) {
-      activeModalKey = '';
+    const modalData = s.modal;
+    if (!modalData) {
       overlay.classList.remove('open');
-      resetModalMediaElements();
+      activeModalKey = '';
+      lastRenderedMediaKey = '';
+      ansVideoRevealedByCmd = false;
+      autoRevealAnswerOnGrade = false;
+      stopAndResetAudio();
+      stopAndResetAnswerVideo();
       return;
     }
 
-    const modalKey = `${modal.cIdx}_${modal.qIdx}`;
-    if (modalKey !== activeModalKey) {
+    const cat = s.categories?.[modalData.cIdx];
+    const q = cat?.questions?.[modalData.qIdx];
+    if (!cat || !q) return;
+
+    const modalKey = `${modalData.cIdx}_${modalData.qIdx}`;
+    if (activeModalKey !== modalKey) {
       activeModalKey = modalKey;
-      resetModalMediaElements();
-      playerAnsInput.value = '';
-      playerAnsStatus.textContent = '';
+      lastRenderedMediaKey = '';
+      ansVideoRevealedByCmd = false;
+      autoRevealAnswerOnGrade = false;
+      stopAndResetAudio();
+      stopAndResetAnswerVideo();
+      if (playerAnsInput) {
+        playerAnsInput.value = '';
+        if (playerAnsStatus) playerAnsStatus.textContent = '';
+      }
+    }
+
+    if (modalData.answerVideoCmd && modalData.answerVideoCmd.id && modalData.answerVideoCmd.id !== lastAnsVidCmdId) {
+      lastAnsVidCmdId = modalData.answerVideoCmd.id;
+      if (modalData.answerVideoCmd.action === 'play') {
+        ansVideoRevealedByCmd = true;
+      }
     }
 
     overlay.classList.add('open');
-    applySavedVolume();
-
-    const isAllPlay = q.mode === 'all';
     document.getElementById('mCat').textContent = cat.name || 'KATEGORIE';
-    document.getElementById('mAllPlayBadge').classList.toggle('visible', isAllPlay);
-    document.getElementById('mPts').textContent = isAllPlay
-      ? `${q.points} PUNKTE • ALLE`
-      : `${q.points} PUNKTE`;
+    document.getElementById('mPts').textContent = `${q.points ?? 10} PUNKTE`;
     document.getElementById('mPrompt').textContent = q.question || '';
 
-    const buzzerStage = document.getElementById('mBuzzerStage');
-    const buzzerStatusEl = document.getElementById('mBuzzerStatus');
-    const buzzerBtn = document.getElementById('mBuzzerBtn');
-    const buzzerSeqStrip = document.getElementById('mBuzzerSeqStrip');
+    const isAllPlay = q.mode === 'all';
+    document.getElementById('mAllPlayBadge').classList.toggle('visible', isAllPlay);
 
-    const showBuzzerStage = bz.open || bz.sequence.length > 0;
-    buzzerStage.classList.toggle('visible', showBuzzerStage);
+    const bzStage = document.getElementById('mBuzzerStage');
+    const bzBtn = document.getElementById('mBuzzerBtn');
+    const bzStatus = document.getElementById('mBuzzerStatus');
+    const bzStrip = document.getElementById('mBuzzerSeqStrip');
 
-    const iAmRegistered = mySlot !== null && ownsSlot(list[mySlot], mySlot);
-    const iAmEliminated = iAmRegistered && !!list[mySlot]?.eliminated;
-    const myBuzzPos = iAmRegistered ? bz.sequence.findIndex((item) => item.slot === mySlot) : -1;
-    const alreadyBuzzed = myBuzzPos !== -1;
+    const showBuzzerStage = !isAllPlay && (bz.open || bz.sequence.length > 0);
+    bzStage.classList.toggle('visible', showBuzzerStage);
 
-    if (bz.sequence.length > 0) {
-      const firstEntry = bz.sequence[0];
-      buzzerStatusEl.textContent = bz.open
-        ? `🔔 #1 BUZZER: ${firstEntry.name} (${bz.sequence.length} gebuzzert – weitere möglich!)`
-        : `🔒 #1 BUZZER: ${firstEntry.name} (${bz.sequence.length} gebuzzert)`;
-    } else if (bz.open) {
-      buzzerStatusEl.textContent = '🔔 BUZZER FREI – DRÜCKE SPACE ODER DEN BUTTON!';
-    } else {
-      buzzerStatusEl.textContent = '🔕 Buzzer gesperrt';
-    }
+    if (showBuzzerStage) {
+      const myBuzzIdx = mySlot !== null ? bz.sequence.findIndex((item) => item.slot === mySlot) : -1;
+      const alreadyBuzzed = myBuzzIdx !== -1;
+      const isEliminated = mySlot !== null && !!list[mySlot]?.eliminated;
 
-    buzzerBtn.disabled = !bz.open || !iAmRegistered || iAmEliminated || alreadyBuzzed;
-    if (!bz.open) {
-      buzzerBtn.textContent = '🔒 GESPERRT';
-    } else if (!iAmRegistered) {
-      buzzerBtn.textContent = 'ANMELDEN ZUM BUZZERN';
-    } else if (iAmEliminated) {
-      buzzerBtn.textContent = 'ELIMINIERT';
-    } else if (alreadyBuzzed) {
-      buzzerBtn.textContent = `🔔 #${myBuzzPos + 1} GEBUZZERT`;
-    } else {
-      buzzerBtn.textContent = '🔔 BUZZERN (SPACE)';
-    }
+      if (!bz.open) {
+        bzBtn.disabled = true;
+        bzBtn.textContent = '🔒 BUZZER GESPERRT';
+        bzStatus.textContent = `Buzzer gesperrt • ${bz.sequence.length} Buzzer erfasst`;
+      } else if (mySlot === null) {
+        bzBtn.disabled = false;
+        bzBtn.textContent = '🔔 ANMELDEN & BUZZERN';
+        bzStatus.textContent = 'Buzzer offen! Melde dich an und drücke Buzzer oder LEERTASTE.';
+      } else if (isEliminated) {
+        bzBtn.disabled = true;
+        bzBtn.textContent = 'ELIMINIERT';
+        bzStatus.textContent = 'Du bist in dieser Runde eliminiert.';
+      } else if (alreadyBuzzed) {
+        bzBtn.disabled = true;
+        bzBtn.textContent = `✔ #${myBuzzIdx + 1} GEBUZZERT`;
+        bzStatus.textContent = `Du bist auf Platz #${myBuzzIdx + 1}! Warte auf die Auflösung.`;
+      } else {
+        bzBtn.disabled = false;
+        bzBtn.textContent = '🔔 BUZZERN (SPACE)';
+        bzStatus.textContent = 'BUZZER FREI! Drücke jetzt Buzzer oder LEERTASTE!';
+      }
 
-    const baseBuzzTime = bz.sequence[0]?.at || 0;
-    buzzerSeqStrip.innerHTML = [0, 1, 2, 3].map((pos) => {
-      const entry = bz.sequence[pos];
-      if (!entry) {
+      const baseTime = bz.sequence[0]?.at || 0;
+      bzStrip.innerHTML = [0, 1, 2, 3].map((pos) => {
+        const entry = bz.sequence[pos];
+        if (!entry) {
+          return `
+            <div class="buzzer-seq-chip">
+              <div class="buzzer-chip-rank">#${pos + 1} BUZZER</div>
+              <div class="buzzer-chip-name" style="color:#71717a;">—</div>
+              <div class="buzzer-chip-time">Wartet</div>
+            </div>
+          `;
+        }
+        const deltaLabel = pos === 0 ? 'ERSTER' : `+${((entry.at - baseTime) / 1000).toFixed(2)}s`;
         return `
-          <div class="buzzer-seq-chip">
+          <div class="buzzer-seq-chip ${pos === 0 ? 'is-first' : ''}">
             <div class="buzzer-chip-rank">#${pos + 1} BUZZER</div>
-            <div class="buzzer-chip-name" style="color:#71717a;">— Wartet —</div>
-            <div class="buzzer-chip-time">Frei</div>
+            <div class="buzzer-chip-name">${entry.name}</div>
+            <div class="buzzer-chip-time">${deltaLabel}</div>
           </div>
         `;
-      }
-      const deltaStr = pos === 0 ? 'ERSTER' : `+${((entry.at - baseBuzzTime) / 1000).toFixed(2)}s`;
-      return `
-        <div class="buzzer-seq-chip ${pos === 0 ? 'is-first' : ''}">
-          <div class="buzzer-chip-rank">#${pos + 1} BUZZER</div>
-          <div class="buzzer-chip-name">${entry.name}</div>
-          <div class="buzzer-chip-time">${deltaStr}</div>
-        </div>
-      `;
-    }).join('');
+      }).join('');
+    }
 
-    const isAnswerShown = !!modal.showAnswer || autoRevealAnswerOnGrade;
-    const isUnblurred = !!modal.unblurred || isAnswerShown;
+    const shouldRevealSolution = !!(modalData.showAnswer || autoRevealAnswerOnGrade);
+    const activeIdx = s.activePlayer ?? 0;
+    const isMyTurn = !isBuzzerLinkMode && mySlot !== null && ownsSlot(list[mySlot], mySlot) && mySlot === activeIdx && !list[mySlot].eliminated;
+    const iAmLocked = mySlot !== null && isSlotLocked(modalData, mySlot);
+    const allAnswered = isAllPlay ? haveAllPlayersAnswered(modalData, s) : true;
+    const canSeeOthersAnswers = !isAllPlay || iAmLocked || shouldRevealSolution || allAnswered;
+
+    const picks = modalData.picks || {};
+    const guesses = modalData.guesses || {};
+    const winners = modalData.winners || {};
+    const answersList = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
+    const numericMode = areAnswersNumericOnly(answersList);
+
+    const candidatesMap = {};
+    for (let i = 0; i < 4; i++) {
+      candidatesMap[i] = String(guesses[i] || picks[i] || '').trim();
+    }
+    const numWinnersMap = numericMode ? computeClosestNumericWinners(candidatesMap, answersList) : null;
+
+    const choicesGrid = document.getElementById('mChoicesGrid');
+    const choiceHint = document.getElementById('mChoiceHint');
+    const options = Array.isArray(q.options) ? q.options.filter(Boolean) : [];
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+    if (options.length > 0) {
+      choicesGrid.classList.add('visible');
+      choicesGrid.innerHTML = '';
+      const myPick = mySlot !== null ? picks[mySlot] : null;
+      const canClickOption = !isBuzzerLinkMode && !shouldRevealSolution && !iAmLocked && (isAllPlay ? (mySlot !== null && !list[mySlot]?.eliminated) : isMyTurn);
+
+      options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-card';
+        const isPickedByMe = myPick === opt;
+        if (isPickedByMe) btn.classList.add('picked');
+        if (iAmLocked && !shouldRevealSolution) btn.classList.add('locked');
+
+        const isCorrectOpt = shouldRevealSolution && answersList.some((a) => isAnswerMatch(opt, [a]));
+        if (isCorrectOpt) btn.classList.add('correct-choice');
+        else if (shouldRevealSolution && isPickedByMe && !isCorrectOpt) btn.classList.add('wrong-choice');
+
+        btn.disabled = !canClickOption;
+
+        const badgeHtml = isPickedByMe
+          ? `<span class="choice-pick-badge">${iAmLocked ? '🔒 Eingeloggt' : 'Deine Wahl'}</span>`
+          : '';
+
+        btn.innerHTML = `
+          <span class="choice-left">
+            <span class="choice-letter">${letters[i] || (i + 1)}</span>
+            <span>${opt}</span>
+          </span>
+          ${badgeHtml}
+        `;
+        if (canClickOption) {
+          btn.addEventListener('click', () => selectChoiceOption(opt, isAllPlay));
+        }
+        choicesGrid.appendChild(btn);
+      });
+
+      if (shouldRevealSolution) {
+        choiceHint.textContent = 'Auflösung angezeigt.';
+      } else if (iAmLocked) {
+        choiceHint.textContent = `🔒 Deine Wahl "${myPick || ''}" ist eingeloggt.`;
+      } else if (isAllPlay) {
+        choiceHint.textContent = mySlot !== null ? 'Klicke auf eine Antwortmöglichkeit, um sie einzuloggen.' : 'Melde dich an, um eine Antwort zu wählen.';
+      } else if (isMyTurn) {
+        choiceHint.textContent = 'Du bist dran: Klicke auf deine Antwort.';
+      } else {
+        choiceHint.textContent = `Warte auf ${list[activeIdx]?.name || 'den aktiven Spieler'}...`;
+      }
+    } else {
+      choicesGrid.classList.remove('visible');
+      choicesGrid.innerHTML = '';
+      choiceHint.textContent = '';
+    }
+
+    const ansBox = document.getElementById('mPlayerAnswerBox');
+    const ansIdentity = document.getElementById('mPlayerIdentity');
+    const ansForm = document.getElementById('mPlayerAnswerForm');
+    const sendAnsBtn = document.getElementById('mSendAnswerBtn');
+
+    if (isAllPlay && !isBuzzerLinkMode) {
+      ansBox.classList.add('visible');
+      ansBox.classList.toggle('is-locked', iAmLocked);
+      if (mySlot !== null && ownsSlot(list[mySlot], mySlot)) {
+        ansIdentity.textContent = `Angemeldet als ${list[mySlot].name} • ${iAmLocked ? '🔒 Antwort eingeloggt' : 'Noch nicht eingeloggt'}`;
+        ansForm.style.display = 'flex';
+        const myLockedVal = guesses[mySlot] || picks[mySlot] || '';
+        if (iAmLocked || shouldRevealSolution) {
+          playerAnsInput.disabled = true;
+          sendAnsBtn.disabled = true;
+          sendAnsBtn.textContent = '🔒 Eingeloggt';
+          if (myLockedVal && document.activeElement !== playerAnsInput) {
+            playerAnsInput.value = myLockedVal;
+          }
+          playerAnsStatus.textContent = myLockedVal
+            ? `🔒 Deine eingepickte Antwort: "${myLockedVal}"`
+            : 'Eingabe gesperrt.';
+        } else {
+          playerAnsInput.disabled = false;
+          sendAnsBtn.disabled = false;
+          sendAnsBtn.textContent = '🔒 Einloggen';
+          playerAnsStatus.textContent = numericMode
+            ? 'Zahl eingeben & einloggen – der nächste Wert gewinnt!'
+            : 'Antwort eintippen & einloggen.';
+        }
+      } else {
+        ansIdentity.textContent = 'Bitte melde dich mit deinem Namen an, um mitzuspielen.';
+        ansForm.style.display = 'none';
+        playerAnsStatus.textContent = '';
+      }
+    } else {
+      ansBox.classList.remove('visible');
+      ansBox.classList.remove('is-locked');
+    }
+
+    const spoilerNotice = document.getElementById('mSpoilerNotice');
+    const guessesGrid = document.getElementById('mGuessesGrid');
+    const hasAnyGuessOrPick = Object.values(guesses).some(Boolean) || Object.values(picks).some(Boolean);
+
+    if (isAllPlay && hasAnyGuessOrPick) {
+      spoilerNotice.style.display = canSeeOthersAnswers ? 'none' : 'block';
+      guessesGrid.classList.add('visible');
+      guessesGrid.innerHTML = '';
+
+      list.forEach((p, idx) => {
+        const val = String(guesses[idx] || picks[idx] || '').trim();
+        if (!val) return;
+
+        const isMe = !isBuzzerLinkMode && idx === mySlot;
+        const card = document.createElement('div');
+        card.className = 'guess-card';
+
+        if (!canSeeOthersAnswers && !isMe) {
+          card.classList.add('hidden-other');
+          card.innerHTML = `
+            <div>
+              <div class="guess-player">${p.name}</div>
+              <div class="guess-text">Antwort eingeloggt (verborgen)</div>
+            </div>
+            <span class="guess-locked-tag">🔒 Gesperrt</span>
+          `;
+          guessesGrid.appendChild(card);
+          return;
+        }
+
+        const autoHit = answersList.length > 0
+          ? (numericMode ? !!numWinnersMap[idx] : isAnswerMatch(val, answersList))
+          : false;
+        const isWin = !!winners[idx] || (shouldRevealSolution && autoHit);
+        const isMiss = shouldRevealSolution && !isWin;
+
+        if (isWin) card.classList.add('winner');
+        else if (isMiss) card.classList.add('wrong-guess');
+
+        let tagHtml = `<span class="guess-locked-tag">🔒 Eingeloggt</span>`;
+        if (isWin) tagHtml = `<span class="guess-win-tag">${numericMode ? '✔ Am nächsten' : '✔ Richtig'}</span>`;
+        else if (isMiss) tagHtml = `<span class="guess-miss-tag">✖ Falsch</span>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="guess-player">${p.name}${isMe ? ' (Du)' : ''}</div>
+            <div class="guess-text">${val}</div>
+          </div>
+          ${tagHtml}
+        `;
+        guessesGrid.appendChild(card);
+      });
+    } else {
+      spoilerNotice.style.display = 'none';
+      guessesGrid.classList.remove('visible');
+      guessesGrid.innerHTML = '';
+    }
 
     const mediaWrap = document.getElementById('mMedia');
+    const shouldBlur = !modalData.unblurred && !shouldRevealSolution;
+    const mediaSrc = q.mediaSrc || '';
     const mediaType = q.mediaType || '';
-    const mediaSrc = (q.mediaSrc || '').trim();
-    if (mediaType && mediaSrc) {
+    const mediaKey = `${mediaType}::${mediaSrc}::${shouldBlur}`;
+
+    if (mediaSrc && mediaType) {
       mediaWrap.classList.add('visible');
-      const blurClass = isUnblurred ? '' : 'blurred';
-      const mediaKey = `${mediaType}::${mediaSrc}::${blurClass}`;
-      if (mediaKey !== lastRenderedMediaKey) {
+      if (lastRenderedMediaKey !== mediaKey) {
         lastRenderedMediaKey = mediaKey;
         mediaWrap.innerHTML = '';
         if (mediaType === 'image') {
           const img = document.createElement('img');
           img.src = mediaSrc;
           img.alt = '';
-          img.className = blurClass;
+          if (shouldBlur) img.classList.add('blurred');
           img.onerror = () => {
             mediaWrap.innerHTML = `<div class="q-media-err">Bild konnte nicht geladen werden: ${mediaSrc}</div>`;
           };
@@ -3334,7 +3428,7 @@
           vid.src = mediaSrc;
           vid.controls = true;
           vid.playsInline = true;
-          vid.className = blurClass;
+          if (shouldBlur) vid.classList.add('blurred');
           vid.onerror = () => {
             mediaWrap.innerHTML = `<div class="q-media-err">Video konnte nicht geladen werden: ${mediaSrc}</div>`;
           };
@@ -3342,257 +3436,70 @@
         }
       }
     } else {
-      lastRenderedMediaKey = '';
-      mediaWrap.innerHTML = '';
       mediaWrap.classList.remove('visible');
+      mediaWrap.innerHTML = '';
+      lastRenderedMediaKey = '';
     }
 
-    const audioSrc = (q.audioSrc || '').trim();
-    if (audioSrc) {
-      audioCardEl.classList.add('visible');
-      if (currentAudioSrcLoaded !== audioSrc) {
-        currentAudioSrcLoaded = audioSrc;
-        audioEl.src = audioSrc;
+    if (q.audioSrc && q.audioSrc.trim()) {
+      audioCard.classList.add('visible');
+      if (audioEl.getAttribute('data-src') !== q.audioSrc.trim()) {
+        audioEl.setAttribute('data-src', q.audioSrc.trim());
+        audioEl.src = q.audioSrc.trim();
         audioEl.load();
       }
-    } else {
-      audioEl.pause();
-      audioEl.removeAttribute('src');
-      currentAudioSrcLoaded = '';
-      audioCardEl.classList.remove('visible', 'playing');
-    }
-
-    if (modal.audioCmd && modal.audioCmd.id && modal.audioCmd.id !== lastAudioCmdId) {
-      lastAudioCmdId = modal.audioCmd.id;
-      if (modal.audioCmd.action === 'play' && audioSrc) {
-        audioEl.play().then(syncAudioPlayingState).catch(syncAudioPlayingState);
-      } else if (modal.audioCmd.action === 'pause') {
-        audioEl.pause();
-        syncAudioPlayingState();
-      }
-    }
-
-    const ansVideoSrc = (q.answerVideoSrc || '').trim();
-    if (modal.answerVideoCmd && modal.answerVideoCmd.id && modal.answerVideoCmd.id !== lastAnsVidCmdId) {
-      lastAnsVidCmdId = modal.answerVideoCmd.id;
-      if (modal.answerVideoCmd.action === 'play' && ansVideoSrc) {
-        ansVideoRevealedByCmd = true;
-        ansVideoStage.classList.add('visible');
-        videoCodecHint.classList.remove('show');
-        if (lastAnsVideoSrcLoaded !== ansVideoSrc) {
-          lastAnsVideoSrcLoaded = ansVideoSrc;
-          ansVideoEl.src = ansVideoSrc;
-          ansVideoEl.load();
+      if (modalData.audioCmd && modalData.audioCmd.id && modalData.audioCmd.id !== lastAudioCmdId) {
+        lastAudioCmdId = modalData.audioCmd.id;
+        if (modalData.audioCmd.action === 'play') {
+          getAudioContext();
+          audioEl.play().catch(() => {});
+        } else if (modalData.audioCmd.action === 'pause') {
+          audioEl.pause();
         }
-        ansVideoEl.play().then(checkVideoDecodeHealth).catch(() => {
-          videoCodecHint.classList.add('show');
-        });
-      } else if (modal.answerVideoCmd.action === 'pause') {
-        ansVideoEl.pause();
       }
+      syncAudioUI();
+    } else {
+      audioCard.classList.remove('visible');
+      stopAndResetAudio();
     }
 
-    if (isAnswerShown && ansVideoSrc && ansVideoRevealedByCmd) {
+    const ansVidSrc = (q.answerVideoSrc || '').trim();
+    const shouldShowAnsVid = !!(ansVidSrc && (shouldRevealSolution || ansVideoRevealedByCmd));
+    if (shouldShowAnsVid) {
       ansVideoStage.classList.add('visible');
-      if (lastAnsVideoSrcLoaded !== ansVideoSrc) {
-        lastAnsVideoSrcLoaded = ansVideoSrc;
-        ansVideoEl.src = ansVideoSrc;
+      if (lastAnsVideoSrcLoaded !== ansVidSrc) {
+        lastAnsVideoSrcLoaded = ansVidSrc;
+        videoCodecHint.classList.remove('show');
+        ansVideoEl.src = ansVidSrc;
         ansVideoEl.load();
       }
-    } else if (!ansVideoRevealedByCmd) {
+      if (modalData.answerVideoCmd && modalData.answerVideoCmd.id) {
+        if (modalData.answerVideoCmd.action === 'play') {
+          getAudioContext();
+          ansVideoEl.play().catch(() => {});
+        } else if (modalData.answerVideoCmd.action === 'pause') {
+          ansVideoEl.pause();
+        }
+      }
+    } else {
       ansVideoStage.classList.remove('visible');
+      ansVideoEl.pause();
     }
 
-    const choicesGrid = document.getElementById('mChoicesGrid');
-    const choiceHint = document.getElementById('mChoiceHint');
-    const options = q.options || [];
-    const picks = modal.picks || {};
-    const answersList = (q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
-    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-
-    const myLocked = mySlot !== null && isSlotLocked(modal, mySlot);
-    const canPickOption = iAmRegistered && !iAmEliminated && !myLocked && !isAnswerShown && (isAllPlay || mySlot === activeIdx);
-
-    if (options.length > 0) {
-      choicesGrid.classList.add('visible');
-      choicesGrid.innerHTML = '';
-      options.forEach((opt, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        let cls = 'choice-card';
-        const pickedBySlots = Object.entries(picks)
-          .filter(([, val]) => val === opt)
-          .map(([slotKey]) => parseInt(slotKey, 10));
-
-        if (mySlot !== null && picks[mySlot] === opt) cls += ' picked';
-        if (myLocked) cls += ' locked';
-
-        if (isAnswerShown && answersList.length > 0) {
-          const isRightOpt = isAnswerMatch(opt, answersList);
-          if (isRightOpt) cls += ' correct-choice';
-          else if (mySlot !== null && picks[mySlot] === opt) cls += ' wrong-choice';
-        }
-
-        btn.className = cls;
-        btn.disabled = !canPickOption;
-
-        const badgesHtml = pickedBySlots.map((sIdx) => {
-          const pName = list[sIdx]?.name || `SPIELER ${sIdx + 1}`;
-          const lockIcon = isSlotLocked(modal, sIdx) ? '🔒 ' : '';
-          return `<span class="choice-pick-badge">${lockIcon}${pName}</span>`;
-        }).join('');
-
-        btn.innerHTML = `
-          <div class="choice-left">
-            <span class="choice-letter">${letters[idx] || (idx + 1)}</span>
-            <span>${opt}</span>
-          </div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">${badgesHtml}</div>
-        `;
-        btn.addEventListener('click', () => selectChoiceOption(opt, isAllPlay));
-        choicesGrid.appendChild(btn);
-      });
-
-      if (!iAmRegistered) {
-        choiceHint.textContent = 'Melde dich oben an, um eine Antwortmöglichkeit zu wählen.';
-      } else if (myLocked) {
-        choiceHint.textContent = `🔒 Deine Wahl "${picks[mySlot] || ''}" ist eingeloggt.`;
-      } else if (isAllPlay) {
-        choiceHint.textContent = 'Klicke auf deine Antwort – mit dem Klick wird sie eingeloggt.';
-      } else if (mySlot === activeIdx) {
-        choiceHint.textContent = 'Du bist dran – klicke auf deine Antwort zum Einloggen.';
-      } else {
-        choiceHint.textContent = `${activePlayerObj?.name || 'Aktiver Spieler'} ist gerade dran.`;
-      }
+    const ansBoxEl = document.getElementById('mAnswersBox');
+    const ansListEl = document.getElementById('mAnswersList');
+    if (shouldRevealSolution) {
+      ansBoxEl.classList.add('show');
+      ansListEl.innerHTML = answersList.length
+        ? answersList.map((a) => `<div class="q-ans-line">${a}</div>`).join('')
+        : '<div class="q-ans-line">(Keine Antwort hinterlegt)</div>';
     } else {
-      choicesGrid.classList.remove('visible');
-      choicesGrid.innerHTML = '';
-      choiceHint.textContent = '';
-    }
-
-    const playerAnsBox = document.getElementById('mPlayerAnswerBox');
-    const playerAnsForm = document.getElementById('mPlayerAnswerForm');
-    const playerIdentity = document.getElementById('mPlayerIdentity');
-
-    if (isAllPlay) {
-      playerAnsBox.classList.add('visible');
-      playerAnsBox.classList.toggle('is-locked', myLocked);
-      if (iAmRegistered) {
-        playerIdentity.textContent = `Antwort für ${list[mySlot].name} (Platz ${mySlot + 1})`;
-        playerAnsForm.style.display = 'flex';
-        const lockedVal = modal.guesses?.[mySlot] || modal.picks?.[mySlot] || '';
-        if (myLocked && lockedVal) {
-          playerAnsInput.value = lockedVal;
-          playerAnsInput.disabled = true;
-          document.getElementById('mSendAnswerBtn').disabled = true;
-          playerAnsStatus.textContent = `🔒 Deine Antwort "${lockedVal}" ist eingeloggt und gesperrt.`;
-        } else {
-          playerAnsInput.disabled = false;
-          document.getElementById('mSendAnswerBtn').disabled = false;
-          if (!playerAnsStatus.textContent.startsWith('🔒')) {
-            playerAnsStatus.textContent = '';
-          }
-        }
-      } else {
-        playerIdentity.textContent = 'Bitte anmelden, um eine Antwort einzuloggen.';
-        playerAnsForm.style.display = 'none';
-        playerAnsStatus.textContent = '';
-      }
-    } else {
-      playerAnsBox.classList.remove('visible', 'is-locked');
-      playerAnsForm.style.display = 'none';
-      playerAnsStatus.textContent = '';
-    }
-
-    const guessesGrid = document.getElementById('mGuessesGrid');
-    const spoilerNotice = document.getElementById('mSpoilerNotice');
-    const guesses = modal.guesses || {};
-    const winners = modal.winners || {};
-    const numericMode = areAnswersNumericOnly(answersList);
-
-    const allCandidates = {};
-    for (let i = 0; i < 4; i++) {
-      allCandidates[i] = String(guesses[i] || picks[i] || '').trim();
-    }
-    const numWinners = numericMode ? computeClosestNumericWinners(allCandidates, answersList) : null;
-
-    if (isAllPlay) {
-      const iHaveSubmitted = mySlot !== null && (isSlotLocked(modal, mySlot) || !!allCandidates[mySlot]);
-      const canSeeOthersAnswers = isAnswerShown || iHaveSubmitted;
-
-      guessesGrid.classList.add('visible');
-      spoilerNotice.style.display = canSeeOthersAnswers ? 'none' : 'block';
-
-      guessesGrid.innerHTML = list.map((p, idx) => {
-        const val = allCandidates[idx];
-        const isMyCard = mySlot !== null && idx === mySlot;
-        const isLockedCard = isSlotLocked(modal, idx);
-        const showThisCardText = canSeeOthersAnswers || isMyCard;
-
-        let statusBadge = '';
-        let cardCls = 'guess-card';
-
-        if (!showThisCardText) {
-          cardCls += ' hidden-other';
-          statusBadge = val
-            ? `<span class="guess-locked-tag">${isLockedCard ? '🔒 Eingeloggt' : 'Antwort da'}</span>`
-            : `<span class="guess-locked-tag">Verborgen</span>`;
-        } else if (isAnswerShown && answersList.length > 0 && val) {
-          const isWin = !!winners[idx] || (numericMode ? !!numWinners[idx] : isAnswerMatch(val, answersList));
-          if (isWin) {
-            cardCls += ' winner';
-            statusBadge = `<span class="guess-win-tag">✔ Richtig</span>`;
-          } else {
-            cardCls += ' wrong-guess';
-            statusBadge = `<span class="guess-miss-tag">✖ Falsch</span>`;
-          }
-        } else if (val && isLockedCard) {
-          statusBadge = `<span class="guess-locked-tag">🔒 Eingeloggt</span>`;
-        }
-
-        const displayVal = showThisCardText
-          ? (val || '—')
-          : (val ? '🔒 Antwort eingeloggt' : '🙈 Verborgen');
-
-        return `
-          <div class="${cardCls}">
-            <div>
-              <div class="guess-player">${p.name} ${isMyCard ? '(DU)' : ''}</div>
-              <div class="guess-text">${displayVal}</div>
-            </div>
-            ${statusBadge}
-          </div>
-        `;
-      }).join('');
-    } else {
-      guessesGrid.classList.remove('visible');
-      guessesGrid.innerHTML = '';
-      spoilerNotice.style.display = 'none';
-    }
-
-    const ansBox = document.getElementById('mAnswersBox');
-    const ansList = document.getElementById('mAnswersList');
-    if (isAnswerShown && answersList.length > 0) {
-      ansList.innerHTML = answersList.map((a) => `<div class="q-ans-line">${a}</div>`).join('');
-      ansBox.classList.add('show');
-    } else {
-      ansBox.classList.remove('show');
-      ansList.innerHTML = '';
+      ansBoxEl.classList.remove('show');
+      ansListEl.innerHTML = '';
     }
   }
 
-  function maybePromptLogin() {
-    if (!roomSynced) return;
-    if (isBuzzerLinkMode) {
-      if (myBo3Slot === null) openLoginDialog();
-      return;
-    }
-    if (mySlot === null) openLoginDialog();
-  }
-
-  applySavedVolume();
   subscribeToRoom(roomId);
-  setTimeout(maybePromptLogin, 350);
 </script>
 </body>
 </html>
