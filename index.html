@@ -3,450 +3,434 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Show – Spieler</title>
+<title>Quiz Show Live</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  :root {
+    --cam-w: 365px;
+    --cam-h: 215px;
+  }
   body {
-    background: radial-gradient(circle at 55% 15%, #161429 0%, #050508 62%, #000000 100%);
+    background: radial-gradient(circle at 55% 10%, #161429 0%, #050508 62%, #000000 100%);
     color: #fafafa;
     min-height: 100vh;
-    padding: 20px 26px;
+    padding: 18px 22px;
     overflow-x: hidden;
   }
 
-  .flash-layer { position: fixed; inset: 0; pointer-events: none; z-index: 95; opacity: 0; }
-  .flash-layer.wrong { background: radial-gradient(circle, rgba(239,68,68,0.45), rgba(127,29,29,0.75)); animation: flashAnim 0.4s ease-out; }
-  .flash-layer.correct { background: radial-gradient(circle, rgba(16,185,129,0.4), rgba(6,95,70,0.7)); animation: flashAnim 0.4s ease-out; }
-  @keyframes flashAnim { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .cam-dock {
+    position: fixed;
+    top: 18px;
+    left: 22px;
+    width: var(--cam-w);
+    z-index: 65;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  body.cam-hidden .cam-dock { display: none; }
+  .cam-frame {
+    width: 100%;
+    height: var(--cam-h);
+    border: 2px solid #8b5cf6;
+    border-radius: 12px;
+    background: #060609;
+    box-shadow: 0 0 26px rgba(139, 92, 246, 0.25);
+    overflow: hidden;
+    position: relative;
+  }
+  .cam-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .cam-video.active { display: block; }
+  .cam-video.mirrored { transform: scaleX(-1); }
+  .cam-label-box {
+    border: 1.5px solid #7c3aed;
+    border-radius: 8px;
+    background: #08080d;
+    padding: 6px 12px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #e4e4e7;
+  }
 
-  .cat-swarm-layer { position: fixed; inset: 0; pointer-events: none; z-index: 98; overflow: hidden; }
-  .flying-cat { position: fixed; left: 0; top: 0; will-change: transform, opacity; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.75)); }
-  .flying-cat svg, .flying-cat img { width: 100%; height: 100%; object-fit: contain; border-radius: 14px; }
-  .cat-paw { transform-origin: 85px 78px; animation: pawWave 0.28s ease-in-out infinite alternate; }
-  @keyframes pawWave { 0% { transform: rotate(-22deg); } 100% { transform: rotate(28deg); } }
+  .page-wrap {
+    min-height: calc(100vh - 36px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
 
-  .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
-  .brand-title {
-    font-size: 42px;
+  .top-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding-left: calc(var(--cam-w) + 18px);
+    transition: padding-left 0.2s ease;
+  }
+  body.cam-hidden .top-row { padding-left: 0; }
+
+  .title-card {
+    flex: 1;
+    min-height: var(--cam-h);
+    background: rgba(10, 10, 15, 0.92);
+    border: 1.5px solid #f59e0b;
+    border-radius: 14px;
+    padding: 20px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
+  }
+  .show-title {
+    font-size: 40px;
     font-weight: 900;
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
     text-transform: uppercase;
     color: #ffffff;
-    text-shadow: 0 0 22px rgba(168, 85, 247, 0.35);
-    line-height: 1;
+    line-height: 1.1;
   }
-  .brand-title span { color: #fbbf24; }
-  .top-right-group { display: flex; align-items: center; gap: 12px; }
-  .round-pill {
-    background: rgba(12, 12, 18, 0.92);
+  .show-round {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fbbf24;
+    margin-top: 8px;
+  }
+
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 270px;
+  }
+  .turn-card {
+    width: 100%;
+    height: 112px;
+    background: rgba(10, 10, 15, 0.95);
+    border: 2px solid #10b981;
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.18);
+  }
+  .turn-sub {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #34d399;
+    margin-bottom: 4px;
+  }
+  .turn-player {
+    font-size: 26px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+
+  .player-session-bar {
+    background: rgba(14, 12, 26, 0.95);
     border: 1.5px solid #8b5cf6;
     border-radius: 12px;
-    padding: 8px 18px;
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: #f3e8ff;
-    text-transform: uppercase;
-  }
-  .session-box {
+    padding: 10px 14px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    background: rgba(12, 12, 18, 0.92);
-    border: 1.5px solid #3f3f46;
-    border-radius: 12px;
-    padding: 6px 12px;
+    font-size: 12px;
   }
-  .session-tag { font-size: 12px; font-weight: 800; color: #f87171; }
-  .session-tag.assigned { color: #34d399; }
-  .session-btn {
-    background: rgba(139, 92, 246, 0.22);
+  .player-session-tag {
+    font-weight: 800;
+    color: #e9d5ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-session-tag.assigned { color: #34d399; }
+  .mini-btn {
+    background: rgba(124, 58, 237, 0.3);
     border: 1px solid #a855f7;
-    color: #f3e8ff;
+    color: #ffffff;
     border-radius: 8px;
     padding: 5px 10px;
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
-    text-transform: uppercase;
+    white-space: nowrap;
   }
-  .session-btn:hover { background: rgba(168, 85, 247, 0.4); }
+  .mini-btn:hover { background: rgba(168, 85, 247, 0.45); }
 
-  .stage-layout { display: grid; grid-template-columns: 1fr 270px; gap: 22px; align-items: start; }
-  body.cam-hidden .stage-layout { grid-template-columns: 1fr; }
-
-  .board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
-  .col { display: flex; flex-direction: column; gap: 12px; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  .col { display: flex; flex-direction: column; gap: 10px; }
   .cat-box {
     background: rgba(12, 12, 18, 0.92);
-    border: 1.5px solid #8b5cf6;
-    border-radius: 12px;
-    min-height: 68px;
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    padding: 12px 10px;
+    min-height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 8px 6px;
-    font-weight: 900;
-    font-size: 13px;
-    letter-spacing: 0.7px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
     text-transform: uppercase;
-    color: #ffffff;
-    box-shadow: 0 0 18px rgba(139, 92, 246, 0.16);
+    color: #e4e4e7;
   }
   .q-tile {
-    background: rgba(10, 10, 15, 0.95);
-    border: 1.5px solid #27272a;
-    border-radius: 12px;
-    height: 82px;
+    background: rgba(11, 11, 17, 0.95);
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    height: 62px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 32px;
+    font-size: 24px;
     font-weight: 900;
     color: #fbbf24;
-    text-shadow: 0 0 14px rgba(251, 191, 36, 0.28);
-    user-select: none;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
   }
-  .q-tile.used { background: rgba(8, 8, 11, 0.55); border-color: #18181b; color: #3f3f46; text-shadow: none; }
-
-  .cam-dock { display: flex; flex-direction: column; align-items: center; gap: 10px; transition: all 0.22s ease; }
-  body.cam-hidden .cam-dock { display: none; }
-
-  /* Kamera oben rechts, wenn eine große Frage offen ist */
-  body.modal-open-cam-top-right .cam-dock {
-    position: fixed;
-    top: 18px;
-    right: 22px;
-    z-index: 65;
-    gap: 5px;
-    background: rgba(9, 9, 14, 0.94);
-    border: 2px solid #a855f7;
-    border-radius: 16px;
-    padding: 8px;
-    box-shadow: 0 0 32px rgba(168, 85, 247, 0.45);
-  }
-  body.modal-open-cam-top-right .cam-frame {
-    width: 210px;
-    height: 124px;
-    border-width: 2px;
-    border-radius: 11px;
-  }
-  body.modal-open-cam-top-right .cam-name-tag {
-    font-size: 11px;
-    padding: 4px 10px;
+  .q-tile.used {
+    background: #060608;
+    border-color: #18181b;
+    color: #3f3f46;
+    opacity: 0.35;
   }
 
-  .cam-frame {
-    width: 256px;
-    height: 164px;
-    border-radius: 16px;
-    border: 2.5px solid #a855f7;
-    background: radial-gradient(circle at 50% 35%, #1c1630 0%, #07070b 80%);
-    box-shadow: 0 0 28px rgba(168, 85, 247, 0.28);
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .players-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
   }
-  .cam-live-video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: none;
-    z-index: 2;
-  }
-  .cam-live-video.active { display: block; }
-  .cam-live-video.mirrored { transform: scaleX(-1); }
-
-  .cam-avatar-fallback { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; }
-  .cam-live-video.active + .cam-avatar-fallback { display: none; }
-  .cam-head { width: 64px; height: 72px; border-radius: 34px 34px 28px 28px; background: #e5e7eb; border: 2px solid #ffffff; position: relative; margin-top: 14px; }
-  .cam-hair { position: absolute; top: -6px; left: -4px; right: -4px; height: 30px; background: #18181b; border-radius: 28px 28px 10px 10px; }
-  .cam-eyes { position: absolute; top: 34px; left: 15px; right: 15px; display: flex; justify-content: space-between; }
-  .cam-eye { width: 8px; height: 8px; border-radius: 50%; background: #111827; }
-  .cam-shoulders { width: 132px; height: 36px; border-radius: 28px 28px 0 0; background: #18181b; border-top: 2px solid #7c3aed; margin-top: -4px; }
-  .cam-name-tag {
-    background: rgba(12, 12, 18, 0.94);
-    border: 1.5px solid #8b5cf6;
-    border-radius: 10px;
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #ffffff;
-  }
-
-  .turn-banner {
-    margin: 22px auto 16px;
-    width: fit-content;
-    background: rgba(12, 12, 18, 0.95);
-    border: 2px solid #a855f7;
-    border-radius: 14px;
-    padding: 10px 28px;
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #ffffff;
-    box-shadow: 0 0 24px rgba(168, 85, 247, 0.25);
-  }
-  .turn-banner span { color: #fbbf24; }
-
-  .players-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .player-card {
     background: rgba(10, 10, 15, 0.95);
     border: 1.5px solid #27272a;
-    border-radius: 14px;
-    padding: 14px 16px;
-    transition: all 0.2s ease;
+    border-radius: 12px;
+    padding: 12px 16px;
+    min-height: 82px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   }
   .player-card.active {
-    border-color: #a855f7;
-    box-shadow: 0 0 24px rgba(168, 85, 247, 0.35);
-    transform: translateY(-2px);
+    border-color: #10b981;
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.22);
   }
   .player-card.buzzed-first {
-    border-color: #fbbf24 !important;
-    box-shadow: 0 0 28px rgba(251, 191, 36, 0.55) !important;
+    border-color: #fbbf24;
+    box-shadow: 0 0 26px rgba(251, 191, 36, 0.45);
   }
   .player-card.buzz-ding-anim {
-    animation: buzzerCardDing 0.45s ease-out;
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 0 32px rgba(251, 191, 36, 0.75);
   }
-  @keyframes buzzerCardDing {
-    0% { transform: scale(1); box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
-    35% { transform: scale(1.04); box-shadow: 0 0 34px rgba(251, 191, 36, 0.85); border-color: #fbbf24; }
-    100% { transform: scale(1); }
-  }
-  .player-card.mine { border-style: solid; border-color: #34d399; }
-  .player-card.elim { opacity: 0.35; filter: grayscale(0.8); }
-  .p-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
+  .player-card.mine { border-style: dashed; }
+  .player-card.elim { opacity: 0.35; filter: grayscale(1); }
+  .p-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
   .pts-pill {
-    background: rgba(18, 15, 32, 0.95);
-    border: 1px solid #7c3aed;
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-size: 13px;
+    background: #18181b;
+    border: 1px solid #3f3f46;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
     font-weight: 800;
+    color: #d4d4d8;
+    font-variant-numeric: tabular-nums;
+  }
+  .dran-pill {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid #10b981;
+    color: #34d399;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .du-pill {
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid #a855f7;
     color: #e9d5ff;
-  }
-  .dran-pill { background: #a855f7; color: #ffffff; border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 900; letter-spacing: 0.8px; }
-  .du-pill { background: rgba(16, 185, 129, 0.22); border: 1px solid #34d399; color: #6ee7b7; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 900; }
-  .buzz-order-pill { background: rgba(251, 191, 36, 0.22); border: 1px solid #fbbf24; color: #fde68a; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 900; }
-  .p-name { font-size: 21px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px; color: #ffffff; }
-
-  /* ZWISCHENSEQUENZ / DUELL OVERLAY (2 NEUE SPIELER • 3 FRAGEN • BUZZER & STEAL) */
-  .duel-overlay {
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(circle at 50% 20%, rgba(45, 18, 75, 0.96), rgba(4, 4, 8, 0.98));
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 52;
-    padding: 24px;
-    overflow-y: auto;
-  }
-  .duel-overlay.open { display: flex; }
-  .duel-box {
-    width: 100%;
-    max-width: 960px;
-    background: rgba(10, 10, 16, 0.97);
-    border: 2.5px solid #fbbf24;
-    border-radius: 22px;
-    padding: 28px 32px;
-    box-shadow: 0 0 60px rgba(251, 191, 36, 0.28);
-  }
-  .duel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-  }
-  .duel-kicker {
-    font-size: 13px;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
     font-weight: 900;
-    letter-spacing: 1.4px;
-    color: #fbbf24;
+    letter-spacing: 1px;
     text-transform: uppercase;
   }
-  .duel-title {
-    font-size: 28px;
-    font-weight: 900;
-    color: #ffffff;
-    text-transform: uppercase;
-    margin-top: 4px;
-  }
-  .duel-fighters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-    margin-bottom: 20px;
-  }
-  .duel-fighter-card {
-    background: rgba(18, 15, 32, 0.95);
-    border: 2px solid #3f3f46;
-    border-radius: 16px;
-    padding: 16px 20px;
-    transition: all 0.2s ease;
-  }
-  .duel-fighter-card.buzzed-turn {
-    border-color: #fbbf24;
-    box-shadow: 0 0 28px rgba(251, 191, 36, 0.5);
-    transform: translateY(-2px);
-  }
-  .duel-fighter-card.steal-turn {
-    border-color: #38bdf8;
-    box-shadow: 0 0 28px rgba(56, 189, 248, 0.5);
-    transform: translateY(-2px);
-  }
-  .duel-fighter-card.locked-out {
-    opacity: 0.45;
-    border-color: #ef4444;
-  }
-  .duel-fighter-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .duel-fighter-name { font-size: 22px; font-weight: 900; color: #ffffff; text-transform: uppercase; }
-  .duel-fighter-score { font-size: 28px; font-weight: 900; color: #fbbf24; }
-  .duel-fighter-sub { font-size: 12px; font-weight: 800; color: #c4b5fd; margin-top: 6px; text-transform: uppercase; }
-
-  .duel-question-stage {
-    background: rgba(15, 13, 26, 0.95);
-    border: 1.5px solid #8b5cf6;
-    border-radius: 16px;
-    padding: 22px;
-    text-align: center;
-    margin-bottom: 18px;
-  }
-  .duel-question-text {
-    font-size: 26px;
-    font-weight: 900;
-    color: #ffffff;
-    line-height: 1.3;
-    min-height: 58px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .duel-turn-banner {
-    margin-top: 12px;
-    font-size: 15px;
-    font-weight: 900;
+  .buzz-order-pill {
+    background: rgba(251, 191, 36, 0.22);
+    border: 1px solid #fbbf24;
     color: #fde68a;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
   }
-  .duel-answer-box {
-    margin-top: 14px;
-    padding: 12px 16px;
-    border-radius: 12px;
-    background: rgba(6, 95, 70, 0.35);
-    border: 1.5px solid #34d399;
-    color: #a7f3d0;
+  .p-name {
     font-size: 18px;
     font-weight: 900;
-    display: none;
-  }
-  .duel-answer-box.show { display: block; }
-
-  .duel-buzzer-btn {
-    width: 100%;
-    padding: 18px 24px;
-    border-radius: 16px;
-    border: 2px solid #fbbf24;
-    background: linear-gradient(135deg, #d97706, #b45309);
-    color: #ffffff;
-    font-size: 22px;
-    font-weight: 900;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    cursor: pointer;
-    box-shadow: 0 0 28px rgba(245, 158, 11, 0.35);
-    transition: transform 0.12s ease, filter 0.15s ease;
+    color: #ffffff;
+    margin-top: 8px;
   }
-  .duel-buzzer-btn:hover:not(:disabled) { transform: scale(1.015); filter: brightness(1.08); }
-  .duel-buzzer-btn:disabled { opacity: 0.38; cursor: not-allowed; filter: grayscale(0.6); }
 
-  .modal-overlay {
+  .login-overlay {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.88);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 50;
-    padding: 24px;
-    overflow-y: auto;
+    z-index: 80;
+    padding: 20px;
   }
-  .modal-overlay.open { display: flex; }
-  .modal-box {
-    background: rgba(10, 10, 15, 0.98);
-    border: 2px solid #8b5cf6;
-    border-radius: 20px;
+  .login-overlay.open { display: flex; }
+  .login-box {
     width: 100%;
-    max-width: 860px;
-    max-height: 92vh;
-    overflow-y: auto;
-    padding: 28px 34px;
-    text-align: center;
-    box-shadow: 0 0 50px rgba(139, 92, 246, 0.3);
+    max-width: 480px;
+    background: #0b0a14;
+    border: 2px solid #a855f7;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.35);
   }
-  .q-meta { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  .q-cat-badge {
-    display: inline-block;
-    background: rgba(18, 15, 32, 0.95);
-    border: 1px solid #7c3aed;
-    color: #e9d5ff;
-    padding: 5px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .q-pts-badge {
-    display: inline-block;
-    background: rgba(18, 15, 32, 0.95);
-    border: 1px solid #f59e0b;
-    color: #fbbf24;
-    padding: 5px 14px;
-    border-radius: 999px;
-    font-size: 12px;
+  .login-box h2 {
+    font-size: 20px;
     font-weight: 900;
-    letter-spacing: 1px;
     text-transform: uppercase;
+    margin-bottom: 14px;
+    color: #ffffff;
   }
-  .q-allplay-badge {
+  .login-box label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #a1a1aa;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 10px 0 5px;
+  }
+  .login-box input, .login-box select {
+    width: 100%;
+    background: #141124;
+    border: 1.5px solid #3f3f46;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .login-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .q-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    z-index: 40;
+    padding: 18px 22px 22px 22px;
+  }
+  .q-modal-overlay.open { display: block; }
+  .q-modal-panel {
+    position: relative;
+    margin-left: calc(var(--cam-w) + 22px);
+    height: calc(100vh - 40px);
+    background: #08080c;
+    border: 2px solid #f59e0b;
+    border-radius: 16px;
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
+    transition: margin-left 0.2s ease;
+  }
+  body.cam-hidden .q-modal-panel { margin-left: 0; }
+
+  .q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .q-head-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .q-cat-title {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #10b981;
+  }
+  .all-play-badge {
     display: none;
     background: rgba(245, 158, 11, 0.16);
-    border: 1px solid #fbbf24;
-    color: #fde68a;
-    padding: 5px 14px;
+    border: 1.5px solid #f59e0b;
+    color: #fcd34d;
     border-radius: 999px;
-    font-size: 12px;
+    padding: 4px 12px;
+    font-size: 11px;
     font-weight: 900;
     letter-spacing: 1px;
     text-transform: uppercase;
   }
-  .q-allplay-badge.visible { display: inline-block; }
+  .all-play-badge.visible { display: inline-flex; align-items: center; gap: 6px; }
+  .q-badges { display: flex; align-items: center; gap: 10px; }
+  .q-pts-box {
+    background: #141109;
+    border: 1.5px solid #f59e0b;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #fbbf24;
+  }
 
   .buzzer-stage {
     display: none;
-    margin: 0 auto 18px;
-    max-width: 680px;
-    background: rgba(24, 15, 42, 0.95);
-    border: 2px solid #f59e0b;
+    width: 100%;
+    max-width: 860px;
+    background: rgba(22, 16, 40, 0.96);
+    border: 1.5px solid #fbbf24;
     border-radius: 16px;
     padding: 14px 18px;
-    box-shadow: 0 0 28px rgba(245, 158, 11, 0.25);
+    box-shadow: 0 0 28px rgba(251, 191, 36, 0.2);
   }
-  .buzzer-stage.visible { display: block; }
-  .buzzer-top-row {
+  .buzzer-stage.visible { display: flex; flex-direction: column; gap: 12px; }
+  .buzzer-top-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -457,143 +441,181 @@
     font-size: 14px;
     font-weight: 900;
     color: #fde68a;
-    text-align: left;
   }
   .buzzer-btn {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    color: #1c1202;
     border: 2px solid #fde68a;
-    color: #09090b;
-    border-radius: 14px;
-    padding: 12px 24px;
+    border-radius: 12px;
+    padding: 11px 24px;
     font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 0.8px;
+    font-weight: 950;
+    letter-spacing: 0.9px;
     text-transform: uppercase;
     cursor: pointer;
-    box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
-    transition: transform 0.12s ease, opacity 0.15s ease;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+    transition: transform 0.12s ease, filter 0.15s ease;
   }
-  .buzzer-btn:hover:not(:disabled) { transform: scale(1.04); }
-  .buzzer-btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; box-shadow: none; }
+  .buzzer-btn:hover:not(:disabled) {
+    transform: scale(1.04);
+    filter: brightness(1.08);
+  }
+  .buzzer-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .buzzer-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
   .buzzer-seq-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
-    margin-top: 12px;
   }
   .buzzer-seq-chip {
     background: rgba(10, 10, 16, 0.92);
     border: 1px solid #3f3f46;
     border-radius: 10px;
-    padding: 7px 9px;
+    padding: 8px 10px;
     text-align: left;
   }
   .buzzer-seq-chip.is-first {
     border-color: #fbbf24;
     background: rgba(120, 53, 15, 0.35);
-    box-shadow: 0 0 14px rgba(251, 191, 36, 0.28);
   }
-  .buzzer-chip-rank { font-size: 10px; font-weight: 900; color: #fbbf24; text-transform: uppercase; }
-  .buzzer-chip-name { font-size: 13px; font-weight: 900; color: #ffffff; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .buzzer-chip-time { font-size: 10px; color: #cbd5e1; margin-top: 1px; }
+  .buzzer-chip-rank {
+    font-size: 10px;
+    font-weight: 900;
+    color: #fbbf24;
+    text-transform: uppercase;
+  }
+  .buzzer-chip-name {
+    font-size: 14px;
+    font-weight: 900;
+    color: #ffffff;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .buzzer-chip-time {
+    font-size: 11px;
+    color: #a1a1aa;
+    margin-top: 2px;
+  }
 
-  .q-prompt { font-size: 30px; font-weight: 900; line-height: 1.28; margin-bottom: 18px; color: #ffffff; }
+  .q-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+  }
+  .q-prompt {
+    font-size: 36px;
+    font-weight: 800;
+    color: #ffffff;
+    max-width: 960px;
+    line-height: 1.25;
+  }
 
   .choices-grid {
     display: none;
-    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 860px;
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-    max-width: 720px;
-    margin: 0 auto 14px;
-    text-align: left;
   }
   .choices-grid.visible { display: grid; }
   .choice-card {
-    background: rgba(18, 15, 32, 0.95);
-    border: 1.5px solid #4c1d95;
+    background: rgba(17, 17, 26, 0.95);
+    border: 1.5px solid #3f3f46;
     border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 16px;
-    font-weight: 800;
-    color: #f3e8ff;
+    padding: 12px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    width: 100%;
+    gap: 12px;
     text-align: left;
+    font-size: 18px;
+    font-weight: 800;
+    color: #f4f4f5;
+    cursor: pointer;
+    transition: all 0.2s ease;
   }
-  .choice-card:hover:not(:disabled) {
-    border-color: #a855f7;
-    background: rgba(46, 16, 101, 0.72);
-    transform: translateY(-1px);
-  }
-  .choice-card.locked { cursor: default; }
-  .choice-card:disabled { opacity: 0.92; }
-  .choice-left { display: flex; align-items: center; gap: 10px; }
+  .choice-card:hover:not(:disabled):not(.locked) { border-color: #fbbf24; transform: translateY(-1px); }
+  .choice-card:disabled, .choice-card.locked { cursor: default; opacity: 0.85; }
+  .choice-left { display: flex; align-items: center; gap: 12px; }
   .choice-letter {
-    background: rgba(139, 92, 246, 0.25);
-    border: 1px solid #8b5cf6;
-    color: #ffffff;
-    border-radius: 7px;
-    width: 26px;
-    height: 26px;
-    display: inline-flex;
+    min-width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #27272a;
+    color: #fbbf24;
+    display: flex;
     align-items: center;
     justify-content: center;
     font-size: 13px;
     font-weight: 900;
-    flex-shrink: 0;
   }
   .choice-card.picked {
-    border-color: #38bdf8;
-    background: rgba(14, 116, 144, 0.35);
-    box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+    background: rgba(168, 85, 247, 0.22);
+    border-color: #a855f7;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
   }
-  .choice-card.correct-choice {
-    border-color: #10b981 !important;
-    background: rgba(6, 95, 70, 0.45) !important;
-    color: #ecfdf5 !important;
-    box-shadow: 0 0 18px rgba(16, 185, 129, 0.35) !important;
-  }
-  .choice-card.wrong-choice {
-    border-color: #ef4444 !important;
-    background: rgba(127, 29, 29, 0.4) !important;
-    color: #fecaca !important;
+  .choice-card.picked .choice-letter {
+    background: #a855f7;
+    color: #ffffff;
   }
   .choice-pick-badge {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 900;
-    background: rgba(251, 191, 36, 0.2);
-    border: 1px solid #fbbf24;
-    color: #fde68a;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    background: rgba(168, 85, 247, 0.28);
+    border: 1px solid #c084fc;
+    color: #f3e8ff;
     border-radius: 999px;
     padding: 3px 8px;
     white-space: nowrap;
   }
+  .choice-card.correct-choice {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #10b981;
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+  }
+  .choice-card.correct-choice .choice-letter { background: #10b981; color: #052e16; }
+  .choice-card.wrong-choice {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+  }
+
   .choice-hint {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
-    color: #c4b5fd;
-    margin-bottom: 14px;
-    min-height: 16px;
+    color: #34d399;
+    min-height: 18px;
   }
 
   .player-answer-box {
     display: none;
-    max-width: 640px;
-    margin: 0 auto 18px;
-    background: rgba(18, 15, 32, 0.92);
-    border: 1.5px solid #8b5cf6;
+    width: 100%;
+    max-width: 860px;
+    background: rgba(16, 14, 28, 0.98);
+    border: 1.5px solid #a855f7;
     border-radius: 14px;
-    padding: 14px 16px;
+    padding: 14px 18px;
     text-align: left;
   }
   .player-answer-box.visible { display: block; }
-  .player-answer-box.is-locked { border-color: #10b981; }
-  .player-answer-header {
+  .player-answer-box.is-locked {
+    border-color: #10b981;
+    background: rgba(10, 22, 20, 0.98);
+  }
+  .player-answer-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -601,339 +623,675 @@
     margin-bottom: 8px;
     font-size: 12px;
     font-weight: 800;
-    color: #c4b5fd;
-    flex-wrap: wrap;
+    color: #e9d5ff;
   }
-  .player-answer-form { display: flex; gap: 10px; }
+  .player-answer-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
   .player-answer-input {
     flex: 1;
-    background: rgba(10, 10, 16, 0.95);
-    border: 1.5px solid #5b21b6;
+    background: #090811;
+    border: 1.5px solid #52525b;
+    color: #ffffff;
     border-radius: 10px;
     padding: 10px 14px;
-    font-size: 15px;
-    font-weight: 700;
-    color: #ffffff;
+    font-size: 16px;
   }
-  .player-answer-input:focus { outline: none; border-color: #a855f7; }
-  .player-answer-input:disabled { opacity: 0.75; background: rgba(15, 23, 42, 0.8); }
+  .player-answer-input:focus {
+    outline: none;
+    border-color: #10b981;
+  }
+  .player-answer-input:disabled {
+    opacity: 0.65;
+    background: #111818;
+    border-color: #10b981;
+    cursor: not-allowed;
+  }
   .send-ans-btn {
-    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-    border: 1px solid #c4b5fd;
-    color: #ffffff;
+    background: #10b981;
+    color: #052e16;
+    border: none;
     border-radius: 10px;
     padding: 10px 18px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 900;
-    text-transform: uppercase;
     cursor: pointer;
+    white-space: nowrap;
   }
-  .send-ans-btn:hover:not(:disabled) { filter: brightness(1.12); }
-  .send-ans-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-  .player-answer-status { margin-top: 8px; font-size: 12px; font-weight: 800; color: #34d399; min-height: 16px; }
-
-  .spoiler-notice {
-    max-width: 680px;
-    margin: 0 auto 12px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: rgba(139, 92, 246, 0.14);
-    border: 1px dashed #8b5cf6;
-    color: #ddd6fe;
+  .send-ans-btn:hover { background: #34d399; }
+  .send-ans-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .player-answer-status {
+    margin-top: 6px;
     font-size: 12px;
     font-weight: 800;
+    color: #34d399;
+    min-height: 16px;
+  }
+
+  .spoiler-notice {
+    width: 100%;
+    max-width: 860px;
+    background: rgba(24, 20, 42, 0.95);
+    border: 1.5px dashed #a855f7;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #e9d5ff;
+    text-align: center;
   }
 
   .guesses-grid {
     display: none;
-    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 860px;
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
-    max-width: 680px;
-    margin: 0 auto 18px;
-    text-align: left;
   }
   .guesses-grid.visible { display: grid; }
   .guess-card {
-    background: rgba(15, 15, 24, 0.95);
-    border: 1px solid #3f3f46;
+    background: rgba(13, 13, 20, 0.94);
+    border: 1.5px solid #27272a;
     border-radius: 10px;
-    padding: 9px 12px;
+    padding: 10px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    text-align: left;
   }
-  .guess-card.hidden-other { border-style: dashed; border-color: #6d28d9; opacity: 0.88; }
-  .guess-card.winner { border-color: #10b981; background: rgba(6, 95, 70, 0.28); }
-  .guess-card.wrong-guess { border-color: rgba(239, 68, 68, 0.55); background: rgba(127, 29, 29, 0.22); }
-  .guess-player { font-size: 11px; font-weight: 900; color: #c4b5fd; text-transform: uppercase; }
-  .guess-text { font-size: 14px; font-weight: 800; color: #ffffff; margin-top: 2px; word-break: break-word; }
-  .guess-win-tag { font-size: 11px; font-weight: 900; color: #34d399; white-space: nowrap; }
-  .guess-miss-tag { font-size: 11px; font-weight: 900; color: #fca5a5; white-space: nowrap; }
-  .guess-locked-tag { font-size: 10px; font-weight: 900; color: #a7f3d0; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .guess-card.hidden-other {
+    border-style: dashed;
+    border-color: #52525b;
+    opacity: 0.78;
+  }
+  .guess-card.winner {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.14);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
+  }
+  .guess-card.wrong-guess {
+    border-color: rgba(239, 68, 68, 0.65);
+    background: rgba(127, 29, 29, 0.16);
+  }
+  .guess-player {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+  .guess-card.winner .guess-player { color: #34d399; }
+  .guess-card.wrong-guess .guess-player { color: #fca5a5; }
+  .guess-text { font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 2px; }
+  .guess-locked-tag {
+    background: rgba(168, 85, 247, 0.22);
+    border: 1px solid #a855f7;
+    color: #e9d5ff;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .guess-win-tag {
+    background: #10b981;
+    color: #052e16;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .guess-miss-tag {
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
 
   .audio-player-card {
     display: none;
-    max-width: 560px;
-    margin: 0 auto 20px;
-    background: linear-gradient(145deg, rgba(22, 18, 42, 0.96), rgba(11, 11, 18, 0.98));
-    border: 1.5px solid #8b5cf6;
+    width: 100%;
+    max-width: 860px;
+    background: rgba(18, 15, 32, 0.98);
+    border: 2px solid #a855f7;
+    border-radius: 18px;
+    padding: 18px 24px;
+    box-shadow: 0 0 36px rgba(168, 85, 247, 0.28);
+  }
+  .audio-player-card.visible { display: flex; flex-direction: column; gap: 12px; }
+  .audio-player-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .audio-player-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #f3e8ff;
+  }
+  .audio-right-controls { display: flex; align-items: center; gap: 12px; }
+  .mini-vol-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(10, 8, 18, 0.65);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+  .mini-vol-icon { font-size: 11px; color: #e9d5ff; line-height: 1; }
+  input[type="range"].vol-slider {
+    width: 68px;
+    accent-color: #a855f7;
+    cursor: pointer;
+    height: 3px;
+  }
+  .vol-pct {
+    min-width: 30px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 800;
+    color: #e9d5ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .audio-state-pill {
+    background: rgba(168, 85, 247, 0.2);
+    border: 1.5px solid #a855f7;
+    color: #e9d5ff;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+  }
+  .audio-state-pill.playing {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #10b981;
+    color: #6ee7b7;
+  }
+  .eq-bars { display: flex; align-items: flex-end; gap: 5px; height: 26px; }
+  .eq-bar {
+    width: 7px;
+    height: 8px;
+    border-radius: 999px;
+    background: #a855f7;
+    transition: height 0.2s ease;
+  }
+  .audio-player-card.playing .eq-bar {
+    background: #34d399;
+    animation: eqBounce 0.7s infinite ease-in-out;
+  }
+  .audio-player-card.playing .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+  .audio-player-card.playing .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+  .audio-player-card.playing .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+  .audio-player-card.playing .eq-bar:nth-child(5) { animation-delay: 0.6s; }
+  @keyframes eqBounce {
+    0%, 100% { height: 8px; }
+    50% { height: 26px; }
+  }
+  .audio-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #e9d5ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .audio-track {
+    flex: 1;
+    height: 11px;
+    background: #231d38;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .audio-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #a855f7 0%, #c084fc 50%, #22d3ee 100%);
+    transition: width 0.2s linear;
+  }
+
+  .q-media-wrap {
+    display: none;
+    max-width: 780px;
+    max-height: 300px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid #3f3f46;
+    background: #000;
+  }
+  .q-media-wrap.visible { display: inline-flex; align-items: center; justify-content: center; }
+  .q-media-wrap img, .q-media-wrap video {
+    max-width: 100%;
+    max-height: 300px;
+    display: block;
+    object-fit: contain;
+    transition: filter 0.35s ease;
+  }
+  .q-media-err {
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fca5a5;
+    background: rgba(127, 29, 29, 0.25);
+  }
+  .blurred { filter: blur(22px) brightness(0.78); }
+
+  .ans-video-stage {
+    display: none;
+    width: 100%;
+    max-width: 860px;
+    background: rgba(10, 15, 14, 0.96);
+    border: 2px solid #10b981;
     border-radius: 16px;
     padding: 14px 18px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(139, 92, 246, 0.22);
-    text-align: left;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.22);
   }
-  .audio-player-card.visible { display: block; }
-  .audio-player-card.playing { border-color: #34d399; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 26px rgba(52, 211, 153, 0.28); }
-  .audio-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-  .audio-eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
-  .audio-eq span { width: 4px; height: 6px; border-radius: 999px; background: #a855f7; transition: height 0.2s ease, background 0.2s ease; }
-  .audio-player-card.playing .audio-eq span { background: #34d399; animation: eqBounce 0.75s ease-in-out infinite; }
-  .audio-player-card.playing .audio-eq span:nth-child(2) { animation-delay: 0.15s; }
-  .audio-player-card.playing .audio-eq span:nth-child(3) { animation-delay: 0.3s; }
-  .audio-player-card.playing .audio-eq span:nth-child(4) { animation-delay: 0.45s; }
-  @keyframes eqBounce { 0%, 100% { height: 5px; } 50% { height: 18px; } }
-  .audio-title-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; letter-spacing: 0.9px; text-transform: uppercase; color: #e9d5ff; }
-  .audio-controls-right { display: flex; align-items: center; gap: 10px; }
-  .vol-wrap { display: flex; align-items: center; gap: 6px; background: rgba(15, 15, 25, 0.9); border: 1px solid #3f3f46; border-radius: 999px; padding: 4px 10px; }
-  .vol-icon { font-size: 12px; color: #cbd5e1; }
-  .vol-slider { width: 76px; accent-color: #a855f7; cursor: pointer; height: 4px; }
-  .vol-pct { font-size: 11px; font-weight: 800; color: #e2e8f0; min-width: 34px; text-align: right; }
-  .audio-state-pill { font-size: 11px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(167, 139, 250, 0.5); color: #ddd6fe; }
-  .audio-state-pill.playing { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.65); color: #6ee7b7; }
-  .audio-progress-row { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; color: #a1a1aa; font-variant-numeric: tabular-nums; }
-  .audio-track { flex: 1; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-  .audio-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #8b5cf6, #34d399); transition: width 0.12s linear; }
-
-  .q-media { display: none; justify-content: center; margin-bottom: 18px; }
-  .q-media.visible { display: flex; }
-  .q-media img, .q-media video { max-width: 100%; max-height: 360px; border-radius: 14px; border: 1.5px solid #3f3f46; object-fit: contain; background: #000; }
-  .blurred { filter: blur(28px) saturate(1.2); transform: scale(1.06); transition: filter 0.55s ease, transform 0.55s ease; }
-  .q-media-err { padding: 14px 18px; border-radius: 12px; background: rgba(127, 29, 29, 0.35); border: 1px solid #ef4444; color: #fecaca; font-size: 13px; font-weight: 700; }
-
-  .ans-video-stage { display: none; margin: 14px auto 18px; max-width: 680px; background: #050508; border: 1.5px solid #a855f7; border-radius: 14px; padding: 10px; box-shadow: 0 0 28px rgba(168, 85, 247, 0.25); }
   .ans-video-stage.visible { display: block; }
-  .ans-video-stage video { width: 100%; max-height: 360px; border-radius: 10px; background: #000; display: block; }
-  .video-codec-hint { display: none; margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; color: #fde68a; font-size: 12px; font-weight: 700; text-align: left; }
+  .ans-video-stage video {
+    width: 100%;
+    max-height: 320px;
+    display: block;
+    border-radius: 10px;
+    background: #000;
+    object-fit: contain;
+  }
+  .video-codec-hint {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    font-size: 13px;
+    font-weight: 700;
+  }
   .video-codec-hint.show { display: block; }
 
-  .q-answers { display: none; margin-top: 14px; padding-top: 16px; border-top: 1px solid #27272a; text-align: left; }
+  .q-answers {
+    display: none;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1.5px solid #10b981;
+    border-radius: 12px;
+    padding: 14px 20px;
+    max-width: 860px;
+    width: 100%;
+  }
   .q-answers.show { display: block; }
-  .q-ans-label { font-size: 12px; font-weight: 900; letter-spacing: 1.2px; color: #34d399; margin-bottom: 8px; }
-  .q-ans-line { font-size: 22px; font-weight: 800; color: #ecfdf5; margin-bottom: 6px; }
+  .q-ans-label {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    color: #34d399;
+    margin-bottom: 6px;
+  }
+  .q-ans-line { font-size: 22px; font-weight: 800; color: #ffffff; }
 
-  .login-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86); display: none; align-items: center; justify-content: center; z-index: 120; padding: 20px; }
-  .login-overlay.open { display: flex; }
-  .login-box { width: 100%; max-width: 430px; background: #0b0a14; border: 2px solid #a855f7; border-radius: 18px; padding: 24px; box-shadow: 0 0 40px rgba(168, 85, 247, 0.35); }
-  .login-box h2 { font-size: 20px; font-weight: 900; margin-bottom: 14px; color: #ffffff; text-transform: uppercase; }
-  .login-field { margin-bottom: 12px; }
-  .login-field label { display: block; font-size: 11px; font-weight: 800; color: #c4b5fd; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.7px; }
-  .login-field input, .login-field select { width: 100%; background: rgba(18, 15, 32, 0.95); border: 1.5px solid #4c1d95; color: #ffffff; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 700; }
-  .login-error { color: #f87171; font-size: 12px; font-weight: 800; min-height: 18px; margin-bottom: 10px; }
-  .login-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
-  .btn-secondary { background: rgba(39, 39, 42, 0.9); border: 1px solid #52525b; color: #e4e4e7; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer; }
-  .btn-primary { background: linear-gradient(135deg, #8b5cf6, #6d28d9); border: 1px solid #c4b5fd; color: #ffffff; border-radius: 10px; padding: 10px 18px; font-size: 13px; font-weight: 900; cursor: pointer; }
-  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .winner-overlay { position: fixed; inset: 0; background: radial-gradient(circle at 50% 25%, rgba(45, 20, 80, 0.96), rgba(4, 4, 8, 0.98)); display: none; align-items: center; justify-content: center; z-index: 160; padding: 24px; overflow: hidden; }
+  .winner-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 25%, rgba(68, 42, 12, 0.95) 0%, rgba(12, 10, 24, 0.98) 65%, rgba(0, 0, 0, 0.99) 100%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 95;
+    padding: 24px;
+    overflow: hidden;
+  }
   .winner-overlay.open { display: flex; }
-  .winner-stage { position: relative; z-index: 2; width: 100%; max-width: 780px; background: rgba(11, 10, 18, 0.94); border: 2.5px solid #fbbf24; border-radius: 24px; padding: 34px 32px; text-align: center; box-shadow: 0 0 70px rgba(251, 191, 36, 0.35), 0 0 110px rgba(168, 85, 247, 0.25); }
-  .trophy-icon { font-size: 64px; line-height: 1; margin-bottom: 10px; filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.65)); animation: trophyFloat 1.8s ease-in-out infinite alternate; }
-  @keyframes trophyFloat { 0% { transform: translateY(0px) scale(1); } 100% { transform: translateY(-8px) scale(1.06); } }
-  .winner-kicker { font-size: 13px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #fbbf24; margin-bottom: 8px; min-height: 18px; }
-  .winner-names { font-size: 40px; font-weight: 900; text-transform: uppercase; color: #ffffff; text-shadow: 0 0 28px rgba(251, 191, 36, 0.45); margin-bottom: 12px; line-height: 1.15; min-height: 46px; }
-  .winner-score-badge { display: inline-block; background: rgba(251, 191, 36, 0.16); border: 1.5px solid #fbbf24; color: #fde68a; border-radius: 999px; padding: 6px 18px; font-size: 16px; font-weight: 900; letter-spacing: 1px; margin-bottom: 22px; }
-  .podium-list { display: flex; flex-direction: column; gap: 10px; max-width: 540px; margin: 0 auto; text-align: left; }
-  .podium-row { display: flex; justify-content: space-between; align-items: center; background: rgba(20, 18, 34, 0.65); border: 1px solid #3f3f46; border-radius: 12px; padding: 11px 16px; font-weight: 800; opacity: 0.22; filter: blur(4px); transform: scale(0.97); transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease; }
-  .podium-row.suspense { opacity: 0.85; filter: blur(1px); transform: scale(1.02); border-color: #a855f7; box-shadow: 0 0 22px rgba(168, 85, 247, 0.45); }
-  .podium-row.revealed { opacity: 1; filter: none; transform: scale(1); background: rgba(20, 18, 34, 0.95); }
-  .podium-row.revealed.first { border-color: #fbbf24; background: rgba(120, 53, 15, 0.32); box-shadow: 0 0 24px rgba(251, 191, 36, 0.28); color: #fef08a; }
-  .confetti-piece { position: fixed; top: -18px; width: 10px; height: 18px; border-radius: 3px; z-index: 159; pointer-events: none; animation: confettiFall linear forwards; }
-  @keyframes confettiFall { 0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 1; } 100% { transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(720deg); opacity: 0.9; } }
+  .winner-stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 780px;
+    background: rgba(12, 11, 22, 0.92);
+    border: 2.5px solid #fbbf24;
+    border-radius: 24px;
+    padding: 32px 36px;
+    text-align: center;
+    box-shadow: 0 0 70px rgba(251, 191, 36, 0.35);
+    animation: winnerPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes winnerPop {
+    0% { transform: scale(0.75) translateY(28px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .trophy-icon {
+    font-size: 72px;
+    line-height: 1;
+    display: inline-block;
+    animation: trophyFloat 2.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.7));
+  }
+  @keyframes trophyFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.07); }
+  }
+  .winner-kicker {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: #fbbf24;
+    min-height: 20px;
+  }
+  .winner-names {
+    margin-top: 8px;
+    font-size: 44px;
+    font-weight: 950;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #fde68a 0%, #fbbf24 45%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.15;
+    min-height: 52px;
+  }
+  .winner-score-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1.5px solid #10b981;
+    color: #6ee7b7;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .podium-list {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+  }
+  .podium-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(20, 18, 36, 0.9);
+    border: 1px solid #3f3f46;
+    font-weight: 800;
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+    transition: opacity 0.42s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  }
+  .podium-row.revealed {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .podium-row.suspense {
+    opacity: 1;
+    transform: scale(1.02);
+    border-color: #a855f7;
+    box-shadow: 0 0 24px rgba(168, 85, 247, 0.45);
+    animation: suspensePulse 0.45s ease-in-out infinite alternate;
+  }
+  @keyframes suspensePulse {
+    0% { transform: scale(1.01); }
+    100% { transform: scale(1.04); }
+  }
+  .podium-row.first.revealed {
+    border-color: #fbbf24;
+    background: rgba(120, 53, 15, 0.42);
+    box-shadow: 0 0 26px rgba(251, 191, 36, 0.35);
+  }
+  .confetti-piece {
+    position: fixed;
+    top: -20px;
+    width: 10px;
+    height: 18px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 1;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(720deg); opacity: 0.9; }
+  }
+
+  .flash-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 55;
+    transition: opacity 0.25s ease;
+  }
+  .flash-layer.correct { background: rgba(16, 185, 129, 0.25); opacity: 1; }
+  .flash-layer.wrong { background: rgba(239, 68, 68, 0.25); opacity: 1; }
+
+  .cat-swarm-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    overflow: hidden;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .flying-cat,
+  .flying-cat *,
+  .flying-cat img,
+  .flying-cat svg {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .flying-cat {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+    will-change: transform, opacity;
+  }
+  .flying-cat img,
+  .flying-cat svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .flying-cat img { object-fit: contain; }
+  .flying-cat .cat-paw {
+    transform-origin: 82px 84px;
+    animation: catWave 0.45s ease-in-out infinite alternate;
+  }
+  @keyframes catWave {
+    0% { transform: rotate(-14deg); }
+    100% { transform: rotate(24deg); }
+  }
 
   @media (max-width: 1100px) {
-    .stage-layout { grid-template-columns: 1fr; }
-    .cam-dock { flex-direction: row; justify-content: center; }
-    .board { grid-template-columns: repeat(3, 1fr); }
-    .players-row { grid-template-columns: repeat(2, 1fr); }
-    .choices-grid, .guesses-grid, .buzzer-seq-strip, .duel-fighters { grid-template-columns: 1fr; }
-    .player-answer-form { flex-direction: column; }
-    body.modal-open-cam-top-right .cam-dock { top: 10px; right: 10px; }
-    body.modal-open-cam-top-right .cam-frame { width: 140px; height: 84px; }
+    .cam-dock { position: static; width: 100%; max-width: 365px; margin-bottom: 12px; }
+    .top-row { padding-left: 0; flex-direction: column; }
+    .right-stack { width: 100%; }
+    .q-modal-panel { margin-left: 0; padding: 18px; }
+    .q-prompt { font-size: 26px; }
+    .board { grid-template-columns: repeat(2, 1fr); }
+    .players-row, .buzzer-seq-strip { grid-template-columns: repeat(2, 1fr); }
+    .choices-grid, .guesses-grid { grid-template-columns: 1fr; }
+    .player-answer-row { flex-direction: column; align-items: stretch; }
+    .winner-names { font-size: 32px; }
   }
 </style>
 </head>
 <body>
 
 <div class="flash-layer" id="flashLayer"></div>
-<div class="cat-swarm-layer" id="catSwarmLayer"></div>
+<div class="cat-swarm-layer" id="catSwarmLayer" aria-hidden="true"></div>
+
+<div class="cam-dock" id="camDock">
+  <div class="cam-frame">
+    <video id="showCamVideo" class="cam-video mirrored" autoplay playsinline muted></video>
+  </div>
+  <div class="cam-label-box" id="camLabel">MALCOLM</div>
+</div>
+
+<div class="page-wrap">
+  <div class="top-row">
+    <div class="title-card">
+      <div class="show-title" id="showTitle">ANIME QUIZ</div>
+      <div class="show-round" id="showRound">RUNDE 1</div>
+    </div>
+    <div class="right-stack">
+      <div class="turn-card">
+        <div class="turn-sub">AM ZUG</div>
+        <div class="turn-player" id="turnPlayer">FRO</div>
+      </div>
+      <div class="player-session-bar">
+        <span class="player-session-tag" id="sessionTag">Nicht angemeldet</span>
+        <button type="button" class="mini-btn" id="openLoginBtn">Anmelden</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+  <div class="players-row" id="playersRow"></div>
+</div>
 
 <div class="login-overlay" id="loginOverlay">
   <div class="login-box">
-    <h2 id="loginModalTitle">🎮 Raum & Spieler-Anmeldung</h2>
-    <div class="login-field">
-      <label for="loginRoomInput">Raum-Code</label>
-      <input id="loginRoomInput" placeholder="z. B. anime-abend" maxlength="32">
-    </div>
-    <div class="login-field">
-      <label for="loginNameInput">Dein Spielername</label>
-      <input id="loginNameInput" placeholder="Name eingeben..." maxlength="24">
-    </div>
-    <div class="login-field">
-      <label id="loginSlotLabel" for="loginSlotSelect">Spielerplatz wählen</label>
-      <select id="loginSlotSelect"></select>
-    </div>
-    <div class="login-error" id="loginError"></div>
+    <h2>🎮 Raum & Spieler-Anmeldung</h2>
+    <label>Raum-Code</label>
+    <input id="loginRoomInput" placeholder="z. B. default" maxlength="32">
+
+    <label>Dein Name</label>
+    <input id="loginNameInput" placeholder="Name eingeben..." maxlength="24">
+
+    <label>Spielerplatz wählen</label>
+    <select id="loginSlotSelect"></select>
+
+    <div id="loginError" style="margin-top:8px;font-size:12px;font-weight:800;color:#f87171;min-height:16px;"></div>
+
     <div class="login-actions">
-      <button type="button" class="btn-secondary" id="leaveSlotBtn" style="display:none;">Platz freigeben</button>
-      <button type="button" class="btn-primary" id="confirmLoginBtn">Beitreten</button>
+      <button type="button" class="send-ans-btn" id="confirmLoginBtn">✅ Beitreten & Platz übernehmen</button>
+      <button type="button" class="mini-btn" id="leaveSlotBtn" style="display:none;padding:10px 14px;">Platz freigeben</button>
     </div>
   </div>
 </div>
 
-<div class="top-bar">
-  <div class="brand-title" id="showTitle">ANIME <span>QUIZ</span></div>
-  <div class="top-right-group">
-    <div class="session-box">
-      <span class="session-tag" id="sessionTag">Nicht angemeldet</span>
-      <button type="button" class="session-btn" id="openLoginBtn">Anmelden</button>
-    </div>
-    <div class="round-pill" id="showRound">RUNDE 1</div>
-  </div>
-</div>
-
-<div class="stage-layout">
-  <div class="board" id="board"></div>
-
-  <div class="cam-dock" id="camDock">
-    <div class="cam-frame" id="camFrame">
-      <video class="cam-live-video mirrored" id="showCamVideo" autoplay playsinline></video>
-      <div class="cam-avatar-fallback">
-        <div class="cam-head">
-          <div class="cam-hair"></div>
-          <div class="cam-eyes"><div class="cam-eye"></div><div class="cam-eye"></div></div>
+<div class="q-modal-overlay" id="modalOverlay">
+  <div class="q-modal-panel">
+    <div>
+      <div class="q-head">
+        <div class="q-head-left">
+          <div class="q-cat-title" id="mCat">KATEGORIE</div>
+          <div class="all-play-badge" id="mAllPlayBadge">👥 ALLE SPIELER ANTWORTEN</div>
         </div>
-        <div class="cam-shoulders"></div>
-      </div>
-    </div>
-    <div class="cam-name-tag" id="camLabel">MALCOLM</div>
-  </div>
-</div>
-
-<div class="turn-banner" id="turnBanner">AM ZUG: <span id="turnPlayer">FRO</span></div>
-<div class="players-row" id="playersRow"></div>
-
-<!-- ZWISCHENSEQUENZ / DUELL OVERLAY (2 NEUE SPIELER • 3 FRAGEN • BUZZER & STEAL) -->
-<div class="duel-overlay" id="duelOverlay">
-  <div class="duel-box">
-    <div class="duel-header">
-      <div>
-        <div class="duel-kicker">⚔️ ZWISCHENSEQUENZ • BO3 (3 FRAGEN)</div>
-        <div class="duel-title" id="duelTitle">DUELL DER HERAUSFORDERER</div>
-      </div>
-      <div class="round-pill" id="duelQuestionCounter">FRAGE 1 / 3</div>
-    </div>
-
-    <div class="duel-fighters">
-      <div class="duel-fighter-card" id="duelCard0">
-        <div class="duel-fighter-top">
-          <div class="duel-fighter-name" id="duelName0">DUELL-SPIELER 1</div>
-          <div class="duel-fighter-score" id="duelScore0">0</div>
+        <div class="q-badges">
+          <div class="q-pts-box" id="mPts">10 PUNKTE</div>
         </div>
-        <div class="duel-fighter-sub" id="duelSub0">Wartet...</div>
       </div>
-      <div class="duel-fighter-card" id="duelCard1">
-        <div class="duel-fighter-top">
-          <div class="duel-fighter-name" id="duelName1">DUELL-SPIELER 2</div>
-          <div class="duel-fighter-score" id="duelScore1">0</div>
+    </div>
+
+    <div class="q-center">
+      <div class="q-prompt" id="mPrompt"></div>
+
+      <div class="buzzer-stage" id="mBuzzerStage">
+        <div class="buzzer-top-bar">
+          <div class="buzzer-status-text" id="mBuzzerStatus">🔔 BUZZER-SEQUENZ</div>
+          <button type="button" class="buzzer-btn" id="mBuzzerBtn" disabled>🔔 BUZZERN (SPACE)</button>
         </div>
-        <div class="duel-fighter-sub" id="duelSub1">Wartet...</div>
+        <div class="buzzer-seq-strip" id="mBuzzerSeqStrip"></div>
       </div>
-    </div>
 
-    <div class="duel-question-stage">
-      <div class="duel-question-text" id="duelQuestionText">Warte auf die nächste Duell-Frage...</div>
-      <div class="duel-turn-banner" id="duelTurnBanner">Buzzer aktuell gesperrt</div>
-      <div class="duel-answer-box" id="duelAnswerBox"></div>
-    </div>
+      <div class="choices-grid" id="mChoicesGrid"></div>
+      <div class="choice-hint" id="mChoiceHint"></div>
 
-    <button type="button" class="duel-buzzer-btn" id="duelBuzzerBtn" disabled>🔔 BUZZERN (LEERTASTE / B)</button>
-  </div>
-</div>
+      <div class="q-media-wrap" id="mMedia"></div>
 
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal-box">
-    <div class="q-meta">
-      <div class="q-cat-badge" id="mCat">KATEGORIE</div>
-      <div class="q-pts-badge" id="mPts">10 PUNKTE</div>
-      <div class="q-allplay-badge" id="mAllPlayBadge">FRAGE FÜR ALLE</div>
-    </div>
-
-    <div class="buzzer-stage" id="mBuzzerStage">
-      <div class="buzzer-top-row">
-        <div class="buzzer-status-text" id="mBuzzerStatus">Buzzer bereit</div>
-        <button type="button" class="buzzer-btn" id="mBuzzerBtn" disabled>🔔 BUZZERN (SPACE)</button>
-      </div>
-      <div class="buzzer-seq-strip" id="mBuzzerSeqStrip"></div>
-    </div>
-
-    <div class="q-prompt" id="mPrompt">Frage</div>
-
-    <div class="choices-grid" id="mChoicesGrid"></div>
-    <div class="choice-hint" id="mChoiceHint"></div>
-
-    <div class="player-answer-box" id="mPlayerAnswerBox">
-      <div class="player-answer-header">
-        <span id="mPlayerIdentity">Nicht angemeldet</span>
-        <button type="button" class="session-btn" id="modalLoginBtn">Platz wählen</button>
-      </div>
-      <div class="player-answer-form" id="mPlayerAnswerForm">
-        <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Antwort oder Zahl eingeben..." maxlength="140">
-        <button type="button" class="send-ans-btn" id="mSendAnswerBtn">🔒 Einloggen</button>
-      </div>
-      <div class="player-answer-status" id="mPlayerAnswerStatus"></div>
-    </div>
-
-    <div class="spoiler-notice" id="mSpoilerNotice" style="display:none;"></div>
-    <div class="guesses-grid" id="mGuessesGrid"></div>
-
-    <div class="q-media" id="mMedia"></div>
-
-    <div class="audio-player-card" id="mAudioPlayerCard">
-      <div class="audio-top-row">
-        <div class="audio-title-wrap">
-          <div class="audio-eq"><span></span><span></span><span></span><span></span></div>
-          <span>🎵 AUDIO / INTRO</span>
+      <div class="player-answer-box" id="mPlayerAnswerBox">
+        <div class="player-answer-top">
+          <span id="mPlayerIdentity">Bitte anmelden, um eine Antwort abzugeben.</span>
+          <button type="button" class="mini-btn" id="modalLoginBtn">Spieler wechseln</button>
         </div>
-        <div class="audio-controls-right">
-          <div class="vol-wrap" title="Eigene Lautstärke (nur für dich)">
-            <span class="vol-icon">🔊</span>
-            <input type="range" class="vol-slider" id="mVolSlider" min="0" max="100" value="80">
-            <span class="vol-pct" id="mVolPct">80%</span>
+        <div class="player-answer-row" id="mPlayerAnswerForm">
+          <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Deine Antwort eintippen & einloggen..." autocomplete="off">
+          <button type="button" class="send-ans-btn" id="mSendAnswerBtn">🔒 Einloggen</button>
+        </div>
+        <div class="player-answer-status" id="mPlayerAnswerStatus"></div>
+      </div>
+
+      <div class="spoiler-notice" id="mSpoilerNotice" style="display:none;">
+        🙈 Fremde Antworten sind verborgen, bis du deine eigene Antwort eingeloggt hast oder die Auflösung gezeigt wird.
+      </div>
+
+      <div class="guesses-grid" id="mGuessesGrid"></div>
+
+      <div class="audio-player-card" id="mAudioPlayerCard">
+        <div class="audio-player-top">
+          <div class="audio-player-title">
+            <div class="eq-bars" aria-hidden="true">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <span>TON ERKENNEN • AUDIO-PLAYER</span>
           </div>
-          <span class="audio-state-pill" id="mAudioState">BEREIT</span>
+          <div class="audio-right-controls">
+            <div class="mini-vol-wrap">
+              <span class="mini-vol-icon">🔊</span>
+              <input type="range" class="vol-slider" id="mVolSlider" min="0" max="100" value="80">
+              <span class="vol-pct" id="mVolPct">80%</span>
+            </div>
+            <span class="audio-state-pill" id="mAudioState">BEREIT</span>
+          </div>
+        </div>
+
+        <div class="audio-progress-row">
+          <span id="mAudioCurrent">0:00</span>
+          <div class="audio-track"><div class="audio-fill" id="mAudioFill"></div></div>
+          <span id="mAudioDuration">0:00</span>
         </div>
       </div>
 
-      <div class="audio-progress-row">
-        <span id="mAudioCurrent">0:00</span>
-        <div class="audio-track"><div class="audio-fill" id="mAudioFill"></div></div>
-        <span id="mAudioDuration">0:00</span>
+      <audio id="mAudio" preload="auto"></audio>
+
+      <div class="ans-video-stage" id="mAnsVideoStage">
+        <video id="mAnsVideo" controls playsinline preload="auto"></video>
+        <div class="video-codec-hint" id="mVideoCodecHint">
+          Hinweis: Ton läuft, aber das Bild wird vom Browser nicht dekodiert. Wandle das Video in MP4 mit H.264-Video + AAC-Audio um.
+        </div>
       </div>
-    </div>
 
-    <audio id="mAudio" preload="auto"></audio>
-
-    <div class="ans-video-stage" id="mAnsVideoStage">
-      <video id="mAnsVideo" controls playsinline preload="auto"></video>
-      <div class="video-codec-hint" id="mVideoCodecHint">
-        Hinweis: Ton läuft, aber das Bild wird vom Browser nicht dekodiert. Wandle das Video in MP4 mit H.264-Video + AAC-Audio um.
+      <div class="q-answers" id="mAnswersBox">
+        <div class="q-ans-label">ANTWORT</div>
+        <div id="mAnswersList"></div>
       </div>
-    </div>
-
-    <div class="q-answers" id="mAnswersBox">
-      <div class="q-ans-label">ANTWORT</div>
-      <div id="mAnswersList"></div>
     </div>
 
     <div style="height:8px;"></div>
@@ -993,20 +1351,6 @@
         claimed: !!p?.claimed,
         ownerId: p?.ownerId ?? null,
         kickedAt: p?.kickedAt ?? 0
-      });
-    }
-    return out;
-  }
-
-  function normalizeDuelPlayers(rawDuelPlayers) {
-    const out = [];
-    for (let i = 0; i < 2; i++) {
-      const p = Array.isArray(rawDuelPlayers) ? rawDuelPlayers[i] : rawDuelPlayers?.[i] ?? rawDuelPlayers?.[String(i)];
-      out.push({
-        name: p?.name ?? `DUELL-SPIELER ${i + 1}`,
-        score: Number(p?.score ?? 0),
-        claimed: !!p?.claimed,
-        ownerId: p?.ownerId ?? null
       });
     }
     return out;
@@ -1310,7 +1654,6 @@
   const mySessionId = getOrCreateSessionId();
   const params = new URLSearchParams(location.search);
   let roomId = sanitizeRoom(params.get('room') || 'default');
-  const forceDuelInvite = params.get('duel') === '1' || params.get('duel') === 'true';
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
@@ -1320,23 +1663,19 @@
   let latestState = null;
   let roomSynced = false;
   let mySlot = null;
-  let myDuelSlot = null;
   let pendingKickNotice = '';
   let activeModalKey = '';
   let lastRenderedMediaKey = '';
   let lastAnsVideoSrcLoaded = '';
   let isClaiming = false;
   let isBuzzing = false;
-  let isDuelBuzzing = false;
 
   let lastEffectId = null;
   let lastAudioCmdId = null;
   let lastAnsVidCmdId = null;
   let lastCatCmdId = undefined;
   let lastWinnerTriggerId = null;
-  let lastDuelWinnerTriggerId = null;
   let lastBuzzDingId = null;
-  let lastDuelBuzzId = null;
   let winnerDismissedByUser = false;
   let ansVideoRevealedByCmd = false;
   let autoRevealAnswerOnGrade = false;
@@ -1362,6 +1701,7 @@
     }
     const me = list[mySlot];
     if (me.eliminated) return;
+
     if (bz.sequence.some((item) => item.slot === mySlot)) return;
 
     getAudioContext();
@@ -1377,13 +1717,23 @@
         const nowTs = Date.now();
         const nextSeq = [
           ...norm.sequence,
-          { slot: mySlot, name: me.name, at: nowTs, buzzId }
+          {
+            slot: mySlot,
+            name: me.name,
+            at: nowTs,
+            buzzId
+          }
         ].sort((a, b) => a.at - b.at);
 
         return {
           open: true,
           sequence: nextSeq,
-          lastBuzz: { id: buzzId, slot: mySlot, name: me.name, rank: nextSeq.length }
+          lastBuzz: {
+            id: buzzId,
+            slot: mySlot,
+            name: me.name,
+            rank: nextSeq.length
+          }
         };
       });
     } finally {
@@ -1391,60 +1741,13 @@
     }
   }
 
-  async function triggerDuelBuzz() {
-    const duel = latestState?.duel;
-    if (isDuelBuzzing || !duel || !duel.active) return;
-    if (!duel.buzzerOpen) return;
-
-    const dPlayers = normalizeDuelPlayers(duel.players);
-    if (myDuelSlot === null || !ownsDuelSlot(dPlayers[myDuelSlot], myDuelSlot)) {
-      openLoginDialog('', true);
-      return;
-    }
-    const lockedOut = duel.lockedOutSlots || {};
-    if (lockedOut[myDuelSlot]) return;
-
-    getAudioContext();
-    isDuelBuzzing = true;
-    try {
-      const duelRef = ref(db, `rooms/${roomId}/duel`);
-      await runTransaction(duelRef, (curr) => {
-        if (!curr || !curr.active || !curr.buzzerOpen) return curr;
-        const lockMap = curr.lockedOutSlots || {};
-        if (lockMap[myDuelSlot]) return curr;
-        if (curr.buzzedSlot !== null && curr.buzzedSlot !== undefined) return curr;
-
-        const buzzId = 'duel_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-        const dp = normalizeDuelPlayers(curr.players);
-        return {
-          ...curr,
-          buzzerOpen: false,
-          buzzedSlot: myDuelSlot,
-          stealSlot: null,
-          lastBuzz: { id: buzzId, slot: myDuelSlot, name: dp[myDuelSlot].name, rank: 1 }
-        };
-      });
-    } finally {
-      isDuelBuzzing = false;
-    }
-  }
-
   document.getElementById('mBuzzerBtn').addEventListener('click', triggerPlayerBuzz);
-  document.getElementById('duelBuzzerBtn').addEventListener('click', triggerDuelBuzz);
-
   window.addEventListener('keydown', (e) => {
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (e.code === 'Space' || e.key.toLowerCase() === 'b') {
-      if (latestState?.duel?.active && latestState?.duel?.buzzerOpen) {
-        e.preventDefault();
-        triggerDuelBuzz();
-        return;
-      }
-      if (latestState?.modal && normalizeBuzzerState(latestState.buzzer).open) {
-        e.preventDefault();
-        triggerPlayerBuzz();
-      }
+    if ((e.code === 'Space' || e.key.toLowerCase() === 'b') && latestState?.modal && normalizeBuzzerState(latestState.buzzer).open) {
+      e.preventDefault();
+      triggerPlayerBuzz();
     }
   });
 
@@ -1493,38 +1796,6 @@
       winnerOverlay.appendChild(piece);
       setTimeout(() => piece.remove(), dur + 600);
     }
-  }
-
-  function openDuelWinnerAnimation(s) {
-    clearKahootSequence();
-    kahootSequenceActive = true;
-    const dPlayers = normalizeDuelPlayers(s?.duel?.players);
-    const sorted = dPlayers
-      .map((p, idx) => ({ ...p, idx }))
-      .sort((a, b) => b.score - a.score);
-
-    const topScore = sorted[0]?.score ?? 0;
-    const winners = sorted.filter((p) => p.score === topScore);
-    const podiumSounds = s?.podiumSounds || {};
-    const winnerSound = podiumSounds[1] || podiumSounds['1'] || '';
-
-    winnerKickerEl.textContent = '⚔️ ZWISCHENSEQUENZ BEENDET (3 FRAGEN)';
-    winnerNamesEl.textContent = winners.map((w) => w.name).join(' & ');
-    winnerScoreBadgeEl.textContent = `${topScore} : ${sorted[1]?.score ?? 0} PUNKTE`;
-
-    podiumListEl.innerHTML = sorted.map((p, rank) => {
-      const isChamp = p.score === topScore;
-      return `
-        <div class="podium-row revealed ${isChamp ? 'first' : ''}">
-          <div>${rank === 0 ? '🏆' : '🥈'} ${p.name}</div>
-          <div>${p.score} PKT</div>
-        </div>
-      `;
-    }).join('');
-
-    winnerOverlay.classList.add('open');
-    spawnConfettiBurst(55);
-    playRankSoundAndWait(1, winnerSound, () => {});
   }
 
   function openWinnerAnimation(s) {
@@ -1765,15 +2036,12 @@
   }
 
   const loginOverlay = document.getElementById('loginOverlay');
-  const loginModalTitle = document.getElementById('loginModalTitle');
   const loginRoomInput = document.getElementById('loginRoomInput');
   const loginNameInput = document.getElementById('loginNameInput');
-  const loginSlotLabel = document.getElementById('loginSlotLabel');
   const loginSlotSelect = document.getElementById('loginSlotSelect');
   const loginError = document.getElementById('loginError');
   const leaveSlotBtn = document.getElementById('leaveSlotBtn');
   const confirmLoginBtn = document.getElementById('confirmLoginBtn');
-  let isDuelLoginMode = forceDuelInvite;
 
   function loadStoredSlot(code) {
     const raw = sessionStorage.getItem(`quiz_player_slot_${code}`);
@@ -1788,29 +2056,10 @@
     }
   }
 
-  function loadStoredDuelSlot(code) {
-    const raw = sessionStorage.getItem(`quiz_duel_slot_${code}`);
-    return raw !== null && raw !== '' ? parseInt(raw, 10) : null;
-  }
-
-  function saveStoredDuelSlot(code, slot) {
-    if (slot === null || slot === undefined) {
-      sessionStorage.removeItem(`quiz_duel_slot_${code}`);
-    } else {
-      sessionStorage.setItem(`quiz_duel_slot_${code}`, String(slot));
-    }
-  }
-
   function ownsSlot(playerObj, idx) {
     if (!playerObj || !playerObj.claimed) return false;
     if (playerObj.ownerId) return playerObj.ownerId === mySessionId;
     return idx === mySlot;
-  }
-
-  function ownsDuelSlot(playerObj, idx) {
-    if (!playerObj || !playerObj.claimed) return false;
-    if (playerObj.ownerId) return playerObj.ownerId === mySessionId;
-    return idx === myDuelSlot;
   }
 
   function isSlotTakenByOther(playersList, idx) {
@@ -1820,38 +2069,7 @@
     return true;
   }
 
-  function isDuelSlotTakenByOther(dPlayers, idx) {
-    const p = dPlayers?.[idx];
-    if (!p || !p.claimed) return false;
-    if (ownsDuelSlot(p, idx)) return false;
-    return true;
-  }
-
-  function rebuildSlotOptions(rawPlayers, preferredValue, duelMode = false) {
-    if (duelMode) {
-      const dList = normalizeDuelPlayers(rawPlayers);
-      const hasFree = dList.some((_, i) => !isDuelSlotTakenByOther(dList, i));
-      const opts = [`<option value="auto" ${!hasFree ? 'disabled' : ''}>Automatisch freien Duell-Platz wählen${!hasFree ? ' (Beide belegt)' : ''}</option>`];
-      dList.forEach((p, i) => {
-        const taken = isDuelSlotTakenByOther(dList, i);
-        const isMine = ownsDuelSlot(p, i);
-        let label = `Duell-Spieler ${i + 1} (Frei)`;
-        if (isMine) label = `Duell-Spieler ${i + 1} (${p.name}) – Dein Platz`;
-        else if (taken) label = `Duell-Spieler ${i + 1} (${p.name}) – Belegt`;
-        opts.push(`<option value="${i}" ${taken ? 'disabled' : ''}>${label}</option>`);
-      });
-      loginSlotSelect.innerHTML = opts.join('');
-      if (preferredValue !== undefined && preferredValue !== null) {
-        const opt = loginSlotSelect.querySelector(`option[value="${preferredValue}"]`);
-        if (opt && !opt.disabled) {
-          loginSlotSelect.value = String(preferredValue);
-          return;
-        }
-      }
-      loginSlotSelect.value = hasFree ? 'auto' : '';
-      return;
-    }
-
+  function rebuildSlotOptions(rawPlayers, preferredValue) {
     const list = normalizePlayers(rawPlayers);
     const hasAnyFree = list.some((_, i) => !isSlotTakenByOther(list, i));
     const opts = [`<option value="auto" ${!hasAnyFree ? 'disabled' : ''}>Automatisch freien Platz zuweisen${!hasAnyFree ? ' (Alle belegt)' : ''}</option>`];
@@ -1874,42 +2092,20 @@
     loginSlotSelect.value = hasAnyFree ? 'auto' : '';
   }
 
-  function openLoginDialog(kickMessage = '', forceDuel = null) {
-    if (forceDuel !== null) isDuelLoginMode = forceDuel;
-    else isDuelLoginMode = forceDuelInvite || !!latestState?.duel?.active;
-
+  function openLoginDialog(kickMessage = '') {
     loginError.textContent = kickMessage || pendingKickNotice || '';
     pendingKickNotice = '';
     loginRoomInput.value = roomId;
-
-    if (isDuelLoginMode) {
-      loginModalTitle.textContent = '⚔️ Duell-Anmeldung (2 neue Spieler)';
-      loginSlotLabel.textContent = 'Duell-Platz wählen (nur 2 Plätze)';
-      const dList = normalizeDuelPlayers(latestState?.duel?.players);
-      if (myDuelSlot !== null && dList[myDuelSlot] && ownsDuelSlot(dList[myDuelSlot], myDuelSlot)) {
-        loginNameInput.value = dList[myDuelSlot].name || '';
-        rebuildSlotOptions(dList, String(myDuelSlot), true);
-        leaveSlotBtn.style.display = 'inline-block';
-      } else {
-        loginNameInput.value = '';
-        rebuildSlotOptions(dList, 'auto', true);
-        leaveSlotBtn.style.display = 'none';
-      }
+    const list = normalizePlayers(latestState?.players);
+    if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
+      loginNameInput.value = list[mySlot].name || '';
+      rebuildSlotOptions(list, String(mySlot));
+      leaveSlotBtn.style.display = 'inline-block';
     } else {
-      loginModalTitle.textContent = '🎮 Raum & Spieler-Anmeldung';
-      loginSlotLabel.textContent = 'Spielerplatz wählen';
-      const list = normalizePlayers(latestState?.players);
-      if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
-        loginNameInput.value = list[mySlot].name || '';
-        rebuildSlotOptions(list, String(mySlot), false);
-        leaveSlotBtn.style.display = 'inline-block';
-      } else {
-        loginNameInput.value = '';
-        rebuildSlotOptions(list, 'auto', false);
-        leaveSlotBtn.style.display = 'none';
-      }
+      loginNameInput.value = '';
+      rebuildSlotOptions(list, 'auto');
+      leaveSlotBtn.style.display = 'none';
     }
-
     loginOverlay.classList.add('open');
     loginNameInput.focus();
   }
@@ -1929,7 +2125,6 @@
     roomId = clean;
     roomSynced = false;
     mySlot = loadStoredSlot(clean);
-    myDuelSlot = loadStoredDuelSlot(clean);
     roomRef = ref(db, `rooms/${clean}`);
 
     const url = new URL(location.href);
@@ -1942,14 +2137,13 @@
       if (!s) {
         latestState = null;
         if (loginOverlay.classList.contains('open')) {
-          rebuildSlotOptions(null, loginSlotSelect.value, isDuelLoginMode);
+          rebuildSlotOptions(null, loginSlotSelect.value);
         }
         maybePromptLogin();
         return;
       }
       latestState = s;
       const list = normalizePlayers(s.players);
-      const dList = normalizeDuelPlayers(s.duel?.players);
 
       if (mySlot !== null && !ownsSlot(list[mySlot], mySlot)) {
         const wasKicked = !list[mySlot]?.claimed && (list[mySlot]?.ownerId === null);
@@ -1960,22 +2154,11 @@
         }
       }
 
-      if (myDuelSlot !== null && (!s.duel?.active || !ownsDuelSlot(dList[myDuelSlot], myDuelSlot))) {
-        myDuelSlot = null;
-        saveStoredDuelSlot(clean, null);
-      }
-
       const bz = normalizeBuzzerState(s.buzzer);
       if (bz.lastBuzz && bz.lastBuzz.id && bz.lastBuzz.id !== lastBuzzDingId) {
         lastBuzzDingId = bz.lastBuzz.id;
         playBuzzerDingSfx(Math.max(0, (bz.lastBuzz.rank || 1) - 1));
         setTimeout(() => pulsePlayerCardDing(bz.lastBuzz.slot), 30);
-      }
-
-      const dBuzz = s.duel?.lastBuzz;
-      if (dBuzz && dBuzz.id && dBuzz.id !== lastDuelBuzzId) {
-        lastDuelBuzzId = dBuzz.id;
-        playBuzzerDingSfx(0);
       }
 
       if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
@@ -1995,7 +2178,7 @@
 
       renderAll(s);
       if (loginOverlay.classList.contains('open')) {
-        rebuildSlotOptions(isDuelLoginMode ? dList : list, loginSlotSelect.value, isDuelLoginMode);
+        rebuildSlotOptions(list, loginSlotSelect.value);
       }
 
       if (lastCatCmdId === undefined) {
@@ -2005,12 +2188,6 @@
         showCatSwarm(28);
       }
 
-      if (s.duel?.winnerTrigger && s.duel.winnerTrigger !== lastDuelWinnerTriggerId) {
-        lastDuelWinnerTriggerId = s.duel.winnerTrigger;
-        winnerDismissedByUser = false;
-        openDuelWinnerAnimation(s);
-      }
-
       if (!areAllQuestionsUsed(s) && !s.winnerTrigger) {
         winnerDismissedByUser = false;
       }
@@ -2018,84 +2195,10 @@
         lastWinnerTriggerId = s.winnerTrigger;
         winnerDismissedByUser = false;
         openWinnerAnimation(s);
-      } else if (!s.modal && !s.duel?.active && areAllQuestionsUsed(s) && !winnerDismissedByUser && !winnerOverlay.classList.contains('open')) {
+      } else if (!s.modal && areAllQuestionsUsed(s) && !winnerDismissedByUser && !winnerOverlay.classList.contains('open')) {
         openWinnerAnimation(s);
       }
     });
-  }
-
-  async function attemptClaimDuelSlot(targetRoom, name, selValue) {
-    if (isClaiming) return;
-    isClaiming = true;
-    confirmLoginBtn.disabled = true;
-    loginError.textContent = '';
-
-    try {
-      const duelPlayersRef = ref(db, `rooms/${targetRoom}/duel/players`);
-      let assignedSlot = null;
-      let errorMsg = '';
-
-      const txResult = await runTransaction(duelPlayersRef, (currentDuelPlayers) => {
-        const dList = normalizeDuelPlayers(currentDuelPlayers);
-        const isFreeForMe = (p, idx) => !p.claimed || ownsDuelSlot(p, idx);
-
-        let chosenIdx = null;
-        if (selValue === 'auto') {
-          for (let i = 0; i < dList.length; i++) {
-            if (isFreeForMe(dList[i], i)) {
-              chosenIdx = i;
-              break;
-            }
-          }
-          if (chosenIdx === null) {
-            errorMsg = 'Beide Duell-Plätze sind bereits belegt.';
-            return currentDuelPlayers;
-          }
-        } else {
-          const parsed = parseInt(selValue, 10);
-          if (isNaN(parsed) || parsed < 0 || parsed >= dList.length) {
-            errorMsg = 'Ungültiger Duell-Platz.';
-            return currentDuelPlayers;
-          }
-          if (!isFreeForMe(dList[parsed], parsed)) {
-            errorMsg = `Duell-Spieler ${parsed + 1} (${dList[parsed].name}) ist bereits belegt.`;
-            return currentDuelPlayers;
-          }
-          chosenIdx = parsed;
-        }
-
-        for (let i = 0; i < dList.length; i++) {
-          if (i !== chosenIdx && ownsDuelSlot(dList[i], i)) {
-            dList[i] = { ...dList[i], claimed: false, ownerId: null };
-          }
-        }
-
-        dList[chosenIdx] = {
-          ...dList[chosenIdx],
-          name,
-          claimed: true,
-          ownerId: mySessionId
-        };
-        assignedSlot = chosenIdx;
-        return dList;
-      });
-
-      if (!txResult.committed || assignedSlot === null) {
-        loginError.textContent = errorMsg || 'Duell-Platz konnte nicht zugewiesen werden.';
-        rebuildSlotOptions(latestState?.duel?.players, 'auto', true);
-        return;
-      }
-
-      myDuelSlot = assignedSlot;
-      saveStoredDuelSlot(targetRoom, myDuelSlot);
-      loginOverlay.classList.remove('open');
-      if (latestState) renderAll(latestState);
-    } catch {
-      loginError.textContent = 'Fehler beim Verbinden mit dem Duell.';
-    } finally {
-      isClaiming = false;
-      confirmLoginBtn.disabled = false;
-    }
   }
 
   async function attemptClaimSlot(targetRoom, name, selValue) {
@@ -2145,7 +2248,11 @@
 
         for (let i = 0; i < list.length; i++) {
           if (i !== chosenIdx && ownsSlot(list[i], i)) {
-            list[i] = { ...list[i], claimed: false, ownerId: null };
+            list[i] = {
+              ...list[i],
+              claimed: false,
+              ownerId: null
+            };
           }
         }
 
@@ -2162,7 +2269,7 @@
 
       if (!txResult.committed || assignedSlot === null) {
         loginError.textContent = errorMsg || 'Platz konnte nicht zugewiesen werden.';
-        rebuildSlotOptions(latestState?.players, 'auto', false);
+        rebuildSlotOptions(latestState?.players, 'auto');
         return;
       }
 
@@ -2195,32 +2302,10 @@
       loginError.textContent = `Raum "${targetRoom}" nicht gefunden. Bitte Raum-Code prüfen.`;
       return;
     }
-    if (isDuelLoginMode) {
-      attemptClaimDuelSlot(targetRoom, name, loginSlotSelect.value);
-    } else {
-      attemptClaimSlot(targetRoom, name, loginSlotSelect.value);
-    }
+    attemptClaimSlot(targetRoom, name, loginSlotSelect.value);
   });
 
   leaveSlotBtn.addEventListener('click', async () => {
-    if (isDuelLoginMode) {
-      if (myDuelSlot !== null) {
-        const dSlot = myDuelSlot;
-        await runTransaction(ref(db, `rooms/${roomId}/duel/players/${dSlot}`), (p) => {
-          if (!p) return p;
-          if (!p.claimed || !p.ownerId || p.ownerId === mySessionId) {
-            return { ...p, claimed: false, ownerId: null, name: `DUELL-SPIELER ${dSlot + 1}` };
-          }
-          return p;
-        });
-      }
-      myDuelSlot = null;
-      saveStoredDuelSlot(roomId, null);
-      if (latestState) renderAll(latestState);
-      openLoginDialog('', true);
-      return;
-    }
-
     if (mySlot !== null && latestState?.players) {
       const slotToFree = mySlot;
       await runTransaction(ref(db, `rooms/${roomId}/players/${slotToFree}`), (p) => {
@@ -2234,7 +2319,7 @@
     mySlot = null;
     saveStoredSlot(roomId, null);
     if (latestState) renderAll(latestState);
-    openLoginDialog('', false);
+    openLoginDialog();
   });
 
   const playerAnsInput = document.getElementById('mPlayerAnswerInput');
@@ -2307,10 +2392,15 @@
     }
     const me = list[mySlot];
     if (me.eliminated) return;
-    if (isSlotLocked(latestState.modal, mySlot)) return;
+
+    if (isSlotLocked(latestState.modal, mySlot)) {
+      return;
+    }
 
     const activeIdx = latestState.activePlayer ?? 0;
-    if (!isAllPlay && mySlot !== activeIdx) return;
+    if (!isAllPlay && mySlot !== activeIdx) {
+      return;
+    }
 
     const cat = latestState.categories?.[latestState.modal.cIdx];
     const q = cat?.questions?.[latestState.modal.qIdx];
@@ -2408,17 +2498,25 @@
     let startX = 0, startY = 0, endX = 0, endY = 0;
 
     if (edge === 0) {
-      startX = Math.random() * w; startY = -pad;
-      endX = Math.random() * w; endY = h + pad;
+      startX = Math.random() * w;
+      startY = -pad;
+      endX = Math.random() * w;
+      endY = h + pad;
     } else if (edge === 1) {
-      startX = w + pad; startY = Math.random() * h;
-      endX = -pad; endY = Math.random() * h;
+      startX = w + pad;
+      startY = Math.random() * h;
+      endX = -pad;
+      endY = Math.random() * h;
     } else if (edge === 2) {
-      startX = Math.random() * w; startY = h + pad;
-      endX = Math.random() * w; endY = -pad;
+      startX = Math.random() * w;
+      startY = h + pad;
+      endX = Math.random() * w;
+      endY = -pad;
     } else {
-      startX = -pad; startY = Math.random() * h;
-      endX = w + pad; endY = Math.random() * h;
+      startX = -pad;
+      startY = Math.random() * h;
+      endX = w + pad;
+      endY = Math.random() * h;
     }
 
     const el = document.createElement('div');
@@ -2439,7 +2537,11 @@
       { transform: `translate3d(${startX}px, ${startY}px, 0) rotate(${rotStart}deg) scale(0.85)`, opacity: 0.96 },
       { transform: `translate3d(${midX}px, ${midY}px, 0) rotate(${rotMid}deg) scale(1.1)`, opacity: 1, offset: 0.5 },
       { transform: `translate3d(${endX}px, ${endY}px, 0) rotate(${rotEnd}deg) scale(0.92)`, opacity: 0.96 }
-    ], { duration, easing: 'ease-in-out', fill: 'forwards' });
+    ], {
+      duration,
+      easing: 'ease-in-out',
+      fill: 'forwards'
+    });
 
     anim.onfinish = () => el.remove();
   }
@@ -2541,14 +2643,6 @@
   function renderSessionBadge(s) {
     const tag = document.getElementById('sessionTag');
     const btn = document.getElementById('openLoginBtn');
-    const dList = normalizeDuelPlayers(s.duel?.players);
-    if (s.duel?.active && myDuelSlot !== null && dList[myDuelSlot] && ownsDuelSlot(dList[myDuelSlot], myDuelSlot)) {
-      tag.textContent = `[${roomId}] Duell ${myDuelSlot + 1}: ${dList[myDuelSlot].name}`;
-      tag.classList.add('assigned');
-      btn.textContent = 'Duell-Login';
-      return;
-    }
-
     const list = normalizePlayers(s.players);
     if (mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot)) {
       const p = list[mySlot];
@@ -2559,92 +2653,6 @@
       tag.textContent = `[${roomId}] Nicht angemeldet`;
       tag.classList.remove('assigned');
       btn.textContent = 'Anmelden';
-    }
-  }
-
-  function renderDuelOverlay(s) {
-    const overlay = document.getElementById('duelOverlay');
-    const duel = s?.duel;
-    if (!duel || !duel.active) {
-      overlay.classList.remove('open');
-      return;
-    }
-    overlay.classList.add('open');
-
-    const dPlayers = normalizeDuelPlayers(duel.players);
-    const totalQ = Number(duel.totalQuestions || 3);
-    const curQIdx = Number(duel.currentQuestionIndex ?? -1);
-    const qObj = curQIdx >= 0 ? (duel.questions?.[curQIdx] || null) : null;
-    const lockedOut = duel.lockedOutSlots || {};
-
-    document.getElementById('duelTitle').textContent = duel.title || 'DUELL DER HERAUSFORDERER';
-    document.getElementById('duelQuestionCounter').textContent = `FRAGE ${Math.max(0, curQIdx + 1)} / ${totalQ}`;
-
-    [0, 1].forEach((i) => {
-      const p = dPlayers[i];
-      const card = document.getElementById(`duelCard${i}`);
-      document.getElementById(`duelName${i}`).textContent = p.claimed ? p.name : `DUELL-SPIELER ${i + 1} (FREI)`;
-      document.getElementById(`duelScore${i}`).textContent = String(p.score);
-
-      const isBuzzed = duel.buzzedSlot === i;
-      const isSteal = duel.stealSlot === i;
-      const isLocked = !!lockedOut[i];
-      card.className = 'duel-fighter-card'
-        + (isBuzzed ? ' buzzed-turn' : '')
-        + (isSteal ? ' steal-turn' : '')
-        + (isLocked && !isBuzzed && !isSteal ? ' locked-out' : '');
-
-      let sub = p.claimed ? 'Bereit' : 'Wartet auf Anmeldung';
-      if (isBuzzed) sub = '🔔 GEBUZZERT • AM ZUG (MÜNDLICH)';
-      else if (isSteal) sub = '⚡ STEAL-CHANCE • AM ZUG (MÜNDLICH)';
-      else if (isLocked) sub = '✖ Bereits daneben gelegen';
-      else if (duel.buzzerOpen && p.claimed) sub = '🔔 Buzzer bereit!';
-      document.getElementById(`duelSub${i}`).textContent = sub;
-    });
-
-    const qTextEl = document.getElementById('duelQuestionText');
-    const turnBannerEl = document.getElementById('duelTurnBanner');
-    const buzzBtn = document.getElementById('duelBuzzerBtn');
-    const ansBox = document.getElementById('duelAnswerBox');
-
-    if (!qObj) {
-      qTextEl.textContent = 'Warte auf die nächste Duell-Frage...';
-      turnBannerEl.textContent = 'Spieler können sich jetzt über den Duell-Link anmelden.';
-      buzzBtn.disabled = true;
-      ansBox.classList.remove('show');
-      return;
-    }
-
-    qTextEl.textContent = qObj.question || `Duell-Frage ${curQIdx + 1}`;
-
-    if (duel.showAnswer) {
-      ansBox.textContent = `✔ Lösung: ${qObj.answer || '(mündlich durch Regie bewertet)'}`;
-      ansBox.classList.add('show');
-    } else {
-      ansBox.classList.remove('show');
-    }
-
-    const iAmDuelPlayer = myDuelSlot !== null && ownsDuelSlot(dPlayers[myDuelSlot], myDuelSlot);
-    const amILocked = iAmDuelPlayer && !!lockedOut[myDuelSlot];
-
-    if (duel.buzzerOpen) {
-      turnBannerEl.textContent = '🔔 BUZZER FREIGESCHALTET – Wer zuerst drückt, darf mündlich antworten!';
-      buzzBtn.disabled = iAmDuelPlayer ? amILocked : false;
-      buzzBtn.textContent = amILocked ? '✖ GESPERRT' : '🔔 BUZZERN (SPACE)';
-    } else if (duel.buzzedSlot !== null && duel.buzzedSlot !== undefined) {
-      const bName = dPlayers[duel.buzzedSlot]?.name || `Spieler ${duel.buzzedSlot + 1}`;
-      turnBannerEl.textContent = `🎤 ${bName} hat zuerst gebuzzert und antwortet mündlich!`;
-      buzzBtn.disabled = true;
-      buzzBtn.textContent = `🎤 ${bName} IST DRAN`;
-    } else if (duel.stealSlot !== null && duel.stealSlot !== undefined) {
-      const sName = dPlayers[duel.stealSlot]?.name || `Spieler ${duel.stealSlot + 1}`;
-      turnBannerEl.textContent = `⚡ Falsch! Jetzt ist ${sName} am Zug (mündliche Antwort)!`;
-      buzzBtn.disabled = true;
-      buzzBtn.textContent = `⚡ ${sName} STEAL`;
-    } else {
-      turnBannerEl.textContent = '⏳ Buzzer aktuell gesperrt – warte auf Regie';
-      buzzBtn.disabled = true;
-      buzzBtn.textContent = '🔒 BUZZER GESPERRT';
     }
   }
 
@@ -2817,7 +2825,6 @@
     const idLabel = document.getElementById('mPlayerIdentity');
 
     if (!s.modal) {
-      document.body.classList.remove('modal-open-cam-top-right');
       overlay.classList.remove('open');
       audioCardEl.classList.remove('visible');
       allPlayBadge.classList.remove('visible');
@@ -2834,7 +2841,6 @@
     const cat = s.categories?.[s.modal.cIdx];
     const q = cat?.questions?.[s.modal.qIdx];
     if (!q) {
-      document.body.classList.remove('modal-open-cam-top-right');
       overlay.classList.remove('open');
       audioCardEl.classList.remove('visible');
       ansBoxWrap.classList.remove('visible');
@@ -2844,8 +2850,6 @@
     }
 
     overlay.classList.add('open');
-    document.body.classList.add('modal-open-cam-top-right');
-
     const catName = cat.name || 'KATEGORIE';
     document.getElementById('mCat').textContent = catName;
     document.getElementById('mPts').textContent = `${q.points} PUNKTE`;
@@ -2870,6 +2874,7 @@
       : (!!s.modal.showAnswer || autoRevealAnswerOnGrade || hasAnyWinnerOrGrade);
 
     allPlayBadge.classList.toggle('visible', isAllPlay);
+
     document.getElementById('mPrompt').textContent = q.question || '';
 
     const list = normalizePlayers(s.players);
@@ -3178,19 +3183,10 @@
 
   function maybePromptLogin() {
     if (!roomSynced) return;
-    if (forceDuelInvite || latestState?.duel?.active) {
-      const dList = normalizeDuelPlayers(latestState?.duel?.players);
-      const hasValidDuelSlot = myDuelSlot !== null && dList[myDuelSlot] && ownsDuelSlot(dList[myDuelSlot], myDuelSlot);
-      if (!hasValidDuelSlot && !loginOverlay.classList.contains('open')) {
-        openLoginDialog('', true);
-      }
-      return;
-    }
-
     const list = normalizePlayers(latestState?.players);
     const hasValidSlot = mySlot !== null && list[mySlot] && ownsSlot(list[mySlot], mySlot);
     if (!hasValidSlot && !loginOverlay.classList.contains('open')) {
-      openLoginDialog('', false);
+      openLoginDialog();
     }
   }
 
@@ -3199,7 +3195,6 @@
     renderCatImage(s);
     renderSessionBadge(s);
     renderMain(s);
-    renderDuelOverlay(s);
     renderModal(s);
     maybePromptLogin();
   }
@@ -3208,3 +3203,4 @@
 </script>
 </body>
 </html>
+```[cite: 5]
