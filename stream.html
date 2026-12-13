@@ -21,7 +21,7 @@
   .cam-dock {
     position: fixed;
     top: 18px;
-    left: 22px;
+    right: 22px;
     width: var(--cam-w);
     z-index: 65;
     display: flex;
@@ -73,10 +73,10 @@
     display: flex;
     align-items: stretch;
     gap: 18px;
-    padding-left: calc(var(--cam-w) + 18px);
-    transition: padding-left 0.2s ease;
+    padding-right: calc(var(--cam-w) + 18px);
+    transition: padding-right 0.2s ease;
   }
-  body.cam-hidden .top-row { padding-left: 0; }
+  body.cam-hidden .top-row { padding-right: 0; }
 
   .title-card {
     flex: 1;
@@ -316,7 +316,7 @@
   .q-modal-overlay.open { display: block; }
   .q-modal-panel {
     position: relative;
-    margin-left: calc(var(--cam-w) + 22px);
+    margin-right: calc(var(--cam-w) + 22px);
     height: calc(100vh - 40px);
     background: #08080c;
     border: 2px solid #f59e0b;
@@ -327,9 +327,9 @@
     justify-content: space-between;
     overflow-y: auto;
     box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
-    transition: margin-left 0.2s ease;
+    transition: margin-right 0.2s ease;
   }
-  body.cam-hidden .q-modal-panel { margin-left: 0; }
+  body.cam-hidden .q-modal-panel { margin-right: 0; }
 
   .q-head {
     display: flex;
@@ -781,7 +781,7 @@
   }
   .q-ans-line { font-size: 22px; font-weight: 800; color: #ffffff; }
 
-  /* BO3 ZWISCHENSEQUENZ OVERLAY (exakt wie index.html) */
+  /* BO3 ZWISCHENSEQUENZ OVERLAY (nach rechts eingerückt wie index.html) */
   .bo3-overlay {
     position: fixed;
     inset: 0;
@@ -793,7 +793,7 @@
   .bo3-overlay.open { display: block; }
   .bo3-panel {
     position: relative;
-    margin-left: calc(var(--cam-w) + 22px);
+    margin-right: calc(var(--cam-w) + 22px);
     height: calc(100vh - 40px);
     background: #08080c;
     border: 2px solid #a855f7;
@@ -804,9 +804,9 @@
     justify-content: space-between;
     overflow-y: auto;
     box-shadow: 0 0 50px rgba(168, 85, 247, 0.35);
-    transition: margin-left 0.2s ease;
+    transition: margin-right 0.2s ease;
   }
-  body.cam-hidden .bo3-panel { margin-left: 0; }
+  body.cam-hidden .bo3-panel { margin-right: 0; }
   .bo3-scores-strip {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1075,9 +1075,9 @@
 
   @media (max-width: 1100px) {
     .cam-dock { position: static; width: 100%; max-width: 365px; margin-bottom: 12px; }
-    .top-row { padding-left: 0; flex-direction: column; }
+    .top-row { padding-right: 0; flex-direction: column; }
     .right-stack { width: 100%; }
-    .q-modal-panel, .bo3-panel { margin-left: 0; padding: 18px; }
+    .q-modal-panel, .bo3-panel { margin-right: 0; padding: 18px; }
     .q-prompt { font-size: 26px; }
     .board { grid-template-columns: repeat(2, 1fr); }
     .bo3-scores-strip { grid-template-columns: 1fr; }
@@ -1450,7 +1450,6 @@
     return validAnswers.some((ans) => normCand === ans);
   }
 
-  // 'neutral' = Zuschauer-Ansicht, 0..3 = Teilnehmer-Bildschirm
   let streamPov = 'neutral';
   let lastSnapshot = null;
 
@@ -2678,7 +2677,7 @@
     customCatUrl = (s.catImage || '').trim();
 
     const bo3 = normalizeBo3State(s.bo3);
-    if (bo3.lastBuzz && bo3.lastBuzz.id && bo3.lastBuzz.id !== lastBo3BuzzDingId) {
+    if (bo3.lastBuzz && bo3.lastBuzz.id && bo3.lastBuzz.id !== lastBo3BuzzId) {
       lastBo3BuzzDingId = bo3.lastBuzz.id;
       playBuzzerDingSfx(Math.max(0, (bo3.lastBuzz.rank || 1) - 1));
     }
