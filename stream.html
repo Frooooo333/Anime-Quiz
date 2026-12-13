@@ -240,6 +240,203 @@
     opacity: 0.35;
   }
 
+  /* BO3 Intermission Bühne */
+  .bo3-stage {
+    display: none;
+    flex-direction: column;
+    gap: 18px;
+    background: rgba(10, 10, 18, 0.94);
+    border: 2px solid #a855f7;
+    border-radius: 18px;
+    padding: 24px 28px;
+    box-shadow: 0 0 40px rgba(168, 85, 247, 0.22);
+  }
+  .bo3-stage.open {
+    display: flex;
+  }
+  .bo3-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .bo3-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.2);
+    border: 1.5px solid #c084fc;
+    color: #f3e8ff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
+  .bo3-round-pill {
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1.5px solid #f59e0b;
+    color: #fcd34d;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .bo3-title {
+    font-size: 28px;
+    font-weight: 950;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+  }
+  .bo3-sub {
+    font-size: 14px;
+    font-weight: 700;
+    color: #d4d4d8;
+    margin-top: 4px;
+  }
+  .bo3-matchup {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .bo3-fighter {
+    background: rgba(16, 15, 28, 0.96);
+    border: 2px solid #27272a;
+    border-radius: 16px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .bo3-fighter.buzzed {
+    border-color: #f59e0b;
+    box-shadow: 0 0 28px rgba(245, 158, 11, 0.35);
+    transform: translateY(-2px);
+  }
+  .bo3-fighter.active-turn {
+    border-color: #10b981;
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.24);
+  }
+  .bo3-fighter.champion {
+    border-color: #fbbf24;
+    background: rgba(68, 42, 12, 0.38);
+    box-shadow: 0 0 34px rgba(251, 191, 36, 0.4);
+  }
+  .bo3-fighter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+  }
+  .bo3-tag {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .bo3-tag.buzzer {
+    background: rgba(245, 158, 11, 0.24);
+    border: 1px solid #fbbf24;
+    color: #fde68a;
+  }
+  .bo3-tag.turn {
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid #10b981;
+    color: #6ee7b7;
+  }
+  .bo3-tag.win {
+    background: #fbbf24;
+    color: #1c1917;
+  }
+  .bo3-fighter-name {
+    font-size: 28px;
+    font-weight: 950;
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+  .bo3-score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .bo3-wins-num {
+    font-size: 38px;
+    font-weight: 950;
+    color: #fbbf24;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .bo3-pips {
+    display: flex;
+    gap: 10px;
+  }
+  .bo3-pip {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid #52525b;
+    background: #14141d;
+    transition: all 0.2s ease;
+  }
+  .bo3-pip.won {
+    border-color: #fbbf24;
+    background: linear-gradient(135deg, #fde68a, #f59e0b);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
+  }
+  .bo3-vs-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .bo3-vs {
+    font-size: 26px;
+    font-weight: 950;
+    letter-spacing: 2px;
+    color: #c084fc;
+  }
+  .bo3-score-big {
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: #141420;
+    border: 1.5px solid #3f3f46;
+    font-size: 24px;
+    font-weight: 950;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .bo3-status-banner {
+    background: rgba(20, 18, 34, 0.95);
+    border: 1.5px solid #3f3f46;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #f4f4f5;
+    text-align: center;
+  }
+  .bo3-status-banner.champion-banner {
+    border-color: #fbbf24;
+    background: rgba(120, 53, 15, 0.35);
+    color: #fde68a;
+  }
+
   .players-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -970,6 +1167,7 @@
     .q-modal-panel { margin-left: 0; padding: 18px; }
     .q-prompt { font-size: 26px; }
     .board { grid-template-columns: repeat(2, 1fr); }
+    .bo3-matchup { grid-template-columns: 1fr; }
     .players-row { grid-template-columns: repeat(2, 1fr); }
     .choices-grid, .guesses-grid { grid-template-columns: 1fr; }
     .winner-names { font-size: 32px; }
@@ -1008,6 +1206,56 @@
         <div class="pov-buttons" id="povButtons"></div>
       </div>
     </div>
+  </div>
+
+  <div class="bo3-stage" id="bo3Stage">
+    <div class="bo3-header">
+      <div>
+        <div class="bo3-badge">⚡ INTERMISSION • BEST OF 3</div>
+        <div class="bo3-title" id="bo3Title">BO3 MINI-GAME</div>
+        <div class="bo3-sub" id="bo3Prompt">Wer zuerst 2 Runden gewinnt, holt sich das BO3.</div>
+      </div>
+      <div class="bo3-round-pill" id="bo3RoundPill">DUELL 1 / 3</div>
+    </div>
+
+    <div class="bo3-matchup">
+      <div class="bo3-fighter" id="bo3Fighter0">
+        <div class="bo3-fighter-top">
+          <span class="pts-pill" id="bo3Slot0Tag">TEILNEHMER 1</span>
+          <span id="bo3Badge0"></span>
+        </div>
+        <div class="bo3-fighter-name" id="bo3Name0">SPIELER 1</div>
+        <div class="bo3-score-row">
+          <div class="bo3-wins-num" id="bo3Wins0">0</div>
+          <div class="bo3-pips" id="bo3Pips0">
+            <span class="bo3-pip"></span>
+            <span class="bo3-pip"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bo3-vs-box">
+        <div class="bo3-vs">VS</div>
+        <div class="bo3-score-big" id="bo3ScoreBig">0 : 0</div>
+      </div>
+
+      <div class="bo3-fighter" id="bo3Fighter1">
+        <div class="bo3-fighter-top">
+          <span class="pts-pill" id="bo3Slot1Tag">TEILNEHMER 2</span>
+          <span id="bo3Badge1"></span>
+        </div>
+        <div class="bo3-fighter-name" id="bo3Name1">SPIELER 2</div>
+        <div class="bo3-score-row">
+          <div class="bo3-pips" id="bo3Pips1">
+            <span class="bo3-pip"></span>
+            <span class="bo3-pip"></span>
+          </div>
+          <div class="bo3-wins-num" id="bo3Wins1">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bo3-status-banner" id="bo3StatusBanner">Buzzer bereit • Warte auf Eingabe</div>
   </div>
 
   <div class="board" id="board"></div>
@@ -1149,6 +1397,103 @@
     return out;
   }
 
+  function getBo3State(s) {
+    const raw = s?.bo3 || s?.intermission || null;
+    if (!raw || typeof raw !== 'object') return null;
+
+    const isExplicitlyInactive = raw.active === false || raw.enabled === false;
+    const hasCoreBo3Fields =
+      raw.active === true ||
+      raw.enabled === true ||
+      Array.isArray(raw.players) ||
+      Array.isArray(raw.participants) ||
+      raw.wins !== undefined ||
+      raw.scores !== undefined ||
+      raw.buzzer !== undefined ||
+      raw.buzzedPlayer !== undefined ||
+      raw.winner !== undefined;
+
+    if (isExplicitlyInactive || !hasCoreBo3Fields) return null;
+
+    const mainPlayers = normalizePlayers(s?.players);
+    const rawList = Array.isArray(raw.players)
+      ? raw.players
+      : Array.isArray(raw.participants)
+        ? raw.participants
+        : [];
+
+    const winsArr = Array.isArray(raw.wins)
+      ? raw.wins
+      : Array.isArray(raw.scores)
+        ? raw.scores
+        : [0, 0];
+
+    const fighters = [0, 1].map((slotIdx) => {
+      const entry = rawList[slotIdx];
+      let resolvedName = `TEILNEHMER ${slotIdx + 1}`;
+      let resolvedWins = Number(winsArr[slotIdx] ?? 0);
+
+      if (typeof entry === 'number' && mainPlayers[entry]) {
+        resolvedName = mainPlayers[entry].name;
+      } else if (entry && typeof entry === 'object') {
+        const refIdx = typeof entry.playerIndex === 'number' ? entry.playerIndex : entry.index;
+        resolvedName = entry.name || (typeof refIdx === 'number' && mainPlayers[refIdx]?.name) || `TEILNEHMER ${slotIdx + 1}`;
+        if (entry.wins !== undefined) resolvedWins = Number(entry.wins);
+        else if (entry.score !== undefined) resolvedWins = Number(entry.score);
+      } else if (typeof entry === 'string' && entry.trim()) {
+        resolvedName = entry.trim();
+      }
+
+      return {
+        slotIdx,
+        name: resolvedName,
+        wins: Number.isFinite(resolvedWins) ? Math.max(0, Math.min(3, resolvedWins)) : 0
+      };
+    });
+
+    const buzzerRaw = raw.buzzer ?? raw.buzzedPlayer ?? raw.buzzed ?? null;
+    let buzzerSlot = null;
+    if (typeof buzzerRaw === 'number' && (buzzerRaw === 0 || buzzerRaw === 1)) {
+      buzzerSlot = buzzerRaw;
+    } else if (buzzerRaw && typeof buzzerRaw === 'object') {
+      if (typeof buzzerRaw.slot === 'number') buzzerSlot = buzzerRaw.slot;
+      else if (typeof buzzerRaw.playerIndex === 'number') buzzerSlot = buzzerRaw.playerIndex;
+      else if (typeof buzzerRaw.index === 'number') buzzerSlot = buzzerRaw.index;
+    }
+
+    const activeSlot = typeof raw.activeSlot === 'number'
+      ? raw.activeSlot
+      : typeof raw.turn === 'number'
+        ? raw.turn
+        : null;
+
+    let winnerSlot = null;
+    if (typeof raw.winnerSlot === 'number' && (raw.winnerSlot === 0 || raw.winnerSlot === 1)) {
+      winnerSlot = raw.winnerSlot;
+    } else if (typeof raw.winner === 'number' && (raw.winner === 0 || raw.winner === 1)) {
+      winnerSlot = raw.winner;
+    } else if (fighters[0].wins >= 2) {
+      winnerSlot = 0;
+    } else if (fighters[1].wins >= 2) {
+      winnerSlot = 1;
+    }
+
+    const roundNum = Number(raw.round || raw.currentRound || (fighters[0].wins + fighters[1].wins + 1) || 1);
+    const maxRounds = Number(raw.bestOf || raw.maxRounds || 3);
+
+    return {
+      title: String(raw.title || raw.label || 'BEST OF 3').trim() || 'BEST OF 3',
+      prompt: String(raw.prompt || raw.description || raw.statusText || 'Erstes Team mit 2 Siegen gewinnt das Duell.').trim(),
+      roundNum: Math.max(1, Math.min(maxRounds, roundNum)),
+      maxRounds,
+      fighters,
+      buzzerSlot,
+      activeSlot,
+      winnerSlot,
+      winnerName: raw.winnerName || (winnerSlot !== null ? fighters[winnerSlot]?.name : '')
+    };
+  }
+
   function normalizeText(val) {
     return String(val || '')
       .replace(/^[A-Fa-f][\)\.\:]\s*/, '')
@@ -1240,7 +1585,6 @@
     return validAnswers.some((ans) => normCand === ans);
   }
 
-  // 'neutral' = Zuschauer-Ansicht, 0..3 = Teilnehmer-Bildschirm
   let streamPov = 'neutral';
   let lastSnapshot = null;
 
@@ -1923,6 +2267,76 @@
     });
   }
 
+  function renderBo3(s) {
+    const bo3Stage = document.getElementById('bo3Stage');
+    const boardEl = document.getElementById('board');
+    const bo3 = getBo3State(s);
+
+    if (!bo3) {
+      bo3Stage.classList.remove('open');
+      boardEl.style.display = '';
+      return;
+    }
+
+    bo3Stage.classList.add('open');
+    boardEl.style.display = 'none';
+
+    document.getElementById('bo3Title').textContent = bo3.title;
+    document.getElementById('bo3Prompt').textContent = bo3.prompt;
+    document.getElementById('bo3RoundPill').textContent = bo3.winnerSlot !== null
+      ? 'ENTSCHIEDEN (BO3)'
+      : `RUNDE ${bo3.roundNum} / ${bo3.maxRounds}`;
+    document.getElementById('bo3ScoreBig').textContent = `${bo3.fighters[0].wins} : ${bo3.fighters[1].wins}`;
+
+    [0, 1].forEach((idx) => {
+      const f = bo3.fighters[idx];
+      const fighterEl = document.getElementById(`bo3Fighter${idx}`);
+      const nameEl = document.getElementById(`bo3Name${idx}`);
+      const winsEl = document.getElementById(`bo3Wins${idx}`);
+      const pipsEl = document.getElementById(`bo3Pips${idx}`);
+      const badgeEl = document.getElementById(`bo3Badge${idx}`);
+
+      nameEl.textContent = f.name;
+      winsEl.textContent = String(f.wins);
+
+      const isBuzzed = bo3.buzzerSlot === idx;
+      const isTurn = bo3.activeSlot === idx;
+      const isChampion = bo3.winnerSlot === idx;
+
+      fighterEl.classList.toggle('buzzed', isBuzzed);
+      fighterEl.classList.toggle('active-turn', !isBuzzed && isTurn);
+      fighterEl.classList.toggle('champion', isChampion);
+
+      if (isChampion) {
+        badgeEl.innerHTML = '<span class="bo3-tag win">🏆 SIEGER</span>';
+      } else if (isBuzzed) {
+        badgeEl.innerHTML = '<span class="bo3-tag buzzer">🔔 GEBUZZERT</span>';
+      } else if (isTurn) {
+        badgeEl.innerHTML = '<span class="bo3-tag turn">AM ZUG</span>';
+      } else {
+        badgeEl.innerHTML = '';
+      }
+
+      pipsEl.innerHTML = [0, 1].map((pipIdx) => (
+        `<span class="bo3-pip ${pipIdx < f.wins ? 'won' : ''}"></span>`
+      )).join('');
+    });
+
+    const statusBanner = document.getElementById('bo3StatusBanner');
+    if (bo3.winnerSlot !== null) {
+      const champName = bo3.winnerName || bo3.fighters[bo3.winnerSlot]?.name || 'SIEGER';
+      statusBanner.classList.add('champion-banner');
+      statusBanner.textContent = `🏆 BO3 GEWONNEN VON ${champName.toUpperCase()} (${bo3.fighters[0].wins} : ${bo3.fighters[1].wins})`;
+    } else if (bo3.buzzerSlot !== null) {
+      const buzName = bo3.fighters[bo3.buzzerSlot]?.name || `TEILNEHMER ${bo3.buzzerSlot + 1}`;
+      statusBanner.classList.remove('champion-banner');
+      statusBanner.textContent = `🔔 BUZZER GEDRÜCKT: ${buzName.toUpperCase()}`;
+    } else {
+      statusBanner.classList.remove('champion-banner');
+      statusBanner.textContent = bo3.prompt;
+    }
+  }
+
   function renderMain(s) {
     document.getElementById('showTitle').textContent = s.title || 'ANIME QUIZ';
     document.getElementById('showRound').textContent = s.round || 'RUNDE 1';
@@ -1932,6 +2346,7 @@
     document.getElementById('turnPlayer').textContent = activeP.eliminated ? `${activeP.name} (OUT)` : activeP.name;
 
     renderPovControls(s);
+    renderBo3(s);
 
     const boardEl = document.getElementById('board');
     boardEl.innerHTML = '';
