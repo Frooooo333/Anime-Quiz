@@ -586,6 +586,8 @@
     <button type="button" class="btn gold" id="triggerWinnerBtn">🏆 Sieger-Animation</button>
     <button type="button" class="btn purple" id="testCatBtn">🐱 Schwarm testen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
+    <button type="button" class="btn" id="modeQuizBtn">🎯 Quiz-Modus</button>
+    <button type="button" class="btn" id="modePokerBtn">🃏 Poker-Modus</button>
     <span class="pill" id="adminWhoami">👮 Admin</span>
     <button type="button" class="btn red" id="lockAdminBtn">🔒 Abmelden</button>
   </div>
@@ -613,6 +615,7 @@
     <span class="live-dot" id="bo3TabDot"></span>
     ⚔️ BO3 Zwischensequenz
   </button>
+  <button class="tab-btn" data-tab="pokerTab">🃏 Poker-Quiz</button>
 </div>
 
 <!-- TAB 1: SPIELBRETT & FRAGEN -->
@@ -711,6 +714,12 @@
 <div class="tab-panel" id="playersTab">
   <div class="card green-border">
     <h2>Teilnehmer, Lobby-Plätze & Punkte</h2>
+    <div class="row" style="margin-bottom:10px;align-items:center;">
+      <label for="playerCountInput" style="margin:0;">👥 Anzahl Spielerplätze (2–10):</label>
+      <input type="number" id="playerCountInput" min="2" max="10" step="1" value="4" style="width:80px;">
+      <button type="button" class="btn green" id="playerCountSaveBtn">Übernehmen</button>
+      <span style="font-size:12px;color:#a1a1aa;">Weniger Plätze → die hinteren Plätze werden freigegeben.</span>
+    </div>
     <div id="playersList"></div>
     <div class="row" style="margin-top:12px;">
       <button type="button" class="btn" id="nextTurnBtn">⏭ Nächster Spieler</button>
@@ -745,6 +754,18 @@
           <option value="true">Sichtbar</option>
           <option value="false">Ausgeblendet</option>
         </select>
+      </div>
+      <div style="width:220px">
+        <label>Spieler-Anzeige</label>
+        <select id="displayCamsSelect">
+          <option value="names">👤 Nur Namen</option>
+          <option value="cams">📷 Mit Spieler-Kameras</option>
+        </select>
+      </div>
+      <div style="width:230px;display:flex;align-items:flex-end;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0 0 10px;">
+          <input type="checkbox" id="displayCamsForPlayers" checked style="width:auto;"> Kameras auch auf Spielerseiten
+        </label>
       </div>
     </div>
 
@@ -839,6 +860,56 @@
       <input id="addAdminUid" placeholder="ID des neuen Mods" style="flex:1;min-width:200px;">
       <input id="addAdminName" placeholder="Name (z. B. Fro)" style="width:160px;">
       <button type="button" class="btn green" id="addAdminBtn">➕ Freischalten</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: POKER-QUIZ -->
+<div class="tab-panel" id="pokerTab">
+  <div class="card gold-border">
+    <h2>🃏 Poker-Quiz steuern</h2>
+    <div id="pkRegieStage" style="font-size:15px;font-weight:900;color:#fbbf24;margin-bottom:8px;">Poker-Modus ist aus – oben auf „🃏 Poker-Modus“ klicken.</div>
+    <div class="row" style="align-items:flex-end;">
+      <div style="flex:1;min-width:260px;">
+        <label>Frage für die nächste Hand</label>
+        <select id="pkQuestionSelect"></select>
+      </div>
+      <button type="button" class="btn green" id="pkNewHandBtn">🃏 Neue Hand austeilen</button>
+      <button type="button" class="btn gold" id="pkStartBettingBtn">▶ Setzrunde starten</button>
+      <button type="button" class="btn purple" id="pkNextHintBtn">💡 Nächsten Hinweis aufdecken</button>
+      <button type="button" class="btn green" id="pkShowdownBtn">🏁 Auflösen</button>
+      <button type="button" class="btn red" id="pkCancelHandBtn">↩ Hand abbrechen</button>
+    </div>
+    <div id="pkRegieInfo" style="font-size:13px;color:#cbd5e1;margin-top:8px;"></div>
+    <div id="pkRegieTable" style="margin-top:10px;"></div>
+    <div id="pkRegieLog" style="font-size:12px;color:#a1a1aa;margin-top:8px;"></div>
+  </div>
+
+  <div class="card purple-border">
+    <h2>⚙️ Poker-Einstellungen</h2>
+    <div class="row">
+      <div style="width:140px;"><label>Start-Chips</label><input type="number" id="pkStartChips" min="100" step="100" value="1000"></div>
+      <div style="width:120px;"><label>Small Blind</label><input type="number" id="pkSmallBlind" min="0" step="5" value="10"></div>
+      <div style="width:120px;"><label>Big Blind</label><input type="number" id="pkBigBlind" min="1" step="5" value="20"></div>
+      <div style="width:160px;"><label>Tipp-Zeit (Sek., 0 = aus)</label><input type="number" id="pkAnswerSeconds" min="0" max="300" step="5" value="45"></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:8px;">
+      <input type="checkbox" id="pkShowGuessesStream" style="width:auto;"> Tipps der Spieler im Stream zeigen (nur wenn die Spieler den Stream nicht live sehen!)
+    </label>
+    <div class="row" style="margin-top:10px;">
+      <button type="button" class="btn green" id="pkSaveSettingsBtn">💾 Einstellungen speichern</button>
+      <button type="button" class="btn gold" id="pkResetGameBtn">🔄 Neues Spiel (alle angemeldeten Spieler bekommen Start-Chips)</button>
+    </div>
+  </div>
+
+  <div class="card green-border">
+    <h2>📝 Poker-Fragen (nur Zahlen-Antworten) 🔒 nur für die Regie sichtbar</h2>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Pro Frage: Lösung als Zahl, optional Einheit und bis zu 3 Hinweise (Standard: 2 → drei Setzrunden). Fragen kommen auch aus der Quiz-Bibliothek.</div>
+    <div id="pkQuestionList"></div>
+    <div class="row" style="margin-top:8px;">
+      <button type="button" class="btn" id="pkAddQuestionBtn">➕ Frage hinzufügen</button>
+      <button type="button" class="btn green" id="pkSaveQuestionsBtn">💾 Fragen speichern</button>
+      <span id="pkQuestionsStatus" style="font-size:12px;color:#a1a1aa;"></span>
     </div>
   </div>
 </div>
@@ -1008,8 +1079,15 @@
     deriveLastBuzz,
     getActivePlayersForAllPlay,
     haveAllPlayersAnswered,
-    getTimerRemaining
+    getTimerRemaining,
+    setPlayerCountFromState,
+    playerSlots,
+    getPlayerCount,
+    clampPlayerCount,
+    MIN_PLAYERS,
+    MAX_PLAYERS
   } from './shared.js';
+  import { normalizePoker, handSeats, startHand, beginBetting, applyAction, revealHintAndContinue, showdown, cancelHand, forceFold } from './poker-engine.js';
 
   const params = new URLSearchParams(location.search);
   let roomId = sanitizeRoom(params.get('room') || 'default');
@@ -1235,6 +1313,7 @@
       renderBoard();
       renderLiveModalControls();
       renderBo3ControlUI();
+      renderPokerRegie();
       if (document.activeElement?.id !== 'edAnswers' && state?.categories?.[selC]?.questions?.[selQ]) {
         document.getElementById('edAnswers').value = (state.categories[selC].questions[selQ].answers || []).join('\n');
       }
@@ -1646,6 +1725,10 @@
   window.addEventListener('beforeunload', () => stopHostCamera(true));
   refreshCameraDevices();
 
+  function defaultPlayer(i) {
+    return { name: `SPIELER ${i + 1}`, score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0, chips: 0 };
+  }
+
   function createDefaultState(code) {
     const defaultCats = ['INTRO ERKENNEN', 'CHARAKTERE', 'STORY & LORE', 'OPENINGS', 'SCHÄTZFRAGEN', 'ANIME MIX'];
     const pts = [10, 20, 30, 50];
@@ -1668,12 +1751,8 @@
         lastBuzz: null
       },
       activePlayer: 0,
-      players: [
-        { name: 'SPIELER 1', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 },
-        { name: 'SPIELER 2', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 },
-        { name: 'SPIELER 3', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 },
-        { name: 'SPIELER 4', score: 0, eliminated: false, claimed: false, ownerId: null, kickedAt: 0 }
-      ],
+      playerCount: 4,
+      players: Array.from({ length: 4 }, (_, i) => defaultPlayer(i)),
       intermissionPlayers: [
         { name: 'BO3-SPIELER 1', score: 0, claimed: false, ownerId: null },
         { name: 'BO3-SPIELER 2', score: 0, claimed: false, ownerId: null }
@@ -1766,7 +1845,7 @@
     const guesses = currentState.modal.guesses || {};
     const currentWinners = currentState.modal.winners || {};
     const candidates = {};
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < getPlayerCount(); i++) {
       candidates[i] = String(guesses[i] || picks[i] || '').trim();
     }
 
@@ -1775,7 +1854,7 @@
 
     const nextWinners = {};
     let hasAnyCandidate = false;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < getPlayerCount(); i++) {
       const cand = candidates[i];
       if (cand) hasAnyCandidate = true;
       if (numericMode) {
@@ -1788,7 +1867,7 @@
     if (!hasAnyCandidate) return;
 
     const evalKey = `${currentState.modal.cIdx}_${currentState.modal.qIdx}_${allAnswered ? '1' : '0'}_${JSON.stringify(picks)}_${JSON.stringify(guesses)}_${answers.join('|')}`;
-    const alreadyMatches = [0, 1, 2, 3].every((i) => !!currentWinners[i] === !!nextWinners[i]) && (!allAnswered || !!currentState.modal.showAnswer);
+    const alreadyMatches = playerSlots().every((i) => !!currentWinners[i] === !!nextWinners[i]) && (!allAnswered || !!currentState.modal.showAnswer);
     if (!alreadyMatches && evalKey !== lastAutoEvalKey) {
       lastAutoEvalKey = evalKey;
       const modalUpdates = { winners: nextWinners };
@@ -2020,7 +2099,7 @@
     toggleBtn.className = bz.open ? 'btn red' : 'btn green';
 
     const firstBaseTime = bz.sequence[0]?.at || 0;
-    queueListEl.innerHTML = [0, 1, 2, 3].map((pos) => {
+    queueListEl.innerHTML = playerSlots().slice(0, Math.max(4, bz.sequence.length)).map((pos) => {
       const entry = bz.sequence[pos];
       if (!entry) {
         return `
@@ -2143,7 +2222,7 @@
     const lastActiveAns = state.modal.lastPlayerAnswer || '';
 
     const candidatesMap = {};
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < getPlayerCount(); i++) {
       candidatesMap[i] = String(guesses[i] || picks[i] || '').trim();
     }
     const numWinnersMap = numericMode ? computeClosestNumericWinners(candidatesMap, answersList) : null;
@@ -2644,6 +2723,7 @@
 
     roomRef = ref(db, `${ROOMS_ROOT}/${clean}`);
     subscribeSecrets();
+    subscribePokerGuesses();
     if (createIfMissing) {
       const snap = await get(roomRef);
       if (!snap.val()) {
@@ -2656,6 +2736,7 @@
       const val = snap.val();
       if (!val) return;
       state = val;
+      setPlayerCountFromState(state);
       applySecretsToState(state);
       syncRevealedAnswers(state);
 
@@ -2673,6 +2754,9 @@
 
       syncAutoWinnersForAllPlay(state);
       checkAndTriggerEndWinner(state);
+      if (document.activeElement !== document.getElementById('playerCountInput')) {
+        document.getElementById('playerCountInput').value = getPlayerCount();
+      }
       if (document.activeElement !== document.getElementById('titleInput')) {
         document.getElementById('titleInput').value = state.title || '';
       }
@@ -2712,6 +2796,9 @@
       renderBoard();
       renderLiveModalControls();
       renderBo3ControlUI();
+      processPokerRequests(state);
+      syncStreamGuesses();
+      renderPokerRegie();
     });
   }
 
@@ -2987,7 +3074,7 @@
     const winners = state.modal.winners || {};
 
     const candidates = {};
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < getPlayerCount(); i++) {
       candidates[i] = String(guesses[i] || picks[i] || '').trim();
     }
     const numWinners = numericMode ? computeClosestNumericWinners(candidates, answersList) : null;
@@ -3083,6 +3170,381 @@
   });
 
 
+
+  // =====================================================================
+  //  v2: Modus (Quiz / Poker) & Spieler-Anzeige (Namen / Kameras)
+  // =====================================================================
+  function syncModeUI() {
+    const mode = state?.mode === 'poker' ? 'poker' : 'quiz';
+    document.getElementById('modeQuizBtn').classList.toggle('green', mode === 'quiz');
+    document.getElementById('modePokerBtn').classList.toggle('green', mode === 'poker');
+    const camsSel = document.getElementById('displayCamsSelect');
+    if (camsSel && document.activeElement !== camsSel) camsSel.value = state?.display?.playerCams === true ? 'cams' : 'names';
+    const cfp = document.getElementById('displayCamsForPlayers');
+    if (cfp && document.activeElement !== cfp) cfp.checked = state?.display?.camsForPlayers !== false;
+  }
+  document.getElementById('modeQuizBtn').addEventListener('click', () => {
+    update(roomRef, { mode: 'quiz' });
+    roomStatusEl.textContent = '🎯 Quiz-Modus aktiv';
+  });
+  document.getElementById('modePokerBtn').addEventListener('click', () => {
+    const updates = { mode: 'poker', modal: null, 'buzzer/open': false };
+    if (!state?.poker?.settings) updates['poker/settings'] = readPokerSettingsForm();
+    update(roomRef, updates);
+    switchTab('pokerTab');
+    roomStatusEl.textContent = '🃏 Poker-Modus aktiv';
+  });
+  document.getElementById('displayCamsSelect').addEventListener('change', (e) => {
+    update(roomRef, { 'display/playerCams': e.target.value === 'cams' });
+  });
+  document.getElementById('displayCamsForPlayers').addEventListener('change', (e) => {
+    update(roomRef, { 'display/camsForPlayers': !!e.target.checked });
+  });
+
+  // =====================================================================
+  //  v2: Poker-Quiz (Regie = „Dealer“, rechnet alle Züge aus)
+  // =====================================================================
+  let pokerGuesses = {};
+  let unsubscribePokerGuesses = null;
+  const processingPokerReqs = new Set();
+  let pokerQuestionsDraft = null;
+
+  function pokerQuestions() {
+    const raw = secretsCache?.poker;
+    const list = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
+    return list.filter(Boolean).map((q) => ({
+      question: String(q.question || ''),
+      answer: String(q.answer ?? ''),
+      unit: String(q.unit || ''),
+      hints: (Array.isArray(q.hints) ? q.hints : Object.values(q.hints || {})).map((h) => String(h || '')).filter((h) => h.trim())
+    }));
+  }
+
+  function pokerChips(st = state) {
+    return normalizePlayers(st?.players).map((p) => p.chips);
+  }
+
+  function cleanForDb(v) {
+    const j = JSON.parse(JSON.stringify(v ?? null));
+    if (j && typeof j === 'object' && !Array.isArray(j) && !Object.keys(j).length) return null;
+    return j;
+  }
+
+  function pokerCommit(res, extra = {}) {
+    const updates = { ...extra };
+    Object.entries(res.poker).forEach(([k, v]) => {
+      if (k === 'settings') return;
+      updates[`poker/${k}`] = cleanForDb(v);
+    });
+    (res.chips || []).forEach((c, i) => { updates[`players/${i}/chips`] = Number(c) || 0; });
+    return update(roomRef, updates);
+  }
+
+  function readPokerSettingsForm() {
+    return {
+      startChips: Math.max(10, parseInt(document.getElementById('pkStartChips').value, 10) || 1000),
+      smallBlind: Math.max(0, parseInt(document.getElementById('pkSmallBlind').value, 10) || 0),
+      bigBlind: Math.max(1, parseInt(document.getElementById('pkBigBlind').value, 10) || 20),
+      answerSeconds: Math.max(0, Math.min(300, parseInt(document.getElementById('pkAnswerSeconds').value, 10) || 0)),
+      showGuessesOnStream: document.getElementById('pkShowGuessesStream').checked
+    };
+  }
+
+  function subscribePokerGuesses() {
+    if (unsubscribePokerGuesses) unsubscribePokerGuesses();
+    pokerGuesses = {};
+    unsubscribePokerGuesses = onValue(ref(db, `v2pokerPrivate/${roomId}`), (snap) => {
+      const val = snap.val() || {};
+      pokerGuesses = {};
+      Object.entries(val).forEach(([slot, v]) => { if (v && v.guess !== undefined) pokerGuesses[slot] = String(v.guess); });
+      syncStreamGuesses();
+      renderPokerRegie();
+    }, () => {});
+  }
+
+  function syncStreamGuesses() {
+    const P = normalizePoker(state?.poker);
+    if (!state || state.mode !== 'poker') return;
+    const want = P.settings.showGuessesOnStream && ['answering', 'betting', 'roundDone'].includes(P.stage)
+      ? Object.fromEntries(Object.entries(pokerGuesses).filter(([s]) => P.inHand[s]))
+      : {};
+    if (JSON.stringify(want) === JSON.stringify(P.streamGuesses || {})) return;
+    update(roomRef, { 'poker/streamGuesses': Object.keys(want).length ? want : null });
+  }
+
+  /** Spieler-Züge abarbeiten (läuft bei jedem Update der Datenbank). */
+  function processPokerRequests(st) {
+    if (st?.mode !== 'poker' || !st.poker) return;
+    const reqs = st.poker.req || {};
+    const done = st.poker.reqDone || {};
+    const entries = Object.entries(reqs || {}); // funktioniert auch für Arrays mit Lücken
+    for (const [slotStr, req] of entries) {
+      if (!req || !req.id || done[slotStr] === req.id || processingPokerReqs.has(req.id)) continue;
+      processingPokerReqs.add(req.id);
+      const slot = Number(slotStr);
+      const res = applyAction(st.poker, pokerChips(st), getPlayerCount(), slot, req);
+      const extra = { [`poker/reqDone/${slot}`]: req.id, [`poker/req/${slot}`]: null };
+      if (res.error) {
+        extra['poker/lastError'] = { slot, text: res.error, at: Date.now() };
+        update(roomRef, extra);
+      } else {
+        pokerCommit(res, extra);
+      }
+      break;
+    }
+  }
+
+  document.getElementById('pkSaveSettingsBtn').addEventListener('click', () => {
+    update(roomRef, { 'poker/settings': readPokerSettingsForm() });
+    roomStatusEl.textContent = '💾 Poker-Einstellungen gespeichert';
+  });
+
+  document.getElementById('pkResetGameBtn').addEventListener('click', async () => {
+    if (!state) return;
+    const settings = readPokerSettingsForm();
+    const players = normalizePlayers(state.players);
+    const updates = {
+      'poker': { settings, handNo: 0, stage: 'idle', log: ['Neues Spiel gestartet'] },
+      'mode': 'poker'
+    };
+    players.forEach((p, i) => { updates[`players/${i}/chips`] = p.claimed ? settings.startChips : 0; });
+    await remove(ref(db, `v2pokerPrivate/${roomId}`)).catch(() => {});
+    await update(roomRef, updates);
+    roomStatusEl.textContent = `🔄 Neues Poker-Spiel – jeder hat ${settings.startChips} Chips`;
+  });
+
+  document.getElementById('pkNewHandBtn').addEventListener('click', async () => {
+    const qs = pokerQuestions();
+    const qIndex = parseInt(document.getElementById('pkQuestionSelect').value, 10);
+    const q = qs[qIndex];
+    if (!q || !q.question) {
+      roomStatusEl.textContent = '⚠️ Bitte zuerst eine Poker-Frage anlegen/auswählen.';
+      return;
+    }
+    const players = normalizePlayers(state.players);
+    const res = startHand(state.poker, pokerChips(), {
+      count: getPlayerCount(),
+      qIndex,
+      question: q.question,
+      unit: q.unit,
+      hintsCount: q.hints.length,
+      playersClaimed: players.map((p) => p.claimed)
+    });
+    if (res.error) {
+      roomStatusEl.textContent = `⚠️ ${res.error} (Spiel mit „Neues Spiel“ starten, damit alle Chips haben)`;
+      return;
+    }
+    const secs = normalizePoker(state.poker).settings.answerSeconds;
+    res.poker.timer = secs > 0 ? { secs, endsAt: serverNow() + secs * 1000 } : null;
+    await remove(ref(db, `v2pokerPrivate/${roomId}`)).catch(() => {});
+    await pokerCommit(res, { [`poker/played/${qIndex}`]: true, 'poker/req': null, 'poker/lastError': null, mode: 'poker' });
+    roomStatusEl.textContent = `🃏 Hand ${res.poker.handNo} ausgeteilt – Spieler tippen jetzt`;
+  });
+
+  document.getElementById('pkStartBettingBtn').addEventListener('click', () => {
+    const P = normalizePoker(state?.poker);
+    if (P.stage !== 'answering') return;
+    const res = beginBetting(state.poker, pokerChips(), getPlayerCount());
+    res.poker.timer = null;
+    pokerCommit(res);
+  });
+
+  document.getElementById('pkNextHintBtn').addEventListener('click', () => {
+    const P = normalizePoker(state?.poker);
+    const q = pokerQuestions()[P.qIndex];
+    const hint = q?.hints?.[P.hints.length];
+    if (hint === undefined) {
+      roomStatusEl.textContent = 'Keine weiteren Hinweise – jetzt auflösen.';
+      return;
+    }
+    const res = revealHintAndContinue(state.poker, pokerChips(), getPlayerCount(), hint);
+    if (res.error) { roomStatusEl.textContent = `⚠️ ${res.error}`; return; }
+    pokerCommit(res);
+  });
+
+  document.getElementById('pkShowdownBtn').addEventListener('click', () => {
+    const P = normalizePoker(state?.poker);
+    if (P.stage !== 'roundDone') {
+      roomStatusEl.textContent = 'Auflösen geht erst, wenn die Setzrunde vorbei ist.';
+      return;
+    }
+    const q = pokerQuestions()[P.qIndex];
+    if (!q) return;
+    const res = showdown(state.poker, pokerChips(), getPlayerCount(), pokerGuesses, q.answer, parseStrictNumber);
+    pokerCommit(res, { 'poker/streamGuesses': null }).then(() => {
+      playRegieBuzzerDing(0);
+    });
+  });
+
+  document.getElementById('pkCancelHandBtn').addEventListener('click', () => {
+    const P = normalizePoker(state?.poker);
+    if (P.stage === 'idle' || P.stage === 'showdown') return;
+    pokerCommit(cancelHand(state.poker, pokerChips(), getPlayerCount()), { 'poker/timer': null, 'poker/streamGuesses': null });
+  });
+
+  function renderPokerQuestionEditor(force = false) {
+    const box = document.getElementById('pkQuestionList');
+    if (!box) return;
+    if (!force && box.contains(document.activeElement)) return;
+    const qs = pokerQuestionsDraft || pokerQuestions();
+    box.innerHTML = qs.map((q, i) => `
+      <div class="bo3-q-card" style="margin-bottom:8px;" data-pkq="${i}">
+        <div class="row">
+          <strong style="color:#fbbf24;">#${i + 1}</strong>
+          <input data-f="question" value="${escapeHtml(q.question)}" placeholder="Schätzfrage…" style="flex:1;min-width:240px;">
+          <input data-f="answer" value="${escapeHtml(q.answer)}" placeholder="Lösung (Zahl)" style="width:140px;">
+          <input data-f="unit" value="${escapeHtml(q.unit)}" placeholder="Einheit (optional)" style="width:130px;">
+          <button type="button" class="btn red" data-pkdel="${i}">✖</button>
+        </div>
+        <div class="row" style="margin-top:6px;">
+          ${[0, 1, 2].map((h) => `<input data-f="hint${h}" value="${escapeHtml(q.hints[h] || '')}" placeholder="Hinweis ${h + 1}${h === 2 ? ' (optional)' : ''}" style="flex:1;min-width:180px;">`).join('')}
+        </div>
+      </div>`).join('') || '<div style="font-size:12px;color:#a1a1aa;">Noch keine Poker-Fragen. Lade ein Quiz aus der Bibliothek oder füge Fragen hinzu.</div>';
+    box.querySelectorAll('input').forEach((inp) => inp.addEventListener('input', () => { pokerQuestionsDraft = readPokerQuestionEditor(); }));
+    box.querySelectorAll('[data-pkdel]').forEach((b) => b.addEventListener('click', () => {
+      const list = readPokerQuestionEditor();
+      list.splice(Number(b.dataset.pkdel), 1);
+      pokerQuestionsDraft = list;
+      renderPokerQuestionEditor(true);
+    }));
+  }
+
+  function readPokerQuestionEditor() {
+    return Array.from(document.querySelectorAll('#pkQuestionList [data-pkq]')).map((card) => {
+      const v = (f) => card.querySelector(`[data-f="${f}"]`)?.value.trim() || '';
+      return { question: v('question'), answer: v('answer'), unit: v('unit'), hints: [v('hint0'), v('hint1'), v('hint2')].filter(Boolean) };
+    });
+  }
+
+  document.getElementById('pkAddQuestionBtn').addEventListener('click', () => {
+    const list = readPokerQuestionEditor();
+    list.push({ question: '', answer: '', unit: '', hints: [] });
+    pokerQuestionsDraft = list;
+    renderPokerQuestionEditor(true);
+  });
+
+  document.getElementById('pkSaveQuestionsBtn').addEventListener('click', async () => {
+    const list = readPokerQuestionEditor().filter((q) => q.question);
+    const bad = list.find((q) => parseStrictNumber(q.answer) === null);
+    if (bad) {
+      document.getElementById('pkQuestionsStatus').textContent = `⚠️ Lösung von „${bad.question.slice(0, 30)}…“ ist keine Zahl.`;
+      return;
+    }
+    await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/poker`), list.length ? list : null);
+    pokerQuestionsDraft = null;
+    document.getElementById('pkQuestionsStatus').textContent = `✅ ${list.length} Poker-Fragen gespeichert`;
+  });
+
+  function renderPokerRegie() {
+    if (!state) return;
+    syncModeUI();
+    const P = normalizePoker(state.poker);
+    const count = getPlayerCount();
+    const players = normalizePlayers(state.players);
+    const qs = pokerQuestions();
+    const played = state.poker?.played || {};
+
+    // Einstellungen ins Formular (nur wenn nicht gerade bearbeitet)
+    const setIf = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+    if (state.poker?.settings) {
+      setIf('pkStartChips', P.settings.startChips);
+      setIf('pkSmallBlind', P.settings.smallBlind);
+      setIf('pkBigBlind', P.settings.bigBlind);
+      setIf('pkAnswerSeconds', P.settings.answerSeconds);
+      const cb = document.getElementById('pkShowGuessesStream');
+      if (document.activeElement !== cb) cb.checked = P.settings.showGuessesOnStream;
+    }
+
+    // Fragen-Auswahl
+    const sel = document.getElementById('pkQuestionSelect');
+    if (document.activeElement !== sel) {
+      const prev = sel.value;
+      sel.innerHTML = qs.map((q, i) => `<option value="${i}">${played[i] ? '✔ ' : ''}#${i + 1} ${escapeHtml(q.question.slice(0, 70))} → ${escapeHtml(q.answer)}${q.unit ? ' ' + escapeHtml(q.unit) : ''}</option>`).join('');
+      const firstOpen = qs.findIndex((_, i) => !played[i]);
+      sel.value = prev && qs[prev] && !(P.stage !== 'idle' && P.stage !== 'showdown' && String(P.qIndex) === prev && played[prev]) ? prev : String(firstOpen >= 0 ? firstOpen : 0);
+      if (P.stage === 'showdown' && String(P.qIndex) === sel.value && firstOpen >= 0) sel.value = String(firstOpen);
+    }
+    renderPokerQuestionEditor();
+
+    const stageNames = { idle: '⏸ Bereit', answering: '✍️ Spieler tippen', betting: `🎲 Setzrunde ${P.bettingRound}/${P.totalRounds}`, roundDone: '⏯ Setzrunde vorbei', showdown: '🏆 Aufgelöst' };
+    const q = qs[P.qIndex];
+    document.getElementById('pkRegieStage').textContent = state.mode !== 'poker'
+      ? 'Poker-Modus ist aus – oben auf „🃏 Poker-Modus“ klicken.'
+      : `${stageNames[P.stage] || P.stage}${P.handNo ? ` · Hand ${P.handNo}` : ''}${q && P.stage !== 'idle' ? ` · „${q.question}“ → Lösung: ${q.answer}${q.unit ? ' ' + q.unit : ''}` : ''}`;
+
+    const inHand = handSeats(P, count);
+    const answeredAll = inHand.length > 0 && inHand.every((s) => P.answered[s]);
+    const btn = (id, on) => { document.getElementById(id).disabled = !on; };
+    btn('pkNewHandBtn', state.mode === 'poker' && (P.stage === 'idle' || P.stage === 'showdown'));
+    btn('pkStartBettingBtn', P.stage === 'answering');
+    document.getElementById('pkStartBettingBtn').textContent = P.stage === 'answering' && !answeredAll ? '▶ Setzrunde starten (Rest steigt aus)' : '▶ Setzrunde starten';
+    const uncontested = P.uncontested !== null && P.uncontested !== undefined;
+    btn('pkNextHintBtn', P.stage === 'roundDone' && !uncontested && P.bettingRound < P.totalRounds);
+    btn('pkShowdownBtn', P.stage === 'roundDone' && (uncontested || P.bettingRound >= P.totalRounds));
+    btn('pkCancelHandBtn', ['answering', 'betting', 'roundDone'].includes(P.stage));
+
+    const err = state.poker?.lastError;
+    const left = getTimerRemaining(P.timer);
+    document.getElementById('pkRegieInfo').textContent = [
+      `Pot: ${P.pot}`,
+      P.stage === 'betting' ? `Aktueller Einsatz: ${P.currentBet}` : '',
+      P.stage === 'answering' ? `Getippt: ${inHand.filter((s) => P.answered[s]).length}/${inHand.length}` : '',
+      left !== null && P.stage === 'answering' ? (left === 0 ? '⏰ Tipp-Zeit vorbei' : `⏱ ${left}s`) : '',
+      err && Date.now() - err.at < 8000 ? `⚠️ ${players[err.slot]?.name || ''}: ${err.text}` : ''
+    ].filter(Boolean).join(' · ');
+
+    const rows = players.map((p, i) => {
+      if (!p.claimed && !P.inHand[i] && !p.chips) return '';
+      const st = !P.inHand[i] ? (p.chips <= 0 ? '💸 pleite' : '— nicht in Hand')
+        : P.folded[i] ? '🏳️ raus' : P.allIn[i] ? '🔥 all-in' : (P.turn === i ? '👉 AM ZUG' : (P.stage === 'answering' ? (P.answered[i] ? '✓ getippt' : '⏳ tippt') : 'im Spiel'));
+      const won = P.result?.won?.[i];
+      return `<tr style="${P.turn === i ? 'background:rgba(250,204,21,.12);' : ''}">
+        <td>${i + 1}</td><td><strong>${escapeHtml(p.name)}</strong>${P.dealer === i && P.inHand[i] ? ' 🅳' : ''}</td>
+        <td><input type="number" data-pkchips="${i}" value="${p.chips}" style="width:90px;" ${['answering', 'betting', 'roundDone'].includes(P.stage) ? 'disabled' : ''}></td>
+        <td>${P.bets[i] || 0}</td><td>${P.contrib[i] || 0}</td>
+        <td>${escapeHtml(pokerGuesses[i] ?? (P.revealed[i] ?? '—'))}</td>
+        <td>${st}${won ? ` · +${won}` : ''}</td>
+        <td>${P.inHand[i] && !P.folded[i] && ['answering', 'betting', 'roundDone'].includes(P.stage) ? `<button type="button" class="btn red" data-pkfold="${i}" style="padding:4px 8px;">Raus</button>` : ''}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('pkRegieTable').innerHTML = `
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="text-align:left;color:#a1a1aa;"><th>#</th><th>Spieler</th><th>Chips</th><th>Einsatz (Runde)</th><th>Einsatz (Hand)</th><th>Tipp 🔒</th><th>Status</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    document.querySelectorAll('[data-pkchips]').forEach((inp) => inp.addEventListener('change', () => {
+      update(roomRef, { [`players/${inp.dataset.pkchips}/chips`]: Math.max(0, parseInt(inp.value, 10) || 0) });
+    }));
+    document.querySelectorAll('[data-pkfold]').forEach((b) => b.addEventListener('click', () => {
+      const res = forceFold(state.poker, pokerChips(), count, Number(b.dataset.pkfold));
+      if (!res.error) pokerCommit(res);
+    }));
+    document.getElementById('pkRegieLog').textContent = (P.log || []).slice(-6).join(' · ');
+  }
+
+  setInterval(() => {
+    if (state?.mode === 'poker' && state.poker?.stage === 'answering') renderPokerRegie();
+  }, 1000);
+
+  // =====================================================================
+  //  v2: Spieleranzahl
+  // =====================================================================
+  document.getElementById('playerCountSaveBtn').addEventListener('click', () => {
+    if (!state) return;
+    const next = clampPlayerCount(document.getElementById('playerCountInput').value);
+    const prev = getPlayerCount();
+    const updates = { playerCount: next };
+    for (let i = 0; i < next; i++) {
+      if (!(state.players || [])[i]) updates[`players/${i}`] = defaultPlayer(i);
+    }
+    for (let i = next; i < Math.max(prev, (state.players || []).length); i++) {
+      updates[`players/${i}`] = null;
+    }
+    if ((state.activePlayer ?? 0) >= next) updates.activePlayer = 0;
+    update(roomRef, updates);
+    roomStatusEl.textContent = `👥 Jetzt ${next} Spielerplätze`;
+  });
+
   // =====================================================================
   //  v2: Countdown-Timer
   // =====================================================================
@@ -3167,11 +3629,18 @@
       answer: String(q?.answer ?? ''),
       points: Number(q?.points ?? 1) || 1
     })) : null;
+    const poker = Array.isArray(raw.poker) ? raw.poker.slice(0, 100).map((q) => ({
+      question: String(q?.question ?? ''),
+      answer: String(q?.answer ?? ''),
+      unit: String(q?.unit ?? ''),
+      hints: (Array.isArray(q?.hints) ? q.hints : []).slice(0, 3).map((h) => String(h ?? '')).filter((h) => h.trim())
+    })).filter((q) => q.question && parseStrictNumber(q.answer) !== null) : null;
     return {
       title: String(raw.title ?? 'QUIZ SHOW').slice(0, 40),
       round: String(raw.round ?? 'RUNDE 1').slice(0, 20),
       categories,
-      bo3
+      bo3,
+      poker
     };
   }
 
@@ -3190,12 +3659,17 @@
       updates['bo3/questions'] = quiz.bo3;
     }
     if (resetScores) {
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < getPlayerCount(); i++) {
         updates[`players/${i}/score`] = 0;
         updates[`players/${i}/eliminated`] = false;
       }
     }
     await update(roomRef, updates);
+    if (quiz.poker) {
+      await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/poker`), quiz.poker.length ? quiz.poker : null);
+      await update(roomRef, { 'poker/played': null });
+      pokerQuestionsDraft = null;
+    }
     selC = 0;
     selQ = 0;
     loadQuestionIntoEditor(0, 0);
@@ -3292,7 +3766,8 @@
           return item;
         })
       })),
-      bo3: normalizeBo3Questions(state.bo3?.questions)
+      bo3: normalizeBo3Questions(state.bo3?.questions),
+      poker: pokerQuestions()
     };
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');

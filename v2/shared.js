@@ -91,6 +91,30 @@ export async function ensureAnonAuth() {
 // ---------------------------------------------------------------------
 //  Hilfsfunktionen
 // ---------------------------------------------------------------------
+// ---------------------------------------------------------------------
+//  Spieleranzahl (2–10, in der Regie einstellbar)
+// ---------------------------------------------------------------------
+export const MIN_PLAYERS = 2;
+export const MAX_PLAYERS = 10;
+let currentPlayerCount = 4;
+export function clampPlayerCount(n) {
+  const v = parseInt(n, 10);
+  if (!Number.isFinite(v)) return 4;
+  return Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, v));
+}
+/** Wird bei jedem Raum-Update aufgerufen, damit alle Listen die richtige Länge haben. */
+export function setPlayerCountFromState(state) {
+  currentPlayerCount = clampPlayerCount(state?.playerCount ?? 4);
+  return currentPlayerCount;
+}
+export function getPlayerCount() {
+  return currentPlayerCount;
+}
+/** [0, 1, …, Spieleranzahl-1] */
+export function playerSlots() {
+  return Array.from({ length: currentPlayerCount }, (_, i) => i);
+}
+
 export function sanitizeRoom(raw) {
   return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'default';
 }
@@ -208,12 +232,13 @@ export function areAnswersNumericOnly(answersList) {
 
 export function computeClosestNumericWinners(candidatesBySlot, answersList) {
   const targetNums = (answersList || []).map(parseStrictNumber).filter((n) => n !== null);
-  const winners = { 0: false, 1: false, 2: false, 3: false };
+  const winners = {};
+  playerSlots().forEach((i) => { winners[i] = false; });
   if (!targetNums.length) return winners;
 
   const diffs = {};
   let bestDiff = Infinity;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < currentPlayerCount; i++) {
     const pNum = parseStrictNumber(candidatesBySlot[i]);
     if (pNum === null) continue;
     let minForPlayer = Infinity;
@@ -226,7 +251,7 @@ export function computeClosestNumericWinners(candidatesBySlot, answersList) {
   }
 
   if (!Number.isFinite(bestDiff)) return winners;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < currentPlayerCount; i++) {
     if (diffs[i] !== undefined && Math.abs(diffs[i] - bestDiff) < 1e-9) {
       winners[i] = true;
     }
@@ -257,9 +282,9 @@ export function isAnswerMatch(candidate, answersList, allCandidatesMap = null, s
 // ---------------------------------------------------------------------
 //  Zustand normalisieren
 // ---------------------------------------------------------------------
-export function normalizePlayers(rawPlayers) {
+export function normalizePlayers(rawPlayers, count = currentPlayerCount) {
   const out = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < count; i++) {
     const p = Array.isArray(rawPlayers) ? rawPlayers[i] : rawPlayers?.[i] ?? rawPlayers?.[String(i)];
     out.push({
       name: p?.name ?? `SPIELER ${i + 1}`,
@@ -268,7 +293,8 @@ export function normalizePlayers(rawPlayers) {
       claimed: !!p?.claimed,
       ownerId: p?.ownerId ?? null,
       kickedAt: Number(p?.kickedAt ?? 0),
-      online: p?.online ?? null
+      online: p?.online ?? null,
+      chips: Number(p?.chips ?? 0)
     });
   }
   return out;

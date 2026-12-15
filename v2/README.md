@@ -30,6 +30,28 @@ Neue Version der Quiz-Show mit Quiz-Bibliothek (Anime, Allgemeinwissen, Fußball
 - Medien komprimiert (ca. 50 MB statt ca. 180 MB) mit sauberen Dateinamen in `media/anime/`.
 - Gemeinsamer Code in `shared.js`, damit Änderungen nur an einer Stelle nötig sind.
 
+## 🃏 Poker-Quiz
+
+In der Regie oben auf **„🃏 Poker-Modus“** klicken. Alle Spieler- und Stream-Seiten schalten automatisch um, mit **„🎯 Quiz-Modus“** geht es zurück.
+
+**Ablauf einer Hand**
+1. **Neue Hand austeilen.** Small und Big Blind werden automatisch gesetzt.
+2. Alle tippen **geheim** eine Zahl. Optional läuft dabei ein Timer.
+3. **Setzrunde 1:** Jeder Spieler kann aussteigen, checken, mitgehen, erhöhen oder All-in gehen.
+4. **Hinweis 1** aufdecken, dann Setzrunde 2. **Hinweis 2** aufdecken, dann Setzrunde 3.
+5. **Auflösen:** Wer am nächsten an der Lösung liegt und nicht ausgestiegen ist, gewinnt den Pot. Side-Pots bei All-in und Teilung bei Gleichstand werden automatisch berechnet.
+
+- Die Regie rechnet alle Züge aus. Die Regie-Seite muss deshalb während des Spiels offen bleiben.
+- Die Tipps sind bis zur Auflösung geheim. Nur die Regie sieht sie (Tabelle im Tab „🃏 Poker-Quiz“).
+- Poker-Fragen stehen im Tab „🃏 Poker-Quiz“ oder in der Quiz-Datei unter `"poker"`. Das Anime-Quiz enthält schon 14 Fragen mit je 2 Hinweisen.
+
+## 👥 Spieleranzahl & 📷 Spieler-Kameras
+
+- **Spieleranzahl:** Im Tab „👥 Teilnehmer“ stellst du 2–10 Plätze ein. Das gilt für Quiz und Poker.
+- **Anzeige:** Unter „⚙️ Show → Spieler-Anzeige“ wählst du **Nur Namen** oder **Mit Spieler-Kameras**.
+- Mit Kameras klickt jeder Spieler auf seiner Seite auf **„📷 Kamera an“**, und das Bild erscheint im Stream und, wenn eingeschaltet, bei den anderen Spielern.
+- Für OBS gibt es zwei feste Links: `stream.html?room=RAUM&cams=1` (immer mit Kameras) und `stream.html?room=RAUM&cams=0` (immer nur Namen).
+
 ## Eigenes Quiz erstellen
 
 Am einfachsten geht es so: In der Regie die **„Leere Vorlage“** laden, alles im Editor ausfüllen und dann **„Aktuelles Brett exportieren“** wählen.
@@ -52,7 +74,10 @@ Format (Auszug):
       ]
     }
   ],
-  "bo3": [ { "question": "…", "answer": "…", "points": 1 } ]
+  "bo3": [ { "question": "…", "answer": "…", "points": 1 } ],
+  "poker": [
+    { "question": "Wie viele Folgen hat Death Note?", "answer": "37", "unit": "Folgen", "hints": ["Weniger als 50.", "Es ist eine Primzahl."] }
+  ]
 }
 ```
 

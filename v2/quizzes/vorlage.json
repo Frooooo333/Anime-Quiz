@@ -266,5 +266,16 @@
       "answer": "",
       "points": 1
     }
+  ],
+  "poker": [
+    {
+      "question": "",
+      "answer": "",
+      "unit": "",
+      "hints": [
+        "",
+        ""
+      ]
+    }
   ]
 }

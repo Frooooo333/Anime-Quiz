@@ -319,5 +319,133 @@
       "answer": "Attack on Titan",
       "points": 1
     }
+  ],
+  "poker": [
+    {
+      "question": "Wie viele Folgen hat die Original-Serie von Naruto (ohne Shippuden)?",
+      "answer": "220",
+      "unit": "Folgen",
+      "hints": [
+        "Es sind mehr als 150 Folgen.",
+        "Die Zahl liegt zwischen 200 und 250."
+      ]
+    },
+    {
+      "question": "Wie viele Folgen hat Naruto Shippuden?",
+      "answer": "500",
+      "unit": "Folgen",
+      "hints": [
+        "Mehr als doppelt so viele wie die Original-Naruto-Serie.",
+        "Es ist eine runde Zahl."
+      ]
+    },
+    {
+      "question": "In welchem Jahr lief die erste Folge des One-Piece-Animes in Japan?",
+      "answer": "1999",
+      "unit": "",
+      "hints": [
+        "Es war noch im 20. Jahrhundert.",
+        "Im selben Jahr startete auch der erste Hunter-x-Hunter-Anime."
+      ]
+    },
+    {
+      "question": "Wie viele Bände hat der Manga Attack on Titan?",
+      "answer": "34",
+      "unit": "Bände",
+      "hints": [
+        "Weniger als 50.",
+        "Es ist eine gerade Zahl."
+      ]
+    },
+    {
+      "question": "Wie viele Folgen hat der Death-Note-Anime?",
+      "answer": "37",
+      "unit": "Folgen",
+      "hints": [
+        "Weniger als 50.",
+        "Es ist eine Primzahl."
+      ]
+    },
+    {
+      "question": "In welchem Jahr lief die erste Pokémon-Anime-Folge in Japan?",
+      "answer": "1997",
+      "unit": "",
+      "hints": [
+        "In den 1990er-Jahren.",
+        "Im selben Jahr kam „Prinzessin Mononoke“ ins Kino."
+      ]
+    },
+    {
+      "question": "Wie viele Folgen hat Fullmetal Alchemist: Brotherhood?",
+      "answer": "64",
+      "unit": "Folgen",
+      "hints": [
+        "Mehr als 50.",
+        "Es ist eine Quadratzahl."
+      ]
+    },
+    {
+      "question": "Wie viele Bände hat der Manga Naruto?",
+      "answer": "72",
+      "unit": "Bände",
+      "hints": [
+        "Mehr als 60.",
+        "Die Quersumme ist 9."
+      ]
+    },
+    {
+      "question": "Wie viele Meter groß ist der Kolossale Titan in Attack on Titan?",
+      "answer": "60",
+      "unit": "Meter",
+      "hints": [
+        "Er ist größer als die 50 Meter hohen Mauern.",
+        "Es ist eine runde Zahl unter 100."
+      ]
+    },
+    {
+      "question": "Wie hoch war Ruffys Kopfgeld nach den Ereignissen von Enies Lobby?",
+      "answer": "300000000",
+      "unit": "Berry",
+      "hints": [
+        "Es ist mehr als 100 Millionen.",
+        "Es ist das Dreifache seines Kopfgeldes nach Alabasta."
+      ]
+    },
+    {
+      "question": "Wie viele Folgen hat Hunter x Hunter (2011)?",
+      "answer": "148",
+      "unit": "Folgen",
+      "hints": [
+        "Zwischen 100 und 200.",
+        "Es ist eine gerade Zahl unter 150."
+      ]
+    },
+    {
+      "question": "Wie viele Folgen hat Dragon Ball Z?",
+      "answer": "291",
+      "unit": "Folgen",
+      "hints": [
+        "Mehr als 250.",
+        "Weniger als 300."
+      ]
+    },
+    {
+      "question": "Wie viele Folgen hat die Original-Serie von Bleach (2004–2012)?",
+      "answer": "366",
+      "unit": "Folgen",
+      "hints": [
+        "Mehr als 300.",
+        "So viele, wie ein Schaltjahr Tage hat."
+      ]
+    },
+    {
+      "question": "Wie alt ist Monkey D. Ruffy zu Beginn von One Piece?",
+      "answer": "17",
+      "unit": "Jahre",
+      "hints": [
+        "Er ist noch nicht volljährig.",
+        "Nach dem Zeitsprung ist er 19."
+      ]
+    }
   ]
 }

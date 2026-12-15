@@ -12,6 +12,8 @@ v2 speichert ihre Daten in eigenen Bereichen der Datenbank (`v2rooms`, `v2secret
 
 ## Schritt 2 – Datenbank-Regeln eintragen
 
+> Nach jedem Update von v2 die Regeln erneut eintragen, falls sich `database.rules.json` geändert hat (zuletzt: Poker-Quiz & Spieler-Kameras).
+
 1. Links **Build → Realtime Database** → Reiter **Rules**.
 2. Den kompletten Inhalt von [`database.rules.json`](database.rules.json) hineinkopieren (alles ersetzen).
 3. **Publish** klicken.
