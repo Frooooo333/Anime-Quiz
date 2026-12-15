@@ -395,183 +395,183 @@
   ],
   "poker": [
     {
-      "question": "Wie hoch war das Kopfgeld von Gol D. Roger?",
+      "question": "Der Piratenkönig persönlich: Wie hoch war das Kopfgeld auf Gol D. Roger – das höchste, das in One Piece je bekannt wurde?",
       "answer": "5564800000",
       "unit": "Berry",
       "hints": [
-        "Höher als das von Whitebeard (5,046 Mrd.).",
-        "Zwischen 5,5 und 5,6 Milliarden."
+        "Es liegt im Milliardenbereich – und schlägt sogar Whitebeard.",
+        "Gerundet sind es 5,6 Milliarden."
       ]
     },
     {
-      "question": "Wie hoch ist Shanks' Kopfgeld?",
+      "question": "Der Mann, der Ruffy seinen Strohhut geschenkt hat: Auf wie viel Berry ist Shanks ausgeschrieben?",
       "answer": "4048900000",
       "unit": "Berry",
       "hints": [
-        "Über 4 Milliarden.",
-        "Knapp über 4 Milliarden – unter 4,1 Mrd."
+        "Er ist ein Kaiser – unter 4 Milliarden wäre zu wenig.",
+        "Gerundet sind es 4,05 Milliarden."
       ]
     },
     {
-      "question": "Wie hoch war Kaidos Kopfgeld?",
+      "question": "Die „stärkste Kreatur der Welt“: Welches Kopfgeld war auf Kaido ausgesetzt?",
       "answer": "4611100000",
       "unit": "Berry",
       "hints": [
-        "Mehr als Big Mom (4,388 Mrd.).",
-        "Die Ziffern nach der 4,6 wiederholen sich."
+        "Es sind mehr als 4,5 Milliarden.",
+        "Nach der „4,6“ folgt dreimal dieselbe Ziffer."
       ]
     },
     {
-      "question": "Wie hoch war Big Moms Kopfgeld?",
+      "question": "Kaiserin und Mutter von 85 Kindern: Wie hoch war Big Moms Kopfgeld?",
       "answer": "4388000000",
       "unit": "Berry",
       "hints": [
-        "Zwischen 4 und 5 Milliarden.",
-        "Zwischen 4,3 und 4,4 Milliarden."
+        "Es liegt zwischen 4 und 4,5 Milliarden.",
+        "Gerundet sind es 4,4 Milliarden."
       ]
     },
     {
-      "question": "Wie hoch war Portgas D. Aces Kopfgeld?",
+      "question": "Feuerfaust Ace, Kommandant der 2. Division von Whitebeard: Wie hoch war sein Kopfgeld?",
       "answer": "550000000",
       "unit": "Berry",
       "hints": [
-        "Unter 1 Milliarde.",
-        "Mehr als 500 Millionen."
+        "Eine halbe Milliarde reicht nicht ganz.",
+        "Zwischen 500 und 600 Millionen – und es ist eine runde Zahl."
       ]
     },
     {
-      "question": "Wie hoch ist Zorros Kopfgeld nach Wano?",
+      "question": "Nach Wano ist Zorro offiziell Milliarden-Pirat. Wie hoch ist sein Kopfgeld ganz genau?",
       "answer": "1111000000",
       "unit": "Berry",
       "hints": [
-        "Über 1 Milliarde.",
-        "Die Zahl besteht fast nur aus Einsen."
+        "Es ist knapp mehr als das von Sanji (1.032.000.000).",
+        "Schreibt man die Zahl aus, stehen vier gleiche Ziffern direkt hintereinander."
       ]
     },
     {
-      "question": "Wie hoch war Choppers Kopfgeld nach Enies Lobby?",
+      "question": "Die Marine hielt ihn für das Haustier der Bande: Wie hoch war Choppers Kopfgeld nach Enies Lobby?",
       "answer": "50",
       "unit": "Berry",
       "hints": [
-        "Es ist absurd niedrig.",
-        "Weniger als 100 Berry."
+        "Ihr werdet lachen – es ist kein Millionenbetrag.",
+        "Es sind weniger als 100 Berry."
       ]
     },
     {
-      "question": "Wie groß ist Big Mom?",
+      "question": "Sie überragt fast alle: Wie groß ist Big Mom in Zentimetern?",
       "answer": "880",
       "unit": "cm",
       "hints": [
-        "Größer als Kaido (710 cm).",
+        "Sie ist über 8 Meter groß.",
         "Zwischen 850 und 900 cm."
       ]
     },
     {
-      "question": "Wie groß ist Bartholomew Kuma?",
+      "question": "Der „Tyrann“ Bartholomew Kuma: Wie groß ist er in Zentimetern?",
       "answer": "689",
       "unit": "cm",
       "hints": [
-        "Größer als Whitebeard (666 cm).",
-        "Zwischen 680 und 700 cm."
+        "Er ist größer als Whitebeard mit 666 cm.",
+        "Er knackt die 7 Meter nicht."
       ]
     },
     {
-      "question": "Wie groß ist Kaido?",
+      "question": "Und Kaido in Menschengestalt – wie groß ist er in Zentimetern?",
       "answer": "710",
       "unit": "cm",
       "hints": [
-        "Über 7 Meter.",
-        "Zwischen 700 und 720 cm."
+        "Er ist über 7 Meter groß.",
+        "Weniger als 7,20 Meter."
       ]
     },
     {
-      "question": "Wie viele Kapitel hat der Naruto-Manga?",
+      "question": "Wie viele Kapitel hat Masashi Kishimoto gebraucht, um Naruto zu Ende zu erzählen?",
       "answer": "700",
       "unit": "Kapitel",
       "hints": [
-        "Mehr als 600.",
-        "Eine glatte Hunderterzahl."
+        "Es sind mehr als 600.",
+        "Das letzte Kapitel trägt eine schöne, runde Nummer."
       ]
     },
     {
-      "question": "Wie viele Jutsu soll Kakashi kopiert haben?",
+      "question": "Kakashi, der Kopier-Ninja: Wie viele Jutsu soll er mit seinem Sharingan kopiert haben?",
       "answer": "1000",
       "unit": "Jutsu",
       "hints": [
-        "Mehr als 500.",
-        "Eine glatte Zahl – daher sein Spitzname."
+        "Es sind mehr als 500.",
+        "Eine glatte Zahl mit drei Nullen."
       ]
     },
     {
-      "question": "Wie alt war Itachi beim Uchiha-Massaker?",
+      "question": "In einer einzigen Nacht löschte Itachi den Uchiha-Clan aus. Wie alt war er damals?",
       "answer": "13",
       "unit": "Jahre",
       "hints": [
         "Er war noch ein Teenager.",
-        "Zwischen 12 und 15."
+        "Zwischen 12 und 14."
       ]
     },
     {
-      "question": "Mit wie viel Jahren wurde Kakashi Chūnin?",
+      "question": "Kakashi war ein Wunderkind: Mit wie viel Jahren wurde er Chūnin?",
       "answer": "6",
       "unit": "Jahre",
       "hints": [
-        "Jünger als 10.",
-        "Jünger als Naruto beim Start der Serie – um die Hälfte."
+        "Er war jünger als 10.",
+        "Er war jünger als 8 – andere gehen da gerade erst zur Schule."
       ]
     },
     {
-      "question": "Wie alt war Jiraiya, als er im Kampf gegen Pain starb?",
+      "question": "Der Krötenweise fiel im Kampf gegen Pain. Wie alt war Jiraiya, als er starb?",
       "answer": "54",
       "unit": "Jahre",
       "hints": [
-        "Älter als 50.",
+        "Er war älter als 50.",
         "Zwischen 52 und 56."
       ]
     },
     {
-      "question": "Wie viele Kapitel hat der Bleach-Manga?",
+      "question": "Wie viele Kapitel hat Tite Kubo für den gesamten Bleach-Manga gezeichnet?",
       "answer": "686",
       "unit": "Kapitel",
       "hints": [
-        "Weniger als Naruto (700).",
+        "Zwischen 600 und 700.",
         "Zwischen 680 und 690."
       ]
     },
     {
-      "question": "Wie viele Kilometer weit soll sich Gins Bankai ausdehnen können?",
+      "question": "„Wie weit reicht mein Bankai?“ – Wie viele Kilometer weit kann sich Gins Kamishini no Yari ausdehnen?",
       "answer": "13",
       "unit": "km",
       "hints": [
-        "Mehr als 10 km.",
-        "Eine Zahl, die zum Gotei passt."
+        "Gin hat es mit Tokyo Towern verglichen – es passen sehr viele hintereinander.",
+        "Eine Zahl, die in Bleach ständig vorkommt – denkt an das Gotei."
       ]
     },
     {
-      "question": "Mit wie viel-facher Schallgeschwindigkeit fährt Gins Bankai aus?",
+      "question": "Noch gefährlicher als die Länge ist das Tempo: Mit wie viel-facher Schallgeschwindigkeit fährt Gins Bankai aus?",
       "answer": "500",
-      "unit": "fache Schallgeschwindigkeit",
+      "unit": "-fache Schallgeschwindigkeit",
       "hints": [
-        "Mehr als 100-fach.",
-        "Eine glatte Hunderterzahl."
+        "Es ist mehr als das 100-fache.",
+        "Eine glatte Hunderterzahl unter 1000."
       ]
     },
     {
-      "question": "Der wievielte Träger des Titels „Kenpachi“ ist Zaraki?",
+      "question": "Kenpachi ist ein Titel, den immer nur der stärkste Schwertkämpfer trägt. Der wievielte Kenpachi ist Zaraki?",
       "answer": "11",
       "unit": "",
       "hints": [
-        "Mehr als 10.",
-        "Seine Division hat dieselbe Nummer."
+        "Der Titel wurde schon mehr als zehnmal vergeben.",
+        "Es ist dieselbe Nummer wie seine Division."
       ]
     },
     {
-      "question": "Welche Nummer hat Ulquiorra Cifer unter den Espada?",
+      "question": "Welche Nummer trägt Ulquiorra Cifer unter den Espada?",
       "answer": "4",
       "unit": "",
       "hints": [
-        "Er gehört zu den Top 5.",
-        "Grimmjow ist die 6."
+        "Er gehört zu den fünf Stärksten.",
+        "Grimmjow, sein Rivale, trägt die 6 – Ulquiorra steht besser da."
       ]
     }
   ]
