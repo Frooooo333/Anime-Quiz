@@ -1123,10 +1123,19 @@
   /* v2: Poker-Modus & Spieler-Kameras */
   body.poker-mode .board, body.poker-mode .players-row, body.poker-mode .q-modal-overlay { display: none !important; }
   body.poker-mode #pokerView { display: flex; }
+  /* v2: Poker-Modus füllt genau den Bildschirm (kein Scrollen) */
+  body.poker-mode { --cam-w: 250px; --cam-h: 141px; overflow: hidden; }
+  body.poker-mode .page-wrap { height: calc(100vh - 36px); min-height: 0; justify-content: flex-start; gap: 12px; }
+  body.poker-mode .top-row { min-height: calc(var(--cam-h) + 44px); flex: none; }
+  body.poker-mode .title-card { min-height: 0; }
+  body.poker-mode .pk-banner { flex: none; padding: 8px 16px; }
+  body.poker-mode #pokerView { flex: 1; min-height: 0; gap: 8px; }
+  body.poker-mode .pk-last { flex: none; min-height: 18px; }
+  body.poker-mode .pk-question { font-size: clamp(18px, 2.2vw, 30px); }
+  @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } }
+
   .players-row.pcams-on { grid-template-columns: repeat(var(--seats, 4), minmax(0, 1fr)); }
   .players-row.pcams-on .pcam-box { aspect-ratio: 16 / 9; max-height: 30vh; width: 100%; }
-  body.poker-mode .pk-question { font-size: 34px; }
-  body.poker-mode .pk-arena { height: calc(100vh - 400px); min-height: 500px; }
 </style>
 </head>
 <body>

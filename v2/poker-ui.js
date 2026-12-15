@@ -34,12 +34,13 @@ const STYLE = `
   background:rgba(8,47,73,.9); border:2px solid #22d3ee; color:#e0f2fe; }
 .pk-timer.done { border-color:#ef4444; color:#fecaca; background:rgba(69,10,10,.9); }
 
-.pk-arena { position:relative; width:100%; height:560px; }
-.pk-cams-on .pk-arena { height:700px; }
-.pk-layer { position:absolute; inset:52px 100px; pointer-events:none; }
-.pk-cams-on .pk-layer { inset:112px 135px; }
-.pk-cams-on .pk-felt { gap:7px; }
-.pk-cams-on .pk-hint { min-height:74px; width:160px; font-size:12px; }
+.pk-wrap.visible { flex:1; min-height:0; }
+.pk-arena { position:relative; width:100%; flex:1; min-height:340px; container-type:size; }
+.pk-layer { position:absolute; inset:max(46px, 9cqh) max(92px, 8cqw); pointer-events:none;
+  --sw: calc(min(20cqw, 64cqh, 320px) * var(--seat-scale, 1)); }
+.pk-cams-on .pk-layer { inset: calc(var(--sw) * 0.33) calc(var(--sw) * 0.55); }
+.pk-cams-on .pk-felt { gap:7px; width:58%; height:56%; }
+.pk-cams-on .pk-hint { min-height:clamp(56px, 11cqh, 80px); width:clamp(120px, 10cqw, 160px); font-size:12px; padding:6px 14px; }
 .pk-cams-on .pk-answer { font-size:21px; padding:4px 14px; }
 .pk-layer > * { pointer-events:auto; }
 .pk-felt { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:62%; height:58%;
@@ -73,17 +74,33 @@ const STYLE = `
   padding:6px 18px; border-radius:12px; box-shadow:0 0 24px rgba(34,197,94,.65); border:2px solid #bbf7d0; }
 
 /* ---------- Plätze rund um den Tisch ---------- */
-.pk-seat { position:absolute; transform:translate(-50%,-50%); width:180px; border-radius:16px; padding:9px 10px 10px;
+.pk-seat { position:absolute; transform:translate(-50%,-50%); width:clamp(140px, 14cqw, 200px); border-radius:16px; padding:9px 10px 10px;
   background: linear-gradient(180deg, #27272a, #111114); border:2px solid #3f3f46; color:#f4f4f5;
   box-shadow: 0 8px 18px rgba(0,0,0,.55); transition: box-shadow .2s, opacity .2s, border-color .2s; z-index:2; }
-.pk-cams-on .pk-seat { width:250px; }
-.pk-cams-on .pk-cam { aspect-ratio: 16 / 9; }
+.pk-cams-on .pk-seat { width:var(--sw); aspect-ratio:16 / 9; padding:0; border-radius:10px; overflow:visible; background:#000;
+  border:3px solid #7c3aed; box-shadow:0 0 0 1px #000, 0 10px 22px rgba(0,0,0,.6); }
+.pk-cams-on .pk-cam { position:absolute; inset:0; margin:0; border:none; border-radius:7px; aspect-ratio:auto; }
+.pk-cams-on .pk-cam .pk-cam-empty { font-size:calc(var(--sw) * 0.2); background:radial-gradient(circle, #27272a, #09090b); }
+.pk-cams-on .pk-seat-body { position:absolute; left:0; right:0; bottom:0; padding:calc(var(--sw) * 0.025) calc(var(--sw) * 0.04);
+  border-radius:0 0 7px 7px; background:linear-gradient(180deg, transparent, rgba(0,0,0,.55) 30%, rgba(0,0,0,.88)); z-index:2; }
+.pk-cams-on .pk-seat-info { background:none; }
+.pk-cams-on .pk-name { font-size:clamp(12px, calc(var(--sw) * 0.065), 19px); text-shadow:0 1px 3px #000; padding-right:0; }
+.pk-cams-on .pk-chips { font-size:clamp(12px, calc(var(--sw) * 0.06), 18px); text-shadow:0 1px 3px #000; }
+.pk-cams-on .pk-seat > .pk-badges { position:absolute; left:8px; right:8px; top:8px; margin:0; min-height:0; justify-content:flex-start; z-index:3; }
+.pk-cams-on .pk-guess, .pk-cams-on .pk-won { margin-top:1px; font-size:clamp(11px, calc(var(--sw) * 0.05), 16px); text-shadow:0 1px 3px #000; }
+.pk-cams-on .pk-seat.turn { border-color:#facc15; }
+.pk-cams-on .pk-seat { display:flex; flex-direction:column; }
+.pk-seat > .pk-cam { order:1; } .pk-seat > .pk-seat-body { order:2; } .pk-seat > .pk-badges { order:3; }
+.pk-seat.winner { border-color:#fbbf24; }
+.pk-cams-on .pk-seat.me { border-color:#a855f7; }
 .pk-seat-info { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .pk-seat-info .pk-chips { margin:0; }
 .pk-seat.turn { border-color:#facc15; box-shadow:0 0 0 2px #facc15, 0 0 26px rgba(250,204,21,.65); animation: pkPulse 1.4s ease-in-out infinite; }
 @keyframes pkPulse { 50% { box-shadow:0 0 0 2px #facc15, 0 0 40px rgba(250,204,21,.9); } }
 .pk-seat.folded { opacity:.38; filter: grayscale(.7); }
 .pk-seat.out { opacity:.22; }
+.pk-seat { display:flex; flex-direction:column; }
+.pk-seat > .pk-cam { order:1; } .pk-seat > .pk-seat-body { order:2; } .pk-seat > .pk-badges { order:3; }
 .pk-seat.winner { border-color:#fbbf24; box-shadow:0 0 0 3px #fbbf24, 0 0 34px rgba(251,191,36,.85); }
 .pk-seat.me .pk-name::after { content:' (DU)'; color:#c4b5fd; font-size:12px; }
 .pk-cam { position:relative; width:100%; aspect-ratio: 4 / 3; border-radius:10px; overflow:hidden; background:#0a0a0f;
@@ -127,12 +144,15 @@ const STYLE = `
 .pk-seat-bet { position:absolute; top:14px; left:14px; z-index:3; display:flex; align-items:center; gap:4px; background:rgba(0,0,0,.72);
   color:#fde047; font-weight:900; font-size:15px; padding:3px 10px 3px 5px; border-radius:999px; border:1px solid rgba(250,204,21,.7); }
 .pk-seat-bet .chip-stack { font-size:16px; }
-.pk-arena.camrow .pk-dealer { top:14px; right:14px; }
+.pk-cams-on .pk-dealer { top:-12px; right:-12px; }
+.pk-cams-on .pk-blind { top:-10px; left:-10px; }
 .pk-arena.camrow .pk-blind { top:44px; right:14px; left:auto; }
 
 /* Kleine Bildschirme: Plätze unter dem Tisch */
 @media (max-width: 900px) {
-  .pk-arena, .pk-cams-on .pk-arena { height:auto; display:flex; flex-direction:column; gap:12px; }
+  .pk-arena, .pk-cams-on .pk-arena { height:auto; display:flex; flex-direction:column; gap:12px; container-type:normal; flex:none; }
+  .pk-cams-on .pk-seat { width:auto !important; }
+  .pk-cams-on .pk-seat > .pk-badges { position:static; }
   .pk-felt { position:relative; left:auto; top:auto; transform:none; width:100%; height:auto; min-height:220px; border-radius:40px; padding:18px; }
   .pk-seats-mobile { display:grid !important; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
   .pk-seat { position:relative; transform:none; left:auto !important; top:auto !important; width:auto !important; }
@@ -296,7 +316,7 @@ export function renderPokerView(root, s, ctx = {}) {
     const sp = pos(k);
     const bet = Number(poker.bets[i] || 0);
     if (bet > 0 && poker.stage !== 'showdown') {
-      const bp = pos(k, camsOn ? 0.4 : 0.55);
+      const bp = pos(k, camsOn ? 0.6 : 0.55);
       betsHtml += `<div class="pk-bet" style="left:${bp.x}%;top:${bp.y}%;">${chipStack(bet)}${bet}</div>`;
     }
     const dealerHtml = inHand && poker.dealer === i ? '<div class="pk-dealer">D</div>' : '';
@@ -307,13 +327,15 @@ export function renderPokerView(root, s, ctx = {}) {
       <div class="${cls}" data-seat="${i}" style="left:${sp.x}%;top:${sp.y}%;">
         ${dealerHtml}${blindHtml}
         <div class="pk-cam" data-cam-slot="${i}" data-mirror="1"><div class="pk-cam-empty">${initial(p.name)}</div></div>
-        <div class="pk-seat-info">
-          <div class="pk-name">${escapeHtml(p.name)}</div>
-          <div class="pk-chips">${chipIcon()}${p.chips}</div>
-        </div>
         <div class="pk-badges">${badges.join('')}</div>
-        ${guessLine}
-        ${isWinner ? `<div class="pk-won">+${won[i]} ${chipIcon('gold')} 🏆</div>` : ''}
+        <div class="pk-seat-body">
+          <div class="pk-seat-info">
+            <div class="pk-name">${escapeHtml(p.name)}</div>
+            <div class="pk-chips">${chipIcon()}${p.chips}</div>
+          </div>
+          ${guessLine}
+          ${isWinner ? `<div class="pk-won">+${won[i]} ${chipIcon('gold')} 🏆</div>` : ''}
+        </div>
       </div>`;
   }).join('');
 
@@ -333,8 +355,8 @@ export function renderPokerView(root, s, ctx = {}) {
         ${showAnswer ? `<div class="pk-answer">✔ Lösung: ${escapeHtml(poker.answer)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''}</div>` : ''}
         <div class="pk-stage">${escapeHtml(stageText(poker, players))}</div>
       </div>
-      <div class="pk-layer">${betsHtml}</div>
-      <div class="pk-layer pk-seats-mobile">${seatsHtml}</div>
+      <div class="pk-layer" style="--seat-scale:${n > 6 ? 0.66 : (n > 4 ? 0.84 : 1)};">${betsHtml}</div>
+      <div class="pk-layer pk-seats-mobile" style="--seat-scale:${n > 6 ? 0.66 : (n > 4 ? 0.84 : 1)};">${seatsHtml}</div>
     </div>
     <div class="pk-last">${poker.lastAction && poker.stage === 'betting' ? escapeHtml(`${players[poker.lastAction.slot]?.name || ''} ${poker.lastAction.text}`) : ''}</div>
   `;

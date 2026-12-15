@@ -1262,16 +1262,27 @@
   /* v2: Poker-Modus & Spieler-Kameras */
   body.poker-mode .board, body.poker-mode .players-row, body.poker-mode .q-modal-overlay { display: none !important; }
   body.poker-mode #pokerView { display: flex; }
+  /* v2: Poker-Modus füllt genau den Bildschirm (kein Scrollen) */
+  body.poker-mode { --cam-w: 250px; --cam-h: 141px; overflow: hidden; }
+  body.poker-mode .page-wrap { height: calc(100vh - 36px); min-height: 0; justify-content: flex-start; gap: 12px; }
+  body.poker-mode .top-row { min-height: calc(var(--cam-h) + 44px); flex: none; }
+  body.poker-mode .title-card { min-height: 0; }
+  body.poker-mode .pk-banner { flex: none; padding: 8px 16px; }
+  body.poker-mode #pokerView { flex: 1; min-height: 0; gap: 8px; }
+  body.poker-mode .pk-last { flex: none; min-height: 18px; }
+  body.poker-mode .pk-question { font-size: clamp(18px, 2.2vw, 30px); }
+  @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } }
+
   .players-row.pcams-on { grid-template-columns: repeat(var(--seats, 4), minmax(0, 1fr)); }
   .players-row.pcams-on .pcam-box { aspect-ratio: 16 / 9; max-height: 30vh; width: 100%; }
   body.poker-mode .cam-dock { position: absolute; }
-  .pk-actions { display: none; margin-top: 6px; padding: 16px 18px; border-radius: 18px; color: #f4f4f5;
+  .pk-actions { display: none; margin-top: 0; flex: none; padding: 10px 16px; border-radius: 18px; color: #f4f4f5;
     background: linear-gradient(180deg, #1c1917, #0c0a09); border: 2px solid #a16207; box-shadow: 0 8px 22px rgba(0,0,0,.55); }
   body.poker-mode .pk-actions { display: block; }
-  .pk-actions h3 { margin: 0 0 12px; font-size: 14px; letter-spacing: 2px; color: #fbbf24; text-transform: uppercase; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .pk-actions h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: 2px; color: #fbbf24; text-transform: uppercase; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .pk-actions .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .pk-actions input { background: #0c0a09; border: 2px solid #a16207; color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 17px; font-weight: 900; }
-  .pk-btn { border: 2px solid rgba(255,255,255,.25); border-radius: 999px; padding: 12px 22px; font-size: 15px; font-weight: 900; cursor: pointer; color: #fff;
+  .pk-btn { border: 2px solid rgba(255,255,255,.25); border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 900; cursor: pointer; color: #fff;
     letter-spacing: .5px; text-transform: uppercase; box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25); transition: transform .08s; }
   .pk-btn:hover:not(:disabled) { transform: translateY(-1px); }
   .pk-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
@@ -3472,7 +3483,8 @@
     const camBtn = document.getElementById('camToggleBtn');
     camBtn.style.display = camsOn && me !== null ? 'inline-block' : 'none';
     camBtn.textContent = camPublisher.active ? '📷 Kamera aus' : '📷 Kamera an';
-    if ((!camsOn || me === null || (camPublisher.active && camPublisher.slot !== me)) && camPublisher.active) {
+    // Kamera nur stoppen, wenn der Spieler seinen Platz verliert (Umschalten Namen/Kameras lässt sie an)
+    if ((me === null || camPublisher.slot !== me) && camPublisher.active) {
       camPublisher.stop().then(() => { if (latestState) renderAll(latestState); });
     }
   }
