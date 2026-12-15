@@ -4,7 +4,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 import {
-  getAuth, signInAnonymously, onAuthStateChanged
+  getAuth, initializeAuth, browserSessionPersistence, signInAnonymously, onAuthStateChanged
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 // ---------------------------------------------------------------------
@@ -44,7 +44,10 @@ export const rtcConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);
-export const auth = getAuth(app);
+// Spielerseite: eigene Anmeldung pro Tab (mehrere Spieler im selben Browser möglich).
+// Regie & Stream: Anmeldung bleibt im Browser gespeichert.
+export const PER_TAB_AUTH = !/\/(regie|stream)\.html$/i.test(location.pathname);
+export const auth = PER_TAB_AUTH ? initializeAuth(app, { persistence: browserSessionPersistence }) : getAuth(app);
 
 // Zeit-Abgleich mit dem Server (für Timer & faire Anzeige)
 let serverOffsetMs = 0;
@@ -69,8 +72,8 @@ function getOrCreateSessionId() {
 export const tabSessionId = getOrCreateSessionId();
 
 /**
- * Meldet Spieler/Zuschauer anonym an. Die Anmeldung bleibt im Browser gespeichert –
- * dadurch behält ein Spieler seinen Platz auch nach Neuladen oder in einem neuen Tab.
+ * Meldet Spieler/Zuschauer anonym an. Auf der Spielerseite gilt die Anmeldung pro Tab
+ * (bleibt beim Neuladen erhalten); nach dem Schließen holt ein geheimer Platz-Schlüssel den Platz zurück.
  * Falls "Anonym" in Firebase noch nicht aktiviert ist, läuft die Seite trotzdem
  * (dann mit einer Tab-ID), solange die Datenbank-Regeln das erlauben.
  */

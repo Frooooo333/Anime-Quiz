@@ -27,13 +27,23 @@
         }
       }
     },
+    "v2seatKeys": {
+      "$room": {
+        "$coll": {
+          "$slot": {
+            ".write": "auth != null && ($coll === 'players' || $coll === 'intermissionPlayers') && (root.child('v2admins').child(auth.uid).exists() || (newData.exists() && newData.parent().parent().parent().parent().child('v2rooms').child($room).child($coll).child($slot).child('ownerId').val() === auth.uid && (root.child('v2rooms').child($room).child($coll).child($slot).child('claimed').val() !== true || root.child('v2rooms').child($room).child($coll).child($slot).child('ownerId').val() === auth.uid || (data.child('key').isString() && newData.child('prev').val() === data.child('key').val()))) || (!newData.exists() && root.child('v2rooms').child($room).child($coll).child($slot).child('ownerId').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['key']) && newData.child('key').isString() && newData.child('key').val().length >= 16 && newData.child('key').val().length <= 64"
+          }
+        }
+      }
+    },
     "v2rooms": {
       "$room": {
         ".read": "auth != null",
         ".write": "auth != null && root.child('v2admins').child(auth.uid).exists()",
         "players": {
           "$slot": {
-            ".write": "auth != null && $slot.matches(/^[0-9]$/) && $slot.length <= 1 && newData.child('score').val() === data.child('score').val() && newData.child('eliminated').val() === data.child('eliminated').val() && newData.child('kickedAt').val() === data.child('kickedAt').val() && newData.child('chips').val() === data.child('chips').val() && (data.child('ownerId').val() === auth.uid || (data.child('claimed').val() !== true && newData.child('ownerId').val() === auth.uid))",
+            ".write": "auth != null && $slot.matches(/^[0-9]$/) && $slot.length <= 1 && newData.child('score').val() === data.child('score').val() && newData.child('eliminated').val() === data.child('eliminated').val() && newData.child('kickedAt').val() === data.child('kickedAt').val() && newData.child('chips').val() === data.child('chips').val() && (data.child('ownerId').val() === auth.uid || (data.child('claimed').val() !== true && newData.child('ownerId').val() === auth.uid) || (data.child('claimed').val() === true && data.child('online').val() !== true && newData.child('ownerId').val() === auth.uid && root.child('v2seatKeys').child($room).child('players').child($slot).child('key').isString() && newData.parent().parent().parent().parent().child('v2seatKeys').child($room).child('players').child($slot).child('prev').val() === root.child('v2seatKeys').child($room).child('players').child($slot).child('key').val()))",
             "online": {
               ".write": "auth != null && data.parent().child('ownerId').val() === auth.uid"
             },
@@ -44,7 +54,7 @@
         },
         "intermissionPlayers": {
           "$slot": {
-            ".write": "auth != null && $slot.matches(/^[0-1]$/) && $slot.length <= 1 && newData.child('score').val() === data.child('score').val() && newData.child('eliminated').val() === data.child('eliminated').val() && newData.child('kickedAt').val() === data.child('kickedAt').val() && newData.child('chips').val() === data.child('chips').val() && (data.child('ownerId').val() === auth.uid || (data.child('claimed').val() !== true && newData.child('ownerId').val() === auth.uid))",
+            ".write": "auth != null && $slot.matches(/^[0-1]$/) && $slot.length <= 1 && newData.child('score').val() === data.child('score').val() && newData.child('eliminated').val() === data.child('eliminated').val() && newData.child('kickedAt').val() === data.child('kickedAt').val() && newData.child('chips').val() === data.child('chips').val() && (data.child('ownerId').val() === auth.uid || (data.child('claimed').val() !== true && newData.child('ownerId').val() === auth.uid) || (data.child('claimed').val() === true && data.child('online').val() !== true && newData.child('ownerId').val() === auth.uid && root.child('v2seatKeys').child($room).child('intermissionPlayers').child($slot).child('key').isString() && newData.parent().parent().parent().parent().child('v2seatKeys').child($room).child('intermissionPlayers').child($slot).child('prev').val() === root.child('v2seatKeys').child($room).child('intermissionPlayers').child($slot).child('key').val()))",
             "online": {
               ".write": "auth != null && data.parent().child('ownerId').val() === auth.uid"
             },

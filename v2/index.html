@@ -2170,28 +2170,28 @@
   const confirmLoginBtn = document.getElementById('confirmLoginBtn');
 
   function loadStoredSlot(code) {
-    const raw = localStorage.getItem(`quiz_v2_player_slot_${code}`);
+    const raw = sessionStorage.getItem(`quiz_v2_player_slot_${code}`);
     return raw !== null && raw !== '' ? parseInt(raw, 10) : null;
   }
 
   function saveStoredSlot(code, slot) {
     if (slot === null || slot === undefined) {
-      localStorage.removeItem(`quiz_v2_player_slot_${code}`);
+      sessionStorage.removeItem(`quiz_v2_player_slot_${code}`);
     } else {
-      localStorage.setItem(`quiz_v2_player_slot_${code}`, String(slot));
+      sessionStorage.setItem(`quiz_v2_player_slot_${code}`, String(slot));
     }
   }
 
   function loadStoredBo3Slot(code) {
-    const raw = localStorage.getItem(`quiz_v2_bo3_slot_${code}`);
+    const raw = sessionStorage.getItem(`quiz_v2_bo3_slot_${code}`);
     return raw !== null && raw !== '' ? parseInt(raw, 10) : null;
   }
 
   function saveStoredBo3Slot(code, slot) {
     if (slot === null || slot === undefined) {
-      localStorage.removeItem(`quiz_v2_bo3_slot_${code}`);
+      sessionStorage.removeItem(`quiz_v2_bo3_slot_${code}`);
     } else {
-      localStorage.setItem(`quiz_v2_bo3_slot_${code}`, String(slot));
+      sessionStorage.setItem(`quiz_v2_bo3_slot_${code}`, String(slot));
     }
   }
 
@@ -2337,6 +2337,10 @@
           if (found >= 0) {
             myBo3Slot = found;
             saveStoredBo3Slot(clean, found);
+          } else {
+            tryReclaimSeat(clean, 'intermissionPlayers', iList).then((i) => {
+              if (i !== null && roomId === clean) { myBo3Slot = i; saveStoredBo3Slot(clean, i); loginOverlay.classList.remove('open'); setupPresence(); if (latestState) renderAll(latestState); }
+            });
           }
         }
         if (myBo3Slot !== null && !ownsSlot(iList[myBo3Slot], myBo3Slot)) {
@@ -2346,11 +2350,15 @@
       } else {
         const list = normalizePlayers(s.players);
         if (mySlot === null) {
-          // v2: gleicher Browser = gleiche Anmeldung -> eigenen Platz wiederfinden (auch in neuem Tab)
+          // v2: eigenen Platz wiederfinden (Neuladen) – oder nach Tab-Schließen per Platz-Schlüssel zurückholen
           const found = list.findIndex((p, i) => ownsSlot(p, i));
           if (found >= 0) {
             mySlot = found;
             saveStoredSlot(clean, found);
+          } else {
+            tryReclaimSeat(clean, 'players', list).then((i) => {
+              if (i !== null && roomId === clean) { mySlot = i; saveStoredSlot(clean, i); loginOverlay.classList.remove('open'); setupPresence(); if (latestState) renderAll(latestState); }
+            });
           }
         }
         if (mySlot !== null && !ownsSlot(list[mySlot], mySlot)) {
@@ -2421,16 +2429,69 @@
 
   // v2: Jeder Platz wird einzeln (per Transaktion) belegt – Spieler können so nie
   // fremde Punkte oder Plätze überschreiben (wird zusätzlich von den Datenbank-Regeln geprüft).
-  async function tryClaimSingleSlot(basePath, idx, name, normalizeFn) {
-    let ok = false;
-    const res = await runTransaction(ref(db, `${basePath}/${idx}`), (curr) => {
-      const p = normalizeFn([curr])[0];
-      const freeForMe = !p.claimed || p.ownerId === mySessionId;
-      if (!freeForMe) return; // abbrechen
-      ok = true;
-      return { ...(curr || {}), name, claimed: true, ownerId: mySessionId, online: true };
+  // v2: Geheime Platz-Schlüssel (im Browser gespeichert) – damit kommt ein Spieler nach dem
+  // Schließen des Tabs wieder auf SEINEN Platz, aber nur wenn dieser gerade offline ist.
+  function seatStoreKey(code) { return `quiz_v2_seats_${code}`; }
+  function loadSeatKeys(code) {
+    try { return JSON.parse(localStorage.getItem(seatStoreKey(code)) || '{}') || {}; } catch { return {}; }
+  }
+  function saveSeatKey(code, coll, idx, key) {
+    const all = loadSeatKeys(code);
+    if (key) all[`${coll}:${idx}`] = key; else delete all[`${coll}:${idx}`];
+    try { localStorage.setItem(seatStoreKey(code), JSON.stringify(all)); } catch {}
+  }
+  function newSeatKey() {
+    const a = new Uint8Array(18); crypto.getRandomValues(a);
+    return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // v2: Jeder Platz wird einzeln belegt – die Datenbank-Regeln verhindern, dass jemand
+  // einen besetzten Platz übernimmt (außer der Spieler hat ihn verlassen oder wurde gekickt).
+  async function tryClaimSingleSlot(targetRoom, coll, idx, name, normalizeFn) {
+    const list = normalizeFn(coll === 'players' ? latestState?.players : latestState?.intermissionPlayers);
+    const p = list[idx];
+    if (p && p.claimed && p.ownerId !== mySessionId) return false;
+    const key = newSeatKey();
+    const base = `${ROOMS_ROOT}/${targetRoom}/${coll}/${idx}`;
+    await update(ref(db), {
+      [`${base}/name`]: name,
+      [`${base}/claimed`]: true,
+      [`${base}/ownerId`]: mySessionId,
+      [`${base}/online`]: true,
+      [`v2seatKeys/${targetRoom}/${coll}/${idx}`]: { key }
     });
-    return ok && res.committed;
+    saveSeatKey(targetRoom, coll, idx, key);
+    return true;
+  }
+
+  // Rückkehr auf den eigenen (offline) Platz mit dem gespeicherten Schlüssel.
+  let reclaimBusy = false;
+  async function tryReclaimSeat(targetRoom, coll, list) {
+    if (reclaimBusy || isClaiming) return null;
+    const keys = loadSeatKeys(targetRoom);
+    if (!Object.keys(keys).length) return null;
+    reclaimBusy = true;
+    try {
+    for (let i = 0; i < list.length; i++) {
+      const old = keys[`${coll}:${i}`];
+      const p = list[i];
+      if (!old || !p?.claimed || p.online === true || p.ownerId === mySessionId) continue;
+      const key = newSeatKey();
+      const base = `${ROOMS_ROOT}/${targetRoom}/${coll}/${i}`;
+      try {
+        await update(ref(db), {
+          [`${base}/ownerId`]: mySessionId,
+          [`${base}/online`]: true,
+          [`v2seatKeys/${targetRoom}/${coll}/${i}`]: { key, prev: old }
+        });
+        saveSeatKey(targetRoom, coll, i, key);
+        return i;
+      } catch (err) {
+        saveSeatKey(targetRoom, coll, i, null); // Schlüssel ungültig (z. B. neuer Spieler auf dem Platz)
+      }
+    }
+    return null;
+    } finally { reclaimBusy = false; }
   }
 
   async function attemptClaimSlot(targetRoom, name, selValue) {
@@ -2468,7 +2529,7 @@
       let assignedIdx = null;
       for (const idx of candidates) {
         try {
-          if (await tryClaimSingleSlot(basePath, idx, name, normalizeFn)) {
+          if (await tryClaimSingleSlot(targetRoom, isBo3 ? 'intermissionPlayers' : 'players', idx, name, normalizeFn)) {
             assignedIdx = idx;
             break;
           }
@@ -2489,10 +2550,13 @@
       for (let i = 0; i < fresh.length; i++) {
         if (i === assignedIdx || !fresh[i].claimed || fresh[i].ownerId !== mySessionId) continue;
         try {
-          await update(ref(db, `${basePath}/${i}`), {
-            claimed: false, ownerId: null, online: null,
-            name: isBo3 ? `BO3-SPIELER ${i + 1}` : `SPIELER ${i + 1}`
+          const coll = isBo3 ? 'intermissionPlayers' : 'players';
+          await update(ref(db), {
+            [`${basePath}/${i}/claimed`]: false, [`${basePath}/${i}/ownerId`]: null, [`${basePath}/${i}/online`]: null,
+            [`${basePath}/${i}/name`]: isBo3 ? `BO3-SPIELER ${i + 1}` : `SPIELER ${i + 1}`,
+            [`v2seatKeys/${targetRoom}/${coll}/${i}`]: null
           });
+          saveSeatKey(targetRoom, coll, i, null);
         } catch (err) { console.warn('Alter Platz konnte nicht freigegeben werden:', err?.code || err); }
       }
 
@@ -2569,6 +2633,8 @@
     if (isIntermissionInvite) {
       if (myBo3Slot === null) return;
       const idx = myBo3Slot;
+      await set(ref(db, `v2seatKeys/${roomId}/intermissionPlayers/${idx}`), null).catch(() => {});
+      saveSeatKey(roomId, 'intermissionPlayers', idx, null);
       await update(ref(db, `${ROOMS_ROOT}/${roomId}/intermissionPlayers/${idx}`), {
         claimed: false,
         ownerId: null,
@@ -2585,6 +2651,8 @@
 
     if (mySlot === null) return;
     const idx = mySlot;
+    await set(ref(db, `v2seatKeys/${roomId}/players/${idx}`), null).catch(() => {});
+    saveSeatKey(roomId, 'players', idx, null);
     const updates = {
       [`players/${idx}/claimed`]: false,
       [`players/${idx}/ownerId`]: null
