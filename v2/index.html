@@ -1260,17 +1260,25 @@
   /* v2: Poker-Modus & Spieler-Kameras */
   body.poker-mode .board, body.poker-mode .players-row, body.poker-mode .q-modal-overlay { display: none !important; }
   body.poker-mode #pokerView { display: flex; }
-  .pk-actions { display: none; margin-top: 16px; padding: 16px; border-radius: 16px; background: rgba(15, 15, 24, 0.95);
-    border: 2px solid #7c3aed; color: #f4f4f5; }
+  body.poker-mode .cam-dock { position: absolute; }
+  .pk-actions { display: none; margin-top: 6px; padding: 16px 18px; border-radius: 18px; color: #f4f4f5;
+    background: linear-gradient(180deg, #1c1917, #0c0a09); border: 2px solid #a16207; box-shadow: 0 8px 22px rgba(0,0,0,.55); }
   body.poker-mode .pk-actions { display: block; }
-  .pk-actions h3 { margin: 0 0 10px; font-size: 14px; letter-spacing: 1px; color: #c4b5fd; text-transform: uppercase; }
-  .pk-actions .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .pk-actions input { background: #0b0b12; border: 1.5px solid #4c1d95; color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 16px; font-weight: 800; }
-  .pk-btn { border: none; border-radius: 12px; padding: 12px 18px; font-size: 15px; font-weight: 900; cursor: pointer; color: #fff; }
+  .pk-actions h3 { margin: 0 0 12px; font-size: 14px; letter-spacing: 2px; color: #fbbf24; text-transform: uppercase; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .pk-actions .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pk-actions input { background: #0c0a09; border: 2px solid #a16207; color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 17px; font-weight: 900; }
+  .pk-btn { border: 2px solid rgba(255,255,255,.25); border-radius: 999px; padding: 12px 22px; font-size: 15px; font-weight: 900; cursor: pointer; color: #fff;
+    letter-spacing: .5px; text-transform: uppercase; box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25); transition: transform .08s; }
+  .pk-btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .pk-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
   .pk-btn:disabled { opacity: .4; cursor: not-allowed; }
-  .pk-fold { background: #991b1b; } .pk-check { background: #0369a1; } .pk-call { background: #15803d; }
-  .pk-raise { background: #a16207; } .pk-allin { background: #a21caf; } .pk-small { background: #3f3f46; padding: 8px 12px; font-size: 13px; }
-  .pk-info { font-size: 15px; font-weight: 800; color: #e4e4e7; }
+  .pk-fold { background: linear-gradient(180deg, #dc2626, #991b1b); }
+  .pk-check { background: linear-gradient(180deg, #0284c7, #075985); }
+  .pk-call { background: linear-gradient(180deg, #16a34a, #166534); }
+  .pk-raise { background: linear-gradient(180deg, #eab308, #a16207); color: #1c1917; }
+  .pk-allin { background: linear-gradient(180deg, #c026d3, #86198f); }
+  .pk-small { background: #3f3f46; padding: 8px 14px; font-size: 12px; }
+  .pk-info { font-size: 15px; font-weight: 800; color: #e7e5e4; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .pk-err { color: #f87171; font-size: 13px; font-weight: 800; min-height: 18px; margin-top: 6px; }
 </style>
 </head>
@@ -1520,7 +1528,7 @@
     getPlayerCount
   } from './shared.js';
   import { normalizePoker, actionOptions } from './poker-engine.js';
-  import { injectPokerStyles, renderPokerView, mountCams, pokerTurnLabel } from './poker-ui.js';
+  import { injectPokerStyles, renderPokerView, mountCams, pokerTurnLabel, chipIcon } from './poker-ui.js';
   import { PlayerCamPublisher, PlayerCamViewer } from './playercams.js';
 
   let audioCtx = null;
@@ -3538,7 +3546,7 @@
     const nameOf = (i) => list[i]?.name || `Platz ${i + 1}`;
     if (poker.stage === 'idle' || !inHand) {
       panel.innerHTML = `<div class="pk-info">${poker.stage === 'idle'
-        ? `⏳ Warte auf die nächste Hand … Deine Chips: 🪙 ${chips[me]}`
+        ? `⏳ Warte auf die nächste Hand … Deine Chips: ${chipIcon()}${chips[me]}`
         : (chips[me] <= 0 ? '💸 Du hast keine Chips mehr.' : '⏳ Du spielst diese Hand nicht mit – warte auf die nächste.')}</div>`;
       return;
     }
@@ -3567,7 +3575,7 @@
       const o = actionOptions(s.poker, chips, me);
       const halfPot = Math.max(o.minRaiseTo, poker.currentBet + Math.floor(poker.pot / 2));
       const fullPot = Math.max(o.minRaiseTo, poker.currentBet + poker.pot);
-      panel.innerHTML = `<h3>🎲 Du bist dran! (Chips: 🪙 ${o.myChips} · im Pot: ${poker.pot})</h3>
+      panel.innerHTML = `<h3>🎲 Du bist dran! (Chips: ${chipIcon()}${o.myChips} · im Pot: ${chipIcon('gold')}${poker.pot})</h3>
         <div class="row">
           <button type="button" class="pk-btn pk-fold" data-act="fold">🏳️ Aussteigen</button>
           ${o.canCheck
@@ -3606,7 +3614,7 @@
       const w = poker.result?.won?.[me];
       info = w ? `🏆 Du gewinnst ${w} Chips!` : '😬 Diesmal nicht – nächste Hand!';
     }
-    panel.innerHTML = `<div class="pk-info">${info} · Deine Chips: 🪙 ${chips[me]}${poker.bets[me] ? ` · Einsatz diese Runde: ${poker.bets[me]}` : ''} · Dein Tipp: ${escapeHtml(myPokerGuess ?? '—')}</div>`;
+    panel.innerHTML = `<div class="pk-info">${info} · Deine Chips: ${chipIcon()}${chips[me]}${poker.bets[me] ? ` · Einsatz diese Runde: ${poker.bets[me]}` : ''} · Dein Tipp: ${escapeHtml(myPokerGuess ?? '—')}</div>`;
   }
 
   async function submitPokerGuess(me) {
