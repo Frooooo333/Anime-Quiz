@@ -1,0 +1,22 @@
+[
+  {
+    "file": "anime.json",
+    "title": "Malcolms Anime Quiz",
+    "emoji": "🍥"
+  },
+  {
+    "file": "allgemeinwissen.json",
+    "title": "Allgemeinwissen",
+    "emoji": "🧠"
+  },
+  {
+    "file": "fussball.json",
+    "title": "Fußball Quiz",
+    "emoji": "⚽"
+  },
+  {
+    "file": "vorlage.json",
+    "title": "Leere Vorlage (zum Selberbauen)",
+    "emoji": "📝"
+  }
+]

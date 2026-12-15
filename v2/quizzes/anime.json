@@ -1,0 +1,323 @@
+{
+  "format": "quiz-show-v2",
+  "title": "MALCOLMS ANIME QUIZ",
+  "round": "RUNDE 1",
+  "categories": [
+    {
+      "name": "WER KENNT MALCOLM BESSER?",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Was ist Malcolms Lieblings-Romance-Anime?",
+          "answers": [
+            "Clannad"
+          ],
+          "options": [
+            "Blue Box",
+            "Clannad",
+            "Pseudo Harem",
+            "Golden Time"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Was ist Malcolms zweitliebster Anime?",
+          "answers": [
+            "Steins;Gate"
+          ],
+          "options": [
+            "Clannad",
+            "Re:Zero",
+            "86",
+            "Steins;Gate"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Wer ist Malcolms liebster weiblicher Charakter?",
+          "answers": [
+            "Makise Kurisu"
+          ],
+          "options": [
+            "Makise Kurisu",
+            "Vladilena Milizé",
+            "Mikasa Ackerman",
+            "Frieren"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Welchen Anime mit über 100 Folgen schaut Malcolm nach JoJo?",
+          "answers": [
+            "Hajime no Ippo"
+          ],
+          "options": [
+            "Gintama",
+            "Hajime no Ippo",
+            "Bleach",
+            "JJBA Part 6"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "FRAME ERKENNEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieser Frame?",
+          "answers": [
+            "Attack on Titan",
+            "Shingeki no Kyojin"
+          ],
+          "timer": 20,
+          "mediaType": "image",
+          "mediaSrc": "media/anime/frame-attack-on-titan.jpg"
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieser Frame?",
+          "answers": [
+            "My Hero Academia",
+            "Boku no Hero Academia"
+          ],
+          "timer": 20,
+          "mediaType": "image",
+          "mediaSrc": "media/anime/frame-my-hero-academia.jpg"
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieser Frame?",
+          "answers": [
+            "Fool Night"
+          ],
+          "timer": 20,
+          "mediaType": "image",
+          "mediaSrc": "media/anime/frame-fool-night.jpg"
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieser Frame?",
+          "answers": [
+            "Look Back"
+          ],
+          "timer": 20,
+          "mediaType": "image",
+          "mediaSrc": "media/anime/frame-look-back.jpg"
+        }
+      ]
+    },
+    {
+      "name": "MOD SYNCHRO",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieses Zitat?",
+          "answers": [
+            "Death Note"
+          ],
+          "timer": 20,
+          "audioSrc": "media/anime/zitat-death-note.mp3",
+          "answerVideoSrc": "media/anime/loesung-death-note.mp4"
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieses Zitat?",
+          "answers": [
+            "One Piece"
+          ],
+          "timer": 20,
+          "audioSrc": "media/anime/zitat-one-piece.mp3",
+          "answerVideoSrc": "media/anime/loesung-one-piece.mp4"
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieses Zitat?",
+          "answers": [
+            "Naruto"
+          ],
+          "timer": 20,
+          "audioSrc": "media/anime/zitat-naruto.mp3",
+          "answerVideoSrc": "media/anime/loesung-naruto.mp4"
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieses Zitat?",
+          "answers": [
+            "Neon Genesis Evangelion",
+            "Evangelion"
+          ],
+          "timer": 20,
+          "audioSrc": "media/anime/zitat-evangelion.mp3",
+          "answerVideoSrc": "media/anime/loesung-evangelion-zitat.mp4"
+        }
+      ]
+    },
+    {
+      "name": "INTRO ERKENNEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieses Intro?",
+          "answers": [
+            "Neon Genesis Evangelion",
+            "Evangelion"
+          ],
+          "timer": 20,
+          "audioSrc": "media/anime/intro-evangelion.mp3",
+          "answerVideoSrc": "media/anime/opening-evangelion.mp4"
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieses Intro?",
+          "answers": [
+            "Vinland Saga"
+          ],
+          "timer": 20,
+          "audioSrc": "media/anime/intro-vinland-saga.mp3",
+          "answerVideoSrc": "media/anime/opening-vinland-saga.mp4"
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieses Intro?",
+          "answers": [
+            "Yu Yu Hakusho",
+            "YuYu Hakusho"
+          ],
+          "timer": 20,
+          "audioSrc": "media/anime/intro-yuyu-hakusho.mp3",
+          "answerVideoSrc": "media/anime/opening-yuyu-hakusho.mp4"
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt dieses Intro?",
+          "answers": [
+            "Clannad"
+          ],
+          "timer": 20,
+          "audioSrc": "media/anime/intro-clannad.mp3",
+          "answerVideoSrc": "media/anime/opening-clannad.mp4"
+        }
+      ]
+    },
+    {
+      "name": "VON ANTWORT ZU FRAGE",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Sie kann Gedanken lesen.",
+          "answers": [
+            "Welche Fähigkeit besitzt Anya Forger aus Spy x Family?"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Er erschuf Werke wie Chainsaw Man, Fire Punch oder Goodbye Eri.",
+          "answers": [
+            "Für welche Werke ist Tatsuki Fujimoto bekannt?"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Eine Frucht, die nach einer Zeitreise in einer Mikrowelle als grünes Gelee zurückkehrt.",
+          "answers": [
+            "Was ist eine Gel-Banane?"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Der Manga erschien erstmals am 9. September 2009.",
+          "answers": [
+            "Wann erschien der Manga Attack on Titan?"
+          ],
+          "timer": 30
+        }
+      ]
+    },
+    {
+      "name": "SCHÄTZFRAGEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "all",
+          "question": "Auf welcher Ebene von Aincrad beendet Kirito das Spiel Sword Art Online?",
+          "answers": [
+            "75"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 20,
+          "mode": "all",
+          "question": "In welchem Jahr erschien der Film „Chihiros Reise ins Zauberland“ in den japanischen Kinos?",
+          "answers": [
+            "2001"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 30,
+          "mode": "all",
+          "question": "Wie viele Bände des Mangas One Piece wurden bereits verkauft? (Stand: März 2026)",
+          "answers": [
+            "600000000"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 50,
+          "mode": "all",
+          "question": "Wie oft stirbt Subaru in Re:Zero bis zum Ende von Staffel 1?",
+          "answers": [
+            "12"
+          ],
+          "timer": 30
+        }
+      ]
+    }
+  ],
+  "bo3": [
+    {
+      "question": "Wie heißt der Hauptcharakter in Death Note mit vollem Namen?",
+      "answer": "Light Yagami",
+      "points": 1
+    },
+    {
+      "question": "Wie heißt der Neunschwänzige Fuchs, der in Naruto versiegelt ist?",
+      "answer": "Kurama (Kyuubi)",
+      "points": 1
+    },
+    {
+      "question": "Aus welchem Anime stammt Eren Jäger?",
+      "answer": "Attack on Titan",
+      "points": 1
+    }
+  ]
+}

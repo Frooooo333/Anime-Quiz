@@ -1,0 +1,111 @@
+{
+  "rules": {
+    "rooms": {
+      ".read": true,
+      ".write": true
+    },
+    "v2admins": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (root.child('v2admins').child(auth.uid).exists() || (auth.uid === $uid && auth.provider !== 'anonymous' && !root.child('v2admins').exists()))"
+      }
+    },
+    "v2secrets": {
+      "$room": {
+        ".read": "auth != null && root.child('v2admins').child(auth.uid).exists()",
+        ".write": "auth != null && root.child('v2admins').child(auth.uid).exists()"
+      }
+    },
+    "v2rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('v2admins').child(auth.uid).exists()",
+        "players": {
+          "$slot": {
+            ".write": "auth != null && $slot.matches(/^[0-3]$/) && newData.child('score').val() === data.child('score').val() && newData.child('eliminated').val() === data.child('eliminated').val() && newData.child('kickedAt').val() === data.child('kickedAt').val() && (data.child('ownerId').val() === auth.uid || (data.child('claimed').val() !== true && newData.child('ownerId').val() === auth.uid))",
+            "online": {
+              ".write": "auth != null && data.parent().child('ownerId').val() === auth.uid"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            }
+          }
+        },
+        "intermissionPlayers": {
+          "$slot": {
+            ".write": "auth != null && $slot.matches(/^[0-1]$/) && newData.child('score').val() === data.child('score').val() && newData.child('eliminated').val() === data.child('eliminated').val() && newData.child('kickedAt').val() === data.child('kickedAt').val() && (data.child('ownerId').val() === auth.uid || (data.child('claimed').val() !== true && newData.child('ownerId').val() === auth.uid))",
+            "online": {
+              ".write": "auth != null && data.parent().child('ownerId').val() === auth.uid"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            }
+          }
+        },
+        "buzzer": {
+          "sequence": {
+            "s0": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('v2rooms').child($room).child('buzzer/open').val() === true && root.child('v2rooms').child($room).child('players').child('0').child('ownerId').val() === auth.uid && root.child('v2rooms').child($room).child('players').child('0').child('eliminated').val() !== true",
+              ".validate": "newData.child('slot').val() === 0 && (newData.child('at').val() === now || root.child('v2admins').child(auth.uid).exists())"
+            },
+            "s1": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('v2rooms').child($room).child('buzzer/open').val() === true && root.child('v2rooms').child($room).child('players').child('1').child('ownerId').val() === auth.uid && root.child('v2rooms').child($room).child('players').child('1').child('eliminated').val() !== true",
+              ".validate": "newData.child('slot').val() === 1 && (newData.child('at').val() === now || root.child('v2admins').child(auth.uid).exists())"
+            },
+            "s2": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('v2rooms').child($room).child('buzzer/open').val() === true && root.child('v2rooms').child($room).child('players').child('2').child('ownerId').val() === auth.uid && root.child('v2rooms').child($room).child('players').child('2').child('eliminated').val() !== true",
+              ".validate": "newData.child('slot').val() === 2 && (newData.child('at').val() === now || root.child('v2admins').child(auth.uid).exists())"
+            },
+            "s3": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('v2rooms').child($room).child('buzzer/open').val() === true && root.child('v2rooms').child($room).child('players').child('3').child('ownerId').val() === auth.uid && root.child('v2rooms').child($room).child('players').child('3').child('eliminated').val() !== true",
+              ".validate": "newData.child('slot').val() === 3 && (newData.child('at').val() === now || root.child('v2admins').child(auth.uid).exists())"
+            }
+          }
+        },
+        "bo3": {
+          "buzzerSequence": {
+            "s0": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('v2rooms').child($room).child('bo3/active').val() === true && root.child('v2rooms').child($room).child('bo3/buzzerOpen').val() === true && root.child('v2rooms').child($room).child('bo3/finished').val() !== true && root.child('v2rooms').child($room).child('intermissionPlayers').child('0').child('ownerId').val() === auth.uid && root.child('v2rooms').child($room).child('bo3/attemptedSlots').child('0').val() !== true",
+              ".validate": "newData.child('slot').val() === 0 && (newData.child('at').val() === now || root.child('v2admins').child(auth.uid).exists())"
+            },
+            "s1": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('v2rooms').child($room).child('bo3/active').val() === true && root.child('v2rooms').child($room).child('bo3/buzzerOpen').val() === true && root.child('v2rooms').child($room).child('bo3/finished').val() !== true && root.child('v2rooms').child($room).child('intermissionPlayers').child('1').child('ownerId').val() === auth.uid && root.child('v2rooms').child($room).child('bo3/attemptedSlots').child('1').val() !== true",
+              ".validate": "newData.child('slot').val() === 1 && (newData.child('at').val() === now || root.child('v2admins').child(auth.uid).exists())"
+            }
+          }
+        },
+        "modal": {
+          "picks": {
+            "$slot": {
+              ".write": "auth != null && root.child('v2rooms').child($room).child('players').child($slot).child('ownerId').val() === auth.uid && (!newData.exists() || (root.child('v2rooms').child($room).child('modal').exists() && root.child('v2rooms').child($room).child('modal/showAnswer').val() !== true && (root.child('v2rooms').child($room).child('modal/timer/endsAt').val() === null || root.child('v2rooms').child($room).child('modal/timer/endsAt').val() > now - 1500) && root.child('v2rooms').child($room).child('modal/lockedPicks').child($slot).val() !== true))"
+            }
+          },
+          "guesses": {
+            "$slot": {
+              ".write": "auth != null && root.child('v2rooms').child($room).child('players').child($slot).child('ownerId').val() === auth.uid && (!newData.exists() || (root.child('v2rooms').child($room).child('modal').exists() && root.child('v2rooms').child($room).child('modal/showAnswer').val() !== true && (root.child('v2rooms').child($room).child('modal/timer/endsAt').val() === null || root.child('v2rooms').child($room).child('modal/timer/endsAt').val() > now - 1500) && root.child('v2rooms').child($room).child('modal/lockedGuesses').child($slot).val() !== true))"
+            }
+          },
+          "lockedPicks": {
+            "$slot": {
+              ".write": "auth != null && root.child('v2rooms').child($room).child('players').child($slot).child('ownerId').val() === auth.uid && (!newData.exists() || (root.child('v2rooms').child($room).child('modal').exists() && root.child('v2rooms').child($room).child('modal/showAnswer').val() !== true && (root.child('v2rooms').child($room).child('modal/timer/endsAt').val() === null || root.child('v2rooms').child($room).child('modal/timer/endsAt').val() > now - 1500)))"
+            }
+          },
+          "lockedGuesses": {
+            "$slot": {
+              ".write": "auth != null && root.child('v2rooms').child($room).child('players').child($slot).child('ownerId').val() === auth.uid && (!newData.exists() || (root.child('v2rooms').child($room).child('modal').exists() && root.child('v2rooms').child($room).child('modal/showAnswer').val() !== true && (root.child('v2rooms').child($room).child('modal/timer/endsAt').val() === null || root.child('v2rooms').child($room).child('modal/timer/endsAt').val() > now - 1500)))"
+            }
+          }
+        },
+        "webrtc": {
+          "$host": {
+            "peers": {
+              "$viewer": {
+                ".write": "auth != null"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

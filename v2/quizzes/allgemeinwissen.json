@@ -1,0 +1,351 @@
+{
+  "format": "quiz-show-v2",
+  "title": "ALLGEMEINWISSEN",
+  "round": "RUNDE 1",
+  "categories": [
+    {
+      "name": "GEOGRAFIE",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Was ist die Hauptstadt von Australien?",
+          "answers": [
+            "Canberra"
+          ],
+          "options": [
+            "Sydney",
+            "Melbourne",
+            "Canberra",
+            "Perth"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Welcher ist der längste Fluss Europas?",
+          "answers": [
+            "Wolga"
+          ],
+          "options": [
+            "Donau",
+            "Rhein",
+            "Wolga",
+            "Dnepr"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "In welchem Land liegt der Kilimandscharo?",
+          "answers": [
+            "Tansania",
+            "Tanzania"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Welches Land hat – mitsamt Überseegebieten – die meisten Zeitzonen?",
+          "answers": [
+            "Frankreich"
+          ],
+          "options": [
+            "Russland",
+            "USA",
+            "Frankreich",
+            "China"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "GESCHICHTE",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "In welchem Jahr fiel die Berliner Mauer?",
+          "answers": [
+            "1989"
+          ],
+          "options": [
+            "1961",
+            "1989",
+            "1990",
+            "1991"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Wer betrat als erster Mensch den Mond?",
+          "answers": [
+            "Neil Armstrong"
+          ],
+          "options": [
+            "Buzz Aldrin",
+            "Neil Armstrong",
+            "Juri Gagarin",
+            "Michael Collins"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Welche antike Stadt wurde im Jahr 79 n. Chr. beim Ausbruch des Vesuvs verschüttet?",
+          "answers": [
+            "Pompeji",
+            "Pompeii"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Wer war der erste Bundeskanzler der Bundesrepublik Deutschland?",
+          "answers": [
+            "Konrad Adenauer",
+            "Adenauer"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "WISSENSCHAFT",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Welches chemische Symbol hat Gold?",
+          "answers": [
+            "Au"
+          ],
+          "options": [
+            "Ag",
+            "Au",
+            "Go",
+            "Gd"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Welcher Planet ist der größte in unserem Sonnensystem?",
+          "answers": [
+            "Jupiter"
+          ],
+          "options": [
+            "Saturn",
+            "Jupiter",
+            "Neptun",
+            "Uranus"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Welches Gas macht den größten Teil der Erdatmosphäre aus?",
+          "answers": [
+            "Stickstoff"
+          ],
+          "options": [
+            "Sauerstoff",
+            "Stickstoff",
+            "Kohlendioxid",
+            "Argon"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "all",
+          "question": "Wie viele Knochen hat ein erwachsener Mensch?",
+          "answers": [
+            "206"
+          ],
+          "timer": 30
+        }
+      ]
+    },
+    {
+      "name": "WAHR ODER FALSCH?",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "all",
+          "question": "Ein Oktopus hat drei Herzen.",
+          "answers": [
+            "Wahr"
+          ],
+          "options": [
+            "Wahr",
+            "Falsch"
+          ],
+          "timer": 15
+        },
+        {
+          "points": 20,
+          "mode": "all",
+          "question": "Die Chinesische Mauer ist mit bloßem Auge vom Mond aus zu sehen.",
+          "answers": [
+            "Falsch"
+          ],
+          "options": [
+            "Wahr",
+            "Falsch"
+          ],
+          "timer": 15
+        },
+        {
+          "points": 30,
+          "mode": "all",
+          "question": "Bananen sind botanisch gesehen Beeren.",
+          "answers": [
+            "Wahr"
+          ],
+          "options": [
+            "Wahr",
+            "Falsch"
+          ],
+          "timer": 15
+        },
+        {
+          "points": 50,
+          "mode": "all",
+          "question": "Ein Blitz schlägt nie zweimal an derselben Stelle ein.",
+          "answers": [
+            "Falsch"
+          ],
+          "options": [
+            "Wahr",
+            "Falsch"
+          ],
+          "timer": 15
+        }
+      ]
+    },
+    {
+      "name": "SCHÄTZFRAGEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "all",
+          "question": "Wie hoch ist der Eiffelturm inklusive Antennen (in Metern)?",
+          "answers": [
+            "330"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 20,
+          "mode": "all",
+          "question": "In welchem Jahr landeten zum ersten Mal Menschen auf dem Mond?",
+          "answers": [
+            "1969"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 30,
+          "mode": "all",
+          "question": "Wie viele Staaten sind Mitglied der Vereinten Nationen?",
+          "answers": [
+            "193"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 50,
+          "mode": "all",
+          "question": "Wie lang ist die Chinesische Mauer laut der offiziellen Vermessung von 2012 (in km)?",
+          "answers": [
+            "21196"
+          ],
+          "timer": 30
+        }
+      ]
+    },
+    {
+      "name": "FILM, MUSIK & KUNST",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Wie heißt der Zauberschüler mit der blitzförmigen Narbe auf der Stirn?",
+          "answers": [
+            "Harry Potter",
+            "Harry"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Aus welchem Land stammt die Band ABBA?",
+          "answers": [
+            "Schweden"
+          ],
+          "options": [
+            "Norwegen",
+            "Dänemark",
+            "Schweden",
+            "Finnland"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Wie viele Tasten hat ein klassisches Klavier?",
+          "answers": [
+            "88"
+          ],
+          "options": [
+            "76",
+            "85",
+            "88",
+            "96"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Welcher Maler schnitt sich 1888 einen Teil seines Ohres ab?",
+          "answers": [
+            "Vincent van Gogh",
+            "van Gogh"
+          ],
+          "timer": 20
+        }
+      ]
+    }
+  ],
+  "bo3": [
+    {
+      "question": "Wie heißt die Hauptstadt von Kanada?",
+      "answer": "Ottawa",
+      "points": 1
+    },
+    {
+      "question": "Welches ist das größte Tier der Welt?",
+      "answer": "Blauwal",
+      "points": 1
+    },
+    {
+      "question": "Wie viele Kontinente gibt es nach üblicher Zählung in der Schule?",
+      "answer": "7",
+      "points": 1
+    }
+  ]
+}

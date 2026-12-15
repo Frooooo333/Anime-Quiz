@@ -1,0 +1,344 @@
+{
+  "format": "quiz-show-v2",
+  "title": "FUSSBALL QUIZ",
+  "round": "RUNDE 1",
+  "categories": [
+    {
+      "name": "WELTMEISTERSCHAFTEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Wer wurde 2022 in Katar Weltmeister?",
+          "answers": [
+            "Argentinien"
+          ],
+          "options": [
+            "Frankreich",
+            "Argentinien",
+            "Kroatien",
+            "Marokko"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "In welchem Land fand die WM 2014 statt?",
+          "answers": [
+            "Brasilien"
+          ],
+          "options": [
+            "Argentinien",
+            "Südafrika",
+            "Brasilien",
+            "Russland"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Wie oft ist Deutschland Weltmeister geworden?",
+          "answers": [
+            "4"
+          ],
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Welches Land gewann die allererste Fußball-WM 1930?",
+          "answers": [
+            "Uruguay"
+          ],
+          "options": [
+            "Argentinien",
+            "Brasilien",
+            "Italien",
+            "Uruguay"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "BUNDESLIGA",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "In welchem Jahr startete die erste Bundesliga-Saison?",
+          "answers": [
+            "1963"
+          ],
+          "options": [
+            "1949",
+            "1954",
+            "1963",
+            "1971"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Welcher Verein wurde 2023/24 ungeschlagen Deutscher Meister?",
+          "answers": [
+            "Bayer 04 Leverkusen",
+            "Bayer Leverkusen",
+            "Leverkusen"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Wer stellte 2020/21 mit 41 Toren den Rekord für die meisten Tore in einer Bundesliga-Saison auf?",
+          "answers": [
+            "Robert Lewandowski",
+            "Lewandowski"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Wie heißt das Stadion von Borussia Dortmund mit Sponsorennamen?",
+          "answers": [
+            "Signal Iduna Park",
+            "Signal-Iduna-Park"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "SPITZNAMEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Welcher Verein wird „Die Knappen“ genannt?",
+          "answers": [
+            "FC Schalke 04",
+            "Schalke 04",
+            "Schalke"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Welcher Verein trägt den Spitznamen „Die Fohlen“?",
+          "answers": [
+            "Borussia Mönchengladbach",
+            "Gladbach",
+            "Mönchengladbach"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Welcher Berliner Verein wird „Die Alte Dame“ genannt?",
+          "answers": [
+            "Hertha BSC",
+            "Hertha"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Welcher englische Club heißt „The Gunners“?",
+          "answers": [
+            "Arsenal",
+            "FC Arsenal",
+            "Arsenal London"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "LEGENDEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Welchen Spitznamen hatte Franz Beckenbauer?",
+          "answers": [
+            "Der Kaiser",
+            "Kaiser",
+            "Kaiser Franz"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Welche Rückennummer trug Diego Maradona in der argentinischen Nationalmannschaft?",
+          "answers": [
+            "10"
+          ],
+          "options": [
+            "7",
+            "9",
+            "10",
+            "11"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Wer erzielte im WM-Finale 2014 das Siegtor für Deutschland?",
+          "answers": [
+            "Mario Götze",
+            "Götze"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Wie oft gewann Johan Cruyff den Ballon d’Or?",
+          "answers": [
+            "3"
+          ],
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "SCHÄTZFRAGEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "all",
+          "question": "Wie viele Meter ist der Elfmeterpunkt von der Torlinie entfernt?",
+          "answers": [
+            "11"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 20,
+          "mode": "all",
+          "question": "Wie viele WM-Tore erzielte Rekordtorschütze Miroslav Klose insgesamt?",
+          "answers": [
+            "16"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 30,
+          "mode": "all",
+          "question": "In welchem Jahr wurde der FC Bayern München gegründet?",
+          "answers": [
+            "1900"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 50,
+          "mode": "all",
+          "question": "Wie viele Zuschauer passen ungefähr ins Londoner Wembley-Stadion?",
+          "answers": [
+            "90000"
+          ],
+          "timer": 30
+        }
+      ]
+    },
+    {
+      "name": "REGELN & KURIOSES",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Wie viele Spieler stehen pro Mannschaft auf dem Feld (inklusive Torwart)?",
+          "answers": [
+            "11"
+          ],
+          "options": [
+            "10",
+            "11",
+            "12",
+            "9"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Wie viele Minuten dauert eine reguläre Verlängerung insgesamt?",
+          "answers": [
+            "30"
+          ],
+          "options": [
+            "20",
+            "30",
+            "45",
+            "15"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "all",
+          "question": "Ein Tor direkt aus einem Einwurf zählt.",
+          "answers": [
+            "Falsch"
+          ],
+          "options": [
+            "Wahr",
+            "Falsch"
+          ],
+          "timer": 15
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Wie heißt die Trophäe, die der Deutsche Meister in der Bundesliga bekommt?",
+          "answers": [
+            "Meisterschale",
+            "Die Meisterschale",
+            "Salatschüssel"
+          ],
+          "timer": 20
+        }
+      ]
+    }
+  ],
+  "bo3": [
+    {
+      "question": "Aus welchem Land stammt Zinédine Zidane?",
+      "answer": "Frankreich",
+      "points": 1
+    },
+    {
+      "question": "Welcher Verein hat die meisten Champions-League-Titel gewonnen?",
+      "answer": "Real Madrid",
+      "points": 1
+    },
+    {
+      "question": "Wie viele Spieler darf ein Team in der Bundesliga pro Spiel regulär einwechseln?",
+      "answer": "5",
+      "points": 1
+    }
+  ]
+}

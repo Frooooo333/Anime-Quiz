@@ -1,0 +1,270 @@
+{
+  "format": "quiz-show-v2",
+  "title": "MEIN QUIZ",
+  "round": "RUNDE 1",
+  "categories": [
+    {
+      "name": "KATEGORIE 1",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "KATEGORIE 2",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "KATEGORIE 3",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "KATEGORIE 4",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "KATEGORIE 5",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "KATEGORIE 6",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "",
+          "answers": [
+            ""
+          ],
+          "timer": 20
+        }
+      ]
+    }
+  ],
+  "bo3": [
+    {
+      "question": "",
+      "answer": "",
+      "points": 1
+    },
+    {
+      "question": "",
+      "answer": "",
+      "points": 1
+    },
+    {
+      "question": "",
+      "answer": "",
+      "points": 1
+    }
+  ]
+}
