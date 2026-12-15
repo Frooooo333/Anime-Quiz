@@ -134,7 +134,7 @@ export function startHand(pokerRaw, playersChips, opts) {
     handNo: poker.handNo + 1,
     stage: 'answering',
     bettingRound: 0,
-    totalRounds: Math.max(1, Math.min(4, (hintsCount ?? 2) + 1)),
+    totalRounds: Math.max(1, Math.min(3, (hintsCount ?? 2) + 1)), // höchstens 2 Hinweise
     qIndex,
     question,
     unit: unit || '',

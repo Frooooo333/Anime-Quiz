@@ -78,7 +78,7 @@ const STYLE = `
   background: linear-gradient(180deg, #27272a, #111114); border:2px solid #3f3f46; color:#f4f4f5;
   box-shadow: 0 8px 18px rgba(0,0,0,.55); transition: box-shadow .2s, opacity .2s, border-color .2s; z-index:2; }
 .pk-cams-on .pk-seat { width:var(--sw); aspect-ratio:16 / 9; padding:0; border-radius:10px; overflow:visible; background:#000;
-  border:3px solid #7c3aed; box-shadow:0 0 0 1px #000, 0 10px 22px rgba(0,0,0,.6); }
+  border:3px solid #a16207; box-shadow:0 0 0 1px #000, 0 10px 22px rgba(0,0,0,.6); }
 .pk-cams-on .pk-cam { position:absolute; inset:0; margin:0; border:none; border-radius:7px; aspect-ratio:auto; }
 .pk-cams-on .pk-cam .pk-cam-empty { font-size:calc(var(--sw) * 0.2); background:radial-gradient(circle, #27272a, #09090b); }
 .pk-cams-on .pk-seat-body { position:absolute; left:0; right:0; bottom:0; padding:calc(var(--sw) * 0.025) calc(var(--sw) * 0.04);
@@ -92,7 +92,7 @@ const STYLE = `
 .pk-cams-on .pk-seat { display:flex; flex-direction:column; }
 .pk-seat > .pk-cam { order:1; } .pk-seat > .pk-seat-body { order:2; } .pk-seat > .pk-badges { order:3; }
 .pk-seat.winner { border-color:#fbbf24; }
-.pk-cams-on .pk-seat.me { border-color:#a855f7; }
+.pk-cams-on .pk-seat.me { border-color:#22d3ee; }
 .pk-seat-info { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .pk-seat-info .pk-chips { margin:0; }
 .pk-seat.turn { border-color:#facc15; box-shadow:0 0 0 2px #facc15, 0 0 26px rgba(250,204,21,.65); animation: pkPulse 1.4s ease-in-out infinite; }
@@ -102,7 +102,7 @@ const STYLE = `
 .pk-seat { display:flex; flex-direction:column; }
 .pk-seat > .pk-cam { order:1; } .pk-seat > .pk-seat-body { order:2; } .pk-seat > .pk-badges { order:3; }
 .pk-seat.winner { border-color:#fbbf24; box-shadow:0 0 0 3px #fbbf24, 0 0 34px rgba(251,191,36,.85); }
-.pk-seat.me .pk-name::after { content:' (DU)'; color:#c4b5fd; font-size:12px; }
+.pk-seat.me .pk-name::after { content:' (DU)'; color:#67e8f9; font-size:12px; }
 .pk-cam { position:relative; width:100%; aspect-ratio: 4 / 3; border-radius:10px; overflow:hidden; background:#0a0a0f;
   display:none; margin-bottom:7px; border:1px solid #52525b; }
 .pk-cams-on .pk-cam { display:block; }
@@ -116,15 +116,15 @@ const STYLE = `
 .pk-badges { display:flex; gap:4px; flex-wrap:wrap; margin-top:5px; min-height:18px; }
 .pk-badge { font-size:10px; font-weight:900; padding:2px 7px; border-radius:999px; letter-spacing:.5px; background:#3f3f46; color:#e4e4e7; }
 .pk-b-ok { background:#166534; color:#bbf7d0; } .pk-b-fold { background:#7f1d1d; color:#fecaca; }
-.pk-b-allin { background:#a21caf; color:#fae8ff; } .pk-b-turn { background:#facc15; color:#422006; }
+.pk-b-allin { background:#dc2626; color:#fff7ed; } .pk-b-turn { background:#facc15; color:#422006; }
 .pk-dealer { position:absolute; top:-10px; right:-10px; width:28px; height:28px; border-radius:50%; background:#fafafa; color:#111;
   font-weight:900; font-size:14px; display:flex; align-items:center; justify-content:center; border:3px solid #d4d4d8;
   box-shadow:0 3px 6px rgba(0,0,0,.6); z-index:3; }
 .pk-blind { position:absolute; top:-9px; left:-9px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:900; z-index:3;
   border:2px solid #fff; box-shadow:0 3px 6px rgba(0,0,0,.5); }
 .pk-blind.sb { background:#2563eb; color:#fff; } .pk-blind.bb { background:#ea580c; color:#fff; }
-.pk-guess { margin-top:5px; font-size:13px; font-weight:800; color:#e9d5ff; }
-.pk-dist { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:rgba(0,0,0,.45); border:1px solid rgba(233,213,255,.35); color:#fde68a; white-space:nowrap; }
+.pk-guess { margin-top:5px; font-size:13px; font-weight:800; color:#fef3c7; }
+.pk-dist { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:rgba(0,0,0,.45); border:1px solid rgba(253,230,138,.35); color:#fde68a; white-space:nowrap; }
 .pk-dist.exact { background:rgba(22,163,74,.55); border-color:#4ade80; color:#fff; }
 .pk-won { margin-top:3px; font-size:16px; font-weight:900; color:#4ade80; display:flex; align-items:center; }
 .pk-bet { position:absolute; transform:translate(-50%,-50%); z-index:1; display:flex; align-items:center; gap:4px;

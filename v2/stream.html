@@ -1124,7 +1124,7 @@
   body.poker-mode .board, body.poker-mode .players-row, body.poker-mode .q-modal-overlay { display: none !important; }
   body.poker-mode #pokerView { display: flex; }
   /* v2: Poker-Modus füllt genau den Bildschirm (kein Scrollen) */
-  body.poker-mode { --cam-w: 250px; --cam-h: 141px; overflow: hidden; }
+  body.poker-mode { overflow: hidden; }
   body.poker-mode .page-wrap { height: calc(100vh - 36px); min-height: 0; justify-content: flex-start; gap: 12px; }
   body.poker-mode .top-row { min-height: calc(var(--cam-h) + 44px); flex: none; }
   body.poker-mode .title-card { min-height: 0; }
@@ -1133,6 +1133,23 @@
   body.poker-mode .pk-last { flex: none; min-height: 18px; }
   body.poker-mode .pk-question { font-size: clamp(18px, 2.2vw, 30px); }
   @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } }
+  /* v2: Poker-Look – Casino statt Lila, größere Moderator-Cam */
+  body.poker-mode {
+    --cam-w: clamp(300px, 25vw, 480px); --cam-h: calc(var(--cam-w) * 9 / 16);
+    background:
+      radial-gradient(ellipse at 50% 55%, rgba(21,128,61,.28) 0%, rgba(0,0,0,0) 55%),
+      repeating-linear-gradient(45deg, rgba(250,204,21,.025) 0 2px, transparent 2px 22px),
+      repeating-linear-gradient(-45deg, rgba(250,204,21,.025) 0 2px, transparent 2px 22px),
+      radial-gradient(ellipse at 50% 0%, #10301f 0%, #07140d 45%, #020403 100%);
+    background-attachment: fixed;
+  }
+  body.poker-mode .cam-frame { border: 3px solid #ca8a04; box-shadow: 0 0 0 1px #000, 0 0 30px rgba(250,204,21,.25), 0 10px 24px rgba(0,0,0,.6); }
+  body.poker-mode .cam-label-box { border-color: #a16207; background: linear-gradient(180deg, #1c1917, #0c0a09); color: #fde68a; }
+  body.poker-mode .title-card { border-color: #a16207; background: linear-gradient(180deg, rgba(28,25,23,.95), rgba(12,10,9,.95)); box-shadow: 0 0 24px rgba(250,204,21,.12); }
+  body.poker-mode .pk-banner { border-color: #ca8a04; }
+  body.poker-mode .pov-switcher { border-color: #a16207; background: linear-gradient(180deg, rgba(28,25,23,.96), rgba(12,10,9,.96)); }
+  body.poker-mode .turn-card { border-color: #ca8a04; background: linear-gradient(180deg, rgba(28,25,23,.96), rgba(12,10,9,.96)); }
+
 
   .players-row.pcams-on { grid-template-columns: repeat(var(--seats, 4), minmax(0, 1fr)); }
   .players-row.pcams-on .pcam-box { aspect-ratio: 16 / 9; max-height: 30vh; width: 100%; }
@@ -1343,6 +1360,7 @@
   import { injectPokerStyles, renderPokerView, mountCams, pokerTurnLabel } from './poker-ui.js';
   import { PlayerCamViewer } from './playercams.js';
   import { createPokerSoundWatcher } from './poker-sounds.js';
+  import { createPokerFx } from './poker-fx.js';
 
   function getOrCreateStreamViewerId() {
     const key = 'quiz_stream_viewer_id';
@@ -2131,6 +2149,7 @@
   function renderMain(s) {
     document.body.classList.toggle('poker-mode', s.mode === 'poker');
     pokerSounds.update(s);
+    pokerFx.update(s);
     const camParam = new URLSearchParams(location.search).get('cams');
     streamCamsOn = camParam === '1' ? true : (camParam === '0' ? false : s.display?.playerCams === true);
     camViewer.sync(s.pcams, streamCamsOn, null);
@@ -2623,6 +2642,7 @@
   });
 
   const pokerSounds = createPokerSoundWatcher({ yourTurn: false });
+  const pokerFx = createPokerFx(() => document.getElementById('pokerView'));
   setInterval(() => { if (lastSnapshot) pokerSounds.timerTick(lastSnapshot); }, 250);
 
   function renderStreamPoker(s) {

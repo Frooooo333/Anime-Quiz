@@ -918,7 +918,7 @@
 
   <div class="card green-border">
     <h2>📝 Poker-Fragen (nur Zahlen-Antworten) 🔒 nur für die Regie sichtbar</h2>
-    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Pro Frage: Lösung als Zahl, optional Einheit und bis zu 3 Hinweise (Standard: 2 → drei Setzrunden). Fragen kommen auch aus der Quiz-Bibliothek.</div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Pro Frage: Lösung als Zahl, optional Einheit und genau 2 Hinweise (→ drei Setzrunden). Fragen kommen auch aus der Quiz-Bibliothek.</div>
     <div id="pkQuestionList"></div>
     <div class="row" style="margin-top:8px;">
       <button type="button" class="btn" id="pkAddQuestionBtn">➕ Frage hinzufügen</button>
@@ -3231,7 +3231,7 @@
       question: String(q.question || ''),
       answer: String(q.answer ?? ''),
       unit: String(q.unit || ''),
-      hints: (Array.isArray(q.hints) ? q.hints : Object.values(q.hints || {})).map((h) => String(h || '')).filter((h) => h.trim())
+      hints: (Array.isArray(q.hints) ? q.hints : Object.values(q.hints || {})).map((h) => String(h || '')).filter((h) => h.trim()).slice(0, 2)
     }));
   }
 
@@ -3418,7 +3418,7 @@
           <button type="button" class="btn red" data-pkdel="${i}">✖</button>
         </div>
         <div class="row" style="margin-top:6px;">
-          ${[0, 1, 2].map((h) => `<input data-f="hint${h}" value="${escapeHtml(q.hints[h] || '')}" placeholder="Hinweis ${h + 1}${h === 2 ? ' (optional)' : ''}" style="flex:1;min-width:180px;">`).join('')}
+          ${[0, 1].map((h) => `<input data-f="hint${h}" value="${escapeHtml(q.hints[h] || '')}" placeholder="Hinweis ${h + 1}" style="flex:1;min-width:180px;">`).join('')}
         </div>
       </div>`).join('') || '<div style="font-size:12px;color:#a1a1aa;">Noch keine Poker-Fragen. Lade ein Quiz aus der Bibliothek oder füge Fragen hinzu.</div>';
     box.querySelectorAll('input').forEach((inp) => inp.addEventListener('input', () => { pokerQuestionsDraft = readPokerQuestionEditor(); }));
@@ -3433,7 +3433,7 @@
   function readPokerQuestionEditor() {
     return Array.from(document.querySelectorAll('#pkQuestionList [data-pkq]')).map((card) => {
       const v = (f) => card.querySelector(`[data-f="${f}"]`)?.value.trim() || '';
-      return { question: v('question'), answer: v('answer'), unit: v('unit'), hints: [v('hint0'), v('hint1'), v('hint2')].filter(Boolean) };
+      return { question: v('question'), answer: v('answer'), unit: v('unit'), hints: [v('hint0'), v('hint1')].filter(Boolean) };
     });
   }
 
@@ -3656,7 +3656,7 @@
       question: String(q?.question ?? ''),
       answer: String(q?.answer ?? ''),
       unit: String(q?.unit ?? ''),
-      hints: (Array.isArray(q?.hints) ? q.hints : []).slice(0, 3).map((h) => String(h ?? '')).filter((h) => h.trim())
+      hints: (Array.isArray(q?.hints) ? q.hints : []).slice(0, 2).map((h) => String(h ?? '')).filter((h) => h.trim())
     })).filter((q) => q.question && parseStrictNumber(q.answer) !== null) : null;
     return {
       title: String(raw.title ?? 'QUIZ SHOW').slice(0, 40),
