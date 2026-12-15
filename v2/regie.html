@@ -919,6 +919,11 @@
   <div class="card green-border">
     <h2>📝 Poker-Fragen (nur Zahlen-Antworten) 🔒 nur für die Regie sichtbar</h2>
     <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Pro Frage: Lösung als Zahl, optional Einheit und genau 2 Hinweise (→ drei Setzrunden). Fragen kommen auch aus der Quiz-Bibliothek.</div>
+    <div class="row" style="margin-bottom:10px;padding:10px;border:1px dashed #a16207;border-radius:10px;">
+      <span style="font-weight:800;color:#fbbf24;">📚 Fragen aus der Bibliothek dazunehmen:</span>
+      <select id="pkLibSelect" style="flex:1;min-width:200px;"></select>
+      <button type="button" class="btn gold" id="pkLibAppendBtn">➕ Anhängen (vorhandene bleiben)</button>
+    </div>
     <div id="pkQuestionList"></div>
     <div class="row" style="margin-top:8px;">
       <button type="button" class="btn" id="pkAddQuestionBtn">➕ Frage hinzufügen</button>
@@ -3454,6 +3459,57 @@
     await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/poker`), list.length ? list : null);
     pokerQuestionsDraft = null;
     document.getElementById('pkQuestionsStatus').textContent = `✅ ${list.length} Poker-Fragen gespeichert`;
+  });
+
+
+  // v2: Poker-Fragen aus der Bibliothek an die vorhandenen anhängen (ohne etwas zu ersetzen)
+  async function fillPokerLibSelect() {
+    const sel = document.getElementById('pkLibSelect');
+    if (!sel) return;
+    try {
+      const res = await fetch('quizzes/index.json', { cache: 'no-cache' });
+      const list = await res.json();
+      const withPoker = [];
+      for (const it of list) {
+        try {
+          const q = await (await fetch(`quizzes/${it.file}`, { cache: 'no-cache' })).json();
+          const n = Array.isArray(q.poker) ? q.poker.length : 0;
+          if (n) withPoker.push({ ...it, n });
+        } catch { /* Datei überspringen */ }
+      }
+      sel.innerHTML = withPoker.map((it) => `<option value="${escapeHtml(it.file)}">${escapeHtml(it.emoji || '')} ${escapeHtml(it.title)} – ${it.n} Poker-Fragen</option>`).join('')
+        || '<option value="">Keine Poker-Fragen in der Bibliothek</option>';
+      if (withPoker.some((it) => it.file === 'big3.json')) sel.value = 'big3.json';
+    } catch {
+      sel.innerHTML = '<option value="">Bibliothek nicht erreichbar</option>';
+    }
+  }
+  fillPokerLibSelect();
+
+  document.getElementById('pkLibAppendBtn').addEventListener('click', async () => {
+    const status = document.getElementById('pkQuestionsStatus');
+    const file = document.getElementById('pkLibSelect').value;
+    if (!file) return;
+    try {
+      const data = await (await fetch(`quizzes/${file}`, { cache: 'no-cache' })).json();
+      const incoming = (Array.isArray(data.poker) ? data.poker : []).map((q) => ({
+        question: String(q?.question || '').trim(),
+        answer: String(q?.answer ?? '').trim(),
+        unit: String(q?.unit || '').trim(),
+        hints: (Array.isArray(q?.hints) ? q.hints : []).map((h) => String(h ?? '').trim()).filter(Boolean).slice(0, 2)
+      })).filter((q) => q.question && parseStrictNumber(q.answer) !== null);
+      const current = pokerQuestions();
+      const known = new Set(current.map((q) => q.question.trim().toLowerCase()));
+      const add = incoming.filter((q) => !known.has(q.question.toLowerCase()));
+      if (!add.length) { status.textContent = 'ℹ️ Alle Fragen aus dieser Datei sind schon drin.'; return; }
+      const list = [...current, ...add];
+      await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/poker`), list);
+      pokerQuestionsDraft = null;
+      renderPokerQuestionEditor(true);
+      status.textContent = `✅ ${add.length} Fragen angehängt – jetzt ${list.length} Poker-Fragen`;
+    } catch (err) {
+      status.textContent = `⚠️ Konnte nicht laden: ${err?.message || err}`;
+    }
   });
 
   function renderPokerRegie() {
