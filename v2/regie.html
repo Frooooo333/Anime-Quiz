@@ -3316,7 +3316,7 @@
 
   function authErrorText(err) {
     const code = err?.code || '';
-    if (code.includes('operation-not-allowed') || code.includes('admin-restricted-operation')) {
+    if (code.includes('operation-not-allowed') || code.includes('admin-restricted-operation') || code.includes('configuration-not-found')) {
       return 'E-Mail/Passwort-Anmeldung ist in Firebase noch nicht aktiviert (siehe SETUP.md, Schritt 1).';
     }
     if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) {
