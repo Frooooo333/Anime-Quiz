@@ -395,111 +395,183 @@
   ],
   "poker": [
     {
-      "question": "In welchem Jahr erschien das erste Kapitel von One Piece?",
-      "answer": "1997",
-      "unit": "",
-      "hints": [
-        "Es war in den 1990ern.",
-        "Der Anime kam etwa zwei Jahre später."
-      ]
-    },
-    {
-      "question": "In welchem Jahr startete der Naruto-Anime?",
-      "answer": "2002",
-      "unit": "",
-      "hints": [
-        "Es war nach 2000.",
-        "Zwischen 2001 und 2004."
-      ]
-    },
-    {
-      "question": "In welchem Jahr startete der Bleach-Manga?",
-      "answer": "2001",
-      "unit": "",
-      "hints": [
-        "Es war nach 2000.",
-        "Ein Jahr nach der Jahrtausendwende."
-      ]
-    },
-    {
-      "question": "In welchem Jahr endete der Naruto-Manga?",
-      "answer": "2014",
-      "unit": "",
-      "hints": [
-        "Er lief über 15 Jahre.",
-        "Zwischen 2012 und 2016."
-      ]
-    },
-    {
-      "question": "Wie viele Bände hat der Bleach-Manga?",
-      "answer": "74",
-      "unit": "Bände",
-      "hints": [
-        "Mehr als 60.",
-        "Ein paar mehr als Naruto (72)."
-      ]
-    },
-    {
-      "question": "Wie hoch war Ruffys Kopfgeld nach Enies Lobby?",
-      "answer": "300000000",
+      "question": "Wie hoch war das Kopfgeld von Gol D. Roger?",
+      "answer": "5564800000",
       "unit": "Berry",
       "hints": [
-        "Es waren über 100 Millionen.",
-        "Eine glatte Zahl zwischen 200 und 400 Millionen."
+        "Höher als das von Whitebeard (5,046 Mrd.).",
+        "Zwischen 5,5 und 5,6 Milliarden."
       ]
     },
     {
-      "question": "Wie hoch war das Kopfgeld von Whitebeard?",
-      "answer": "5046000000",
+      "question": "Wie hoch ist Shanks' Kopfgeld?",
+      "answer": "4048900000",
       "unit": "Berry",
       "hints": [
         "Über 4 Milliarden.",
-        "Knapp über 5 Milliarden."
+        "Knapp über 4 Milliarden – unter 4,1 Mrd."
       ]
     },
     {
-      "question": "Wie groß ist Brook?",
-      "answer": "277",
+      "question": "Wie hoch war Kaidos Kopfgeld?",
+      "answer": "4611100000",
+      "unit": "Berry",
+      "hints": [
+        "Mehr als Big Mom (4,388 Mrd.).",
+        "Die Ziffern nach der 4,6 wiederholen sich."
+      ]
+    },
+    {
+      "question": "Wie hoch war Big Moms Kopfgeld?",
+      "answer": "4388000000",
+      "unit": "Berry",
+      "hints": [
+        "Zwischen 4 und 5 Milliarden.",
+        "Zwischen 4,3 und 4,4 Milliarden."
+      ]
+    },
+    {
+      "question": "Wie hoch war Portgas D. Aces Kopfgeld?",
+      "answer": "550000000",
+      "unit": "Berry",
+      "hints": [
+        "Unter 1 Milliarde.",
+        "Mehr als 500 Millionen."
+      ]
+    },
+    {
+      "question": "Wie hoch ist Zorros Kopfgeld nach Wano?",
+      "answer": "1111000000",
+      "unit": "Berry",
+      "hints": [
+        "Über 1 Milliarde.",
+        "Die Zahl besteht fast nur aus Einsen."
+      ]
+    },
+    {
+      "question": "Wie hoch war Choppers Kopfgeld nach Enies Lobby?",
+      "answer": "50",
+      "unit": "Berry",
+      "hints": [
+        "Es ist absurd niedrig.",
+        "Weniger als 100 Berry."
+      ]
+    },
+    {
+      "question": "Wie groß ist Big Mom?",
+      "answer": "880",
       "unit": "cm",
       "hints": [
-        "Er ist über 2,5 Meter groß.",
-        "Zwischen 270 und 280 cm."
+        "Größer als Kaido (710 cm).",
+        "Zwischen 850 und 900 cm."
       ]
     },
     {
-      "question": "Wie alt ist Ruffy nach dem Zeitsprung?",
-      "answer": "19",
+      "question": "Wie groß ist Bartholomew Kuma?",
+      "answer": "689",
+      "unit": "cm",
+      "hints": [
+        "Größer als Whitebeard (666 cm).",
+        "Zwischen 680 und 700 cm."
+      ]
+    },
+    {
+      "question": "Wie groß ist Kaido?",
+      "answer": "710",
+      "unit": "cm",
+      "hints": [
+        "Über 7 Meter.",
+        "Zwischen 700 und 720 cm."
+      ]
+    },
+    {
+      "question": "Wie viele Kapitel hat der Naruto-Manga?",
+      "answer": "700",
+      "unit": "Kapitel",
+      "hints": [
+        "Mehr als 600.",
+        "Eine glatte Hunderterzahl."
+      ]
+    },
+    {
+      "question": "Wie viele Jutsu soll Kakashi kopiert haben?",
+      "answer": "1000",
+      "unit": "Jutsu",
+      "hints": [
+        "Mehr als 500.",
+        "Eine glatte Zahl – daher sein Spitzname."
+      ]
+    },
+    {
+      "question": "Wie alt war Itachi beim Uchiha-Massaker?",
+      "answer": "13",
       "unit": "Jahre",
       "hints": [
-        "Er ist noch keine 20.",
-        "Vor dem Zeitsprung war er 17."
+        "Er war noch ein Teenager.",
+        "Zwischen 12 und 15."
       ]
     },
     {
-      "question": "Wie alt ist Naruto zu Beginn der Serie?",
-      "answer": "12",
+      "question": "Mit wie viel Jahren wurde Kakashi Chūnin?",
+      "answer": "6",
       "unit": "Jahre",
       "hints": [
-        "Er ist noch ein Kind in der Ninja-Akademie.",
-        "Zwischen 10 und 14."
+        "Jünger als 10.",
+        "Jünger als Naruto beim Start der Serie – um die Hälfte."
       ]
     },
     {
-      "question": "Wie viele Espada gab es, wenn man die Nummer 0 mitzählt?",
-      "answer": "10",
-      "unit": "Espada",
+      "question": "Wie alt war Jiraiya, als er im Kampf gegen Pain starb?",
+      "answer": "54",
+      "unit": "Jahre",
       "hints": [
-        "Es sind weniger als 15.",
-        "Die Nummerierung beginnt bei 0."
+        "Älter als 50.",
+        "Zwischen 52 und 56."
       ]
     },
     {
-      "question": "Wie viele Folgen hat der ursprüngliche Bleach-Anime (bis 2012)?",
-      "answer": "366",
-      "unit": "Folgen",
+      "question": "Wie viele Kapitel hat der Bleach-Manga?",
+      "answer": "686",
+      "unit": "Kapitel",
       "hints": [
-        "Mehr als 300.",
-        "Etwa so viele wie Tage in einem Jahr."
+        "Weniger als Naruto (700).",
+        "Zwischen 680 und 690."
+      ]
+    },
+    {
+      "question": "Wie viele Kilometer weit soll sich Gins Bankai ausdehnen können?",
+      "answer": "13",
+      "unit": "km",
+      "hints": [
+        "Mehr als 10 km.",
+        "Eine Zahl, die zum Gotei passt."
+      ]
+    },
+    {
+      "question": "Mit wie viel-facher Schallgeschwindigkeit fährt Gins Bankai aus?",
+      "answer": "500",
+      "unit": "fache Schallgeschwindigkeit",
+      "hints": [
+        "Mehr als 100-fach.",
+        "Eine glatte Hunderterzahl."
+      ]
+    },
+    {
+      "question": "Der wievielte Träger des Titels „Kenpachi“ ist Zaraki?",
+      "answer": "11",
+      "unit": "",
+      "hints": [
+        "Mehr als 10.",
+        "Seine Division hat dieselbe Nummer."
+      ]
+    },
+    {
+      "question": "Welche Nummer hat Ulquiorra Cifer unter den Espada?",
+      "answer": "4",
+      "unit": "",
+      "hints": [
+        "Er gehört zu den Top 5.",
+        "Grimmjow ist die 6."
       ]
     }
   ]
