@@ -124,6 +124,8 @@ const STYLE = `
   border:2px solid #fff; box-shadow:0 3px 6px rgba(0,0,0,.5); }
 .pk-blind.sb { background:#2563eb; color:#fff; } .pk-blind.bb { background:#ea580c; color:#fff; }
 .pk-guess { margin-top:5px; font-size:13px; font-weight:800; color:#e9d5ff; }
+.pk-dist { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:rgba(0,0,0,.45); border:1px solid rgba(233,213,255,.35); color:#fde68a; white-space:nowrap; }
+.pk-dist.exact { background:rgba(22,163,74,.55); border-color:#4ade80; color:#fff; }
 .pk-won { margin-top:3px; font-size:16px; font-weight:900; color:#4ade80; display:flex; align-items:center; }
 .pk-bet { position:absolute; transform:translate(-50%,-50%); z-index:1; display:flex; align-items:center; gap:4px;
   background:rgba(0,0,0,.6); color:#fde047; font-weight:900; font-size:14px; padding:3px 10px 3px 5px; border-radius:999px;
@@ -307,7 +309,10 @@ export function renderPokerView(root, s, ctx = {}) {
     let guessLine = '';
     if (poker.stage === 'showdown' && poker.revealed[i] !== undefined) {
       const d = dist[i];
-      guessLine = `<div class="pk-guess">Tipp: ${escapeHtml(poker.revealed[i])}${d !== null && d !== undefined && !folded ? ` · Δ ${escapeHtml(String(d))}` : ''}</div>`;
+      const distHtml = d !== null && d !== undefined && !folded
+        ? (Number(d) === 0 ? '<span class="pk-dist exact">🎯 Exakt!</span>' : `<span class="pk-dist">🎯 ${escapeHtml(String(d))} daneben</span>`)
+        : '';
+      guessLine = `<div class="pk-guess">Tipp: ${escapeHtml(poker.revealed[i])}${distHtml}</div>`;
     } else if (ctx.showGuesses && poker.streamGuesses[i] !== undefined && inHand) {
       guessLine = `<div class="pk-guess">🔒 ${escapeHtml(poker.streamGuesses[i])}</div>`;
     } else if (ctx.myGuess !== undefined && ctx.mySlot === i && inHand && ctx.myGuess !== null) {

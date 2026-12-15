@@ -1,0 +1,506 @@
+{
+  "format": "quiz-show-v2",
+  "title": "BIG 3 QUIZ",
+  "round": "ONE PIECE · NARUTO · BLEACH",
+  "categories": [
+    {
+      "name": "ONE PIECE",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Welche Teufelsfrucht hat Ruffy gegessen (wie sie zuerst genannt wurde)?",
+          "answers": [
+            "Gum-Gum-Frucht"
+          ],
+          "options": [
+            "Feuer-Feuer-Frucht",
+            "Gum-Gum-Frucht",
+            "Licht-Licht-Frucht",
+            "Operations-Frucht"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Wie heißt das erste Schiff der Strohhutbande?",
+          "answers": [
+            "Going Merry"
+          ],
+          "options": [
+            "Thousand Sunny",
+            "Moby Dick",
+            "Going Merry",
+            "Red Force"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Welches Schwert hat Zorro von seiner Kindheitsfreundin Kuina bekommen?",
+          "answers": [
+            "Wado Ichimonji"
+          ],
+          "options": [
+            "Shusui",
+            "Wado Ichimonji",
+            "Enma",
+            "Sandai Kitetsu"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Wie hoch war Ruffys allererstes Kopfgeld (nach Arlong Park)?",
+          "answers": [
+            "30.000.000 Berry"
+          ],
+          "options": [
+            "10.000.000 Berry",
+            "30.000.000 Berry",
+            "50.000.000 Berry",
+            "100.000.000 Berry"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "NARUTO",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Was ist Narutos Lieblingsessen?",
+          "answers": [
+            "Ramen"
+          ],
+          "options": [
+            "Sushi",
+            "Dango",
+            "Ramen",
+            "Onigiri"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Wer ist der Sensei von Team 7?",
+          "answers": [
+            "Kakashi Hatake"
+          ],
+          "options": [
+            "Jiraiya",
+            "Kakashi Hatake",
+            "Asuma Sarutobi",
+            "Might Guy"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Der wievielte Hokage ist Narutos Vater Minato?",
+          "answers": [
+            "Der Vierte"
+          ],
+          "options": [
+            "Der Erste",
+            "Der Zweite",
+            "Der Dritte",
+            "Der Vierte"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Wie viele Schwänze hat Shukaku, das Biju in Gaara?",
+          "answers": [
+            "1"
+          ],
+          "options": [
+            "1",
+            "2",
+            "7",
+            "9"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "BLEACH",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Wie heißt Ichigos Zanpakutō?",
+          "answers": [
+            "Zangetsu"
+          ],
+          "options": [
+            "Zangetsu",
+            "Senbonzakura",
+            "Hyōrinmaru",
+            "Zabimaru"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Wer überträgt Ichigo zu Beginn ihre Shinigami-Kräfte?",
+          "answers": [
+            "Rukia Kuchiki"
+          ],
+          "options": [
+            "Orihime Inoue",
+            "Yoruichi Shihōin",
+            "Rukia Kuchiki",
+            "Rangiku Matsumoto"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Welcher Kommandant der 5. Division entpuppt sich als großer Verräter?",
+          "answers": [
+            "Sōsuke Aizen"
+          ],
+          "options": [
+            "Gin Ichimaru",
+            "Kaname Tōsen",
+            "Sōsuke Aizen",
+            "Kenpachi Zaraki"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Wie heißt Byakuya Kuchikis Bankai?",
+          "answers": [
+            "Senbonzakura Kageyoshi"
+          ],
+          "options": [
+            "Daiguren Hyōrinmaru",
+            "Senbonzakura Kageyoshi",
+            "Kokujō Tengen Myō'ō",
+            "Zanka no Tachi"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "ATTACKE ERKENNEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Wer ist für das Rasengan bekannt?",
+          "answers": [
+            "Naruto Uzumaki"
+          ],
+          "options": [
+            "Sasuke Uchiha",
+            "Ichigo Kurosaki",
+            "Naruto Uzumaki",
+            "Monkey D. Ruffy"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Wer greift mit „Getsuga Tenshō“ an?",
+          "answers": [
+            "Ichigo Kurosaki"
+          ],
+          "options": [
+            "Ichigo Kurosaki",
+            "Renji Abarai",
+            "Uryū Ishida",
+            "Tōshirō Hitsugaya"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Wer hat das Chidori erfunden?",
+          "answers": [
+            "Kakashi Hatake"
+          ],
+          "options": [
+            "Sasuke Uchiha",
+            "Kakashi Hatake",
+            "Itachi Uchiha",
+            "Orochimaru"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Wer hat die Feuerfaust (Hiken) als Erster benutzt?",
+          "answers": [
+            "Portgas D. Ace"
+          ],
+          "options": [
+            "Sabo",
+            "Marco",
+            "Akainu",
+            "Portgas D. Ace"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "WELCHER BIG 3?",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt Kenpachi Zaraki?",
+          "answers": [
+            "Bleach"
+          ],
+          "options": [
+            "One Piece",
+            "Naruto",
+            "Bleach"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 20,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt Brook?",
+          "answers": [
+            "One Piece"
+          ],
+          "options": [
+            "One Piece",
+            "Naruto",
+            "Bleach"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 30,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt Kisuke Urahara?",
+          "answers": [
+            "Bleach"
+          ],
+          "options": [
+            "One Piece",
+            "Naruto",
+            "Bleach"
+          ],
+          "timer": 20
+        },
+        {
+          "points": 50,
+          "mode": "single",
+          "question": "Aus welchem Anime stammt Kaku? (Achtung: nicht Kakuzu!)",
+          "answers": [
+            "One Piece"
+          ],
+          "options": [
+            "One Piece",
+            "Naruto",
+            "Bleach"
+          ],
+          "timer": 20
+        }
+      ]
+    },
+    {
+      "name": "SCHÄTZFRAGEN",
+      "questions": [
+        {
+          "points": 10,
+          "mode": "all",
+          "question": "Wie viele Schwänze hat Kurama?",
+          "answers": [
+            "9"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 20,
+          "mode": "all",
+          "question": "In welchem Jahr startete der One-Piece-Anime?",
+          "answers": [
+            "1999"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 30,
+          "mode": "all",
+          "question": "Wie viele Bände hat der Naruto-Manga?",
+          "answers": [
+            "72"
+          ],
+          "timer": 30
+        },
+        {
+          "points": 50,
+          "mode": "all",
+          "question": "Wie viele Folgen hat der ursprüngliche Bleach-Anime (bis 2012)?",
+          "answers": [
+            "366"
+          ],
+          "timer": 30
+        }
+      ]
+    }
+  ],
+  "bo3": [
+    {
+      "question": "Wie heißt der Kapitän der Strohhutbande?",
+      "answer": "Monkey D. Ruffy",
+      "points": 1
+    },
+    {
+      "question": "Wie heißt Sasukes älterer Bruder?",
+      "answer": "Itachi Uchiha",
+      "points": 1
+    },
+    {
+      "question": "Wie heißt die Welt der Shinigami in Bleach?",
+      "answer": "Soul Society",
+      "points": 1
+    },
+    {
+      "question": "Welcher Strohhut ist der Koch der Bande?",
+      "answer": "Sanji",
+      "points": 1
+    },
+    {
+      "question": "Wie heißt die Organisation, die Jagd auf die Jinchūriki macht?",
+      "answer": "Akatsuki",
+      "points": 1
+    }
+  ],
+  "poker": [
+    {
+      "question": "In welchem Jahr erschien das erste Kapitel von One Piece?",
+      "answer": "1997",
+      "unit": "",
+      "hints": [
+        "Es war in den 1990ern.",
+        "Der Anime kam etwa zwei Jahre später."
+      ]
+    },
+    {
+      "question": "In welchem Jahr startete der Naruto-Anime?",
+      "answer": "2002",
+      "unit": "",
+      "hints": [
+        "Es war nach 2000.",
+        "Zwischen 2001 und 2004."
+      ]
+    },
+    {
+      "question": "In welchem Jahr startete der Bleach-Manga?",
+      "answer": "2001",
+      "unit": "",
+      "hints": [
+        "Es war nach 2000.",
+        "Ein Jahr nach der Jahrtausendwende."
+      ]
+    },
+    {
+      "question": "In welchem Jahr endete der Naruto-Manga?",
+      "answer": "2014",
+      "unit": "",
+      "hints": [
+        "Er lief über 15 Jahre.",
+        "Zwischen 2012 und 2016."
+      ]
+    },
+    {
+      "question": "Wie viele Bände hat der Bleach-Manga?",
+      "answer": "74",
+      "unit": "Bände",
+      "hints": [
+        "Mehr als 60.",
+        "Ein paar mehr als Naruto (72)."
+      ]
+    },
+    {
+      "question": "Wie hoch war Ruffys Kopfgeld nach Enies Lobby?",
+      "answer": "300000000",
+      "unit": "Berry",
+      "hints": [
+        "Es waren über 100 Millionen.",
+        "Eine glatte Zahl zwischen 200 und 400 Millionen."
+      ]
+    },
+    {
+      "question": "Wie hoch war das Kopfgeld von Whitebeard?",
+      "answer": "5046000000",
+      "unit": "Berry",
+      "hints": [
+        "Über 4 Milliarden.",
+        "Knapp über 5 Milliarden."
+      ]
+    },
+    {
+      "question": "Wie groß ist Brook?",
+      "answer": "277",
+      "unit": "cm",
+      "hints": [
+        "Er ist über 2,5 Meter groß.",
+        "Zwischen 270 und 280 cm."
+      ]
+    },
+    {
+      "question": "Wie alt ist Ruffy nach dem Zeitsprung?",
+      "answer": "19",
+      "unit": "Jahre",
+      "hints": [
+        "Er ist noch keine 20.",
+        "Vor dem Zeitsprung war er 17."
+      ]
+    },
+    {
+      "question": "Wie alt ist Naruto zu Beginn der Serie?",
+      "answer": "12",
+      "unit": "Jahre",
+      "hints": [
+        "Er ist noch ein Kind in der Ninja-Akademie.",
+        "Zwischen 10 und 14."
+      ]
+    },
+    {
+      "question": "Wie viele Espada gab es, wenn man die Nummer 0 mitzählt?",
+      "answer": "10",
+      "unit": "Espada",
+      "hints": [
+        "Es sind weniger als 15.",
+        "Die Nummerierung beginnt bei 0."
+      ]
+    },
+    {
+      "question": "Wie viele Folgen hat der ursprüngliche Bleach-Anime (bis 2012)?",
+      "answer": "366",
+      "unit": "Folgen",
+      "hints": [
+        "Mehr als 300.",
+        "Etwa so viele wie Tage in einem Jahr."
+      ]
+    }
+  ]
+}
