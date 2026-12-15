@@ -573,6 +573,276 @@
         "Er gehört zu den fünf Stärksten.",
         "Grimmjow, sein Rivale, trägt die 6 – Ulquiorra steht besser da."
       ]
+    },
+    {
+      "question": "Nach Whole Cake Island wurde Ruffy zum Kaiser-Kandidaten erklärt. Wie hoch war sein Kopfgeld vor Wano?",
+      "answer": "1500000000",
+      "unit": "Berry",
+      "hints": [
+        "Es war über 1 Milliarde.",
+        "Eine glatte Zahl mit einer halben Milliarde dabei."
+      ]
+    },
+    {
+      "question": "Nach dem Sieg über Kaido ist Ruffy offiziell ein Kaiser. Wie hoch ist sein Kopfgeld seitdem?",
+      "answer": "3000000000",
+      "unit": "Berry",
+      "hints": [
+        "Es ist eine glatte Milliardenzahl.",
+        "Es ist das Doppelte seines Kopfgelds vor Wano."
+      ]
+    },
+    {
+      "question": "Laboon rammt am Rivers Mountain seinen Kopf gegen den Felsen und wartet auf Brooks Crew. Seit wie vielen Jahren wartet er?",
+      "answer": "50",
+      "unit": "Jahre",
+      "hints": [
+        "Es sind mehrere Jahrzehnte.",
+        "Eine glatte Zahl zwischen 40 und 60."
+      ]
+    },
+    {
+      "question": "Choppers Rumble Ball schaltet neue Formen frei. Wie viele Minuten hält die Wirkung einer Kugel?",
+      "answer": "3",
+      "unit": "Minuten",
+      "hints": [
+        "Weniger als 5 Minuten.",
+        "So lange wie ein kurzer Song im Radio."
+      ]
+    },
+    {
+      "question": "Arlong war der erste große Gegner von Ruffy. Wie hoch war sein Kopfgeld?",
+      "answer": "20000000",
+      "unit": "Berry",
+      "hints": [
+        "Unter 50 Millionen.",
+        "Zwischen 15 und 25 Millionen – eine runde Zahl."
+      ]
+    },
+    {
+      "question": "Buggy der Clown, Ruffys allererster Kapitän-Gegner: Wie hoch war sein ursprüngliches Kopfgeld?",
+      "answer": "15000000",
+      "unit": "Berry",
+      "hints": [
+        "Unter 20 Millionen.",
+        "Eine runde Zahl mit einer 5."
+      ]
+    },
+    {
+      "question": "Sir Crocodile, Samurai der Meere in Alabasta: Wie hoch war sein früheres Kopfgeld?",
+      "answer": "81000000",
+      "unit": "Berry",
+      "hints": [
+        "Zwischen 50 und 100 Millionen.",
+        "Knapp über 80 Millionen."
+      ]
+    },
+    {
+      "question": "Donquixote Doflamingo, Herrscher über Dress Rosa: Wie hoch war sein früheres Kopfgeld?",
+      "answer": "340000000",
+      "unit": "Berry",
+      "hints": [
+        "Zwischen 300 und 400 Millionen.",
+        "Unter 350 Millionen – eine runde Zahl."
+      ]
+    },
+    {
+      "question": "Wie groß ist Ruffy nach dem Zeitsprung in Zentimetern?",
+      "answer": "174",
+      "unit": "cm",
+      "hints": [
+        "Er ist kleiner als 1,80 m.",
+        "Zwischen 170 und 178 cm."
+      ]
+    },
+    {
+      "question": "Die Insel Ohara wurde durch einen Buster Call ausgelöscht. Wie alt war Nico Robin damals?",
+      "answer": "8",
+      "unit": "Jahre",
+      "hints": [
+        "Sie war noch ein Kind im Grundschulalter.",
+        "Jünger als 10."
+      ]
+    },
+    {
+      "question": "Shanks verlor seinen Arm, als er Ruffy vor dem Seekönig rettete. Wie alt war Ruffy damals?",
+      "answer": "7",
+      "unit": "Jahre",
+      "hints": [
+        "Er war jünger als 10.",
+        "Älter als 5."
+      ]
+    },
+    {
+      "question": "Whitebeard starb im Krieg von Marineford. Wie alt wurde er?",
+      "answer": "72",
+      "unit": "Jahre",
+      "hints": [
+        "Er war über 70.",
+        "Zwischen 70 und 75."
+      ]
+    },
+    {
+      "question": "In welchem Jahr erschien das 1000. Kapitel von One Piece?",
+      "answer": "2021",
+      "unit": "",
+      "hints": [
+        "In den 2020ern.",
+        "Es war mitten in Wano."
+      ]
+    },
+    {
+      "question": "An welchem Tag im Oktober hat Naruto Geburtstag?",
+      "answer": "10",
+      "unit": "Oktober",
+      "hints": [
+        "In der ersten Monatshälfte.",
+        "Es ist eine runde Zahl."
+      ]
+    },
+    {
+      "question": "Naruto erfüllt sich am Ende seinen Traum. Der wievielte Hokage wird er?",
+      "answer": "7",
+      "unit": "Hokage",
+      "hints": [
+        "Mehr als 5.",
+        "Kakashi war direkt vor ihm im Amt."
+      ]
+    },
+    {
+      "question": "Gaara wird Kazekage von Sunagakure. Wie alt ist er, als er das Amt übernimmt?",
+      "answer": "15",
+      "unit": "Jahre",
+      "hints": [
+        "Er ist noch ein Teenager.",
+        "Zwischen 14 und 17."
+      ]
+    },
+    {
+      "question": "Wie alt wurde Itachi Uchiha?",
+      "answer": "21",
+      "unit": "Jahre",
+      "hints": [
+        "Älter als 18.",
+        "Er wurde nicht einmal 25."
+      ]
+    },
+    {
+      "question": "Rock Lee kämpft beim Chūnin-Examen gegen Gaara. Wie viele der acht Tore öffnet er dabei?",
+      "answer": "5",
+      "unit": "Tore",
+      "hints": [
+        "Nicht alle acht – das wäre tödlich.",
+        "Zwischen 4 und 6."
+      ]
+    },
+    {
+      "question": "Wie viele Kage gibt es bei den großen Ninja-Nationen?",
+      "answer": "5",
+      "unit": "Kage",
+      "hints": [
+        "Weniger als die Zahl der Schwanzbestien.",
+        "Es ist eine ungerade Zahl."
+      ]
+    },
+    {
+      "question": "In welchem Jahr erschien das erste Kapitel von Naruto in der Weekly Shōnen Jump?",
+      "answer": "1999",
+      "unit": "",
+      "hints": [
+        "Noch im alten Jahrtausend.",
+        "Ganz kurz vor dem Jahr 2000."
+      ]
+    },
+    {
+      "question": "In welchem Jahr startete der Anime Naruto Shippuden?",
+      "answer": "2007",
+      "unit": "",
+      "hints": [
+        "Nach 2005.",
+        "Zwischen 2006 und 2009."
+      ]
+    },
+    {
+      "question": "Pain kämpft mit mehreren Körpern gleichzeitig. Wie viele Pfade hat er?",
+      "answer": "6",
+      "unit": "Pfade",
+      "hints": [
+        "Weniger als 10.",
+        "Mehr als 4 – und eine gerade Zahl."
+      ]
+    },
+    {
+      "question": "Byakuya Kuchiki ist Kommandant welcher Division?",
+      "answer": "6",
+      "unit": "Division",
+      "hints": [
+        "Er ist in der vorderen Hälfte der 13 Divisionen.",
+        "Seine Division liegt zwischen 5 und 7."
+      ]
+    },
+    {
+      "question": "Tōshirō Hitsugaya, der jüngste Kommandant: Welche Division führt er?",
+      "answer": "10",
+      "unit": "Division",
+      "hints": [
+        "Eine zweistellige Zahl.",
+        "Eine runde Zahl."
+      ]
+    },
+    {
+      "question": "Mayuri Kurotsuchi leitet auch die Forschungsabteilung. Welche Division führt er?",
+      "answer": "12",
+      "unit": "Division",
+      "hints": [
+        "Mehr als 10.",
+        "Die vorletzte Division."
+      ]
+    },
+    {
+      "question": "Retsu Unohana leitet die Heiler-Division. Welche Nummer hat sie?",
+      "answer": "4",
+      "unit": "Division",
+      "hints": [
+        "Unter 6.",
+        "Eine gerade Zahl."
+      ]
+    },
+    {
+      "question": "Welche Nummer trägt Coyote Starrk unter den Espada?",
+      "answer": "1",
+      "unit": "",
+      "hints": [
+        "Er gehört zu den drei stärksten.",
+        "Eine Zahl kleiner als 3."
+      ]
+    },
+    {
+      "question": "Ichigo Kurosaki ist zu Beginn von Bleach noch Schüler. Wie alt ist er?",
+      "answer": "15",
+      "unit": "Jahre",
+      "hints": [
+        "Er ist ein Teenager.",
+        "Zwischen 14 und 16."
+      ]
+    },
+    {
+      "question": "In welchem Jahr endete der Bleach-Manga?",
+      "answer": "2016",
+      "unit": "",
+      "hints": [
+        "In den 2010ern.",
+        "Zwischen 2015 und 2017."
+      ]
+    },
+    {
+      "question": "Nach zehn Jahren Pause kam Bleach mit Thousand-Year Blood War zurück. In welchem Jahr startete der Anime?",
+      "answer": "2022",
+      "unit": "",
+      "hints": [
+        "In den 2020ern.",
+        "Genau zehn Jahre nach dem Ende des alten Animes (2012)."
+      ]
     }
   ]
 }
