@@ -896,6 +896,20 @@
     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:8px;">
       <input type="checkbox" id="pkShowGuessesStream" style="width:auto;"> Tipps der Spieler im Stream zeigen (nur wenn die Spieler den Stream nicht live sehen!)
     </label>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px;">
+      <input type="checkbox" id="pkSounds" checked style="width:auto;"> 🔊 Poker-Sounds (Chips, Karten, All-in, Gewinner) im Stream & bei den Spielern
+    </label>
+    <div class="row" style="margin-top:6px;">
+      <span style="font-size:12px;color:#a1a1aa;">Sounds testen:</span>
+      <button type="button" class="btn" data-sfx="chips">💰 Chips</button>
+      <button type="button" class="btn" data-sfx="knock">✋ Check</button>
+      <button type="button" class="btn" data-sfx="swoosh">🏳️ Fold</button>
+      <button type="button" class="btn" data-sfx="allIn">🔥 All-in</button>
+      <button type="button" class="btn" data-sfx="cardFlip">💡 Hinweis</button>
+      <button type="button" class="btn" data-sfx="shuffle">🃏 Neue Hand</button>
+      <button type="button" class="btn" data-sfx="winFanfare">🏆 Gewinner</button>
+      <button type="button" class="btn" data-sfx="yourTurn">🔔 Du bist dran</button>
+    </div>
     <div class="row" style="margin-top:10px;">
       <button type="button" class="btn green" id="pkSaveSettingsBtn">💾 Einstellungen speichern</button>
       <button type="button" class="btn gold" id="pkResetGameBtn">🔄 Neues Spiel (alle angemeldeten Spieler bekommen Start-Chips)</button>
@@ -1087,6 +1101,7 @@
     MIN_PLAYERS,
     MAX_PLAYERS
   } from './shared.js';
+  import { pokerSfx } from './poker-sounds.js';
   import { normalizePoker, handSeats, startHand, beginBetting, applyAction, revealHintAndContinue, showdown, cancelHand, forceFold } from './poker-engine.js';
 
   const params = new URLSearchParams(location.search);
@@ -3246,7 +3261,8 @@
       smallBlind: Math.max(0, parseInt(document.getElementById('pkSmallBlind').value, 10) || 0),
       bigBlind: Math.max(1, parseInt(document.getElementById('pkBigBlind').value, 10) || 20),
       answerSeconds: Math.max(0, Math.min(300, parseInt(document.getElementById('pkAnswerSeconds').value, 10) || 0)),
-      showGuessesOnStream: document.getElementById('pkShowGuessesStream').checked
+      showGuessesOnStream: document.getElementById('pkShowGuessesStream').checked,
+      sounds: document.getElementById('pkSounds').checked
     };
   }
 
@@ -3293,6 +3309,11 @@
       break;
     }
   }
+
+  document.querySelectorAll('[data-sfx]').forEach((b) => b.addEventListener('click', () => pokerSfx[b.dataset.sfx]?.()));
+  document.getElementById('pkSounds').addEventListener('change', (e) => {
+    update(roomRef, { 'poker/settings/sounds': !!e.target.checked });
+  });
 
   document.getElementById('pkSaveSettingsBtn').addEventListener('click', () => {
     update(roomRef, { 'poker/settings': readPokerSettingsForm() });
@@ -3453,6 +3474,8 @@
       setIf('pkAnswerSeconds', P.settings.answerSeconds);
       const cb = document.getElementById('pkShowGuessesStream');
       if (document.activeElement !== cb) cb.checked = P.settings.showGuessesOnStream;
+      const sb = document.getElementById('pkSounds');
+      if (document.activeElement !== sb) sb.checked = state.poker.settings.sounds !== false;
     }
 
     // Fragen-Auswahl

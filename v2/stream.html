@@ -1342,6 +1342,7 @@
   } from './shared.js';
   import { injectPokerStyles, renderPokerView, mountCams, pokerTurnLabel } from './poker-ui.js';
   import { PlayerCamViewer } from './playercams.js';
+  import { createPokerSoundWatcher } from './poker-sounds.js';
 
   function getOrCreateStreamViewerId() {
     const key = 'quiz_stream_viewer_id';
@@ -2129,6 +2130,7 @@
 
   function renderMain(s) {
     document.body.classList.toggle('poker-mode', s.mode === 'poker');
+    pokerSounds.update(s);
     const camParam = new URLSearchParams(location.search).get('cams');
     streamCamsOn = camParam === '1' ? true : (camParam === '0' ? false : s.display?.playerCams === true);
     camViewer.sync(s.pcams, streamCamsOn, null);
@@ -2619,6 +2621,9 @@
     mountCams(document.getElementById('playersRow'), (slot) => camViewer.getStream(slot));
     mountCams(document.getElementById('pokerView'), (slot) => camViewer.getStream(slot));
   });
+
+  const pokerSounds = createPokerSoundWatcher({ yourTurn: false });
+  setInterval(() => { if (lastSnapshot) pokerSounds.timerTick(lastSnapshot); }, 250);
 
   function renderStreamPoker(s) {
     renderPokerView(document.getElementById('pokerView'), s, {
