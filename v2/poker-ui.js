@@ -37,9 +37,10 @@ const STYLE = `
 .pk-arena { position:relative; width:100%; height:560px; }
 .pk-cams-on .pk-arena { height:700px; }
 .pk-layer { position:absolute; inset:52px 100px; pointer-events:none; }
-.pk-cams-on .pk-layer { inset:128px 118px; }
-.pk-cams-on .pk-felt { justify-content:flex-start; padding-top:28px; gap:8px; }
-.pk-cams-on .pk-hint { min-height:80px; width:160px; }
+.pk-cams-on .pk-layer { inset:112px 135px; }
+.pk-cams-on .pk-felt { gap:7px; }
+.pk-cams-on .pk-hint { min-height:74px; width:160px; font-size:12px; }
+.pk-cams-on .pk-answer { font-size:21px; padding:4px 14px; }
 .pk-layer > * { pointer-events:auto; }
 .pk-felt { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:62%; height:58%;
   border-radius:50% / 50%; color:#f8fafc; text-align:center;
@@ -75,7 +76,10 @@ const STYLE = `
 .pk-seat { position:absolute; transform:translate(-50%,-50%); width:180px; border-radius:16px; padding:9px 10px 10px;
   background: linear-gradient(180deg, #27272a, #111114); border:2px solid #3f3f46; color:#f4f4f5;
   box-shadow: 0 8px 18px rgba(0,0,0,.55); transition: box-shadow .2s, opacity .2s, border-color .2s; z-index:2; }
-.pk-cams-on .pk-seat { width:210px; }
+.pk-cams-on .pk-seat { width:250px; }
+.pk-cams-on .pk-cam { aspect-ratio: 16 / 9; }
+.pk-seat-info { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.pk-seat-info .pk-chips { margin:0; }
 .pk-seat.turn { border-color:#facc15; box-shadow:0 0 0 2px #facc15, 0 0 26px rgba(250,204,21,.65); animation: pkPulse 1.4s ease-in-out infinite; }
 @keyframes pkPulse { 50% { box-shadow:0 0 0 2px #facc15, 0 0 40px rgba(250,204,21,.9); } }
 .pk-seat.folded { opacity:.38; filter: grayscale(.7); }
@@ -258,8 +262,10 @@ export function renderPokerView(root, s, ctx = {}) {
   const n = Math.max(seated.length, 1);
   const camsOn = !!ctx.camsOn;
   // Positionen auf einer Ellipse innerhalb von .pk-layer (Start unten in der Mitte)
+  // Mit Kameras: bei gerader Anzahl um einen halben Schritt drehen, damit oben in der Mitte (Hinweis-Karten) niemand sitzt
+  const startAng = Math.PI / 2 + (camsOn && n % 2 === 0 ? Math.PI / n : 0);
   const pos = (k, r = 1) => {
-    const ang = Math.PI / 2 + (k * 2 * Math.PI) / n;
+    const ang = startAng + (k * 2 * Math.PI) / n;
     return { x: 50 + 50 * r * Math.cos(ang), y: 50 + 50 * r * Math.sin(ang) };
   };
 
@@ -289,19 +295,17 @@ export function renderPokerView(root, s, ctx = {}) {
     }
     const sp = pos(k);
     const bet = Number(poker.bets[i] || 0);
-    if (!camsOn && bet > 0 && poker.stage !== 'showdown') {
-      const bp = pos(k, 0.55);
+    if (bet > 0 && poker.stage !== 'showdown') {
+      const bp = pos(k, camsOn ? 0.4 : 0.55);
       betsHtml += `<div class="pk-bet" style="left:${bp.x}%;top:${bp.y}%;">${chipStack(bet)}${bet}</div>`;
     }
-    const seatBetHtml = camsOn && bet > 0 && poker.stage !== 'showdown'
-      ? `<div class="pk-seat-bet">${chipStack(bet)}${bet}</div>` : '';
     const dealerHtml = inHand && poker.dealer === i ? '<div class="pk-dealer">D</div>' : '';
     const blindHtml = inHand && poker.stage !== 'showdown'
       ? (poker.sbSlot === i ? '<div class="pk-blind sb">SB</div>' : (poker.bbSlot === i ? '<div class="pk-blind bb">BB</div>' : ''))
       : '';
     return `
-      <div class="${cls}" data-seat="${i}" ${camsOn ? '' : `style="left:${sp.x}%;top:${sp.y}%;"`}>
-        ${dealerHtml}${blindHtml}${seatBetHtml}
+      <div class="${cls}" data-seat="${i}" style="left:${sp.x}%;top:${sp.y}%;">
+        ${dealerHtml}${blindHtml}
         <div class="pk-cam" data-cam-slot="${i}" data-mirror="1"><div class="pk-cam-empty">${initial(p.name)}</div></div>
         <div class="pk-seat-info">
           <div class="pk-name">${escapeHtml(p.name)}</div>
@@ -322,16 +326,15 @@ export function renderPokerView(root, s, ctx = {}) {
       <div class="pk-hand"><span class="suits">♠<span class="red">♥</span>♣<span class="red">♦</span></span> Poker-Quiz${poker.handNo ? ` · Hand ${poker.handNo}` : ''}${poker.stage === 'betting' ? ` · Setzrunde ${poker.bettingRound}/${poker.totalRounds}` : ''}</div>
       <div class="pk-question">${poker.question ? escapeHtml(poker.question) + (poker.unit ? ` <span class="pk-unit">(${escapeHtml(poker.unit)})</span>` : '') : 'Gleich wird ausgeteilt …'}</div>
     </div>
-    <div class="pk-arena ${camsOn ? 'camrow' : ''}">
+    <div class="pk-arena">
       <div class="pk-felt">
         ${totalHints && poker.stage !== 'idle' ? `<div class="pk-cards">${hintsHtml}</div>` : ''}
         <div class="pk-pot">${chipStack(potAmount)}Pot: ${potAmount}</div>
         ${showAnswer ? `<div class="pk-answer">✔ Lösung: ${escapeHtml(poker.answer)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''}</div>` : ''}
         <div class="pk-stage">${escapeHtml(stageText(poker, players))}</div>
       </div>
-      ${camsOn
-        ? `<div class="pk-camrow" style="--seats:${Math.max(1, n)};">${seatsHtml}</div>`
-        : `<div class="pk-layer">${betsHtml}</div><div class="pk-layer pk-seats-mobile">${seatsHtml}</div>`}
+      <div class="pk-layer">${betsHtml}</div>
+      <div class="pk-layer pk-seats-mobile">${seatsHtml}</div>
     </div>
     <div class="pk-last">${poker.lastAction && poker.stage === 'betting' ? escapeHtml(`${players[poker.lastAction.slot]?.name || ''} ${poker.lastAction.text}`) : ''}</div>
   `;

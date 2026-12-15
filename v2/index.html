@@ -77,6 +77,8 @@
     transition: padding-right 0.2s ease;
   }
   body.cam-hidden .top-row { padding-right: 0; }
+  .top-row { min-height: calc(var(--cam-h) + 46px); }
+  body.cam-hidden .top-row { min-height: 0; }
 
   .title-card {
     flex: 1;
@@ -1261,7 +1263,7 @@
   body.poker-mode .board, body.poker-mode .players-row, body.poker-mode .q-modal-overlay { display: none !important; }
   body.poker-mode #pokerView { display: flex; }
   .players-row.pcams-on { grid-template-columns: repeat(var(--seats, 4), minmax(0, 1fr)); }
-  .players-row.pcams-on .pcam-box { aspect-ratio: 16 / 9; }
+  .players-row.pcams-on .pcam-box { aspect-ratio: 16 / 9; max-height: 30vh; width: 100%; }
   body.poker-mode .cam-dock { position: absolute; }
   .pk-actions { display: none; margin-top: 6px; padding: 16px 18px; border-radius: 18px; color: #f4f4f5;
     background: linear-gradient(180deg, #1c1917, #0c0a09); border: 2px solid #a16207; box-shadow: 0 8px 22px rgba(0,0,0,.55); }
