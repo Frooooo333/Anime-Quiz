@@ -1121,6 +1121,8 @@
   /* v2: Poker-Modus & Spieler-Kameras */
   body.poker-mode .board, body.poker-mode .players-row, body.poker-mode .q-modal-overlay { display: none !important; }
   body.poker-mode #pokerView { display: flex; }
+  .players-row.pcams-on { grid-template-columns: repeat(var(--seats, 4), minmax(0, 1fr)); }
+  .players-row.pcams-on .pcam-box { aspect-ratio: 16 / 9; }
   body.poker-mode .pk-question { font-size: 34px; }
   body.poker-mode .pk-arena { height: calc(100vh - 400px); min-height: 500px; }
 </style>
@@ -2181,6 +2183,7 @@
       playersRow.appendChild(card);
     });
     playersRow.classList.toggle('pcams-on', streamCamsOn);
+    playersRow.style.setProperty('--seats', String(getPlayerCount()));
     mountCams(playersRow, (slot) => camViewer.getStream(slot));
     if (s.mode === 'poker') renderStreamPoker(s);
 

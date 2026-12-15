@@ -110,6 +110,22 @@ const STYLE = `
 .pk-bet .chip-stack { font-size:16px; }
 .pk-last { text-align:center; font-size:15px; font-weight:800; color:#fde68a; min-height:20px; }
 
+/* ---------- Kamera-Ansicht: Tisch oben, Kameras als Reihe unten ---------- */
+.pk-arena.camrow { height:auto !important; display:flex; flex-direction:column; gap:14px; }
+.pk-arena.camrow .pk-felt { position:relative; left:auto; top:auto; transform:none; width:min(1100px, 92%); height:auto; min-height:250px;
+  margin:0 auto; padding:22px 9%; justify-content:center; border-radius:999px / 260px; }
+.pk-arena.camrow .pk-camrow { display:grid; grid-template-columns:repeat(var(--seats, 4), minmax(0, 1fr)); gap:12px; width:100%; }
+.pk-arena.camrow .pk-seat { position:relative; transform:none; left:auto; top:auto; width:auto; padding:8px 8px 10px; }
+.pk-arena.camrow .pk-cam { aspect-ratio: 16 / 9; }
+.pk-arena.camrow .pk-seat-info { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.pk-arena.camrow .pk-name { font-size:18px; }
+.pk-arena.camrow .pk-chips { font-size:17px; margin:0; }
+.pk-seat-bet { position:absolute; top:14px; left:14px; z-index:3; display:flex; align-items:center; gap:4px; background:rgba(0,0,0,.72);
+  color:#fde047; font-weight:900; font-size:15px; padding:3px 10px 3px 5px; border-radius:999px; border:1px solid rgba(250,204,21,.7); }
+.pk-seat-bet .chip-stack { font-size:16px; }
+.pk-arena.camrow .pk-dealer { top:14px; right:14px; }
+.pk-arena.camrow .pk-blind { top:44px; right:14px; left:auto; }
+
 /* Kleine Bildschirme: Plätze unter dem Tisch */
 @media (max-width: 900px) {
   .pk-arena, .pk-cams-on .pk-arena { height:auto; display:flex; flex-direction:column; gap:12px; }
@@ -118,6 +134,7 @@ const STYLE = `
   .pk-seat { position:relative; transform:none; left:auto !important; top:auto !important; width:auto !important; }
   .pk-bet { display:none; }
   .pk-layer { position:static; inset:auto; }
+  .pk-arena.camrow .pk-camrow { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
 }
 
 .pcam-box { display:none; width:100%; aspect-ratio: 4 / 3; border-radius:10px; overflow:hidden; background:#0a0a0f;
@@ -272,20 +289,24 @@ export function renderPokerView(root, s, ctx = {}) {
     }
     const sp = pos(k);
     const bet = Number(poker.bets[i] || 0);
-    if (bet > 0 && poker.stage !== 'showdown') {
-      const bp = pos(k, camsOn ? 0.42 : 0.55);
+    if (!camsOn && bet > 0 && poker.stage !== 'showdown') {
+      const bp = pos(k, 0.55);
       betsHtml += `<div class="pk-bet" style="left:${bp.x}%;top:${bp.y}%;">${chipStack(bet)}${bet}</div>`;
     }
+    const seatBetHtml = camsOn && bet > 0 && poker.stage !== 'showdown'
+      ? `<div class="pk-seat-bet">${chipStack(bet)}${bet}</div>` : '';
     const dealerHtml = inHand && poker.dealer === i ? '<div class="pk-dealer">D</div>' : '';
     const blindHtml = inHand && poker.stage !== 'showdown'
       ? (poker.sbSlot === i ? '<div class="pk-blind sb">SB</div>' : (poker.bbSlot === i ? '<div class="pk-blind bb">BB</div>' : ''))
       : '';
     return `
-      <div class="${cls}" data-seat="${i}" style="left:${sp.x}%;top:${sp.y}%;">
-        ${dealerHtml}${blindHtml}
+      <div class="${cls}" data-seat="${i}" ${camsOn ? '' : `style="left:${sp.x}%;top:${sp.y}%;"`}>
+        ${dealerHtml}${blindHtml}${seatBetHtml}
         <div class="pk-cam" data-cam-slot="${i}" data-mirror="1"><div class="pk-cam-empty">${initial(p.name)}</div></div>
-        <div class="pk-name">${escapeHtml(p.name)}</div>
-        <div class="pk-chips">${chipIcon()}${p.chips}</div>
+        <div class="pk-seat-info">
+          <div class="pk-name">${escapeHtml(p.name)}</div>
+          <div class="pk-chips">${chipIcon()}${p.chips}</div>
+        </div>
         <div class="pk-badges">${badges.join('')}</div>
         ${guessLine}
         ${isWinner ? `<div class="pk-won">+${won[i]} ${chipIcon('gold')} 🏆</div>` : ''}
@@ -301,15 +322,16 @@ export function renderPokerView(root, s, ctx = {}) {
       <div class="pk-hand"><span class="suits">♠<span class="red">♥</span>♣<span class="red">♦</span></span> Poker-Quiz${poker.handNo ? ` · Hand ${poker.handNo}` : ''}${poker.stage === 'betting' ? ` · Setzrunde ${poker.bettingRound}/${poker.totalRounds}` : ''}</div>
       <div class="pk-question">${poker.question ? escapeHtml(poker.question) + (poker.unit ? ` <span class="pk-unit">(${escapeHtml(poker.unit)})</span>` : '') : 'Gleich wird ausgeteilt …'}</div>
     </div>
-    <div class="pk-arena">
+    <div class="pk-arena ${camsOn ? 'camrow' : ''}">
       <div class="pk-felt">
         ${totalHints && poker.stage !== 'idle' ? `<div class="pk-cards">${hintsHtml}</div>` : ''}
         <div class="pk-pot">${chipStack(potAmount)}Pot: ${potAmount}</div>
         ${showAnswer ? `<div class="pk-answer">✔ Lösung: ${escapeHtml(poker.answer)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''}</div>` : ''}
         <div class="pk-stage">${escapeHtml(stageText(poker, players))}</div>
       </div>
-      <div class="pk-layer">${betsHtml}</div>
-      <div class="pk-layer pk-seats-mobile">${seatsHtml}</div>
+      ${camsOn
+        ? `<div class="pk-camrow" style="--seats:${Math.max(1, n)};">${seatsHtml}</div>`
+        : `<div class="pk-layer">${betsHtml}</div><div class="pk-layer pk-seats-mobile">${seatsHtml}</div>`}
     </div>
     <div class="pk-last">${poker.lastAction && poker.stage === 'betting' ? escapeHtml(`${players[poker.lastAction.slot]?.name || ''} ${poker.lastAction.text}`) : ''}</div>
   `;
