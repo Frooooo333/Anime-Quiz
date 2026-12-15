@@ -2484,6 +2484,18 @@
         return;
       }
 
+      // Eine Person = ein Platz: alte Plätze dieses Browsers wieder freigeben.
+      const fresh = normalizeFn(isBo3 ? latestState?.intermissionPlayers : latestState?.players);
+      for (let i = 0; i < fresh.length; i++) {
+        if (i === assignedIdx || !fresh[i].claimed || fresh[i].ownerId !== mySessionId) continue;
+        try {
+          await update(ref(db, `${basePath}/${i}`), {
+            claimed: false, ownerId: null, online: null,
+            name: isBo3 ? `BO3-SPIELER ${i + 1}` : `SPIELER ${i + 1}`
+          });
+        } catch (err) { console.warn('Alter Platz konnte nicht freigegeben werden:', err?.code || err); }
+      }
+
       if (isBo3) {
         myBo3Slot = assignedIdx;
         saveStoredBo3Slot(targetRoom, assignedIdx);
