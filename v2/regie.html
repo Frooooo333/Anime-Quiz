@@ -727,6 +727,17 @@
       <button type="button" class="btn red" id="fxWrongBtn">✖ Falsch-Effekt (Rot)</button>
     </div>
   </div>
+  <div class="card gold-border" id="duoCard">
+    <h2>🤝 Duo-Modus (Zweier-Teams im normalen Quiz)</h2>
+    <div class="row" style="align-items:center;">
+      <label style="margin:0;display:flex;align-items:center;gap:8px;font-weight:900;"><input type="checkbox" id="duoEnabled" style="width:auto;"> Duo-Modus an</label>
+      <button type="button" class="btn" id="duoAutoBtn">🔀 Automatisch: Platz 1+2, 3+4 …</button>
+      <button type="button" class="btn green" id="duoSaveBtn">💾 Teams speichern</button>
+      <span id="duoStatus" style="font-size:12px;color:#a1a1aa;"></span>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;margin:8px 0;">Jedes Team gibt <b>eine</b> Antwort: Wer im Team zuerst einloggt, antwortet für beide – der Partner sieht den Tipp sofort. Punkte, Richtig/Falsch und Eliminieren gelten immer fürs ganze Team. Bei Fragen für einen Spieler ist das ganze Team dran.</div>
+    <div id="duoTeamsList"></div>
+  </div>
 </div>
 
 <!-- TAB 3: SHOW, FACECAM & EIGENES BILD -->
@@ -1091,6 +1102,11 @@
     areAnswersNumericOnly,
     computeClosestNumericWinners,
     isAnswerMatch,
+    buildAnswerCandidates,
+    normalizeDuo,
+    teamIndexOf,
+    teamMates,
+    defaultDuoTeams,
     normalizePlayers,
     normalizeIntermissionPlayers,
     normalizeBo3Questions,
@@ -1813,6 +1829,16 @@
     if (!currentState) return 0;
     const players = normalizePlayers(currentState.players);
     const cur = Number(currentState.activePlayer ?? 0);
+    const duo = normalizeDuo(currentState.duo);
+    if (duo.enabled) {
+      const t = Math.max(0, duo.teams.findIndex((x) => x.members.includes(cur)));
+      for (let step = 1; step <= duo.teams.length; step++) {
+        const team = duo.teams[(t + step) % duo.teams.length];
+        const m = team.members.find((x) => !players[x]?.eliminated);
+        if (m !== undefined) return m;
+      }
+      return cur;
+    }
     for (let step = 1; step <= players.length; step++) {
       const next = (cur + step) % players.length;
       if (!players[next].eliminated) {
@@ -1864,10 +1890,7 @@
     const picks = currentState.modal.picks || {};
     const guesses = currentState.modal.guesses || {};
     const currentWinners = currentState.modal.winners || {};
-    const candidates = {};
-    for (let i = 0; i < getPlayerCount(); i++) {
-      candidates[i] = String(guesses[i] || picks[i] || '').trim();
-    }
+    const candidates = buildAnswerCandidates(currentState.modal, currentState);
 
     const numericMode = areAnswersNumericOnly(answers);
     const numWinners = numericMode ? computeClosestNumericWinners(candidates, answers) : null;
@@ -1919,7 +1942,10 @@
     const activeQ = getActiveQuestionObj();
     const pts = customPts !== null ? Number(customPts) : Number(activeQ?.q?.points ?? 10);
     const delta = isCorrect ? pts : -pts;
-    const nextScore = Number(target.score ?? 0) + delta;
+    // Duo-Modus: Punkte gelten fürs ganze Team
+    const mates = teamMates(normalizeDuo(state.duo), playerIdx);
+    const baseScore = Math.max(...mates.map((m) => Number(players[m]?.score ?? 0)));
+    const nextScore = baseScore + delta;
 
     const updates = {
       [`players/${playerIdx}/score`]: nextScore,
@@ -1940,8 +1966,9 @@
       }
     }
 
+    mates.forEach((m) => { updates[`players/${m}/score`] = nextScore; });
     update(roomRef, updates);
-    flashPlayerRow(playerIdx, isCorrect ? 'right' : 'wrong');
+    mates.forEach((m) => flashPlayerRow(m, isCorrect ? 'right' : 'wrong'));
   }
 
   function kickPlayerFromSlot(idx) {
@@ -1965,9 +1992,87 @@
     roomStatusEl.textContent = `Spieler ${idx + 1} aus Lobby entfernt – Platz frei`;
   }
 
+
+  // ---------------------------------------------------------------------
+  //  v2: Duo-Modus – Teams einstellen
+  // ---------------------------------------------------------------------
+  let duoDraft = null;
+  function renderDuoEditor(force = false) {
+    const box = document.getElementById('duoTeamsList');
+    if (!box || !state) return;
+    if (!force && box.contains(document.activeElement)) return;
+    const count = getPlayerCount();
+    const duo = normalizeDuo(state.duo, count);
+    const cb = document.getElementById('duoEnabled');
+    if (document.activeElement !== cb) cb.checked = duo.enabled;
+    const teams = duoDraft || duo.teams;
+    const players = normalizePlayers(state.players);
+    const slotOpt = (sel) => ['<option value="">— niemand —</option>']
+      .concat(Array.from({ length: count }, (_, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>Platz ${i + 1}${players[i]?.claimed ? ` – ${escapeHtml(players[i].name)}` : ' (frei)'}</option>`)).join('');
+    const rows = Math.ceil(count / 2);
+    box.innerHTML = Array.from({ length: rows }, (_, t) => {
+      const team = teams[t] || { name: `TEAM ${t + 1}`, members: [] };
+      const score = team.members.length ? Math.max(...team.members.map((m) => Number(players[m]?.score ?? 0))) : 0;
+      return `<div class="row" data-duo-team="${t}" style="margin-bottom:6px;align-items:center;">
+        <input data-duo-f="name" value="${escapeHtml(team.name)}" placeholder="Teamname" style="width:170px;">
+        <select data-duo-f="a">${slotOpt(team.members[0])}</select>
+        <span style="font-weight:900;color:#fbbf24;">+</span>
+        <select data-duo-f="b">${slotOpt(team.members[1])}</select>
+        <span class="pill">${score} Punkte</span>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', () => { duoDraft = readDuoEditor(); }));
+  }
+
+  function readDuoEditor() {
+    return Array.from(document.querySelectorAll('#duoTeamsList [data-duo-team]')).map((row, t) => {
+      const v = (f) => row.querySelector(`[data-duo-f="${f}"]`)?.value ?? '';
+      const members = [v('a'), v('b')].filter((x) => x !== '').map(Number);
+      return { name: v('name').trim() || `TEAM ${t + 1}`, members: [...new Set(members)] };
+    }).filter((t) => t.members.length);
+  }
+
+  async function saveDuo(enabled, teams) {
+    const status = document.getElementById('duoStatus');
+    const used = teams.flatMap((t) => t.members);
+    if (new Set(used).size !== used.length) {
+      status.textContent = '⚠️ Ein Platz ist in zwei Teams – bitte korrigieren.';
+      return false;
+    }
+    const players = normalizePlayers(state.players);
+    const upd = { duo: { enabled, teams } };
+    if (enabled) {
+      // Partner bekommen denselben Punktestand (der höhere zählt)
+      const full = normalizeDuo({ enabled, teams }, getPlayerCount());
+      full.teams.forEach((t) => {
+        const best = Math.max(...t.members.map((m) => Number(players[m]?.score ?? 0)));
+        t.members.forEach((m) => { upd[`players/${m}/score`] = best; });
+      });
+    }
+    await update(roomRef, upd);
+    duoDraft = null;
+    status.textContent = enabled ? `✅ Duo-Modus an – ${teams.length} Teams` : '✅ Duo-Modus aus';
+    renderDuoEditor(true);
+    return true;
+  }
+
+  document.getElementById('duoEnabled').addEventListener('change', (e) => {
+    saveDuo(e.target.checked, duoDraft || normalizeDuo(state?.duo).teams);
+  });
+  document.getElementById('duoAutoBtn').addEventListener('click', () => {
+    duoDraft = defaultDuoTeams(getPlayerCount());
+    renderDuoEditor(true);
+    document.getElementById('duoStatus').textContent = 'Vorschlag eingetragen – noch speichern.';
+  });
+  document.getElementById('duoSaveBtn').addEventListener('click', () => {
+    saveDuo(document.getElementById('duoEnabled').checked, readDuoEditor());
+  });
+
   function renderPlayers() {
     const list = document.getElementById('playersList');
     if (!state || !list) return;
+    renderDuoEditor();
+    const duoNow = normalizeDuo(state.duo);
     const players = normalizePlayers(state.players);
     const activeIdx = state.activePlayer ?? 0;
     const activeQ = getActiveQuestionObj();
@@ -1986,6 +2091,7 @@
         <input type="text" value="${escapeHtml(p.name)}" data-name="${idx}" placeholder="Spieler ${idx + 1} (${statusText})">
         <input type="number" step="5" value="${p.score}" data-score="${idx}" title="${presence}">
         <span class="pill" style="white-space:nowrap;">${presence}</span>
+        ${duoNow.enabled ? `<span class="pill" style="white-space:nowrap;border-color:#f59e0b;color:#fde68a;">🤝 ${escapeHtml(duoNow.teams[teamIndexOf(duoNow, idx)]?.name || '–')}</span>` : ''}
         <button type="button" class="btn ${isTurn ? 'green' : ''}" data-turn="${idx}">${isTurn ? '★ Dran' : 'Dran'}</button>
         <button type="button" class="btn green" data-right="${idx}">✔ Richtig (+${qPts})</button>
         <button type="button" class="btn red" data-wrong="${idx}">✖ Falsch (-${qPts})</button>
@@ -2005,7 +2111,10 @@
     list.querySelectorAll('[data-score]').forEach((inp) => {
       inp.addEventListener('change', () => {
         const i = parseInt(inp.dataset.score, 10);
-        update(roomRef, { [`players/${i}/score`]: parseInt(inp.value, 10) || 0 });
+        const val = parseInt(inp.value, 10) || 0;
+        const upd = {};
+        teamMates(normalizeDuo(state.duo), i).forEach((m) => { upd[`players/${m}/score`] = val; });
+        update(roomRef, upd);
       });
     });
 
@@ -2033,7 +2142,9 @@
     list.querySelectorAll('[data-elim]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const i = parseInt(btn.dataset.elim, 10);
-        update(roomRef, { [`players/${i}/eliminated`]: !players[i]?.eliminated });
+        const upd = {};
+        teamMates(normalizeDuo(state.duo), i).forEach((m) => { upd[`players/${m}/eliminated`] = !players[i]?.eliminated; });
+        update(roomRef, upd);
       });
     });
 
@@ -2241,10 +2352,7 @@
     const winners = state.modal.winners || {};
     const lastActiveAns = state.modal.lastPlayerAnswer || '';
 
-    const candidatesMap = {};
-    for (let i = 0; i < getPlayerCount(); i++) {
-      candidatesMap[i] = String(guesses[i] || picks[i] || '').trim();
-    }
+    const candidatesMap = buildAnswerCandidates(state.modal, state);
     const numWinnersMap = numericMode ? computeClosestNumericWinners(candidatesMap, answersList) : null;
 
     const activeVal = String(picks[activeIdx] || guesses[activeIdx] || lastActiveAns || '').trim();
@@ -3093,10 +3201,7 @@
     const guesses = state.modal.guesses || {};
     const winners = state.modal.winners || {};
 
-    const candidates = {};
-    for (let i = 0; i < getPlayerCount(); i++) {
-      candidates[i] = String(guesses[i] || picks[i] || '').trim();
-    }
+    const candidates = buildAnswerCandidates(state.modal, state);
     const numWinners = numericMode ? computeClosestNumericWinners(candidates, answersList) : null;
 
     const updates = {

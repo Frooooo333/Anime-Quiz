@@ -1549,6 +1549,9 @@
     normalizeBo3State,
     normalizeBuzzerState,
     normalizeIntermissionPlayers,
+    normalizeDuo,
+    teamMates,
+    buildAnswerCandidates,
     normalizePlayers,
     normalizeText,
     parseStrictNumber,
@@ -1565,6 +1568,7 @@
   import { PlayerCamPublisher, PlayerCamViewer } from './playercams.js';
   import { createPokerSoundWatcher } from './poker-sounds.js';
   import { createPokerFx } from './poker-fx.js';
+  import { renderDuoRow } from './duo-ui.js';
 
   let audioCtx = null;
   function getAudioContext() {
@@ -2917,10 +2921,15 @@
 
     const activeIdx = latestState.activePlayer ?? 0;
     const isAllMode = q.mode === 'all';
-    if (!isAllMode && mySlot !== activeIdx) return;
+    if (!isAllMode && !teamMates(normalizeDuo(latestState.duo), activeIdx).includes(mySlot)) return;
 
     const lockedGuesses = latestState.modal.lockedGuesses || {};
     if (lockedGuesses[mySlot]) return;
+    // Duo: hat der Partner schon für das Team geantwortet, keine zweite Antwort
+    const mGuesses = latestState.modal.guesses || {};
+    const mPicks = latestState.modal.picks || {};
+    const mates = teamMates(normalizeDuo(latestState.duo), mySlot).filter((x) => x !== mySlot);
+    if (mates.some((x) => String(mGuesses[x] || mPicks[x] || '').trim() || lockedGuesses[x])) return;
 
     const text = playerAnswerInput.value.trim();
     if (!text) return;
@@ -3070,7 +3079,16 @@
 
     const pRow = document.getElementById('playersRow');
     pRow.innerHTML = '';
-    list.forEach((p, idx) => {
+    const duoOn = normalizeDuo(s.duo).enabled;
+    pRow.classList.toggle('duo-row', duoOn);
+    if (duoOn) {
+      renderDuoRow(pRow, s, {
+        activeIdx: bo3.active ? null : activeIdx,
+        mySlot: !isIntermissionInvite && mySlot !== null && ownsSlot(list[mySlot], mySlot) ? mySlot : null,
+        buzzRank: buzzRankBySlot
+      });
+    }
+    if (!duoOn) list.forEach((p, idx) => {
       const isTurn = idx === activeIdx && !bo3.active;
       const isMine = !isIntermissionInvite && mySlot === idx && ownsSlot(p, idx);
       const bRank = buzzRankBySlot[idx];
@@ -3223,8 +3241,14 @@
     const allAnswered = isAllMode ? haveAllPlayersAnswered(m, s) : true;
     const revealAllAnswers = !isAllMode || !!m.showAnswer || autoRevealAnswerOnGrade || allAnswered;
 
-    const myLockedGuess = hasOwnNormalSlot && !!lockedGuesses[mySlot];
-    const myLockedPick = hasOwnNormalSlot && !!lockedPicks[mySlot];
+    // v2 Duo-Modus: ein Team gibt EINE Antwort – hat der Partner eingeloggt, ist auch man selbst fertig
+    const duoState = normalizeDuo(s.duo);
+    const myMates = hasOwnNormalSlot ? teamMates(duoState, mySlot).filter((x) => x !== mySlot) : [];
+    const partnerAnswered = myMates.find((x) => String(guesses[x] || picks[x] || '').trim() || lockedGuesses[x] || lockedPicks[x]);
+    const partnerName = partnerAnswered !== undefined ? (list[partnerAnswered]?.name || 'Dein Partner') : '';
+    const partnerText = partnerAnswered !== undefined ? String(guesses[partnerAnswered] || picks[partnerAnswered] || '') : '';
+    const myLockedGuess = hasOwnNormalSlot && (!!lockedGuesses[mySlot] || partnerAnswered !== undefined);
+    const myLockedPick = hasOwnNormalSlot && (!!lockedPicks[mySlot] || partnerAnswered !== undefined);
     const myHasSubmitted = !isAllMode || revealAllAnswers || myLockedGuess || myLockedPick ||
       (hasOwnNormalSlot && (String(guesses[mySlot] || '').trim().length > 0 || String(picks[mySlot] || '').trim().length > 0));
 
@@ -3238,7 +3262,7 @@
       const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
       const timeUp = getTimerRemaining(m.timer) === 0;
-      const canPickNow = hasOwnNormalSlot && !myLockedPick && !m.showAnswer && !timeUp && (isAllMode || mySlot === activeIdx);
+      const canPickNow = hasOwnNormalSlot && !myLockedPick && !m.showAnswer && !timeUp && (isAllMode || teamMates(duoState, activeIdx).includes(mySlot));
 
       opts.forEach((optText, idx) => {
         const btn = document.createElement('button');
@@ -3249,12 +3273,12 @@
         const pickedBySlots = [];
         for (let pIdx = 0; pIdx < getPlayerCount(); pIdx++) {
           if (picks[pIdx] === optText) {
-            if (revealAllAnswers || pIdx === mySlot) {
+            if (revealAllAnswers || pIdx === mySlot || myMates.includes(pIdx)) {
               pickedBySlots.push(list[pIdx]?.name || `SPIELER ${pIdx + 1}`);
             }
           }
         }
-        const iPickedThis = hasOwnNormalSlot && picks[mySlot] === optText;
+        const iPickedThis = hasOwnNormalSlot && (picks[mySlot] === optText || (partnerAnswered !== undefined && picks[partnerAnswered] === optText));
         if (iPickedThis) {
           btn.classList.add('picked');
         }
@@ -3299,10 +3323,12 @@
         choiceHint.textContent = isAllMode
           ? 'Frage für alle – melde dich als Spieler an, um mitzuwählen.'
           : `Frage für ${activePlayerObj?.name || 'Spieler'} – melde dich als Spieler an, um zu wählen.`;
+      } else if (myLockedPick && !lockedPicks[mySlot] && partnerAnswered !== undefined) {
+        choiceHint.textContent = `🤝 ${partnerName} hat für euer Team eingeloggt: "${partnerText}"`;
       } else if (myLockedPick) {
         choiceHint.textContent = `🔒 Deine Wahl ("${picks[mySlot]}") ist eingeloggt!`;
-      } else if (isAllMode || mySlot === activeIdx) {
-        choiceHint.textContent = 'Klicke eine Antwort an, um sie einzuloggen.';
+      } else if (isAllMode || teamMates(duoState, activeIdx).includes(mySlot)) {
+        choiceHint.textContent = duoState.enabled ? 'Klicke eine Antwort an – sie zählt für dein ganzes Team.' : 'Klicke eine Antwort an, um sie einzuloggen.';
       } else {
         choiceHint.textContent = `Am Zug ist ${activePlayerObj?.name || 'ein anderer Spieler'}.`;
       }
@@ -3315,17 +3341,21 @@
     const ansBox = document.getElementById('mPlayerAnswerBox');
     const idEl = document.getElementById('mPlayerIdentity');
     const statusEl = document.getElementById('mPlayerAnswerStatus');
-    const canType = hasOwnNormalSlot && (isAllMode || mySlot === activeIdx);
+    const canType = hasOwnNormalSlot && (isAllMode || teamMates(duoState, activeIdx).includes(mySlot));
 
     if (canType) {
       ansBox.classList.add('visible');
       ansBox.classList.toggle('is-locked', myLockedGuess);
-      idEl.textContent = `Angemeldet als: ${list[mySlot].name}${isAllMode ? ' (Alle antworten)' : ' (Du bist dran)'}`;
+      idEl.textContent = `Angemeldet als: ${list[mySlot].name}${duoState.enabled ? ' · 🤝 eine Antwort pro Team' : (isAllMode ? ' (Alle antworten)' : ' (Du bist dran)')}`;
       const timeIsUp = getTimerRemaining(m.timer) === 0;
       playerAnswerInput.disabled = myLockedGuess || !!m.showAnswer || timeIsUp;
       sendAnswerBtn.disabled = myLockedGuess || !!m.showAnswer || timeIsUp;
 
-      if (myLockedGuess) {
+      if (myLockedGuess && !lockedGuesses[mySlot] && !String(guesses[mySlot] || '').trim() && partnerAnswered !== undefined) {
+        if (document.activeElement !== playerAnswerInput) playerAnswerInput.value = partnerText;
+        sendAnswerBtn.textContent = '🤝 Team fertig';
+        statusEl.textContent = `🤝 ${partnerName} hat für euer Team eingeloggt: "${partnerText}" – warte auf Auflösung.`;
+      } else if (myLockedGuess) {
         if (document.activeElement !== playerAnswerInput) {
           playerAnswerInput.value = guesses[mySlot] || '';
         }
@@ -3351,10 +3381,7 @@
       spoilerNotice.style.display = revealAllAnswers ? 'none' : 'block';
       guessesGrid.classList.add('visible');
 
-      const candidatesMap = {};
-      for (let i = 0; i < getPlayerCount(); i++) {
-        candidatesMap[i] = String(guesses[i] || picks[i] || '').trim();
-      }
+      const candidatesMap = buildAnswerCandidates(m, s);
       const numWinnersMap = numericMode ? computeClosestNumericWinners(candidatesMap, answersList) : null;
 
       guessesGrid.innerHTML = list.map((p, idx) => {
@@ -3362,7 +3389,7 @@
         const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
         if (!gText && !isLocked) return '';
 
-        const isSelf = hasOwnNormalSlot && idx === mySlot;
+        const isSelf = hasOwnNormalSlot && (idx === mySlot || myMates.includes(idx));
         const canSeeThisCard = revealAllAnswers || isSelf;
 
         if (!canSeeThisCard) {

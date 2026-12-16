@@ -405,11 +405,70 @@ export function haveAllPlayersAnswered(modalObj, currentState) {
   const lockedGuesses = modalObj.lockedGuesses || {};
   const picks = modalObj.picks || {};
   const guesses = modalObj.guesses || {};
-  return targets.every(({ idx }) => {
-    const hasVal = String(guesses[idx] || picks[idx] || '').trim().length > 0;
-    const isLocked = !!(lockedGuesses[idx] || lockedPicks[idx]);
-    return hasVal || isLocked;
-  });
+  const duo = normalizeDuo(currentState?.duo);
+  const answered = (idx) => String(guesses[idx] || picks[idx] || '').trim().length > 0 || !!(lockedGuesses[idx] || lockedPicks[idx]);
+  // Duo-Modus: ein Spieler gilt als fertig, sobald sein Team geantwortet hat
+  return targets.every(({ idx }) => teamMates(duo, idx).some(answered));
+}
+
+// ---------------------------------------------------------------------
+//  Duo-Modus (Zweier-Teams im normalen Quiz)
+// ---------------------------------------------------------------------
+/** Standard-Teams: Platz 1+2, 3+4, … (bei ungerader Zahl spielt der letzte allein). */
+export function defaultDuoTeams(count = getPlayerCount()) {
+  const teams = [];
+  for (let i = 0; i < count; i += 2) {
+    teams.push({ name: `TEAM ${teams.length + 1}`, members: i + 1 < count ? [i, i + 1] : [i] });
+  }
+  return teams;
+}
+
+/** Liefert { enabled, teams:[{name, members:[slot,…]}] } – jeder Platz steckt in genau einem Team. */
+export function normalizeDuo(raw, count = getPlayerCount()) {
+  const enabled = !!raw?.enabled;
+  const rawTeams = Array.isArray(raw?.teams) ? raw.teams : Object.values(raw?.teams || {});
+  const seen = new Set();
+  let teams = rawTeams.filter(Boolean).map((t, i) => {
+    const mem = (Array.isArray(t.members) ? t.members : Object.values(t.members || {}))
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n >= 0 && n < count && !seen.has(n) && seen.add(n));
+    return { name: String(t.name || `TEAM ${i + 1}`).slice(0, 30), members: mem.slice(0, 2) };
+  }).filter((t) => t.members.length);
+  if (!rawTeams.length) return { enabled, teams: defaultDuoTeams(count) };
+  for (let i = 0; i < count; i++) {
+    if (!teams.some((t) => t.members.includes(i))) teams.push({ name: `TEAM ${teams.length + 1}`, members: [i] });
+  }
+  teams = teams.slice(0, count);
+  return { enabled, teams };
+}
+
+/**
+ * Antworten pro Platz für die Auswertung. Im Duo-Modus bekommt jeder Platz die Antwort
+ * seines Teams (die des Partners, der geantwortet hat) – so punkten beide gemeinsam.
+ */
+export function buildAnswerCandidates(modalObj, currentState) {
+  const picks = modalObj?.picks || {};
+  const guesses = modalObj?.guesses || {};
+  const own = (i) => String(guesses[i] || picks[i] || '').trim();
+  const duo = normalizeDuo(currentState?.duo);
+  const out = {};
+  for (let i = 0; i < getPlayerCount(); i++) {
+    const who = teamMates(duo, i).find((m) => own(m));
+    out[i] = who === undefined ? '' : own(who);
+  }
+  return out;
+}
+
+/** Index des Teams eines Platzes (oder -1). */
+export function teamIndexOf(duo, slot) {
+  if (!duo?.enabled) return -1;
+  return duo.teams.findIndex((t) => t.members.includes(Number(slot)));
+}
+
+/** Alle Plätze im Team des Platzes (ohne Duo-Modus nur der Platz selbst). */
+export function teamMates(duo, slot) {
+  const t = teamIndexOf(duo, slot);
+  return t >= 0 ? [...duo.teams[t].members] : [Number(slot)];
 }
 
 /** Antworten der offenen Frage – erst sichtbar, wenn die Regie sie freigibt. */

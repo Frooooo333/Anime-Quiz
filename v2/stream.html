@@ -1346,6 +1346,9 @@
     normalizeBo3Questions,
     normalizeBo3State,
     normalizeIntermissionPlayers,
+    normalizeDuo,
+    teamMates,
+    buildAnswerCandidates,
     normalizePlayers,
     normalizeText,
     parseStrictNumber,
@@ -1361,6 +1364,7 @@
   import { PlayerCamViewer } from './playercams.js';
   import { createPokerSoundWatcher } from './poker-sounds.js';
   import { createPokerFx } from './poker-fx.js';
+  import { renderDuoRow } from './duo-ui.js';
 
   function getOrCreateStreamViewerId() {
     const key = 'quiz_stream_viewer_id';
@@ -2169,6 +2173,11 @@
       const t = pokerTurnLabel(s);
       turnSubEl.textContent = t.sub;
       turnPlayerEl.textContent = t.main;
+    } else if (normalizeDuo(s.duo).enabled) {
+      const duo = normalizeDuo(s.duo);
+      const team = duo.teams.find((t) => t.members.includes(Number(s.activePlayer)));
+      turnSubEl.textContent = 'TEAM AM ZUG';
+      turnPlayerEl.textContent = team ? team.name : activeP.name;
     } else {
       turnSubEl.textContent = 'AM ZUG';
       turnPlayerEl.textContent = activeP.eliminated ? `${activeP.name} (OUT)` : activeP.name;
@@ -2196,7 +2205,10 @@
 
     const playersRow = document.getElementById('playersRow');
     playersRow.innerHTML = '';
-    list.forEach((p, idx) => {
+    const duoOn = normalizeDuo(s.duo).enabled;
+    playersRow.classList.toggle('duo-row', duoOn);
+    if (duoOn) renderDuoRow(playersRow, s, { activeIdx: bo3.active ? null : s.activePlayer, povSlot: streamPov, pointsLabel: 'PKT' });
+    if (!duoOn) list.forEach((p, idx) => {
       const isTurn = idx === s.activePlayer && !bo3.active;
       const isPov = streamPov === idx;
       const card = document.createElement('div');
@@ -2334,10 +2346,7 @@
     const hasSolution = correctAnswers.length > 0;
     const numericMode = areAnswersNumericOnly(correctAnswers);
 
-    const candidatesMap = {};
-    for (let i = 0; i < getPlayerCount(); i++) {
-      candidatesMap[i] = String(guesses[i] || picks[i] || '').trim();
-    }
+    const candidatesMap = buildAnswerCandidates(s.modal, s);
     const numWinnersMap = numericMode ? computeClosestNumericWinners(candidatesMap, correctAnswers) : null;
 
     if (options.length > 0) {
