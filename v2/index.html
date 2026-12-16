@@ -3341,7 +3341,7 @@
     const ansBox = document.getElementById('mPlayerAnswerBox');
     const idEl = document.getElementById('mPlayerIdentity');
     const statusEl = document.getElementById('mPlayerAnswerStatus');
-    const canType = hasOwnNormalSlot && (isAllMode || teamMates(duoState, activeIdx).includes(mySlot));
+    const canType = hasOwnNormalSlot && m.estimate === true && (isAllMode || teamMates(duoState, activeIdx).includes(mySlot));
 
     if (canType) {
       ansBox.classList.add('visible');

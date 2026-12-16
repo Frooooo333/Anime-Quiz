@@ -588,6 +588,7 @@
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
     <button type="button" class="btn" id="modeQuizBtn">🎯 Quiz-Modus</button>
     <button type="button" class="btn" id="modePokerBtn">🃏 Poker-Modus</button>
+    <button type="button" class="btn" id="duoToggleBtn">🤝 Duo: AUS</button>
     <span class="pill" id="adminWhoami">👮 Admin</span>
     <button type="button" class="btn red" id="lockAdminBtn">🔒 Abmelden</button>
   </div>
@@ -2059,6 +2060,13 @@
   document.getElementById('duoEnabled').addEventListener('change', (e) => {
     saveDuo(e.target.checked, duoDraft || normalizeDuo(state?.duo).teams);
   });
+  document.getElementById('duoToggleBtn').addEventListener('click', () => {
+    if (!state) return;
+    const on = !normalizeDuo(state.duo).enabled;
+    saveDuo(on, duoDraft || normalizeDuo(state.duo).teams).then((ok) => {
+      if (ok) roomStatusEl.textContent = on ? '🤝 Duo-Modus AN' : '🤝 Duo-Modus AUS – wieder Einzelspieler';
+    });
+  });
   document.getElementById('duoAutoBtn').addEventListener('click', () => {
     duoDraft = defaultDuoTeams(getPlayerCount());
     renderDuoEditor(true);
@@ -3120,6 +3128,9 @@
         lockedGuesses: {},
         winners: {},
         lastPlayerAnswer: '',
+        // Eingabefeld bei den Spielern nur bei Schätzfragen (Zahlen-Antwort oder Kategorie „Schätz…“)
+        estimate: areAnswersNumericOnly((q.answers || []).map((a) => String(a || '').trim()).filter(Boolean)) ||
+          /sch(ä|ae)tz/i.test(String(state.categories?.[selC]?.name || '')),
         timer: Number(q.timer) > 0 ? { secs: Number(q.timer), endsAt: serverNow() + Number(q.timer) * 1000 } : null
       }
     });
@@ -3303,6 +3314,10 @@
     const mode = state?.mode === 'poker' ? 'poker' : 'quiz';
     document.getElementById('modeQuizBtn').classList.toggle('green', mode === 'quiz');
     document.getElementById('modePokerBtn').classList.toggle('green', mode === 'poker');
+    const duoOn = normalizeDuo(state?.duo).enabled;
+    const duoBtn = document.getElementById('duoToggleBtn');
+    duoBtn.textContent = duoOn ? '🤝 Duo: AN' : '🤝 Duo: AUS';
+    duoBtn.classList.toggle('gold', duoOn);
     const camsSel = document.getElementById('displayCamsSelect');
     if (camsSel && document.activeElement !== camsSel) camsSel.value = state?.display?.playerCams === true ? 'cams' : 'names';
     const cfp = document.getElementById('displayCamsForPlayers');
