@@ -211,10 +211,12 @@ export function parseStrictNumber(val) {
   let s = String(val ?? '').trim().toLowerCase().replace(/[\s'’_]/g, '');
   if (!s) return null;
   let mult = 1;
-  const suffix = s.match(/(milliarden|milliarde|mrd|millionen|million|mio|tausend|tsd)\.?$/);
+  // Kurzschreibweisen: 2k = 2.000 · 2m = 2.000.000 · 2b = 2.000.000.000 (auch Mio/Mrd/Tsd/Tausend…)
+  const suffix = s.match(/(milliarden|milliarde|mrd|bn|b|millionen|million|mio|m|tausend|tsd|k)\.?$/);
   if (suffix) {
     const w = suffix[1];
-    mult = w.startsWith('mrd') || w.startsWith('milliard') ? 1e9 : (w.startsWith('mio') || w.startsWith('million') ? 1e6 : 1e3);
+    mult = (w === 'b' || w === 'bn' || w.startsWith('mrd') || w.startsWith('milliard')) ? 1e9
+      : ((w === 'm' || w.startsWith('mio') || w.startsWith('million')) ? 1e6 : 1e3);
     s = s.slice(0, s.length - suffix[0].length);
   }
   if (/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
@@ -225,6 +227,11 @@ export function parseStrictNumber(val) {
   if (!/^[+-]?\d+(\.\d+)?$/.test(s)) return null;
   const num = Number(s) * mult;
   return Number.isFinite(num) ? num : null;
+}
+
+/** Zahl schön mit Punkten formatieren (2000000 → „2.000.000“). */
+export function formatNumberDe(n) {
+  return Number(n).toLocaleString('de-DE', { maximumFractionDigits: 3 });
 }
 
 export function areAnswersNumericOnly(answersList) {

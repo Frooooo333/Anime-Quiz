@@ -1410,9 +1410,10 @@
           <button type="button" class="mini-btn" id="modalLoginBtn">Spieler wechseln</button>
         </div>
         <div class="player-answer-row" id="mPlayerAnswerForm">
-          <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Deine Antwort eintippen & einloggen..." autocomplete="off">
+          <input type="text" class="player-answer-input" id="mPlayerAnswerInput" placeholder="Deine Schätzung eintippen (z. B. 2k, 1,5m, 3b) & einloggen..." autocomplete="off">
           <button type="button" class="send-ans-btn" id="mSendAnswerBtn">🔒 Einloggen</button>
         </div>
+        <div id="mNumPreview" style="font-size:14px;font-weight:900;min-height:18px;margin-top:4px;"></div>
         <div class="player-answer-status" id="mPlayerAnswerStatus"></div>
       </div>
 
@@ -1554,6 +1555,7 @@
     buildAnswerCandidates,
     normalizePlayers,
     normalizeText,
+    formatNumberDe,
     parseStrictNumber,
     rtcConfig,
     safeMediaUrl,
@@ -3714,17 +3716,18 @@
     if (poker.stage === 'answering') {
       if (myPokerGuess !== null && poker.answered[me]) {
         panel.innerHTML = `<h3>Dein Tipp</h3><div class="pk-info">🔒 ${escapeHtml(myPokerGuess)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''} – du kannst ihn ändern, bis die Setzrunde startet.</div>
-          <div class="row" style="margin-top:8px;"><input id="pkGuessInput" inputmode="decimal" placeholder="Neue Schätzung…" style="width:220px;" ${timeUp ? 'disabled' : ''}>
+          <div class="row" style="margin-top:8px;"><input id="pkGuessInput" autocomplete="off" placeholder="Neue Schätzung (z. B. 2k, 1,5m, 3b)…" style="width:260px;" ${timeUp ? 'disabled' : ''}>
           <button type="button" class="pk-btn pk-call" id="pkGuessBtn" ${timeUp ? 'disabled' : ''}>Ändern</button></div><div class="pk-err" id="pkErr"></div>`;
       } else {
         panel.innerHTML = `<h3>✍️ Deine geheime Schätzung</h3>
-          <div class="row"><input id="pkGuessInput" inputmode="decimal" placeholder="Zahl eingeben${poker.unit ? ` (${escapeHtml(poker.unit)})` : ''}…" style="width:260px;" ${timeUp ? 'disabled' : ''}>
+          <div class="row"><input id="pkGuessInput" autocomplete="off" placeholder="Zahl${poker.unit ? ` (${escapeHtml(poker.unit)})` : ''} – z. B. 2k, 1,5m, 3b…" style="width:300px;" ${timeUp ? 'disabled' : ''}>
           <button type="button" class="pk-btn pk-call" id="pkGuessBtn" ${timeUp ? 'disabled' : ''}>🔒 Tipp abgeben</button></div>
           <div class="pk-err" id="pkErr">${timeUp ? 'Zeit abgelaufen.' : ''}</div>`;
       }
       const send = () => submitPokerGuess(me);
       panel.querySelector('#pkGuessBtn')?.addEventListener('click', send);
       panel.querySelector('#pkGuessInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+      attachNumberPreview(panel.querySelector('#pkGuessInput'), panel.querySelector('#pkErr'));
       panel.querySelector('#pkGuessInput')?.focus();
       return;
     }
@@ -3746,7 +3749,7 @@
         </div>
         ${o.canRaise ? `<div class="row" style="margin-top:10px;">
           <span class="pk-info">Erhöhen auf</span>
-          <input id="pkRaiseInput" type="number" min="${o.minRaiseTo}" max="${o.maxTo}" step="10" value="${o.minRaiseTo}" style="width:140px;">
+          <input id="pkRaiseInput" autocomplete="off" value="${o.minRaiseTo}" title="Auch 2k = 2.000 möglich" style="width:140px;">
           <button type="button" class="pk-btn pk-small" data-quick="${o.minRaiseTo}">Min</button>
           <button type="button" class="pk-btn pk-small" data-quick="${Math.min(halfPot, o.maxTo)}">½ Pot</button>
           <button type="button" class="pk-btn pk-small" data-quick="${Math.min(fullPot, o.maxTo)}">Pot</button>
@@ -3755,10 +3758,11 @@
         <div class="pk-err" id="pkErr"></div>`;
       panel.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
         panel.querySelector('#pkRaiseInput').value = b.dataset.quick;
+        panel.querySelector('#pkRaiseInput').dispatchEvent(new Event('input'));
       }));
       panel.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
         const type = b.dataset.act;
-        const amount = type === 'raise' ? parseInt(panel.querySelector('#pkRaiseInput').value, 10) : undefined;
+        const amount = type === 'raise' ? Math.round(parseStrictNumber(panel.querySelector('#pkRaiseInput').value) ?? NaN) : undefined;
         if (type === 'raise' && (!Number.isFinite(amount) || amount < o.minRaiseTo || amount > o.maxTo)) {
           panel.querySelector('#pkErr').textContent = `Bitte zwischen ${o.minRaiseTo} und ${o.maxTo} wählen.`;
           return;
@@ -3766,6 +3770,7 @@
         panel.querySelectorAll('button').forEach((x) => { x.disabled = true; });
         sendPokerAction(me, type, amount);
       }));
+      attachNumberPreview(panel.querySelector('#pkRaiseInput'), panel.querySelector('#pkErr'));
       return;
     }
     let info = '';
@@ -3778,12 +3783,30 @@
     panel.innerHTML = `<div class="pk-info">${info} · Deine Chips: ${chipIcon()}${chips[me]}${poker.bets[me] ? ` · Einsatz diese Runde: ${poker.bets[me]}` : ''} · Dein Tipp: ${escapeHtml(myPokerGuess ?? '—')}</div>`;
   }
 
+
+  // Live-Vorschau für Zahlen-Eingaben: „2k“ → „= 2.000“
+  function attachNumberPreview(input, outEl) {
+    if (!input || !outEl || input.dataset.previewOn) return;
+    input.dataset.previewOn = '1';
+    const upd = () => {
+      const raw = String(input.value || '').trim();
+      const n = parseStrictNumber(raw);
+      const plain = /^[+-]?\d+$/.test(raw.replace(/\s/g, ''));
+      outEl.textContent = n !== null && raw && !plain ? `= ${formatNumberDe(n)}` : '';
+      outEl.style.color = n !== null ? '#86efac' : '';
+    };
+    input.addEventListener('input', upd);
+    upd();
+  }
+
+  attachNumberPreview(document.getElementById('mPlayerAnswerInput'), document.getElementById('mNumPreview'));
+
   async function submitPokerGuess(me) {
     const input = document.getElementById('pkGuessInput');
     const errEl = document.getElementById('pkErr');
     const val = parseStrictNumber(input?.value);
     if (val === null) {
-      if (errEl) errEl.textContent = 'Bitte eine Zahl eingeben (z. B. 1200 oder 1,5 Mio).';
+      if (errEl) errEl.textContent = 'Bitte eine Zahl eingeben (z. B. 1200, 2k, 1,5m oder 3b).';
       return;
     }
     try {
