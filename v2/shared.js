@@ -435,8 +435,20 @@ export function normalizeDuo(raw, count = getPlayerCount()) {
     return { name: String(t.name || `TEAM ${i + 1}`).slice(0, 30), members: mem.slice(0, 2) };
   }).filter((t) => t.members.length);
   if (!rawTeams.length) return { enabled, teams: defaultDuoTeams(count) };
-  for (let i = 0; i < count; i++) {
-    if (!teams.some((t) => t.members.includes(i))) teams.push({ name: `TEAM ${teams.length + 1}`, members: [i] });
+  // Plätze ohne Team (z. B. nach Erhöhen der Spielerzahl) automatisch zu Duos zusammenfassen:
+  // zuerst Einzel-Teams auffüllen, dann die übrigen paarweise.
+  const free = [];
+  for (let i = 0; i < count; i++) if (!teams.some((t) => t.members.includes(i))) free.push(i);
+  teams.forEach((t) => { if (t.members.length === 1 && free.length) t.members.push(free.shift()); });
+  while (free.length) {
+    teams.push({ name: `TEAM ${teams.length + 1}`, members: free.splice(0, 2) });
+  }
+  // zwei übrig gebliebene Einzel-Teams ebenfalls zusammenlegen
+  let solos = teams.filter((t) => t.members.length === 1);
+  while (solos.length >= 2) {
+    solos[0].members.push(solos[1].members[0]);
+    teams = teams.filter((t) => t !== solos[1]);
+    solos = teams.filter((t) => t.members.length === 1);
   }
   teams = teams.slice(0, count);
   return { enabled, teams };
