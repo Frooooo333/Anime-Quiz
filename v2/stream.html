@@ -2182,10 +2182,10 @@
       const label = document.getElementById('bsLabel');
       const name = document.getElementById('bsName');
       if (first) {
-        label.textContent = bz.steal ? 'Steal · ist dran' : 'Ist dran';
+        label.textContent = bz.steal ? '\u26A1\uFE0E Steal · ist dran' : '🎤 Ist dran';
         name.textContent = players[first.slot]?.name || first.name || '';
       } else {
-        label.textContent = bz.steal ? 'Falsch – Buzzer wieder frei' : '🔔 Buzzer offen';
+        label.textContent = bz.steal ? '\u26A1\uFE0E Falsch – Buzzer wieder frei' : '🔔 Buzzer offen';
         name.textContent = '';
       }
     }
@@ -2784,25 +2784,19 @@
 <div id="roundBanner" class="round-banner"><div class="round-big" id="roundBig">RUNDE 2</div><div class="round-small" id="roundSmall">DOPPELTE PUNKTE</div></div>
 <style>
   /* v2: Buzzer-Anzeige auf dem Stream – schlicht, in der Mitte */
-  .bs { display:none; justify-content:center; margin:30px auto 0; pointer-events:none; --bs-a:#a855f7; }
+  /* v2: Buzzer-Anzeige im Stil der Spieler-Knöpfe – gefüllt, Verlauf, dunkle Schrift, Glow */
+  .bs { display:none; justify-content:center; margin:22px auto 0; pointer-events:none;
+    --bs-top:#f59e0b; --bs-bot:#c2410c; --bs-line:#fde68a; --bs-glow:rgba(245,158,11,.5); }
   .bs.show { display:flex; }
-  .bs.steal { --bs-a:#facc15; }
-  .bs-inner { position:relative; display:flex; flex-direction:column; align-items:center; padding:26px 56px 18px;
-    border-radius:18px; text-align:center;
-    background:linear-gradient(180deg, color-mix(in srgb, var(--bs-a) 22%, #0b0b12) 0%, #0b0b12 75%);
-    border:2px solid color-mix(in srgb, var(--bs-a) 70%, transparent);
-    box-shadow:0 0 0 1px rgba(0,0,0,.6), 0 0 34px color-mix(in srgb, var(--bs-a) 35%, transparent), 0 14px 34px rgba(0,0,0,.55); }
-  .bs-label { position:absolute; top:0; left:50%; transform:translate(-50%,-55%); padding:5px 16px; border-radius:999px;
-    background:var(--bs-a); color:#0b0b12; font-size:14px; font-weight:900; letter-spacing:2.5px; text-transform:uppercase; white-space:nowrap;
-    box-shadow:0 4px 14px rgba(0,0,0,.45); }
-  .bs-name { font-size:54px; font-weight:900; color:#fff; line-height:1.05; letter-spacing:2px; text-transform:uppercase; white-space:nowrap;
-    text-shadow:0 0 22px color-mix(in srgb, var(--bs-a) 45%, transparent); }
-  .bs-name::after { content:''; display:block; height:4px; width:56%; margin:10px auto 0; border-radius:4px;
-    background:linear-gradient(90deg, transparent, var(--bs-a), transparent); }
-  .bs.open .bs-inner { padding:0; background:none; border:none; box-shadow:none; }
-  .bs.open .bs-label { box-shadow:0 0 24px color-mix(in srgb, var(--bs-a) 45%, transparent), 0 4px 14px rgba(0,0,0,.45); }
+  .bs.steal { --bs-top:#fde047; --bs-bot:#f59e0b; --bs-line:#fef9c3; --bs-glow:rgba(250,204,21,.6); }
+  .bs-inner { display:flex; flex-direction:column; align-items:center; padding:14px 56px 16px; border-radius:16px; text-align:center;
+    background:linear-gradient(180deg, var(--bs-top) 0%, var(--bs-bot) 100%);
+    border:2px solid var(--bs-line); box-shadow:0 0 28px var(--bs-glow), 0 10px 26px rgba(0,0,0,.5); color:#1c1207; }
+  .bs-label { font-size:16px; font-weight:900; letter-spacing:2.5px; text-transform:uppercase; white-space:nowrap; color:#1c1207; opacity:.8; }
+  .bs-name { font-size:54px; font-weight:900; line-height:1.05; letter-spacing:2px; text-transform:uppercase; white-space:nowrap; color:#1c1207; }
+  .bs.open .bs-inner { padding:14px 40px; }
   .bs.open .bs-name { display:none; }
-  .bs.open .bs-label { position:static; transform:none; font-size:18px; padding:6px 18px; }
+  .bs.open .bs-label { font-size:22px; opacity:1; }
   .bs.pop .bs-inner { animation: bsPop .35s ease-out; }
   .bs-icon, .bs-ring, .bs-queue { display:none !important; }
   @keyframes bsPop { 0% { transform:scale(.8); } 70% { transform:scale(1.05); } 100% { transform:scale(1); } }
