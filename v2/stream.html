@@ -2173,7 +2173,7 @@
     spot.classList.toggle('open', showSpot && !firstBuzz);
     spot.classList.toggle('steal', showSpot && !firstBuzz && Object.values(bo3.attemptedSlots || {}).some(Boolean));
     if (showSpot) {
-      document.getElementById('bo3SpotLabel').textContent = firstBuzz ? '🎤 Ist dran' : (Object.values(bo3.attemptedSlots || {}).some(Boolean) ? '\u26A1\uFE0E Falsch – der andere darf' : '🔔 Buzzer offen');
+      document.getElementById('bo3SpotLabel').textContent = firstBuzz ? 'Ist dran' : (Object.values(bo3.attemptedSlots || {}).some(Boolean) ? 'Falsch – der andere darf' : 'Buzzer offen');
       document.getElementById('bo3SpotName').textContent = firstBuzz ? (iPlayers[firstBuzz.slot]?.name || firstBuzz.name || '') : '';
     }
     reveal.classList.toggle('show', !!bo3.revealAnswer);
@@ -2211,10 +2211,10 @@
       const label = document.getElementById('bsLabel');
       const name = document.getElementById('bsName');
       if (first) {
-        label.textContent = bz.steal ? '\u26A1\uFE0E Steal · ist dran' : '🎤 Ist dran';
+        label.textContent = bz.steal ? 'Steal – ist dran' : 'Ist dran';
         name.textContent = players[first.slot]?.name || first.name || '';
       } else {
-        label.textContent = bz.steal ? '\u26A1\uFE0E Falsch – Buzzer wieder frei' : '🔔 Buzzer offen';
+        label.textContent = bz.steal ? 'Falsch – Buzzer wieder frei' : 'Buzzer offen';
         name.textContent = '';
       }
     }
@@ -2816,20 +2816,16 @@
 <div id="roundBanner" class="round-banner"><div class="round-big" id="roundBig">RUNDE 2</div><div class="round-small" id="roundSmall">DOPPELTE PUNKTE</div></div>
 <style>
   /* v2: Buzzer-Anzeige auf dem Stream – schlicht, in der Mitte */
-  /* v2: Buzzer-Anzeige im Stil der Spieler-Knöpfe – gefüllt, Verlauf, dunkle Schrift, Glow */
-  .bs { display:none; justify-content:center; margin:22px auto 0; pointer-events:none;
-    --bs-top:#f59e0b; --bs-bot:#f59e0b; --bs-line:#fcd34d; --bs-glow:rgba(245,158,11,.45); }
-  .bs.show { display:flex; }
-  .bs.steal { --bs-top:#facc15; --bs-bot:#facc15; --bs-line:#fef08a; --bs-glow:rgba(250,204,21,.55); }
-  .bs-inner { display:flex; flex-direction:column; align-items:center; padding:14px 56px 16px; border-radius:16px; text-align:center;
-    background:var(--bs-top);
-    border:2px solid var(--bs-line); box-shadow:0 0 28px var(--bs-glow), 0 10px 26px rgba(0,0,0,.5); color:#1c1207; }
-  .bs-label { font-size:16px; font-weight:900; letter-spacing:2.5px; text-transform:uppercase; white-space:nowrap; color:#1c1207; opacity:.8; }
-  .bs-name { font-size:54px; font-weight:900; line-height:1.05; letter-spacing:2px; text-transform:uppercase; white-space:nowrap; color:#1c1207; }
-  .bs.open .bs-inner { padding:14px 40px; }
+  /* v2: Buzzer-Anzeige im gleichen Design wie der ANTWORT-Kasten */
+  .bs { display:none; width:100%; max-width:860px; margin:14px auto 0; pointer-events:none;
+    --bs-c:#f59e0b; --bs-l:#fbbf24; --bs-bg:rgba(245,158,11,.1); }
+  .bs.show { display:block; }
+  .bs.steal { --bs-c:#facc15; --bs-l:#fde047; --bs-bg:rgba(250,204,21,.1); }
+  .bs-inner { background:var(--bs-bg); border:1.5px solid var(--bs-c); border-radius:12px; padding:14px 20px; text-align:center; box-sizing:border-box; }
+  .bs-label { font-size:11px; font-weight:900; letter-spacing:1.4px; color:var(--bs-l); margin-bottom:6px; text-transform:uppercase; }
+  .bs-name { font-size:22px; font-weight:800; color:#ffffff; }
   .bs.open .bs-name { display:none; }
-  .bs.open .bs-label { font-size:22px; opacity:1; }
-  .bs.pop .bs-inner { animation: bsPop .35s ease-out; }
+  .bs.open .bs-label { margin-bottom:0; font-size:13px; }
   .bs-icon, .bs-ring, .bs-queue { display:none !important; }
   @keyframes bsPop { 0% { transform:scale(.8); } 70% { transform:scale(1.05); } 100% { transform:scale(1); } }
   .round-banner { position:fixed; inset:0; z-index:9500; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none;
