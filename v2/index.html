@@ -442,6 +442,12 @@
   .buzzer-stage.steal .buzzer-status-text { color: #fde047; }
   .buzzer-stage.steal .buzzer-btn:not(:disabled) { background: linear-gradient(180deg,#facc15,#ca8a04); color: #1c1917; animation: stealPulse .8s ease-in-out infinite alternate; }
   @keyframes stealPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+  /* v2: Spieler sehen nur noch den Buzzer – keine Status-Zeile, keine #1–#4-Liste */
+  #mBuzzerStage { background: transparent; border: none; box-shadow: none; padding: 4px 0; align-items: center; }
+  #mBuzzerStage.steal { box-shadow: none; }
+  #mBuzzerStage .buzzer-top-bar { justify-content: center; }
+  #mBuzzerStage .buzzer-status-text, #mBuzzerStage .buzzer-seq-strip { display: none !important; }
+  #mBuzzerStage .buzzer-btn { min-width: min(420px, 90vw); padding: 18px 34px; font-size: 22px; border-radius: 16px; }
   .buzzer-top-bar {
     display: flex;
     align-items: center;
