@@ -951,25 +951,22 @@
   }
   .video-codec-hint.show { display: block; }
 
-  /* v2: Lösung im gleichen Stil wie die Buzzer-/BO3-Anzeige – einfarbig grün, dunkle große Schrift */
-  .q-answers {
+  /* Lösung: dunkelgrüner Kasten, „ANTWORT“, ✔ Antwort (gleiches Design überall) */
+  .q-answers, .bo3-answer-reveal {
     display: none;
-    width: fit-content;
-    max-width: min(860px, 92%);
-    margin: 16px auto 0;
-    background: #10b981;
-    border: 2px solid #a7f3d0;
-    border-radius: 16px;
-    padding: 12px 40px 14px;
+    width: 100%;
+    max-width: 860px;
+    margin: 14px auto 0;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1.5px solid #10b981;
+    border-radius: 12px;
+    padding: 14px 20px;
     text-align: center;
-    color: #022c22;
-    box-shadow: 0 0 28px rgba(16, 185, 129, 0.45), 0 10px 26px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
   }
-  .q-answers.show { display: block; animation: ansPop .35s ease-out; }
-  @keyframes ansPop { 0% { transform: scale(.85); } 70% { transform: scale(1.04); } 100% { transform: scale(1); } }
-  .q-ans-label { font-size: 15px; font-weight: 900; letter-spacing: 2.5px; color: #022c22; opacity: .8; margin-bottom: 2px; }
-  .q-ans-line { font-size: 40px; font-weight: 900; line-height: 1.12; color: #022c22; }
-  .q-ans-line + .q-ans-line { font-size: 20px; opacity: .75; }
+  .q-answers.show, .bo3-answer-reveal.show { display: block; }
+  .q-ans-label, .bo3-ans-lbl { font-size: 11px; font-weight: 900; letter-spacing: 1.4px; color: #34d399; margin-bottom: 6px; }
+  .q-ans-line, .bo3-ans-val { font-size: 22px; font-weight: 800; color: #ffffff; }
 
   .bo3-overlay {
     position: fixed;
@@ -1480,7 +1477,7 @@
       </div>
 
       <div class="q-answers" id="mAnswersBox">
-        <div class="q-ans-label">LÖSUNG</div>
+        <div class="q-ans-label">ANTWORT</div>
         <div id="mAnswersList"></div>
       </div>
     </div>
@@ -1505,6 +1502,7 @@
     <div class="q-center">
       <div class="q-prompt" id="bo3QuestionPrompt">Frage wird geladen...</div>
       <div class="bo3-outcome-banner" id="bo3OutcomeBanner"></div>
+      <div class="bo3-answer-reveal" id="bo3AnswerReveal"><div class="bo3-ans-lbl">ANTWORT</div><div class="bo3-ans-val" id="bo3AnswerVal"></div></div>
 
       <div class="bo3-scores-strip" id="bo3ScoresStrip"></div>
 
@@ -2988,19 +2986,19 @@
     document.getElementById('bo3QCounter').textContent = `⚔️ ZWISCHENSEQUENZ • FRAGE ${bo3.questionIndex + 1} / 3`;
     document.getElementById('bo3QPtsBox').textContent = `${curQ.points || 1} ${(curQ.points || 1) === 1 ? 'PUNKT' : 'PUNKTE'}`;
     document.getElementById('bo3QuestionPrompt').textContent = curQ.question || 'Warte auf Frage...';
-    document.getElementById('bo3OutcomeBanner').textContent = bo3.revealAnswer
-      ? `${bo3.lastOutcomeText ? bo3.lastOutcomeText + ' • ' : ''}✔ Lösung: ${bo3.revealAnswer}`
-      : (bo3.lastOutcomeText || '');
+    document.getElementById('bo3OutcomeBanner').textContent = bo3.lastOutcomeText || '';
+    document.getElementById('bo3AnswerReveal').classList.toggle('show', !!bo3.revealAnswer);
+    document.getElementById('bo3AnswerVal').textContent = bo3.revealAnswer ? `✔ ${bo3.revealAnswer}` : '';
 
     const firstBuzz = bo3.buzzerSequence[0];
     document.getElementById('bo3ScoresStrip').innerHTML = iPlayers.map((p, idx) => {
-      const isBuzzed = firstBuzz && firstBuzz.slot === idx;
+      const isBuzzed = firstBuzz && firstBuzz.slot === idx && !bo3.revealAnswer;
       const isMe = myBo3Slot === idx && ownsSlot(p, idx);
       return `
         <div class="bo3-score-card ${isBuzzed ? 'buzzed' : ''}">
           <div>
             <div class="guess-player">${escapeHtml(p.name)} ${isMe ? '• DU' : ''} ${isBuzzed ? '• 🔔 BUZZER' : ''}</div>
-            <div class="guess-text">${p.score} PUNKTE</div>
+            <div class="guess-text">${p.score} ${Number(p.score) === 1 ? 'PUNKT' : 'PUNKTE'}</div>
           </div>
           ${isBuzzed ? '<span class="guess-win-tag">DRAN</span>' : ''}
         </div>
@@ -3576,7 +3574,7 @@
     const showAnsNow = !!m.showAnswer || autoRevealAnswerOnGrade || (isAllMode && allAnswered);
     if (showAnsNow && answersList.length > 0) {
       ansBoxShow.classList.add('show');
-      ansListEl.innerHTML = answersList.map((a) => `<div class="q-ans-line">${escapeHtml(a)}</div>`).join('');
+      ansListEl.innerHTML = answersList.map((a) => `<div class="q-ans-line">✔ ${escapeHtml(a)}</div>`).join('');
     } else {
       ansBoxShow.classList.remove('show');
       ansListEl.innerHTML = '';
