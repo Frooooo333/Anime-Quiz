@@ -844,5 +844,368 @@
         "Genau zehn Jahre nach dem Ende des alten Animes (2012)."
       ]
     }
-  ]
+  ],
+  "round2": {
+    "round": "RUNDE 2 · DOPPELTE PUNKTE",
+    "categories": [
+      {
+        "name": "ONE PIECE",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "single",
+            "question": "Wer ist der Schiffszimmermann der Strohhutbande?",
+            "answers": [
+              "Franky"
+            ],
+            "timer": 20,
+            "options": [
+              "Usopp",
+              "Franky",
+              "Jinbei",
+              "Brook"
+            ]
+          },
+          {
+            "points": 40,
+            "mode": "single",
+            "question": "Welche Teufelsfrucht hat Nico Robin?",
+            "answers": [
+              "Flora-Flora-Frucht"
+            ],
+            "timer": 20,
+            "options": [
+              "Flora-Flora-Frucht",
+              "Feuer-Feuer-Frucht",
+              "Hie-Hie-Frucht",
+              "Mochi-Mochi-Frucht"
+            ]
+          },
+          {
+            "points": 60,
+            "mode": "single",
+            "question": "Wie heißt Ruffys Bruder, der lange für tot gehalten wurde?",
+            "answers": [
+              "Sabo"
+            ],
+            "timer": 20,
+            "options": [
+              "Ace",
+              "Sabo",
+              "Garp",
+              "Dragon"
+            ]
+          },
+          {
+            "points": 100,
+            "mode": "single",
+            "question": "Auf welcher Insel ist Ruffy aufgewachsen?",
+            "answers": [
+              "Dawn Island"
+            ],
+            "timer": 20,
+            "options": [
+              "Loguetown",
+              "Water 7",
+              "Dawn Island",
+              "Skypia"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "NARUTO",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "single",
+            "question": "Wie heißt Narutos Lehrmeister, der Krötenweise?",
+            "answers": [
+              "Jiraiya"
+            ],
+            "timer": 20,
+            "options": [
+              "Kakashi",
+              "Jiraiya",
+              "Iruka",
+              "Minato"
+            ]
+          },
+          {
+            "points": 40,
+            "mode": "single",
+            "question": "Welches Biju ist in Killer B versiegelt?",
+            "answers": [
+              "Der Achtschwänzige"
+            ],
+            "timer": 20,
+            "options": [
+              "Der Neunschwänzige",
+              "Der Einschwänzige",
+              "Der Achtschwänzige",
+              "Der Siebenschwänzige"
+            ]
+          },
+          {
+            "points": 60,
+            "mode": "single",
+            "question": "Welche Technik erzeugt schwarze Flammen, die kaum zu löschen sind?",
+            "answers": [
+              "Amaterasu"
+            ],
+            "timer": 20,
+            "options": [
+              "Tsukuyomi",
+              "Susanoo",
+              "Kamui",
+              "Amaterasu"
+            ]
+          },
+          {
+            "points": 100,
+            "mode": "single",
+            "question": "Wer steckt hinter der Maske von „Tobi“?",
+            "answers": [
+              "Obito Uchiha",
+              "Obito"
+            ],
+            "timer": 20,
+            "options": [
+              "Madara Uchiha",
+              "Obito Uchiha",
+              "Nagato",
+              "Kabuto"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "BLEACH",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "single",
+            "question": "Wie heißt Ichigos riesiger Freund mit dem Arm „Brazo Derecha de Gigante“?",
+            "answers": [
+              "Chad",
+              "Yasutora Sado",
+              "Sado"
+            ],
+            "timer": 20,
+            "options": [
+              "Chad",
+              "Renji",
+              "Ikkaku",
+              "Kon"
+            ]
+          },
+          {
+            "points": 40,
+            "mode": "single",
+            "question": "Wie heißt Renji Abarais Zanpakutō?",
+            "answers": [
+              "Zabimaru"
+            ],
+            "timer": 20,
+            "options": [
+              "Zabimaru",
+              "Zangetsu",
+              "Hōzukimaru",
+              "Wabisuke"
+            ]
+          },
+          {
+            "points": 60,
+            "mode": "single",
+            "question": "Wie heißt Ichigos Quincy-Freund mit Brille?",
+            "answers": [
+              "Uryū Ishida",
+              "Uryu Ishida",
+              "Ishida"
+            ],
+            "timer": 20,
+            "options": [
+              "Uryū Ishida",
+              "Kisuke Urahara",
+              "Shinji Hirako",
+              "Mayuri Kurotsuchi"
+            ]
+          },
+          {
+            "points": 100,
+            "mode": "single",
+            "question": "Wie heißt der Anführer der Quincy im Thousand-Year Blood War?",
+            "answers": [
+              "Yhwach"
+            ],
+            "timer": 20,
+            "options": [
+              "Aizen",
+              "Yhwach",
+              "Jugram Haschwalth",
+              "Ichibē"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "WER BIN ICH?",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "single",
+            "question": "Ich kämpfe mit drei Schwertern und verlaufe mich ständig.",
+            "answers": [
+              "Zorro",
+              "Lorenor Zorro",
+              "Zoro"
+            ],
+            "timer": 0
+          },
+          {
+            "points": 40,
+            "mode": "single",
+            "question": "Ich bin ein Uchiha, habe meinen eigenen Clan ausgelöscht und trage einen Akatsuki-Mantel.",
+            "answers": [
+              "Itachi Uchiha",
+              "Itachi"
+            ],
+            "timer": 0
+          },
+          {
+            "points": 60,
+            "mode": "single",
+            "question": "Ich bin der jüngste Kommandant und führe die 10. Division.",
+            "answers": [
+              "Tōshirō Hitsugaya",
+              "Toshiro Hitsugaya",
+              "Hitsugaya"
+            ],
+            "timer": 0
+          },
+          {
+            "points": 100,
+            "mode": "single",
+            "question": "Ich bin ein Arrancar mit der Espada-Nummer 6 und Ichigos großer Rivale.",
+            "answers": [
+              "Grimmjow Jaegerjaquez",
+              "Grimmjow"
+            ],
+            "timer": 0
+          }
+        ]
+      },
+      {
+        "name": "TECHNIK ERKENNEN",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "single",
+            "question": "Wer setzt „Gomu Gomu no Pistol“ ein?",
+            "answers": [
+              "Monkey D. Ruffy",
+              "Ruffy"
+            ],
+            "timer": 20,
+            "options": [
+              "Monkey D. Ruffy",
+              "Ace",
+              "Zorro",
+              "Sanji"
+            ]
+          },
+          {
+            "points": 40,
+            "mode": "single",
+            "question": "Für welche Technik ist Naruto am bekanntesten, mit der er Doppelgänger erschafft?",
+            "answers": [
+              "Kage Bunshin",
+              "Schattendoppelgänger",
+              "Kage Bunshin no Jutsu"
+            ],
+            "timer": 20,
+            "options": [
+              "Chidori",
+              "Kage Bunshin",
+              "Rasenshuriken",
+              "Sharingan"
+            ]
+          },
+          {
+            "points": 60,
+            "mode": "single",
+            "question": "Wessen Zanpakutō heißt „Benihime“?",
+            "answers": [
+              "Kisuke Urahara",
+              "Urahara"
+            ],
+            "timer": 20,
+            "options": [
+              "Byakuya Kuchiki",
+              "Kisuke Urahara",
+              "Yoruichi",
+              "Ichigo"
+            ]
+          },
+          {
+            "points": 100,
+            "mode": "single",
+            "question": "Wer stößt mit „Shinra Tensei“ alles von sich weg?",
+            "answers": [
+              "Pain",
+              "Nagato"
+            ],
+            "timer": 20,
+            "options": [
+              "Sasuke",
+              "Madara",
+              "Pain",
+              "Kakashi"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "SCHÄTZFRAGEN",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "all",
+            "question": "Wie viele Folgen hat „Naruto Shippuden“?",
+            "answers": [
+              "500"
+            ],
+            "timer": 30
+          },
+          {
+            "points": 40,
+            "mode": "all",
+            "question": "In welchem Jahr startete der Bleach-Anime?",
+            "answers": [
+              "2004"
+            ],
+            "timer": 30
+          },
+          {
+            "points": 60,
+            "mode": "all",
+            "question": "Wie viele Folgen hat der ursprüngliche Naruto-Anime?",
+            "answers": [
+              "220"
+            ],
+            "timer": 30
+          },
+          {
+            "points": 100,
+            "mode": "all",
+            "question": "Wie hoch war Ruffys Kopfgeld nach Dressrosa (in Berry)?",
+            "answers": [
+              "500000000"
+            ],
+            "timer": 30
+          }
+        ]
+      }
+    ]
+  }
 }

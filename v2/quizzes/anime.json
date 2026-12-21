@@ -897,5 +897,327 @@
         "Genau zehn Jahre nach dem Ende des alten Animes (2012)."
       ]
     }
-  ]
+  ],
+  "round2": {
+    "round": "RUNDE 2 · DOPPELTE PUNKTE",
+    "categories": [
+      {
+        "name": "WER BIN ICH?",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "single",
+            "question": "Ich bin ein Shinigami, liebe Äpfel und habe mein Death Note absichtlich in die Menschenwelt fallen lassen.",
+            "answers": [
+              "Ryuk"
+            ],
+            "timer": 0
+          },
+          {
+            "points": 40,
+            "mode": "single",
+            "question": "Ich bin Alchemist, habe einen Arm und ein Bein verloren – und die Seele meines Bruders steckt in einer Rüstung.",
+            "answers": [
+              "Edward Elric",
+              "Ed"
+            ],
+            "timer": 0
+          },
+          {
+            "points": 60,
+            "mode": "single",
+            "question": "Ich bin der stärkste Jujutsu-Zauberer der Gegenwart und trage meistens eine Augenbinde.",
+            "answers": [
+              "Satoru Gojo",
+              "Gojo"
+            ],
+            "timer": 0
+          },
+          {
+            "points": 100,
+            "mode": "single",
+            "question": "Ich bin eine Elfe, über 1000 Jahre alt, sammle harmlose Zaubersprüche und war Teil von Himmels Heldengruppe.",
+            "answers": [
+              "Frieren"
+            ],
+            "timer": 0
+          }
+        ]
+      },
+      {
+        "name": "ANIME IN EMOJIS",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "single",
+            "question": "🏴‍☠️ 👒 🍖",
+            "answers": [
+              "One Piece"
+            ],
+            "timer": 0
+          },
+          {
+            "points": 40,
+            "mode": "single",
+            "question": "📓 🍎 💀",
+            "answers": [
+              "Death Note"
+            ],
+            "timer": 0
+          },
+          {
+            "points": 60,
+            "mode": "single",
+            "question": "🏐 🐦‍⬛ 🏫",
+            "answers": [
+              "Haikyu!!",
+              "Haikyu"
+            ],
+            "timer": 0
+          },
+          {
+            "points": 100,
+            "mode": "single",
+            "question": "🧪 ⏰ 📱 🍌",
+            "answers": [
+              "Steins;Gate",
+              "Steins Gate"
+            ],
+            "timer": 0
+          }
+        ]
+      },
+      {
+        "name": "STUDIOS",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "single",
+            "question": "Welches Studio hat „Chihiros Reise ins Zauberland“ gemacht?",
+            "answers": [
+              "Studio Ghibli"
+            ],
+            "timer": 20,
+            "options": [
+              "Studio Ghibli",
+              "MAPPA",
+              "Toei Animation",
+              "Madhouse"
+            ]
+          },
+          {
+            "points": 40,
+            "mode": "single",
+            "question": "Welches Studio animiert „Jujutsu Kaisen“?",
+            "answers": [
+              "MAPPA"
+            ],
+            "timer": 20,
+            "options": [
+              "ufotable",
+              "MAPPA",
+              "Bones",
+              "Wit Studio"
+            ]
+          },
+          {
+            "points": 60,
+            "mode": "single",
+            "question": "Welches Studio ist für die Animation von „Demon Slayer“ bekannt?",
+            "answers": [
+              "ufotable"
+            ],
+            "timer": 20,
+            "options": [
+              "Kyoto Animation",
+              "Madhouse",
+              "ufotable",
+              "Trigger"
+            ]
+          },
+          {
+            "points": 100,
+            "mode": "single",
+            "question": "Welches Studio animierte die ersten drei Staffeln von „Attack on Titan“?",
+            "answers": [
+              "Wit Studio"
+            ],
+            "timer": 20,
+            "options": [
+              "MAPPA",
+              "Production I.G",
+              "Kyoto Animation",
+              "Wit Studio"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "WAHR ODER FALSCH?",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "all",
+            "question": "Goku ist in Dragon Ball ein Saiyajin.",
+            "answers": [
+              "Wahr"
+            ],
+            "options": [
+              "Wahr",
+              "Falsch"
+            ],
+            "timer": 15
+          },
+          {
+            "points": 40,
+            "mode": "all",
+            "question": "L aus Death Note heißt mit vollem Namen L Lawliet.",
+            "answers": [
+              "Wahr"
+            ],
+            "options": [
+              "Wahr",
+              "Falsch"
+            ],
+            "timer": 15
+          },
+          {
+            "points": 60,
+            "mode": "all",
+            "question": "Levi Ackerman aus Attack on Titan ist größer als 1,70 m.",
+            "answers": [
+              "Falsch"
+            ],
+            "options": [
+              "Wahr",
+              "Falsch"
+            ],
+            "timer": 15
+          },
+          {
+            "points": 100,
+            "mode": "all",
+            "question": "Der Manga „Berserk“ wurde von Eiichiro Oda gezeichnet.",
+            "answers": [
+              "Falsch"
+            ],
+            "options": [
+              "Wahr",
+              "Falsch"
+            ],
+            "timer": 15
+          }
+        ]
+      },
+      {
+        "name": "POWER-SYSTEME",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "single",
+            "question": "In welchem Anime gibt es „Nen“?",
+            "answers": [
+              "Hunter x Hunter"
+            ],
+            "timer": 20,
+            "options": [
+              "Naruto",
+              "Hunter x Hunter",
+              "Bleach",
+              "Black Clover"
+            ]
+          },
+          {
+            "points": 40,
+            "mode": "single",
+            "question": "In welchem Anime kämpft man mit Atemtechniken wie der Wasser-Atmung?",
+            "answers": [
+              "Demon Slayer",
+              "Kimetsu no Yaiba"
+            ],
+            "timer": 20,
+            "options": [
+              "Demon Slayer",
+              "Jujutsu Kaisen",
+              "Fire Force",
+              "Dr. Stone"
+            ]
+          },
+          {
+            "points": 60,
+            "mode": "single",
+            "question": "In welchem Anime haben fast alle Menschen eine Superkraft namens „Quirk“ (Macke)?",
+            "answers": [
+              "My Hero Academia",
+              "Boku no Hero Academia"
+            ],
+            "timer": 20,
+            "options": [
+              "One Punch Man",
+              "Mob Psycho 100",
+              "My Hero Academia",
+              "Tokyo Ghoul"
+            ]
+          },
+          {
+            "points": 100,
+            "mode": "single",
+            "question": "In welchem Anime kämpfen Figuren mit „Stands“?",
+            "answers": [
+              "JoJo's Bizarre Adventure",
+              "JoJo"
+            ],
+            "timer": 20,
+            "options": [
+              "Bleach",
+              "JoJo's Bizarre Adventure",
+              "Chainsaw Man",
+              "Gintama"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "SCHÄTZFRAGEN",
+        "questions": [
+          {
+            "points": 20,
+            "mode": "all",
+            "question": "Wie viele Folgen hat der Anime „Death Note“?",
+            "answers": [
+              "37"
+            ],
+            "timer": 30
+          },
+          {
+            "points": 40,
+            "mode": "all",
+            "question": "In welchem Jahr startete „Dragon Ball Z“ in Japan im Fernsehen?",
+            "answers": [
+              "1989"
+            ],
+            "timer": 30
+          },
+          {
+            "points": 60,
+            "mode": "all",
+            "question": "Wie viele Folgen hat „Fullmetal Alchemist: Brotherhood“?",
+            "answers": [
+              "64"
+            ],
+            "timer": 30
+          },
+          {
+            "points": 100,
+            "mode": "all",
+            "question": "Wie viele Bände hat der Manga „Attack on Titan“?",
+            "answers": [
+              "34"
+            ],
+            "timer": 30
+          }
+        ]
+      }
+    ]
+  }
 }

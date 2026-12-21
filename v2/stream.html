@@ -1349,6 +1349,7 @@
     normalizeDuo,
     teamMates,
     buildAnswerCandidates,
+    normalizeBuzzerState,
     normalizePlayers,
     normalizeText,
     parseStrictNumber,
@@ -2150,7 +2151,33 @@
     }
   }
 
+  // v2: Steal-Banner und Runden-Wechsel
+  let lastBoardNo = null;
+  function renderStealAndRound(s) {
+    const bz = normalizeBuzzerState(s.buzzer);
+    const players = normalizePlayers(s.players);
+    const ban = document.getElementById('stealBanner');
+    const showSteal = !!s.modal && s.mode !== 'poker' && bz.steal && (bz.open || bz.sequence.length > 0);
+    ban.classList.toggle('show', showSteal);
+    if (showSteal) {
+      const first = bz.sequence[0];
+      const from = bz.stealFrom !== null ? (players[bz.stealFrom]?.name || 'Jemand') : 'Jemand';
+      document.getElementById('stealSub').textContent = first
+        ? `${players[first.slot]?.name || first.name} versucht zu klauen!`
+        : `${from} lag falsch – wer klaut die Frage?`;
+    }
+    const boardNo = Number(s.boardNo || 1);
+    if (lastBoardNo !== null && boardNo !== lastBoardNo) {
+      const rb = document.getElementById('roundBanner');
+      document.getElementById('roundBig').textContent = `RUNDE ${boardNo}`;
+      document.getElementById('roundSmall').textContent = boardNo === 2 ? 'DOPPELTE PUNKTE' : 'ZURÜCK ZUM START';
+      rb.classList.remove('show'); void rb.offsetWidth; rb.classList.add('show');
+    }
+    lastBoardNo = boardNo;
+  }
+
   function renderMain(s) {
+    renderStealAndRound(s);
     document.body.classList.toggle('poker-mode', s.mode === 'poker');
     pokerSounds.update(s);
     pokerFx.update(s);
@@ -2696,7 +2723,8 @@
     if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
       lastEffectId = s.lastEffect.id;
       if (s.lastEffect.flash === 'correct' || s.lastEffect.flash === 'wrong') {
-        autoRevealAnswerOnGrade = true;
+        // v2: nur bei RICHTIG automatisch auflösen – bei falsch kann noch jemand stealen
+        if (s.lastEffect.flash === 'correct') autoRevealAnswerOnGrade = true;
         triggerFlash(s.lastEffect.flash);
         if (s.lastEffect.flash === 'correct') playCorrectSfx();
         if (s.lastEffect.flash === 'wrong') playWrongSfx();
@@ -2723,5 +2751,27 @@
     }
   });
 </script>
+<div id="stealBanner" class="steal-banner"><div class="steal-title">⚡ STEAL!</div><div class="steal-sub" id="stealSub"></div></div>
+<div id="roundBanner" class="round-banner"><div class="round-big" id="roundBig">RUNDE 2</div><div class="round-small" id="roundSmall">DOPPELTE PUNKTE</div></div>
+<style>
+  .steal-banner { position:fixed; left:50%; top:22px; transform:translate(-50%,-140%); z-index:9000; pointer-events:none;
+    padding:10px 34px 12px; border-radius:18px; text-align:center; background:linear-gradient(180deg,#facc15,#ca8a04);
+    border:3px solid #fff7cc; box-shadow:0 10px 40px rgba(250,204,21,.45), 0 0 0 4px rgba(0,0,0,.35); transition:transform .35s cubic-bezier(.2,1.4,.4,1); }
+  .steal-banner.show { transform:translate(-50%,0); }
+  .steal-banner.show .steal-title { animation: stealShake .9s ease-in-out infinite; }
+  .steal-title { font-size:46px; font-weight:900; letter-spacing:4px; color:#1c1917; line-height:1; }
+  .steal-sub { font-size:18px; font-weight:900; color:#422006; margin-top:4px; letter-spacing:.5px; }
+  @keyframes stealShake { 0%,100% { transform:rotate(0); } 20% { transform:rotate(-3deg) scale(1.05); } 40% { transform:rotate(3deg); } 60% { transform:rotate(-2deg); } }
+  .round-banner { position:fixed; inset:0; z-index:9500; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(76,29,149,.92), rgba(5,5,10,.96) 70%); opacity:0; }
+  .round-banner.show { animation: roundIn 3.6s ease forwards; }
+  .round-big { font-size:clamp(70px,11vw,190px); font-weight:900; letter-spacing:8px; color:#fff; text-shadow:0 0 40px rgba(168,85,247,.8); }
+  .round-small { font-size:clamp(26px,3.6vw,60px); font-weight:900; letter-spacing:6px; color:#facc15; margin-top:6px; }
+  .round-banner.show .round-big { animation: roundZoom 3.6s cubic-bezier(.2,1,.3,1) forwards; }
+  .round-banner.show .round-small { animation: roundSmall 3.6s ease forwards; }
+  @keyframes roundIn { 0% { opacity:0; } 10% { opacity:1; } 82% { opacity:1; } 100% { opacity:0; } }
+  @keyframes roundZoom { 0% { transform:scale(2.4); opacity:0; } 14% { transform:scale(1); opacity:1; } 82% { transform:scale(1.04); } 100% { transform:scale(.9); opacity:0; } }
+  @keyframes roundSmall { 0%,16% { opacity:0; transform:translateY(20px); } 28% { opacity:1; transform:translateY(0); } 82% { opacity:1; } 100% { opacity:0; } }
+</style>
 </body>
 </html>

@@ -432,6 +432,10 @@
     box-shadow: 0 0 28px rgba(251, 191, 36, 0.2);
   }
   .buzzer-stage.visible { display: flex; flex-direction: column; gap: 12px; }
+  .buzzer-stage.steal { border-color: #facc15 !important; box-shadow: 0 0 24px rgba(250,204,21,.35); }
+  .buzzer-stage.steal .buzzer-status-text { color: #fde047; }
+  .buzzer-stage.steal .buzzer-btn:not(:disabled) { background: linear-gradient(180deg,#facc15,#ca8a04); color: #1c1917; animation: stealPulse .8s ease-in-out infinite alternate; }
+  @keyframes stealPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
   .buzzer-top-bar {
     display: flex;
     align-items: center;
@@ -1812,6 +1816,7 @@
     if (me.eliminated) return;
 
     if (bz.sequence.some((item) => item.slot === mySlot)) return;
+    if (bz.blocked?.[`s${mySlot}`]) return; // lag falsch -> darf nicht stealen
 
     getAudioContext();
     isBuzzing = true;
@@ -2417,7 +2422,8 @@
       if (s.lastEffect && s.lastEffect.id !== lastEffectId) {
         lastEffectId = s.lastEffect.id;
         if (s.lastEffect.flash === 'correct' || s.lastEffect.flash === 'wrong') {
-          autoRevealAnswerOnGrade = true;
+          // v2: nur bei RICHTIG automatisch auflösen – bei falsch kann noch jemand stealen
+          if (s.lastEffect.flash === 'correct') autoRevealAnswerOnGrade = true;
           triggerFlash(s.lastEffect.flash);
           if (s.lastEffect.flash === 'correct') playCorrectSfx();
           if (s.lastEffect.flash === 'wrong') playWrongSfx();
@@ -3182,9 +3188,14 @@
     const myBuzzPos = hasOwnNormalSlot ? bz.sequence.findIndex((item) => item.slot === mySlot) : -1;
     const isMeEliminated = hasOwnNormalSlot && !!list[mySlot]?.eliminated;
 
+    const iAmBlocked = hasOwnNormalSlot && !!bz.blocked?.[`s${mySlot}`];
+    buzzerStage.classList.toggle('steal', bz.steal);
     if (bz.sequence.length > 0) {
       const firstBuzzer = bz.sequence[0];
-      buzzerStatusEl.textContent = `🔔 #1 BUZZER: ${firstBuzzer.name} (${bz.sequence.length} Buzzer)`;
+      buzzerStatusEl.textContent = `${bz.steal ? '⚡ STEAL • ' : '🔔 '}#1 BUZZER: ${firstBuzzer.name} (${bz.sequence.length} Buzzer)`;
+    } else if (bz.open && bz.steal) {
+      const fromName = bz.stealFrom !== null ? (list[bz.stealFrom]?.name || 'Jemand') : 'Jemand';
+      buzzerStatusEl.textContent = `⚡ STEAL! ${fromName} lag falsch – wer klaut die Frage?`;
     } else if (bz.open) {
       buzzerStatusEl.textContent = '🔔 BUZZER OFFEN – WER BUZZERT ZUERST?';
     } else {
@@ -3203,9 +3214,12 @@
     } else if (myBuzzPos !== -1) {
       buzzerBtn.disabled = true;
       buzzerBtn.textContent = `🔔 PLATZ #${myBuzzPos + 1}`;
+    } else if (iAmBlocked) {
+      buzzerBtn.disabled = true;
+      buzzerBtn.textContent = '✖ GESPERRT – FALSCHE ANTWORT';
     } else {
       buzzerBtn.disabled = false;
-      buzzerBtn.textContent = '🔔 BUZZERN (SPACE)';
+      buzzerBtn.textContent = bz.steal ? '⚡ STEALEN (SPACE)' : '🔔 BUZZERN (SPACE)';
     }
 
     const baseTime = bz.sequence[0]?.at || 0;

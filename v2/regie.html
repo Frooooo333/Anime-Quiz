@@ -621,6 +621,18 @@
 
 <!-- TAB 1: SPIELBRETT & FRAGEN -->
 <div class="tab-panel active" id="boardTab">
+  <div class="card gold-border" id="roundCard">
+    <h2>🏁 Runden</h2>
+    <div class="row" style="align-items:center;">
+      <button type="button" class="btn" id="board1Btn">1️⃣ Runde 1</button>
+      <button type="button" class="btn" id="board2Btn">2️⃣ Runde 2 · doppelte Punkte</button>
+      <span id="roundProgress" style="font-size:13px;font-weight:800;color:#d4d4d8;"></span>
+    </div>
+    <div id="round2Prompt" style="display:none;margin-top:10px;">
+      <button type="button" class="btn gold" id="startRound2Btn" style="font-size:16px;padding:12px 18px;">🏆 Runde 1 ist fertig – jetzt RUNDE 2 starten (doppelte Punkte)</button>
+    </div>
+    <div style="font-size:12px;color:#a1a1aa;margin-top:8px;">Jede Runde hat ihr eigenes Brett mit eigenen Kategorien und Fragen. Bearbeiten im Editor gilt immer für die Runde, die gerade läuft. Beim Wechsel wird die andere Runde sicher gespeichert, Punkte bleiben erhalten.</div>
+  </div>
   <div class="card green-border">
     <h2>📚 Quiz-Bibliothek, Import & Export</h2>
     <div class="row">
@@ -952,6 +964,11 @@
     <div id="liveModalInfo" style="font-size:14px;font-weight:800;color:#fbbf24;margin-bottom:8px;">
       Aktuell ist keine Frage geöffnet.
     </div>
+    <div id="liveSolutionBox" style="display:none;margin-bottom:12px;padding:14px 16px;border-radius:14px;border:2px solid #10b981;background:linear-gradient(180deg,rgba(6,78,59,.55),rgba(2,44,34,.55));">
+      <div style="font-size:11px;font-weight:900;letter-spacing:1.4px;color:#6ee7b7;">🔑 LÖSUNG – NUR FÜR DICH SICHTBAR</div>
+      <div id="liveSolutionMain" style="font-size:26px;font-weight:900;color:#ecfdf5;margin-top:4px;line-height:1.25;"></div>
+      <div id="liveSolutionOpts" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+    </div>
 
     <div class="buzzer-seq-box" id="buzzerSeqBox">
       <div class="buzzer-seq-head">
@@ -963,6 +980,10 @@
         </div>
       </div>
       <div class="buzzer-queue-list" id="buzzerQueueList"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-weight:900;color:#fde68a;font-size:13px;">
+        <input type="checkbox" id="stealEnabled" style="width:auto;" checked>
+        ⚡ Steal: Nach einer falschen Antwort dürfen die anderen buzzern und die Frage klauen
+      </label>
       <div class="row" id="buzzerAwardRow">
         <button type="button" class="btn green" id="awardFirstBuzzerBtn">✔ #1 Buzzer richtig (+Punkte)</button>
         <button type="button" class="btn red" id="wrongFirstBuzzerBtn">✖ #1 Buzzer falsch (-Punkte / nächster Buzzer)</button>
@@ -1108,6 +1129,7 @@
     teamIndexOf,
     teamMates,
     defaultDuoTeams,
+    formatNumberDe,
     normalizePlayers,
     normalizeIntermissionPlayers,
     normalizeBo3Questions,
@@ -2190,8 +2212,87 @@
     renderBoard();
   }
 
+
+  // =====================================================================
+  //  v2: Zwei Runden (Brett 1 und Brett 2 mit doppelten Punkten)
+  // =====================================================================
+  const ROUND2_POINTS = [20, 40, 60, 100, 150, 200];
+
+  function snapshotCurrentBoard() {
+    return {
+      round: state.round || '',
+      categories: (state.categories || []).map((cat) => ({
+        name: cat?.name || '',
+        questions: toList(cat?.questions).map((q) => ({ ...cleanQuizQuestion(q, Number(q?.points) || 10), used: !!q?.used }))
+      }))
+    };
+  }
+
+  function emptyRound2Board() {
+    const cats = (state.categories || []).length || 6;
+    const perCat = Math.max(...(state.categories || [{ questions: [1, 2, 3, 4] }]).map((c) => toList(c?.questions).length), 4);
+    return {
+      round: 'RUNDE 2 · DOPPELTE PUNKTE',
+      categories: Array.from({ length: cats }, (_, c) => ({
+        name: `KATEGORIE ${c + 1}`,
+        questions: Array.from({ length: perCat }, (_, q) => cleanQuizQuestion({ question: '', answers: [''] }, ROUND2_POINTS[q] || 100))
+      }))
+    };
+  }
+
+  function boardProgress() {
+    let total = 0, used = 0;
+    (state?.categories || []).forEach((cat) => toList(cat?.questions).forEach((q) => { total++; if (q?.used) used++; }));
+    return { total, used, done: total > 0 && used === total };
+  }
+
+  async function switchBoard(target) {
+    if (!state) return;
+    const cur = Number(state.boardNo || 1);
+    if (target === cur) return;
+    if (state.modal) { roomStatusEl.textContent = '⚠️ Bitte erst die offene Frage schließen.'; return; }
+    // aktuelles Brett (mit Lösungen) geheim sichern
+    await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/boards/${cur}`), snapshotCurrentBoard());
+    const stored = secretsCache?.boards?.[target];
+    const next = stored && toList(stored.categories).length ? stored : (target === 2 ? emptyRound2Board() : null);
+    if (!next) { roomStatusEl.textContent = '⚠️ Für diese Runde ist noch kein Brett gespeichert.'; return; }
+    const categories = toList(next.categories).map((cat, c) => ({
+      name: String(cat?.name || `KATEGORIE ${c + 1}`).slice(0, 40),
+      questions: toList(cat?.questions).map((q, qi) => ({
+        ...cleanQuizQuestion(q, Number(q?.points) || (target === 2 ? ROUND2_POINTS[qi] : 10)),
+        used: !!q?.used
+      }))
+    }));
+    await update(roomRef, {
+      categories,
+      round: next.round || (target === 2 ? 'RUNDE 2 · DOPPELTE PUNKTE' : 'RUNDE 1'),
+      boardNo: target,
+      modal: null,
+      winnerTrigger: null,
+      buzzer: { open: false, sequence: [], lastBuzz: null }
+    });
+    selC = 0; selQ = 0;
+    loadQuestionIntoEditor(0, 0);
+    roomStatusEl.textContent = target === 2 ? '🏆 RUNDE 2 gestartet – doppelte Punkte!' : 'Zurück zu Runde 1';
+  }
+
+  function renderRoundCard() {
+    if (!state) return;
+    const cur = Number(state.boardNo || 1);
+    const pr = boardProgress();
+    document.getElementById('board1Btn').classList.toggle('green', cur === 1);
+    document.getElementById('board2Btn').classList.toggle('gold', cur === 2);
+    document.getElementById('roundProgress').textContent = `Läuft: Runde ${cur} • ${pr.used} / ${pr.total} Fragen gespielt`;
+    document.getElementById('round2Prompt').style.display = cur === 1 && pr.done && !state.modal ? 'block' : 'none';
+  }
+
+  document.getElementById('board1Btn').addEventListener('click', () => switchBoard(1));
+  document.getElementById('board2Btn').addEventListener('click', () => switchBoard(2));
+  document.getElementById('startRound2Btn').addEventListener('click', () => switchBoard(2));
+
   function renderBoard() {
     const board = document.getElementById('board');
+    renderRoundCard();
     if (!state?.categories || !board) return;
     board.innerHTML = '';
 
@@ -2230,9 +2331,10 @@
     const awardFirstBtn = document.getElementById('awardFirstBuzzerBtn');
     const wrongFirstBtn = document.getElementById('wrongFirstBuzzerBtn');
 
-    statusEl.textContent = bz.open
+    const blockedNames = Object.keys(bz.blocked || {}).filter((k) => bz.blocked[k]).map((k) => players[Number(k.slice(1))]?.name).filter(Boolean);
+    statusEl.textContent = (bz.steal ? '⚡ STEAL • ' : '') + (bz.open
       ? `🔔 BUZZER-SEQUENZ • OFFEN (${bz.sequence.length} Buzzer)`
-      : `🔕 BUZZER-SEQUENZ • GESPERRT (${bz.sequence.length} Buzzer)`;
+      : `🔕 BUZZER-SEQUENZ • GESPERRT (${bz.sequence.length} Buzzer)`) + (blockedNames.length ? ` • gesperrt: ${blockedNames.join(', ')}` : '');
 
     toggleBtn.textContent = bz.open ? '🔒 Buzzer sperren' : '🔔 Buzzer öffnen';
     toggleBtn.className = bz.open ? 'btn red' : 'btn green';
@@ -2277,11 +2379,9 @@
   document.getElementById('toggleBuzzerOpenBtn').addEventListener('click', () => {
     const bz = normalizeBuzzerSequence(state?.buzzer);
     const nextOpen = !bz.open;
-    update(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer`), {
-      open: nextOpen,
-      sequence: nextOpen ? [] : bz.sequence,
-      lastBuzz: nextOpen ? null : bz.lastBuzz
-    });
+    update(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer`), nextOpen
+      ? { open: true, sequence: [], lastBuzz: null, steal: false, blocked: null, stealFrom: null }
+      : { open: false });
     roomStatusEl.textContent = nextOpen ? 'Buzzer für alle Spieler geöffnet!' : 'Buzzer gesperrt.';
   });
 
@@ -2296,19 +2396,53 @@
   });
 
   document.getElementById('resetBuzzerSeqBtn').addEventListener('click', () => {
-    update(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer`), {
-      open: false,
-      sequence: [],
-      lastBuzz: null
-    });
+    set(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer`), { open: false, sequence: [], lastBuzz: null });
     roomStatusEl.textContent = 'Buzzer-Sequenz zurückgesetzt';
   });
+
+  // ---------------------------------------------------------------------
+  //  v2: Steal – nach einer falschen Antwort öffnet sich der Buzzer für alle anderen
+  // ---------------------------------------------------------------------
+  const stealCb = document.getElementById('stealEnabled');
+  try { stealCb.checked = localStorage.getItem('quiz_v2_steal') !== '0'; } catch {}
+  stealCb.addEventListener('change', () => { try { localStorage.setItem('quiz_v2_steal', stealCb.checked ? '1' : '0'); } catch {} });
+
+  function stealAllowedNow() {
+    const activeQ = getActiveQuestionObj();
+    return !!(stealCb.checked && activeQ && activeQ.q.mode !== 'all');
+  }
+
+  /** Spieler lag falsch: sperren (inkl. Duo-Partner) und Buzzer für die anderen öffnen. */
+  function startStealAfterWrong(wrongSlot) {
+    const bz = normalizeBuzzerSequence(state?.buzzer);
+    const blocked = { ...(state?.buzzer?.blocked || {}) };
+    teamMates(normalizeDuo(state.duo), wrongSlot).forEach((m) => { blocked[`s${m}`] = true; });
+    const players = normalizePlayers(state.players);
+    const remaining = bz.sequence.filter((e) => !blocked[`s${e.slot}`]);
+    const canSteal = players.some((p, i) => p.claimed && !p.eliminated && !blocked[`s${i}`]);
+    set(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer`), {
+      open: canSteal,
+      steal: canSteal,
+      stealFrom: wrongSlot,
+      blocked,
+      sequence: Object.fromEntries(remaining.map((e) => [`s${e.slot}`, e])),
+      lastBuzz: null
+    });
+    roomStatusEl.textContent = canSteal
+      ? `⚡ STEAL! ${players[wrongSlot]?.name || 'Spieler'} lag falsch – die anderen können jetzt buzzern`
+      : 'Niemand mehr übrig, der stealen kann – Buzzer gesperrt';
+  }
+
+  function closeBuzzerAfterRight() {
+    update(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer`), { open: false, steal: false });
+  }
 
   document.getElementById('awardFirstBuzzerBtn').addEventListener('click', () => {
     const bz = normalizeBuzzerSequence(state?.buzzer);
     const first = bz.sequence[0];
     if (!first) return;
     triggerPlayerOutcome(first.slot, true);
+    closeBuzzerAfterRight();
   });
 
   document.getElementById('wrongFirstBuzzerBtn').addEventListener('click', () => {
@@ -2317,6 +2451,7 @@
     if (!first) return;
     const remaining = bz.sequence.slice(1);
     triggerPlayerOutcome(first.slot, false);
+    if (stealAllowedNow()) { startStealAfterWrong(first.slot); return; }
     // v2: set() statt update() (sonst blieben alte Einträge stehen) – Schlüssel bleiben s<Platz>
     set(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer/sequence`), Object.fromEntries(remaining.map((e) => [`s${e.slot}`, e])));
   });
@@ -2335,6 +2470,7 @@
     const activeQ = getActiveQuestionObj();
     if (!activeQ) {
       dot.classList.remove('show');
+      document.getElementById('liveSolutionBox').style.display = 'none';
       info.textContent = 'Aktuell ist keine Frage geöffnet.';
       wishTitle.textContent = 'AKTUELLE AUSWAHL / ANTWORT:';
       wishMain.textContent = 'Keine Frage geöffnet';
@@ -2346,6 +2482,17 @@
     dot.classList.add('show');
     const answersList = (activeQ.q.answers || []).map((a) => String(a || '').trim()).filter(Boolean);
     const numericMode = areAnswersNumericOnly(answersList);
+    // Große Lösungs-Anzeige für die Spielleitung
+    const solBox = document.getElementById('liveSolutionBox');
+    solBox.style.display = 'block';
+    document.getElementById('liveSolutionMain').textContent = answersList.length
+      ? (numericMode ? answersList.map((a) => { const n = parseStrictNumber(a); return n !== null ? formatNumberDe(n) : a; }).join(' / ') : answersList.join(' / '))
+      : '(keine Lösung hinterlegt)';
+    const opts = activeQ.q.options || [];
+    document.getElementById('liveSolutionOpts').innerHTML = opts.map((o) => {
+      const ok = isAnswerMatch(o, answersList, null, null, { strict: true });
+      return `<span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;${ok ? 'background:#10b981;color:#022c22;' : 'background:rgba(255,255,255,.06);color:#a1a1aa;border:1px solid #3f3f46;'}">${ok ? '✔ ' : ''}${escapeHtml(o)}</span>`;
+    }).join('');
     const allAnswered = activeQ.q.mode === 'all' ? haveAllPlayersAnswered(state.modal, state) : true;
     const waitStatus = activeQ.q.mode === 'all' && !allAnswered ? ' • ⏳ Warte auf alle Spieler' : '';
     info.textContent = `${activeQ.cat.name} • ${activeQ.q.points} Punkte • Lösung: ${answersList.length ? answersList.join(' / ') : '(keine hinterlegt)'}${numericMode ? ' (Zahlen – nächster Wert gewinnt)' : ''}${waitStatus}`;
@@ -3185,6 +3332,7 @@
     const pts = Number(activeQ?.q?.points ?? 10);
     const idx = state?.activePlayer ?? 0;
     triggerPlayerOutcome(idx, false, pts);
+    if (stealAllowedNow()) startStealAfterWrong(idx);
   });
 
   document.getElementById('awardActiveBtn').addEventListener('click', () => {
@@ -3834,12 +3982,26 @@
       unit: String(q?.unit ?? ''),
       hints: (Array.isArray(q?.hints) ? q.hints : []).slice(0, 2).map((h) => String(h ?? '')).filter((h) => h.trim())
     })).filter((q) => q.question && parseStrictNumber(q.answer) !== null) : null;
+    // Runde 2 (optional): eigenes Brett, Standard-Punkte doppelt
+    let round2 = null;
+    const r2 = raw.round2;
+    if (r2 && Array.isArray(r2.categories) && r2.categories.length) {
+      round2 = {
+        round: String(r2.round ?? 'RUNDE 2 · DOPPELTE PUNKTE').slice(0, 30),
+        categories: r2.categories.slice(0, 6).map((cat, cIdx) => ({
+          name: String(cat?.name ?? `KATEGORIE ${cIdx + 1}`).slice(0, 40),
+          questions: (Array.isArray(cat?.questions) ? cat.questions : []).slice(0, 6)
+            .map((q, qIdx) => cleanQuizQuestion(q, [20, 40, 60, 100, 150, 200][qIdx] || 20))
+        })).filter((c) => c.questions.length)
+      };
+    }
     return {
       title: String(raw.title ?? 'QUIZ SHOW').slice(0, 40),
       round: String(raw.round ?? 'RUNDE 1').slice(0, 20),
       categories,
       bo3,
-      poker
+      poker,
+      round2
     };
   }
 
@@ -3848,6 +4010,7 @@
       title: quiz.title,
       round: quiz.round,
       categories: quiz.categories,
+      boardNo: 1,
       modal: null,
       winnerTrigger: null,
       activePlayer: 0,
@@ -3864,6 +4027,8 @@
       }
     }
     await update(roomRef, updates);
+    // Runde 2 geheim ablegen (oder alte entfernen)
+    await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/boards`), quiz.round2 ? { 2: quiz.round2 } : null);
     if (quiz.poker) {
       await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/poker`), quiz.poker.length ? quiz.poker : null);
       await update(roomRef, { 'poker/played': null });
@@ -3944,11 +4109,31 @@
 
   document.getElementById('quizExportBtn').addEventListener('click', () => {
     if (!state?.categories) return;
+    const exportCats = (cats) => toList(cats).map((cat) => ({
+        name: cat?.name || '',
+        questions: toList(cat?.questions).map((q) => {
+          const item = { points: Number(q?.points ?? 10), mode: q?.mode || 'single', question: q?.question || '',
+            answers: toList(q?.answers).filter((a) => String(a || '').trim()) };
+          if (toList(q?.options).length) item.options = toList(q.options);
+          if (q?.mediaType) { item.mediaType = q.mediaType; item.mediaSrc = q.mediaSrc || ''; }
+          if (q?.audioSrc) item.audioSrc = q.audioSrc;
+          if (q?.answerVideoSrc) item.answerVideoSrc = q.answerVideoSrc;
+          if (Number(q?.timer)) item.timer = Number(q.timer);
+          return item;
+        })
+      }));
+    const curNo = Number(state.boardNo || 1);
+    const cur = snapshotCurrentBoard();
+    const other = secretsCache?.boards?.[curNo === 1 ? 2 : 1];
+    const b1 = curNo === 1 ? cur : other;
+    const b2 = curNo === 2 ? cur : other;
     const out = {
       format: QUIZ_FORMAT,
       title: state.title || 'QUIZ SHOW',
-      round: state.round || 'RUNDE 1',
-      categories: (state.categories || []).map((cat) => ({
+      round: (b1?.round) || 'RUNDE 1',
+      round2: b2 && toList(b2.categories).length ? { round: b2.round || 'RUNDE 2 · DOPPELTE PUNKTE', categories: exportCats(b2.categories) } : undefined,
+      categories: b1 ? exportCats(b1.categories) : exportCats(state.categories),
+      _unused: (state.categories || []).map((cat) => ({
         name: cat?.name || '',
         questions: (cat?.questions || []).map((q) => {
           const item = {
@@ -3968,6 +4153,7 @@
       bo3: normalizeBo3Questions(state.bo3?.questions),
       poker: pokerQuestions()
     };
+    delete out._unused;
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     const safeName = (state.title || 'quiz').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'quiz';

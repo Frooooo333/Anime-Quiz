@@ -371,7 +371,11 @@ export function normalizeBuzzerState(rawBuzzer) {
   return {
     open: !!rawBuzzer?.open,
     sequence,
-    lastBuzz: deriveLastBuzz(sequence, rawBuzzer?.lastBuzz || null)
+    lastBuzz: deriveLastBuzz(sequence, rawBuzzer?.lastBuzz || null),
+    // Steal: nach falscher Antwort dürfen die anderen buzzern; wer falsch lag, ist gesperrt
+    steal: !!rawBuzzer?.steal,
+    stealFrom: Number.isInteger(rawBuzzer?.stealFrom) ? rawBuzzer.stealFrom : null,
+    blocked: rawBuzzer?.blocked && typeof rawBuzzer.blocked === 'object' ? rawBuzzer.blocked : {}
   };
 }
 
