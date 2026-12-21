@@ -2986,7 +2986,9 @@
     document.getElementById('bo3QCounter').textContent = `⚔️ ZWISCHENSEQUENZ • FRAGE ${bo3.questionIndex + 1} / 3`;
     document.getElementById('bo3QPtsBox').textContent = `${curQ.points || 1} ${(curQ.points || 1) === 1 ? 'PUNKT' : 'PUNKTE'}`;
     document.getElementById('bo3QuestionPrompt').textContent = curQ.question || 'Warte auf Frage...';
-    document.getElementById('bo3OutcomeBanner').textContent = bo3.lastOutcomeText || '';
+    document.getElementById('bo3OutcomeBanner').textContent = bo3.revealAnswer
+      ? `${bo3.lastOutcomeText ? bo3.lastOutcomeText + ' • ' : ''}✔ Lösung: ${bo3.revealAnswer}`
+      : (bo3.lastOutcomeText || '');
 
     const firstBuzz = bo3.buzzerSequence[0];
     document.getElementById('bo3ScoresStrip').innerHTML = iPlayers.map((p, idx) => {

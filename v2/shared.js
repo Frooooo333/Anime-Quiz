@@ -391,6 +391,7 @@ export function normalizeBo3State(rawBo3) {
     lastBuzz: deriveLastBuzz(cleanSeq, rawBo3?.lastBuzz || null),
     attemptedSlots: rawBo3?.attemptedSlots && typeof rawBo3.attemptedSlots === 'object' ? rawBo3.attemptedSlots : {},
     lastOutcomeText: rawBo3?.lastOutcomeText || '',
+    revealAnswer: rawBo3?.revealAnswer ? String(rawBo3.revealAnswer) : '',
     winnerSound: rawBo3?.winnerSound || '',
     winnerTrigger: rawBo3?.winnerTrigger || null,
     questions: normalizeBo3Questions(rawBo3?.questions)

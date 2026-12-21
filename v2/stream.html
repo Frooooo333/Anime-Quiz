@@ -841,6 +841,11 @@
     color: #34d399;
     min-height: 22px;
   }
+  .bo3-answer-reveal { display:none; margin:18px auto 0; padding:12px 40px; border-radius:16px; background:#10b981; border:2px solid #a7f3d0;
+    box-shadow:0 0 28px rgba(16,185,129,.45); text-align:center; color:#022c22; }
+  .bo3-answer-reveal.show { display:inline-block; animation: bsPop .35s ease-out; }
+  .bo3-ans-lbl { font-size:15px; font-weight:900; letter-spacing:2.5px; opacity:.8; }
+  .bo3-ans-val { font-size:44px; font-weight:900; line-height:1.1; }
   .bo3-buzzer-bar {
     display: flex;
     align-items: center;
@@ -1309,7 +1314,9 @@
 
       <div class="bo3-scores-strip" id="bo3ScoresStrip"></div>
 
-      <div class="bo3-buzzer-bar" id="bo3BuzzerBar">
+      <div class="bs" id="bo3Spot"><div class="bs-inner"><div class="bs-label" id="bo3SpotLabel"></div><div class="bs-name" id="bo3SpotName"></div></div></div>
+      <div class="bo3-answer-reveal" id="bo3AnswerReveal"><div class="bo3-ans-lbl">LÖSUNG</div><div class="bo3-ans-val" id="bo3AnswerVal"></div></div>
+      <div class="bo3-buzzer-bar" id="bo3BuzzerBar" style="display:none;">
         <div class="bo3-buzzer-status" id="bo3BuzzerStatus">🔒 Warte auf Buzzer-Freigabe</div>
         <div class="bo3-buzzer-pill" id="bo3BuzzerPill">BUZZER GESPERRT</div>
       </div>
@@ -2138,17 +2145,32 @@
 
     const firstBuzz = bo3.buzzerSequence[0];
     document.getElementById('bo3ScoresStrip').innerHTML = iPlayers.map((p, idx) => {
-      const isBuzzed = firstBuzz && firstBuzz.slot === idx;
+      const isBuzzed = firstBuzz && firstBuzz.slot === idx && !bo3.revealAnswer;
       return `
         <div class="bo3-score-card ${isBuzzed ? 'buzzed' : ''}">
           <div>
             <div class="guess-player">${escapeHtml(p.name)} ${isBuzzed ? '• 🔔 BUZZER' : ''}</div>
-            <div class="guess-text">${p.score} PUNKTE</div>
+            <div class="guess-text">${p.score} ${Number(p.score) === 1 ? 'PUNKT' : 'PUNKTE'}</div>
           </div>
           ${isBuzzed ? '<span class="guess-win-tag">DRAN</span>' : ''}
         </div>
       `;
     }).join('');
+
+    // v2: gleiche Buzzer-Anzeige wie im Quiz – wer gebuzzert hat, groß in der Mitte
+    const spot = document.getElementById('bo3Spot');
+    const reveal = document.getElementById('bo3AnswerReveal');
+    const showSpot = !bo3.revealAnswer && (!!firstBuzz || bo3.buzzerOpen);
+    spot.classList.toggle('show', showSpot);
+    spot.classList.toggle('first', showSpot && !!firstBuzz);
+    spot.classList.toggle('open', showSpot && !firstBuzz);
+    spot.classList.toggle('steal', showSpot && !firstBuzz && Object.values(bo3.attemptedSlots || {}).some(Boolean));
+    if (showSpot) {
+      document.getElementById('bo3SpotLabel').textContent = firstBuzz ? '🎤 Ist dran' : (Object.values(bo3.attemptedSlots || {}).some(Boolean) ? '\u26A1\uFE0E Falsch – der andere darf' : '🔔 Buzzer offen');
+      document.getElementById('bo3SpotName').textContent = firstBuzz ? (iPlayers[firstBuzz.slot]?.name || firstBuzz.name || '') : '';
+    }
+    reveal.classList.toggle('show', !!bo3.revealAnswer);
+    document.getElementById('bo3AnswerVal').textContent = bo3.revealAnswer || '';
 
     const statusEl = document.getElementById('bo3BuzzerStatus');
     const pillEl = document.getElementById('bo3BuzzerPill');

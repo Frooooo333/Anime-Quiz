@@ -2792,6 +2792,13 @@
       markWrongBtn.textContent = '✖ Falsch';
     }
 
+    const nextBtn = document.getElementById('bo3NextQuestionBtn');
+    const waiting = !!state?.bo3?.revealAnswer;
+    nextBtn.classList.toggle('green', waiting);
+    nextBtn.textContent = waiting
+      ? (bo3.questionIndex < 2 ? `⏭ Lösung gezeigt – weiter zu Frage ${bo3.questionIndex + 2}` : '🏆 Lösung gezeigt – Sieger zeigen')
+      : '⏭ Nächste Frage / Sieger';
+
     renderBo3EditorFields(bo3);
   }
 
@@ -2804,7 +2811,8 @@
         buzzerSequence: [],
         lastBuzz: null,
         attemptedSlots: {},
-        lastOutcomeText: `Weiter zu Frage ${nextIdx + 1}/3`
+        revealAnswer: null,
+        lastOutcomeText: ''
       });
     } else {
       const s0 = Number(currentPlayers[0]?.score ?? 0);
@@ -2820,6 +2828,7 @@
         buzzerOpen: false,
         buzzerSequence: [],
         lastBuzz: null,
+        revealAnswer: null,
         lastOutcomeText: `Sieger: ${winnerName}`,
         winnerTrigger: Date.now()
       });
@@ -2854,6 +2863,7 @@
         buzzerSequence: [],
         lastBuzz: null,
         attemptedSlots: {},
+        revealAnswer: null,
         lastOutcomeText: 'BO3 gestartet – Frage 1/3',
         winnerTrigger: null
       }
@@ -2880,7 +2890,9 @@
       buzzerOpen: false,
       buzzerSequence: [],
       lastBuzz: null,
-      attemptedSlots: {}
+      attemptedSlots: {},
+      revealAnswer: null,
+      lastOutcomeText: ''
     });
   });
 
@@ -2890,7 +2902,9 @@
       buzzerOpen: false,
       buzzerSequence: [],
       lastBuzz: null,
-      attemptedSlots: {}
+      attemptedSlots: {},
+      revealAnswer: null,
+      lastOutcomeText: ''
     });
   });
 
@@ -2900,7 +2914,9 @@
       buzzerOpen: false,
       buzzerSequence: [],
       lastBuzz: null,
-      attemptedSlots: {}
+      attemptedSlots: {},
+      revealAnswer: null,
+      lastOutcomeText: ''
     });
   });
 
@@ -2941,12 +2957,12 @@
     update(roomRef, {
       [`intermissionPlayers/${first.slot}/score`]: nextScore,
       'bo3/buzzerOpen': false,
-      'bo3/lastOutcomeText': `✔ ${iPlayers[first.slot]?.name || first.name} (+${pts} Pkt)`
+      'bo3/revealAnswer': String(curQ.answer || '').trim() || '—',
+      'bo3/lastOutcomeText': `✔ ${iPlayers[first.slot]?.name || first.name} richtig (+${pts} Pkt)`
     });
-
-    setTimeout(() => {
-      advanceBo3OrFinish(bo3, updatedPlayers);
-    }, 650);
+    // v2: nicht automatisch weiter – die Spielleitung klickt „Nächste Frage“
+    roomStatusEl.textContent = 'Richtig – Lösung wird angezeigt. Weiter mit „⏭ Nächste Frage / Sieger“.';
+    void updatedPlayers;
   });
 
   document.getElementById('bo3MarkWrongBtn').addEventListener('click', () => {
@@ -2967,14 +2983,14 @@
         lastOutcomeText: `✖ ${iPlayers[first.slot]?.name || first.name} falsch – ${iPlayers[otherSlot]?.name || `Spieler ${otherSlot + 1}`} darf!`
       });
     } else {
+      const curQ = bo3.questions[bo3.questionIndex] || {};
       update(ref(db, `${ROOMS_ROOT}/${roomId}/bo3`), {
         attemptedSlots: nextAttempted,
         buzzerOpen: false,
-        lastOutcomeText: '✖ Beide falsch – nächste Frage'
+        revealAnswer: String(curQ.answer || '').trim() || '—',
+        lastOutcomeText: '✖ Beide falsch'
       });
-      setTimeout(() => {
-        advanceBo3OrFinish(bo3, iPlayers);
-      }, 650);
+      roomStatusEl.textContent = 'Beide falsch – Lösung wird angezeigt. Weiter mit „⏭ Nächste Frage / Sieger“.';
     }
   });
 
