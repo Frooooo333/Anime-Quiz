@@ -1009,6 +1009,7 @@
       <span id="timerLiveLabel" style="font-weight:900;min-width:170px;color:#a5f3fc;">Kein Timer aktiv</span>
       <input type="number" id="timerSecsInput" min="5" max="600" step="5" placeholder="Sek." style="width:90px;">
       <button type="button" class="btn green" id="timerStartBtn">⏱ Timer starten</button>
+      <span style="font-size:11px;color:#a1a1aa;">Startet nur, wenn du klickst (Sekunden aus der Frage sind vorausgefüllt)</span>
       <button type="button" class="btn" id="timerStopBtn">⏹ Timer stoppen</button>
     </div>
 
@@ -3278,9 +3279,10 @@
         // Eingabefeld bei den Spielern nur bei Schätzfragen (Zahlen-Antwort oder Kategorie „Schätz…“)
         estimate: areAnswersNumericOnly((q.answers || []).map((a) => String(a || '').trim()).filter(Boolean)) ||
           /sch(ä|ae)tz/i.test(String(state.categories?.[selC]?.name || '')),
-        timer: Number(q.timer) > 0 ? { secs: Number(q.timer), endsAt: serverNow() + Number(q.timer) * 1000 } : null
+        timer: null // v2: Timer startet NICHT automatisch – die Spielleitung startet ihn manuell
       }
     });
+    document.getElementById('timerSecsInput').value = Number(q.timer) > 0 ? Number(q.timer) : '';
     switchTab('liveTab');
   });
 
@@ -3347,6 +3349,7 @@
     const pts = Number(activeQ?.q?.points ?? 10);
     const idx = state?.activePlayer ?? 0;
     triggerPlayerOutcome(idx, false, pts);
+    if (stealAllowedNow()) startStealAfterWrong(idx); // ⚡ jetzt dürfen die anderen klauen
   });
 
   document.getElementById('awardWinnersBtn').addEventListener('click', () => {
