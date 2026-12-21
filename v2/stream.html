@@ -2786,11 +2786,11 @@
   /* v2: Buzzer-Anzeige auf dem Stream – schlicht, in der Mitte */
   /* v2: Buzzer-Anzeige im Stil der Spieler-Knöpfe – gefüllt, Verlauf, dunkle Schrift, Glow */
   .bs { display:none; justify-content:center; margin:22px auto 0; pointer-events:none;
-    --bs-top:#f59e0b; --bs-bot:#c2410c; --bs-line:#fde68a; --bs-glow:rgba(245,158,11,.5); }
+    --bs-top:#f59e0b; --bs-bot:#f59e0b; --bs-line:#fcd34d; --bs-glow:rgba(245,158,11,.45); }
   .bs.show { display:flex; }
-  .bs.steal { --bs-top:#fde047; --bs-bot:#f59e0b; --bs-line:#fef9c3; --bs-glow:rgba(250,204,21,.6); }
+  .bs.steal { --bs-top:#facc15; --bs-bot:#facc15; --bs-line:#fef08a; --bs-glow:rgba(250,204,21,.55); }
   .bs-inner { display:flex; flex-direction:column; align-items:center; padding:14px 56px 16px; border-radius:16px; text-align:center;
-    background:linear-gradient(180deg, var(--bs-top) 0%, var(--bs-bot) 100%);
+    background:var(--bs-top);
     border:2px solid var(--bs-line); box-shadow:0 0 28px var(--bs-glow), 0 10px 26px rgba(0,0,0,.5); color:#1c1207; }
   .bs-label { font-size:16px; font-weight:900; letter-spacing:2.5px; text-transform:uppercase; white-space:nowrap; color:#1c1207; opacity:.8; }
   .bs-name { font-size:54px; font-weight:900; line-height:1.05; letter-spacing:2px; text-transform:uppercase; white-space:nowrap; color:#1c1207; }
