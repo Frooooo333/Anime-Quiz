@@ -982,7 +982,7 @@
       <div class="buzzer-queue-list" id="buzzerQueueList"></div>
       <label style="display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-weight:900;color:#fde68a;font-size:13px;">
         <input type="checkbox" id="stealEnabled" style="width:auto;" checked>
-        ⚡ Auch bei „Aktiver Spieler falsch“ den Buzzer für die anderen freigeben (Steal)
+        ⚡ Abstauben bei mündlichen Fragen: nach „Falsch“ dürfen die anderen buzzern (bei Fragen mit Antwortmöglichkeiten nie)
       </label>
       <div class="row" id="buzzerAwardRow">
         <button type="button" class="btn green" id="awardFirstBuzzerBtn">✔ Richtig (+Punkte)</button>
@@ -2371,7 +2371,7 @@
     if (hasFirst) {
       const firstName = players[firstEntry.slot]?.name || firstEntry.name;
       awardFirstBtn.textContent = `✔ ${firstName} richtig (+Punkte)`;
-      wrongFirstBtn.textContent = `✖ ${firstName} falsch (-Punkte, Buzzer wieder frei)`;
+      wrongFirstBtn.textContent = isOralQuestion() ? `✖ ${firstName} falsch (-Punkte, Buzzer wieder frei)` : `✖ ${firstName} falsch (-Punkte, kein Abstauben)`;
     } else {
       awardFirstBtn.textContent = '✔ Richtig (+Punkte)';
       wrongFirstBtn.textContent = '✖ Falsch (-Punkte, Buzzer wieder frei)';
@@ -2409,9 +2409,13 @@
   try { stealCb.checked = localStorage.getItem('quiz_v2_steal') !== '0'; } catch {}
   stealCb.addEventListener('change', () => { try { localStorage.setItem('quiz_v2_steal', stealCb.checked ? '1' : '0'); } catch {} });
 
-  function stealAllowedNow() {
+  /** Abstauben/Steal nur bei mündlichen Fragen (keine Antwortmöglichkeiten). */
+  function isOralQuestion() {
     const activeQ = getActiveQuestionObj();
-    return !!(stealCb.checked && activeQ && activeQ.q.mode !== 'all');
+    return !!(activeQ && activeQ.q.mode !== 'all' && !toList(activeQ.q.options).filter((o) => String(o || '').trim()).length);
+  }
+  function stealAllowedNow() {
+    return !!(stealCb.checked && isOralQuestion());
   }
 
   /** Spieler lag falsch: sperren (inkl. Duo-Partner) und Buzzer für die anderen öffnen. */
@@ -2452,8 +2456,14 @@
     const first = bz.sequence[0];
     if (!first) return;
     triggerPlayerOutcome(first.slot, false);
-    // Wer falsch lag, ist für diese Frage gesperrt – alle anderen dürfen wieder buzzern
-    startStealAfterWrong(first.slot);
+    if (isOralQuestion()) {
+      // Mündliche Frage: wer falsch lag, ist gesperrt – alle anderen dürfen wieder buzzern
+      startStealAfterWrong(first.slot);
+    } else {
+      // Frage mit Antwortmöglichkeiten: kein Abstauben – Buzzer zu
+      set(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer`), { open: false, sequence: [], lastBuzz: null });
+      roomStatusEl.textContent = 'Falsch – bei Auswahlfragen gibt es kein Abstauben, Buzzer gesperrt';
+    }
   });
 
   function renderLiveModalControls() {
