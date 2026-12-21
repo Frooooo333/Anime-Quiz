@@ -1371,6 +1371,7 @@
     teamMates,
     buildAnswerCandidates,
     normalizeBuzzerState,
+    startUpdateWatcher,
     normalizePlayers,
     normalizeText,
     parseStrictNumber,
@@ -2229,7 +2230,9 @@
     lastBoardNo = boardNo;
   }
 
+  let latestStreamState = null;
   function renderMain(s) {
+    latestStreamState = s;
     renderStealAndRound(s);
     document.body.classList.toggle('poker-mode', s.mode === 'poker');
     pokerSounds.update(s);
@@ -2803,6 +2806,7 @@
       winnerOverlay.classList.remove('open');
     }
   });
+  startUpdateWatcher({ auto: () => !latestStreamState?.modal && !latestStreamState?.bo3?.active && !['answering','betting','roundDone','showdown'].includes(latestStreamState?.poker?.stage) });
 </script>
 <div id="roundBanner" class="round-banner"><div class="round-big" id="roundBig">RUNDE 2</div><div class="round-small" id="roundSmall">DOPPELTE PUNKTE</div></div>
 <style>

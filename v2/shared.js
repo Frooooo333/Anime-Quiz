@@ -511,3 +511,54 @@ export function getTimerRemaining(timerObj) {
   const msLeft = Number(timerObj.endsAt) - serverNow();
   return Math.max(0, Math.ceil(msLeft / 1000));
 }
+
+
+// ---------------------------------------------------------------------
+//  v2: Update-Hinweis – neue Version auf GitHub erkennen und frisch laden
+// ---------------------------------------------------------------------
+export const BUILD = '20261221203315';
+const APP_FILES = ['index.html', 'regie.html', 'stream.html', 'shared.js', 'poker-engine.js', 'poker-ui.js',
+  'poker-sounds.js', 'poker-fx.js', 'playercams.js', 'duo-ui.js'];
+
+async function freshReload() {
+  // Browser-Cache für alle Dateien erneuern, dann neu laden
+  await Promise.all(APP_FILES.map((f) => fetch(f, { cache: 'reload' }).catch(() => {})));
+  location.reload();
+}
+
+/**
+ * Prüft jede Minute version.json. opts.auto = Funktion, die true liefert, wenn die Seite
+ * jetzt still neu laden darf (Stream); sonst erscheint ein Knopf.
+ */
+export function startUpdateWatcher(opts = {}) {
+  if (BUILD === 'dev' || !/^https?:/.test(location.protocol)) return;
+  let shown = false;
+  const check = async () => {
+    try {
+      const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const { build } = await res.json();
+      if (!build || build === BUILD) return;
+      if (typeof opts.auto === 'function') {
+        let last = 0;
+        try { last = Number(sessionStorage.getItem('quiz_v2_autoreload') || 0); } catch {}
+        if (opts.auto() && Date.now() - last > 5 * 60 * 1000) {
+          try { sessionStorage.setItem('quiz_v2_autoreload', String(Date.now())); } catch {}
+          freshReload();
+        }
+        return;
+      }
+      if (shown) return;
+      shown = true;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = '🔄 Neue Version verfügbar – jetzt laden';
+      b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99999;padding:12px 18px;border-radius:12px;border:2px solid #fde68a;' +
+        'background:#f59e0b;color:#1c1207;font:900 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);';
+      b.addEventListener('click', () => { b.textContent = '⏳ Lade neue Version…'; freshReload(); });
+      document.body.appendChild(b);
+    } catch { /* offline – später nochmal */ }
+  };
+  setTimeout(check, 5000);
+  setInterval(check, 60000);
+}

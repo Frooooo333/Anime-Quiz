@@ -1131,6 +1131,7 @@
     teamMates,
     defaultDuoTeams,
     formatNumberDe,
+    startUpdateWatcher,
     normalizePlayers,
     normalizeIntermissionPlayers,
     normalizeBo3Questions,
@@ -4347,6 +4348,7 @@
       roomStatusEl.textContent = `Admin hinzufügen fehlgeschlagen: ${err?.code || err}`;
     }
   });
+  startUpdateWatcher();
 </script>
 </body>
 </html>
