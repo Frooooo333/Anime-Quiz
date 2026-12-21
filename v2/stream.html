@@ -770,24 +770,25 @@
   }
   .video-codec-hint.show { display: block; }
 
+  /* v2: Lösung im gleichen Stil wie die Buzzer-/BO3-Anzeige – einfarbig grün, dunkle große Schrift */
   .q-answers {
     display: none;
-    background: rgba(16, 185, 129, 0.1);
-    border: 1.5px solid #10b981;
-    border-radius: 12px;
-    padding: 14px 20px;
-    max-width: 860px;
-    width: 100%;
+    width: fit-content;
+    max-width: min(860px, 92%);
+    margin: 16px auto 0;
+    background: #10b981;
+    border: 2px solid #a7f3d0;
+    border-radius: 16px;
+    padding: 12px 40px 14px;
+    text-align: center;
+    color: #022c22;
+    box-shadow: 0 0 28px rgba(16, 185, 129, 0.45), 0 10px 26px rgba(0, 0, 0, 0.5);
   }
-  .q-answers.show { display: block; }
-  .q-ans-label {
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 1.4px;
-    color: #34d399;
-    margin-bottom: 6px;
-  }
-  .q-ans-line { font-size: 22px; font-weight: 800; color: #ffffff; }
+  .q-answers.show { display: block; animation: ansPop .35s ease-out; }
+  @keyframes ansPop { 0% { transform: scale(.85); } 70% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  .q-ans-label { font-size: 15px; font-weight: 900; letter-spacing: 2.5px; color: #022c22; opacity: .8; margin-bottom: 2px; }
+  .q-ans-line { font-size: 40px; font-weight: 900; line-height: 1.12; color: #022c22; }
+  .q-ans-line + .q-ans-line { font-size: 20px; opacity: .75; }
 
   /* BO3 ZWISCHENSEQUENZ OVERLAY (nach rechts eingerückt wie index.html) */
   .bo3-overlay {
@@ -1286,7 +1287,7 @@
       </div>
 
       <div class="q-answers" id="mAnswersBox">
-        <div class="q-ans-label">ANTWORT</div>
+        <div class="q-ans-label">LÖSUNG</div>
         <div id="mAnswersList"></div>
       </div>
     </div>
@@ -2195,7 +2196,7 @@
     const spot = document.getElementById('buzzSpot');
     const quizOpen = !!s.modal && s.mode !== 'poker';
     const first = bz.sequence[0];
-    const show = quizOpen && (bz.open || !!first);
+    const show = quizOpen && !s.modal.showAnswer && (bz.open || !!first);
     spot.classList.toggle('show', show);
     spot.classList.toggle('steal', show && bz.steal);
     spot.classList.toggle('first', show && !!first);
@@ -2639,8 +2640,8 @@
     const ansList = document.getElementById('mAnswersList');
     ansBox.classList.toggle('show', revealAnswerNow);
     ansList.innerHTML = correctAnswers.length
-      ? correctAnswers.map((a) => `<div class="q-ans-line">✔ ${escapeHtml(a)}</div>`).join('')
-      : '<div class="q-ans-line">✔ (Keine Textantwort hinterlegt)</div>';
+      ? correctAnswers.map((a) => `<div class="q-ans-line">${escapeHtml(a)}</div>`).join('')
+      : '<div class="q-ans-line">(Keine Textantwort hinterlegt)</div>';
 
     const ansVideoSrc = (q.answerVideoSrc || '').trim();
     const prevVidVisible = ansVidStage.classList.contains('visible');
