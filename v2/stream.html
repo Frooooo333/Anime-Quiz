@@ -2128,6 +2128,7 @@
     });
   }
 
+  let lastBo3FxId = null;
   function renderBo3Overlay(s) {
     const bo3 = normalizeBo3State(s?.bo3);
     const iPlayers = normalizeIntermissionPlayers(s?.intermissionPlayers);
@@ -2158,6 +2159,18 @@
         </div>
       `;
     }).join('');
+
+    // v2: Sound + Blitz bei Richtig/Falsch in der Zwischensequenz
+    const fx = s?.bo3?.fx;
+    if (fx && fx.id) {
+      if (lastBo3FxId !== null && fx.id !== lastBo3FxId) {
+        triggerFlash(fx.kind === 'correct' ? 'correct' : 'wrong');
+        if (fx.kind === 'correct') playCorrectSfx(); else playWrongSfx();
+      }
+      lastBo3FxId = fx.id;
+    } else if (lastBo3FxId === null) {
+      lastBo3FxId = 0;
+    }
 
     // v2: gleiche Buzzer-Anzeige wie im Quiz – wer gebuzzert hat, groß in der Mitte
     const spot = document.getElementById('bo3Spot');

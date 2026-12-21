@@ -2803,6 +2803,13 @@
     renderBo3EditorFields(bo3);
   }
 
+  /** Lösung der BO3-Frage – zur Sicherheit direkt aus den geheimen Lösungen. */
+  function bo3AnswerText(idx, curQ) {
+    const sec = secretsCache?.bo3?.[idx];
+    const txt = String((sec !== undefined && sec !== null && String(sec).trim()) ? sec : (curQ?.answer || '')).trim();
+    return txt || '(keine Lösung hinterlegt)';
+  }
+
   function advanceBo3OrFinish(bo3Obj, currentPlayers) {
     if (bo3Obj.questionIndex < 2) {
       const nextIdx = bo3Obj.questionIndex + 1;
@@ -2958,7 +2965,8 @@
     update(roomRef, {
       [`intermissionPlayers/${first.slot}/score`]: nextScore,
       'bo3/buzzerOpen': false,
-      'bo3/revealAnswer': String(curQ.answer || '').trim() || '—',
+      'bo3/fx': { kind: 'correct', id: Date.now() },
+      'bo3/revealAnswer': bo3AnswerText(bo3.questionIndex, curQ),
       'bo3/lastOutcomeText': `✔ ${iPlayers[first.slot]?.name || first.name} richtig (+${pts} Pkt)`
     });
     // v2: nicht automatisch weiter – die Spielleitung klickt „Nächste Frage“
@@ -2981,6 +2989,7 @@
         attemptedSlots: nextAttempted,
         buzzerSequence: [],
         buzzerOpen: true,
+        fx: { kind: 'wrong', id: Date.now() },
         lastOutcomeText: `✖ ${iPlayers[first.slot]?.name || first.name} falsch – ${iPlayers[otherSlot]?.name || `Spieler ${otherSlot + 1}`} darf!`
       });
     } else {
@@ -2988,7 +2997,8 @@
       update(ref(db, `${ROOMS_ROOT}/${roomId}/bo3`), {
         attemptedSlots: nextAttempted,
         buzzerOpen: false,
-        revealAnswer: String(curQ.answer || '').trim() || '—',
+        fx: { kind: 'wrong', id: Date.now() },
+        revealAnswer: bo3AnswerText(bo3.questionIndex, curQ),
         lastOutcomeText: '✖ Beide falsch'
       });
       roomStatusEl.textContent = 'Beide falsch – Lösung wird angezeigt. Weiter mit „⏭ Nächste Frage / Sieger“.';
