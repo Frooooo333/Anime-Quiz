@@ -1828,7 +1828,7 @@
     const me = list[mySlot];
     if (me.eliminated) return;
 
-    if (bz.sequence.some((item) => item.slot === mySlot)) return;
+    if (bz.sequence.length > 0) return; // es darf nur einer buzzern
     if (bz.blocked?.[`s${mySlot}`]) return; // lag falsch -> darf nicht stealen
 
     getAudioContext();
@@ -3229,9 +3229,10 @@
       buzzerBtn.disabled = true;
       buzzerBtn.classList.add('my-turn');
       buzzerBtn.textContent = '🎤 DU BIST DRAN!';
-    } else if (myBuzzPos > 0) {
+    } else if (bz.sequence.length > 0) {
+      // jemand anderes hat zuerst gebuzzert -> nur der darf antworten
       buzzerBtn.disabled = true;
-      buzzerBtn.textContent = `⏳ ${bz.sequence[0]?.name || 'Jemand'} ist dran`;
+      buzzerBtn.textContent = `⏳ ${list[bz.sequence[0].slot]?.name || bz.sequence[0]?.name || 'Jemand'} ist dran`;
     } else if (iAmBlocked) {
       buzzerBtn.disabled = true;
       buzzerBtn.textContent = '✖ GESPERRT – FALSCHE ANTWORT';

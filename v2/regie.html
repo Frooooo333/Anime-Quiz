@@ -982,11 +982,11 @@
       <div class="buzzer-queue-list" id="buzzerQueueList"></div>
       <label style="display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-weight:900;color:#fde68a;font-size:13px;">
         <input type="checkbox" id="stealEnabled" style="width:auto;" checked>
-        ⚡ Steal: Nach einer falschen Antwort dürfen die anderen buzzern und die Frage klauen
+        ⚡ Auch bei „Aktiver Spieler falsch“ den Buzzer für die anderen freigeben (Steal)
       </label>
       <div class="row" id="buzzerAwardRow">
-        <button type="button" class="btn green" id="awardFirstBuzzerBtn">✔ #1 Buzzer richtig (+Punkte)</button>
-        <button type="button" class="btn red" id="wrongFirstBuzzerBtn">✖ #1 Buzzer falsch (-Punkte / nächster Buzzer)</button>
+        <button type="button" class="btn green" id="awardFirstBuzzerBtn">✔ Richtig (+Punkte)</button>
+        <button type="button" class="btn red" id="wrongFirstBuzzerBtn">✖ Falsch (-Punkte, Buzzer wieder frei)</button>
       </div>
     </div>
 
@@ -2341,14 +2341,15 @@
     toggleBtn.className = bz.open ? 'btn red' : 'btn green';
 
     const firstBaseTime = bz.sequence[0]?.at || 0;
-    queueListEl.innerHTML = playerSlots().slice(0, Math.max(4, bz.sequence.length)).map((pos) => {
+    // v2: keine Reihenfolge mehr – nur wer als Erster gebuzzert hat, darf antworten
+    queueListEl.innerHTML = [0].map((pos) => {
       const entry = bz.sequence[pos];
       if (!entry) {
         return `
           <div class="buzzer-slot-card">
-            <div class="buzzer-rank-lbl">#${pos + 1} BUZZER</div>
-            <div class="buzzer-name-lbl" style="color:#71717a;">— Wartet —</div>
-            <div class="buzzer-delta-lbl">Noch kein Buzzer</div>
+            <div class="buzzer-rank-lbl">🎤 IST DRAN</div>
+            <div class="buzzer-name-lbl" style="color:#71717a;">— Noch niemand —</div>
+            <div class="buzzer-delta-lbl">Wartet auf den ersten Buzzer</div>
           </div>
         `;
       }
@@ -2356,9 +2357,9 @@
       const diffSec = pos === 0 ? 'ERSTER BUZZER' : `+${((entry.at - firstBaseTime) / 1000).toFixed(2)}s`;
       return `
         <div class="buzzer-slot-card ${pos === 0 ? 'first-buzz' : ''}">
-          <div class="buzzer-rank-lbl">#${pos + 1} BUZZER</div>
+          <div class="buzzer-rank-lbl">🎤 IST DRAN</div>
           <div class="buzzer-name-lbl">${escapeHtml(pName)}</div>
-          <div class="buzzer-delta-lbl">${diffSec}</div>
+          <div class="buzzer-delta-lbl">Hat als Erster gebuzzert</div>
         </div>
       `;
     }).join('');
@@ -2369,11 +2370,11 @@
     wrongFirstBtn.disabled = !hasFirst;
     if (hasFirst) {
       const firstName = players[firstEntry.slot]?.name || firstEntry.name;
-      awardFirstBtn.textContent = `✔ #1 ${firstName} richtig (+Punkte)`;
-      wrongFirstBtn.textContent = `✖ #1 ${firstName} falsch (-Punkte / raus)`;
+      awardFirstBtn.textContent = `✔ ${firstName} richtig (+Punkte)`;
+      wrongFirstBtn.textContent = `✖ ${firstName} falsch (-Punkte, Buzzer wieder frei)`;
     } else {
-      awardFirstBtn.textContent = '✔ #1 Buzzer richtig (+Punkte)';
-      wrongFirstBtn.textContent = '✖ #1 Buzzer falsch (-Punkte / raus)';
+      awardFirstBtn.textContent = '✔ Richtig (+Punkte)';
+      wrongFirstBtn.textContent = '✖ Falsch (-Punkte, Buzzer wieder frei)';
     }
   }
 
@@ -2419,7 +2420,7 @@
     const blocked = { ...(state?.buzzer?.blocked || {}) };
     teamMates(normalizeDuo(state.duo), wrongSlot).forEach((m) => { blocked[`s${m}`] = true; });
     const players = normalizePlayers(state.players);
-    const remaining = bz.sequence.filter((e) => !blocked[`s${e.slot}`]);
+    const remaining = [];
     const canSteal = players.some((p, i) => p.claimed && !p.eliminated && !blocked[`s${i}`]);
     set(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer`), {
       open: canSteal,
@@ -2450,11 +2451,9 @@
     const bz = normalizeBuzzerSequence(state?.buzzer);
     const first = bz.sequence[0];
     if (!first) return;
-    const remaining = bz.sequence.slice(1);
     triggerPlayerOutcome(first.slot, false);
-    if (stealAllowedNow()) { startStealAfterWrong(first.slot); return; }
-    // v2: set() statt update() (sonst blieben alte Einträge stehen) – Schlüssel bleiben s<Platz>
-    set(ref(db, `${ROOMS_ROOT}/${roomId}/buzzer/sequence`), Object.fromEntries(remaining.map((e) => [`s${e.slot}`, e])));
+    // Wer falsch lag, ist für diese Frage gesperrt – alle anderen dürfen wieder buzzern
+    startStealAfterWrong(first.slot);
   });
 
   function renderLiveModalControls() {
