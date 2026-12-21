@@ -213,10 +213,16 @@
     transition: opacity 0.2s ease, border-color 0.2s ease;
   }
   .q-tile.used {
-    background: #060608;
-    border-color: #18181b;
-    color: #3f3f46;
-    opacity: 0.35;
+    /* v2: gespielt = ausgegraut, Punkte bleiben sichtbar */
+    background: #18181b;
+    border-color: #3f3f46;
+    color: #71717a;
+    opacity: 0.6;
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+    text-decoration-color: rgba(161,161,170,.6);
+    box-shadow: none;
+    filter: grayscale(1);
   }
 
   .players-row {
@@ -3137,7 +3143,7 @@
       (cat.questions || []).forEach((q) => {
         const tile = document.createElement('div');
         tile.className = 'q-tile' + (q.used ? ' used' : '');
-        tile.textContent = q.used ? '' : q.points;
+        tile.textContent = q.points;
         col.appendChild(tile);
       });
       board.appendChild(col);
