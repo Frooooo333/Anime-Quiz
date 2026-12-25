@@ -30,18 +30,18 @@ Neue Version der Quiz-Show mit Quiz-Bibliothek (Anime, Allgemeinwissen, Fußball
 - Medien komprimiert (ca. 50 MB statt ca. 180 MB) mit sauberen Dateinamen in `media/anime/`.
 - Gemeinsamer Code in `shared.js`, damit Änderungen nur an einer Stelle nötig sind.
 
-## ⚡ Schätz-Duell (Quizshow-Bühne)
+## ⚡ Schätz-Duell
 
 In der Regie oben auf **„⚡ Schätz-Duell“** klicken. Alle Spieler- und Stream-Seiten schalten automatisch um, mit **„🎯 Quiz-Modus“** geht es zurück.
 
-Die Spieler stehen wie in einer TV-Show nebeneinander an Pulten. Jeder hat **Punkte**. Wer sich bei einer Schätzfrage sicher ist, setzt mehr Punkte in den **Punkte-Pool** in der Mitte.
+Die Spieler-Cams stehen links und rechts, in der Mitte stehen Frage, Hinweise und Antwort, unten die Moderator-Cam. Jeder Spieler hat **Punkte** und riskiert einen Teil davon, wenn er sich bei seiner Schätzung sicher ist.
 
 **Ablauf einer Runde**
-1. **Neue Runde starten.** Die Grundeinsätze werden automatisch abgezogen.
+1. **Neue Runde starten.** Die Pflichtpunkte werden automatisch abgezogen.
 2. Alle tippen **geheim** eine Zahl. Optional läuft dabei ein Timer.
-3. **Phase 1:** Jeder Spieler kann aussteigen, halten, mitziehen, erhöhen oder aufs Ganze gehen.
+3. **Phase 1:** Jeder Spieler kann aufgeben, abwarten, mithalten, steigern oder alles riskieren.
 4. **Hinweis 1** aufdecken, dann Phase 2. **Hinweis 2** aufdecken, dann Phase 3.
-5. **Auflösen:** Wer am nächsten an der Lösung liegt und nicht ausgestiegen ist, bekommt den Pool. Teilungen werden automatisch berechnet.
+5. **Auflösen:** Wer am nächsten an der Lösung liegt und nicht aufgegeben hat, bekommt alle riskierten Punkte („Zu gewinnen“). Teilungen werden automatisch berechnet.
 
 - Die Regie rechnet alle Züge aus. Die Regie-Seite muss deshalb während des Spiels offen bleiben.
 - Die Tipps sind bis zur Auflösung geheim. Nur die Regie sieht sie (Tabelle im Tab „⚡ Schätz-Duell“).

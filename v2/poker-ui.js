@@ -1,144 +1,92 @@
 // =====================================================================
-//  Schätz-Duell – Anzeige als TV-Quizshow-Bühne (Spielerseite und Stream)
-//  Spieler stehen nebeneinander an Pulten, in der Mitte der Punkte-Pool.
+//  Schätz-Duell – Anzeige (Spielerseite und Stream)
+//  Aufbau: Spieler-Cams links und rechts in zwei Spalten, in der Mitte
+//  Infoleiste, Frage, Hinweise & Antwort, letzte Aktion und Moderator-Cam.
+//  Farben: Petrol & Orange. Keine Elemente überlappen sich.
 // =====================================================================
-import { escapeHtml, normalizePlayers, getPlayerCount, getTimerRemaining } from './shared.js';
+import { escapeHtml, normalizePlayers, getPlayerCount, getTimerRemaining, formatNumberDe } from './shared.js';
 import { normalizePoker, handSeats } from './poker-engine.js';
 
-const PLAYER_COLORS = ['#f43f5e', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#14b8a6'];
+const PLAYER_COLORS = ['#e11d48', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#0d9488'];
 export const playerColor = (slot) => PLAYER_COLORS[slot % PLAYER_COLORS.length];
+const fmt = (n) => formatNumberDe(Number(n) || 0);
 
 const STYLE = `
-.pk-wrap { display:none; flex-direction:column; gap:12px; }
-.pk-wrap.visible { display:flex; flex:1; min-height:0; }
+.pk-wrap { display:none; }
+body.poker-mode .pk-wrap { display:grid; flex:1; min-height:0; container-type:size;
+  --fr:#f4a259; --acc:#f8c58c; --card:rgba(5,26,31,.9); --tx:#f3efe8; --mut:#9fb7ba;
+  --cw:360px;
+  grid-template-columns:var(--cw) minmax(0, 1fr) var(--cw); gap:22px; color:var(--tx); }
 
-/* ---------- Punkte-Symbol (Stern, CSS statt Emoji) ---------- */
-.chip-ico { display:inline-block; width:.95em; height:.95em; vertical-align:-0.12em; margin-right:.25em; flex:none;
-  background:linear-gradient(180deg, #fde68a, #f59e0b);
-  clip-path:polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-.chip-gold { background:linear-gradient(180deg, #fff7d6, #fbbf24); }
-.chip-stack { display:inline-flex; align-items:center; vertical-align:middle; }
-
-/* ---------- Frage oben ---------- */
-.pk-banner { text-align:center; padding:12px 18px 14px; border-radius:14px; color:#f8fafc; position:relative; flex:none;
-  background:linear-gradient(180deg, rgba(22,24,38,.97), rgba(12,13,22,.97)); border:1px solid rgba(255,255,255,.12);
-  box-shadow:0 10px 30px rgba(0,0,0,.5); }
-.pk-hand { display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px; font-weight:900; letter-spacing:2.5px; text-transform:uppercase; color:#94a3b8; }
-.pk-hand .tag { background:#fbbf24; color:#1c1203; padding:2px 10px; border-radius:6px; letter-spacing:1.5px; }
-.pk-question { font-size:26px; font-weight:900; margin-top:6px; line-height:1.25; color:#fff; }
-.pk-unit { font-size:17px; color:#fcd34d; }
-.pk-timer { position:absolute; top:10px; right:14px; font-weight:900; font-size:17px; padding:5px 11px; border-radius:10px;
-  background:rgba(30,27,10,.9); border:1.5px solid #fbbf24; color:#fef3c7; }
-.pk-timer.done { border-color:#ef4444; color:#fecaca; background:rgba(69,10,10,.9); }
-
-/* ---------- Bühne ---------- */
-.pk-arena { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; gap:14px; }
-.pk-center { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:22px; padding:0 2%; }
-.pk-side { display:flex; flex-direction:column; gap:10px; align-items:stretch; }
-.pk-side.left { align-items:flex-end; } .pk-side.right { align-items:flex-start; }
-
-/* Hinweise als Tafeln */
-.pk-hint { width:min(100%, 340px); min-height:84px; border-radius:12px; padding:10px 16px; position:relative;
-  display:flex; flex-direction:column; justify-content:center; gap:4px; text-align:left;
-  background:rgba(255,255,255,.03); border:1.5px dashed rgba(255,255,255,.16); color:#64748b; }
-.pk-hint .pk-hint-no { font-size:11px; font-weight:900; letter-spacing:1.6px; text-transform:uppercase; color:#94a3b8; }
-.pk-hint .pk-hint-lock { font-size:14px; font-weight:800; color:#475569; }
-.pk-hint.open { background:linear-gradient(180deg, rgba(251,191,36,.12), rgba(251,191,36,.04)); border:1.5px solid #fbbf24; color:#fff;
-  box-shadow:0 0 24px rgba(251,191,36,.15); }
-.pk-hint.open .pk-hint-no { color:#fcd34d; }
-.pk-hint .pk-hint-text { font-size:16px; font-weight:800; color:#fff; line-height:1.3; }
-.pk-hint.open.fresh { animation:pkReveal .7s cubic-bezier(.2,.9,.3,1.2) both; }
-@keyframes pkReveal { 0% { transform:scale(.85) rotateX(70deg); opacity:0; } 100% { transform:none; opacity:1; } }
-
-/* Pool in der Mitte */
-.pk-pool { display:flex; flex-direction:column; align-items:center; gap:10px; min-width:300px; }
-.pk-pot { position:relative; display:flex; flex-direction:column; align-items:center; padding:14px 34px 12px; border-radius:18px;
-  background:radial-gradient(ellipse at 50% 0%, rgba(251,191,36,.22), rgba(251,191,36,0) 70%), linear-gradient(180deg, #1b1a28, #0e0e18);
-  border:2px solid #fbbf24; box-shadow:0 0 0 5px rgba(251,191,36,.08), 0 0 40px rgba(251,191,36,.22), 0 14px 30px rgba(0,0,0,.55); }
-.pk-pot small { font-size:11px; font-weight:900; letter-spacing:2.5px; color:#fcd34d; }
-.pk-pot .pk-core { font-size:54px; font-weight:900; color:#fff; line-height:1.05; display:flex; align-items:center; font-variant-numeric:tabular-nums;
-  text-shadow:0 0 22px rgba(251,191,36,.45); }
-.pk-pot .pk-core .chip-ico { width:.6em; height:.6em; margin-right:.15em; }
-.pk-pot.bump { animation:pkBump .5s ease; }
-@keyframes pkBump { 40% { transform:scale(1.08); } }
-
-/* Fortschritt: Phase – Hinweis – Phase – … – Auflösung */
-.pk-track { display:flex; align-items:center; gap:0; }
-.pk-step { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:64px; }
-.pk-step i { width:14px; height:14px; border-radius:50%; background:#1e2235; border:2px solid #3b4160; display:block; }
-.pk-step span { font-size:10px; font-weight:900; letter-spacing:1px; color:#64748b; text-transform:uppercase; white-space:nowrap; }
-.pk-step.done i { background:#fbbf24; border-color:#fbbf24; }
-.pk-step.done span { color:#cbd5e1; }
-.pk-step.now i { background:#fff; border-color:#fbbf24; box-shadow:0 0 0 4px rgba(251,191,36,.25), 0 0 14px #fbbf24; }
-.pk-step.now span { color:#fcd34d; }
-.pk-track-line { width:22px; height:2px; background:#3b4160; margin-bottom:16px; }
-.pk-track-line.done { background:#fbbf24; }
-.pk-stage { font-size:14px; font-weight:800; color:#e2e8f0; text-align:center; }
-
-/* Lösung – gleiches Design wie der ANTWORT-Kasten im Quiz */
-.pk-answer { background:rgba(16,185,129,.1); border:1.5px solid #10b981; border-radius:12px; padding:10px 24px; text-align:center; }
-.pk-answer .pk-ans-label { font-size:11px; font-weight:900; letter-spacing:1.4px; color:#34d399; margin-bottom:4px; text-transform:uppercase; }
-.pk-answer .pk-ans-line { font-size:22px; font-weight:800; color:#fff; }
-
-/* ---------- Pulte der Spieler ---------- */
-.pk-podiums { flex:none; display:grid; grid-template-columns:repeat(var(--n, 4), minmax(0, var(--pw, 260px))); justify-content:center; gap:14px; align-items:end; padding-top:26px; }
-.pk-seat { --pc:#3b82f6; position:relative; display:flex; flex-direction:column; transition:transform .25s, opacity .25s, filter .25s; }
-.pk-seat::before { content:''; position:absolute; left:10%; right:10%; top:-60px; height:120px; pointer-events:none; opacity:0; transition:opacity .3s;
-  background:radial-gradient(ellipse at 50% 100%, rgba(255,240,200,.35), rgba(255,240,200,0) 70%); }
-.pk-seat.turn { transform:translateY(-10px); }
-.pk-seat.turn::before { opacity:1; }
-.pk-seat.folded { opacity:.42; filter:grayscale(.85); }
-.pk-seat.out { opacity:.25; filter:grayscale(1); }
-.pk-cam { position:relative; width:100%; aspect-ratio:16 / 9; border-radius:12px 12px 0 0; overflow:hidden; background:#07080f; display:none;
-  border:2px solid var(--pc); border-bottom:none; }
-.pk-cams-on .pk-cam { display:block; }
+/* Spieler-Spalten */
+.pk-col { display:grid; grid-auto-rows:max-content; gap:12px; min-height:0; align-content:center; }
+.pk-seat { position:relative; border-radius:14px; overflow:hidden; border:2px solid var(--fr); background:#04161a; aspect-ratio:16 / 9; }
+.pk-seat.turn { border:3px solid #fbbf24; box-shadow:inset 0 0 0 2px rgba(251,191,36,.35); }
+.pk-seat.winner { border:3px solid #10b981; box-shadow:inset 0 0 0 2px rgba(16,185,129,.35); }
+.pk-seat.folded .pk-cam, .pk-seat.out .pk-cam { filter:grayscale(1) brightness(.55); }
+.pk-cam { position:absolute; inset:0; background:#04161a; }
 .pk-cam video, .pcam-box video { width:100%; height:100%; object-fit:cover; display:block; }
 .pk-cam video.mirrored, .pcam-box video.mirrored { transform:scaleX(-1); }
-.pk-cam .pk-cam-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:900; color:#334155;
-  background:radial-gradient(circle, #151827, #07080f); }
+.pk-cam .pk-cam-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:clamp(28px, 5cqh, 60px); font-weight:900; color:rgba(255,255,255,.9);
+  background:linear-gradient(160deg, color-mix(in srgb, var(--pc) 55%, #0a2f36), #061c21); }
 .pk-cam.has-cam .pk-cam-empty { display:none; }
-.pk-plate { position:relative; border-radius:12px; padding:12px 12px 10px; color:#f8fafc;
-  background:linear-gradient(180deg, #1d2033 0%, #12141f 100%); border:2px solid var(--pc);
-  box-shadow:0 10px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08); }
-.pk-cams-on .pk-plate { border-radius:0 0 12px 12px; border-top:none; }
-.pk-plate::before { content:''; position:absolute; left:0; right:0; top:0; height:5px; border-radius:10px 10px 0 0; background:var(--pc); box-shadow:0 0 14px var(--pc); }
-.pk-cams-on .pk-plate::before { border-radius:0; }
-.pk-avatar { width:46px; height:46px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; color:#fff;
-  background:var(--pc); box-shadow:0 0 0 3px rgba(255,255,255,.12), 0 0 18px var(--pc); }
-.pk-cams-on .pk-avatar { display:none; }
-.pk-plate-top { display:flex; align-items:center; gap:10px; margin-top:2px; }
-.pk-plate-names { min-width:0; flex:1; }
-.pk-name { font-size:18px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#fff; }
-.pk-seat.me .pk-name::after { content:' (DU)'; color:#fcd34d; font-size:12px; }
-.pk-chips { font-size:20px; font-weight:900; color:#fde68a; display:flex; align-items:center; font-variant-numeric:tabular-nums; }
-.pk-meter { height:6px; border-radius:6px; background:rgba(255,255,255,.07); margin-top:8px; overflow:hidden; }
-.pk-meter > i { display:block; height:100%; border-radius:6px; background:var(--pc); }
-.pk-badges { display:flex; gap:4px; flex-wrap:wrap; margin-top:8px; min-height:20px; }
-.pk-badge { font-size:10px; font-weight:900; padding:3px 8px; border-radius:6px; letter-spacing:.6px; background:rgba(255,255,255,.08); color:#cbd5e1; }
-.pk-b-ok { background:rgba(16,185,129,.2); color:#6ee7b7; } .pk-b-fold { background:rgba(100,116,139,.3); color:#cbd5e1; }
-.pk-b-allin { background:#ef4444; color:#fff; } .pk-b-turn { background:#fbbf24; color:#1c1203; }
-.pk-b-out { background:rgba(239,68,68,.2); color:#fca5a5; }
-.pk-b-blind { background:rgba(255,255,255,.1); color:#e2e8f0; }
-.pk-guess { margin-top:6px; font-size:13px; font-weight:800; color:#e2e8f0; }
-.pk-dist { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:6px; background:rgba(255,255,255,.08); color:#cbd5e1; white-space:nowrap; }
-.pk-dist.exact { background:rgba(16,185,129,.3); color:#fff; }
-.pk-won { margin-top:4px; font-size:17px; font-weight:900; color:#34d399; display:flex; align-items:center; }
-.pk-seat.winner .pk-plate { border-color:#fbbf24; box-shadow:0 0 0 3px rgba(251,191,36,.35), 0 0 34px rgba(251,191,36,.45), 0 10px 24px rgba(0,0,0,.55); }
-/* gesetzte Punkte schweben über dem Pult */
-.pk-bet { position:absolute; left:50%; top:-14px; transform:translate(-50%,-100%); z-index:3; display:flex; align-items:center;
-  background:#fbbf24; color:#1c1203; font-weight:900; font-size:15px; padding:3px 12px; border-radius:999px; white-space:nowrap;
-  box-shadow:0 4px 12px rgba(0,0,0,.45), 0 0 16px rgba(251,191,36,.4); }
-.pk-bet .chip-ico { background:#1c1203; }
-.pk-cams-on .pk-bet { top:8px; transform:translate(-50%,0); }
-.pk-last { text-align:center; font-size:15px; font-weight:800; color:#fcd34d; min-height:20px; flex:none; }
+.pk-tr { position:absolute; top:8px; right:8px; left:8px; display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+.pk-bot { position:absolute; left:8px; right:8px; bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.pk-b { font-size:clamp(11px, 1.45cqh, 15px); font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(4,22,26,.9); border:1.5px solid var(--fr); white-space:nowrap; color:var(--tx); max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.pk-b.risk { border-color:#10b981; color:#6ee7b7; } .pk-b.off { border-color:#52525b; color:#a1a1aa; }
+.pk-b.turn { background:#fbbf24; border-color:#fbbf24; color:#1c1203; } .pk-b.allin { background:#dc2626; border-color:#dc2626; color:#fff; }
+.pk-b.ok { border-color:#10b981; color:#6ee7b7; } .pk-b.won { background:#10b981; border-color:#10b981; color:#03241a; }
+.pk-name { font-size:clamp(12px, 1.7cqh, 18px); font-weight:900; letter-spacing:.8px; text-transform:uppercase; padding:5px 13px; border-radius:999px; background:rgba(4,22,26,.92);
+  border:1.5px solid var(--fr); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
+.pk-bot .pk-b { flex:0 1 auto; }
+.pk-seat.me .pk-name { border-color:#fbbf24; color:#fde68a; }
+
+/* Mitte */
+.pk-mid { display:flex; flex-direction:column; gap:14px; min-height:0; min-width:0; }
+.pk-dyn { display:flex; flex-direction:column; gap:14px; flex:none; }
+.pk-card { background:var(--card); border:2px solid var(--fr); border-radius:16px; }
+.pk-stats { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); padding:12px 8px; }
+.pk-stat { display:flex; align-items:center; gap:10px; padding:0 14px; border-left:1.5px solid rgba(244,162,89,.35); min-width:0; }
+.pk-stat:first-child { border-left:none; }
+.pk-ic { width:38px; height:38px; border-radius:50%; border:2px solid var(--fr); display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:900; color:var(--acc); flex:none; }
+.pk-stat small { display:block; font-size:11px; font-weight:800; letter-spacing:1.3px; color:var(--acc); text-transform:uppercase; white-space:nowrap; }
+.pk-stat b { display:block; font-size:clamp(20px, 2.6cqh, 30px); font-weight:900; white-space:nowrap; }
+.pk-stat em { font-style:normal; font-size:13px; color:var(--mut); margin-left:6px; font-weight:700; }
+.pk-question { padding:18px 28px; text-align:center; font-size:clamp(20px, 3.1cqh, 34px); font-weight:900; line-height:1.25; }
+.pk-unit { color:var(--acc); font-size:.65em; }
+.pk-sec { display:flex; align-items:center; gap:14px; color:var(--acc); font-weight:900; letter-spacing:3px; font-size:15px; }
+.pk-sec::before, .pk-sec::after { content:''; flex:1; height:2px; background:linear-gradient(90deg, transparent, var(--fr), transparent); }
+.pk-rows { display:flex; flex-direction:column; gap:10px; }
+.pk-row { display:grid; grid-template-columns:150px 1fr; align-items:center; border-radius:14px; padding:10px 22px; min-height:54px; gap:12px; }
+.pk-row .lbl { font-size:14px; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; }
+.pk-row .txt { font-size:clamp(15px, 2cqh, 20px); font-weight:800; text-align:center; }
+.pk-row.open { background:rgba(244,162,89,.15); border:2px solid var(--fr); } .pk-row.open .lbl { color:var(--fr); }
+.pk-row.open.fresh { animation:pkFade .6s ease both; }
+.pk-row.lock { background:var(--card); border:2px dashed #3f5d61; } .pk-row.lock .lbl, .pk-row.lock .txt { color:#6b8689; }
+.pk-row.ans { background:rgba(16,185,129,.12); border:2px solid #10b981; } .pk-row.ans .lbl { color:#34d399; } .pk-row.ans .txt { font-size:clamp(20px, 3cqh, 32px); font-weight:900; }
+@keyframes pkFade { from { opacity:0; } to { opacity:1; } }
+.pk-act { align-self:center; width:min(100%, 580px); display:flex; align-items:center; gap:14px; padding:10px 16px; min-height:64px; }
+.pk-act .av { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:19px; flex:none; color:#fff; }
+.pk-act .tx { flex:1; min-width:0; }
+.pk-act small { display:block; font-size:12px; font-weight:800; letter-spacing:1.3px; color:var(--acc); text-transform:uppercase; }
+.pk-act b { display:block; font-size:clamp(17px, 2.2cqh, 23px); font-weight:900; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pk-act .pill { background:var(--acc); color:#1c1203; font-weight:900; font-size:17px; padding:6px 16px; border-radius:999px; white-space:nowrap; }
+.pk-act.fresh { animation:pkFade .5s ease both; }
+.pk-host { flex:1; min-height:0; display:flex; justify-content:center; align-items:flex-end; }
+body.cam-hidden .pk-host { display:none; }
+#pokerView .pk-host .cam-dock { position:relative; top:auto; right:auto; width:auto; height:100%; max-width:100%; aspect-ratio:16 / 9; display:block; z-index:auto; }
+#pokerView .pk-host .cam-frame { height:100%; border:3px solid var(--fr); border-radius:16px; box-shadow:none; }
+#pokerView .pk-host .cam-label-box { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); background:var(--fr); color:#1c1203; border:none; border-radius:999px; padding:6px 18px; font-size:14px; }
 
 @media (max-width: 900px) {
-  .pk-center { grid-template-columns:1fr; }
-  .pk-side.left, .pk-side.right { align-items:stretch; }
-  .pk-hint { width:100%; }
-  .pk-pool { min-width:0; }
-  .pk-podiums { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
-  .pk-track { flex-wrap:wrap; justify-content:center; }
+  body.poker-mode .pk-wrap { display:flex; flex-direction:column; container-type:normal; gap:14px; }
+  .pk-col { grid-template-rows:none; grid-template-columns:1fr 1fr; }
+  .pk-left { order:2; } .pk-right { order:3; }
+  .pk-seat { aspect-ratio:16 / 9; }
+  .pk-stats { grid-template-columns:1fr 1fr; gap:10px; }
+  .pk-stat:nth-child(3) { border-left:none; }
+  .pk-row { grid-template-columns:1fr; text-align:center; }
+  .pk-host { display:none; }
 }
 
 .pcam-box { display:none; width:100%; aspect-ratio: 4 / 3; border-radius:10px; overflow:hidden; background:#0a0a0f;
@@ -195,67 +143,56 @@ export function mountCams(root, getStream) {
   });
 }
 
-/** Punkte-Symbol als HTML (statt Emoji, das auf älteren Windows-PCs als Viereck erscheint). */
-export function chipIcon(color = '') {
-  return `<span class="chip-ico ${color ? 'chip-' + color : ''}"></span>`;
-}
-export function chipStack() {
-  return `<span class="chip-stack">${chipIcon()}</span>`;
-}
+/** Früher Chip-Symbol – Punkte werden nur als Zahl gezeigt. */
+export function chipIcon() { return ''; }
+export function chipStack() { return ''; }
 
 function initial(name) {
   return escapeHtml(String(name || '?').trim().charAt(0).toUpperCase() || '?');
 }
 
-function stageText(poker, players) {
-  const nameOf = (s) => players[s]?.name || `Platz ${s + 1}`;
-  switch (poker.stage) {
-    case 'idle': return 'Gleich geht’s los …';
-    case 'answering': return '✍️ Alle tippen jetzt geheim ihre Schätzung!';
-    case 'betting': return poker.turn !== null ? `${nameOf(poker.turn)} ist dran` : `Phase ${poker.bettingRound}`;
-    case 'roundDone':
-      if (poker.uncontested !== null && poker.uncontested !== undefined) return `Alle anderen sind ausgestiegen – ${nameOf(poker.uncontested)} bekommt den Pool`;
-      return poker.bettingRound >= poker.totalRounds ? '🏁 Gleich wird aufgelöst …' : `💡 Gleich kommt Hinweis ${poker.hints.length + 1} …`;
-    case 'showdown': return '🏆 Auflösung!';
-    default: return '';
-  }
+/** Moderator-Cam im Schätz-Duell in den Platz unten in der Mitte setzen (und danach zurück). */
+export function placeHostCam(isPoker) {
+  const dock = document.getElementById('camDock');
+  if (!dock) return;
+  const host = document.querySelector('#pokerView .pk-host');
+  const target = isPoker && host ? host : document.body;
+  if (dock.parentElement === target) return;
+  if (target === document.body) document.body.insertBefore(dock, document.querySelector('.page-wrap'));
+  else target.appendChild(dock);
+  dock.querySelector('video')?.play?.().catch(() => {});
 }
 
-/** Text für die „Am Zug“-Box im Schätz-Duell. */
+/** Text für die „Am Zug“-Box (im Schätz-Duell ausgeblendet, bleibt für die Kompatibilität). */
 export function pokerTurnLabel(s) {
   const poker = normalizePoker(s.poker);
   const players = normalizePlayers(s.players, getPlayerCount());
   if (poker.stage === 'betting' && poker.turn !== null) return { sub: `PHASE ${poker.bettingRound}`, main: players[poker.turn]?.name || '—' };
-  if (poker.stage === 'answering') return { sub: 'SCHÄTZ-DUELL', main: 'ALLE TIPPEN' };
-  if (poker.stage === 'roundDone') return { sub: 'SCHÄTZ-DUELL', main: 'HINWEIS …' };
-  if (poker.stage === 'showdown') return { sub: 'SCHÄTZ-DUELL', main: 'AUFLÖSUNG' };
-  return { sub: 'SCHÄTZ-DUELL', main: 'GLEICH GEHT’S LOS' };
+  return { sub: 'SCHÄTZ-DUELL', main: poker.stage === 'answering' ? 'ALLE TIPPEN' : (poker.stage === 'showdown' ? 'AUFLÖSUNG' : '…') };
 }
 
-/** Fortschrittsleiste: Tippen → Phase 1 → Hinweis 1 → Phase 2 → … → Auflösung */
-function trackHtml(poker, totalHints) {
-  const steps = [{ k: 'tip', t: 'Tippen' }];
-  for (let r = 1; r <= poker.totalRounds; r++) {
-    steps.push({ k: `p${r}`, t: `Phase ${r}` });
-    if (r <= totalHints) steps.push({ k: `h${r}`, t: `Hinweis ${r}` });
-  }
-  steps.push({ k: 'end', t: 'Auflösung' });
-  let cur = -1;
-  if (poker.stage === 'answering') cur = 0;
-  else if (poker.stage === 'betting') cur = steps.findIndex((s) => s.k === `p${poker.bettingRound}`);
-  else if (poker.stage === 'roundDone') {
-    const done = poker.uncontested !== null && poker.uncontested !== undefined;
-    cur = done || poker.bettingRound >= poker.totalRounds ? steps.length - 1 : steps.findIndex((s) => s.k === `h${poker.bettingRound}`);
-    if (!done && poker.bettingRound < poker.totalRounds) cur -= 0.5;
-  } else if (poker.stage === 'showdown') cur = steps.length;
-  return `<div class="pk-track">${steps.map((s, i) => {
-    const cls = i < cur ? 'done' : (i === cur ? 'now' : '');
-    return `${i ? `<div class="pk-track-line ${i <= cur ? 'done' : ''}"></div>` : ''}<div class="pk-step ${cls}"><i></i><span>${s.t}</span></div>`;
-  }).join('')}</div>`;
+/** Breite der Spieler-Spalten so wählen, dass alle Cams (16:9) untereinander passen. */
+function sizeColumns(root) {
+  const rows = root._pkRows || 4;
+  const h = root.clientHeight, w = root.clientWidth;
+  if (!h || !w) return;
+  const cw = Math.max(160, Math.floor(Math.min(w * 0.23, ((h - (rows - 1) * 12) / rows) * 16 / 9)));
+  root.style.setProperty('--cw', `${cw}px`);
 }
+
+/** Art der Aktion (auch für ältere Zustände ohne „kind“). */
+function kindOf(a) {
+  if (a.kind) return a.kind;
+  const t = a.text || '';
+  if (a.type === 'allin' || /All-in|volle|Ganze|alles/.test(t)) return 'allin';
+  if (a.type === 'fold') return 'fold';
+  if (a.type === 'check' || /checkt|hält$|wartet/.test(t)) return 'check';
+  return a.type === 'raise' ? 'raise' : 'call';
+}
+const VERB = { raise: 'steigert auf', call: 'hält mit', check: 'wartet ab', fold: 'gibt auf', allin: 'riskiert alles' };
 
 /**
- * Zeichnet das Schätz-Duell als Quizshow-Bühne.
+ * Zeichnet das Schätz-Duell.
  * ctx: { mySlot, camsOn, getStream(slot), showGuesses, myGuess }
  */
 export function renderPokerView(root, s, ctx = {}) {
@@ -267,31 +204,29 @@ export function renderPokerView(root, s, ctx = {}) {
   const won = poker.result?.won || {};
   const dist = poker.result?.dist || {};
   const timerLeft = poker.stage === 'answering' ? getTimerRemaining(poker.timer) : null;
-
-  // Frisch aufgedeckte Hinweise nur einmal animieren (auch wenn die Ansicht zwischendurch neu gezeichnet wird)
-  const seen = root._pkHintSeen && root._pkHintSeen.hand === poker.handNo ? root._pkHintSeen : { hand: poker.handNo, at: {}, first: !root._pkHintSeen };
   const now = Date.now();
+
+  // Gerüst nur einmal bauen, damit die Moderator-Cam an ihrem Platz bleibt
+  if (!root.querySelector(':scope > .pk-mid')) {
+    root.innerHTML = '<div class="pk-col pk-left"></div><div class="pk-mid"><div class="pk-dyn"></div><div class="pk-host"></div></div><div class="pk-col pk-right"></div>';
+  }
+
+  // Frisch aufgedeckte Hinweise und neue Aktionen nur einmal einblenden
+  const seen = root._pkHintSeen && root._pkHintSeen.hand === poker.handNo ? root._pkHintSeen : { hand: poker.handNo, at: {}, first: !root._pkHintSeen };
   poker.hints.forEach((_, i) => { if (seen.at[i] === undefined) seen.at[i] = seen.first ? 0 : now; });
   seen.first = false;
   root._pkHintSeen = seen;
-  const hintHtml = (i) => {
-    const h = poker.hints[i];
-    const age = seen.at[i] ? now - seen.at[i] : Infinity;
-    return h !== undefined
-      ? `<div class="pk-hint open${age < 700 ? ' fresh' : ''}"${age < 700 ? ` style="animation-delay:-${age}ms"` : ''}><span class="pk-hint-no">Hinweis ${i + 1}</span><span class="pk-hint-text">${escapeHtml(h)}</span></div>`
-      : `<div class="pk-hint"><span class="pk-hint-no">Hinweis ${i + 1}</span><span class="pk-hint-lock">kommt nach Phase ${i + 1}</span></div>`;
-  };
-  const showHints = totalHints && poker.stage !== 'idle';
-  const leftIdx = [], rightIdx = [];
-  for (let i = 0; i < totalHints; i++) (i % 2 === 0 ? leftIdx : rightIdx).push(i);
+  const laKey = poker.lastAction ? `${poker.handNo}-${poker.lastAction.at}` : '';
+  if (root._pkLaKey !== laKey) { root._pkLaSeen = root._pkLaKey === undefined ? 0 : now; root._pkLaKey = laKey; }
+  const actFresh = root._pkLaSeen && now - root._pkLaSeen < 500;
 
-  // Pulte (angemeldet oder in der Runde)
+  // ---------- Spieler (links und rechts) ----------
   const seated = players.map((p, i) => i).filter((i) => players[i].claimed || seatsInHand.has(i));
   const n = Math.max(seated.length, 1);
-  const camsOn = !!ctx.camsOn;
-  const maxPts = Math.max(1, ...seated.map((i) => Number(players[i].chips) || 0));
-
-  const seatsHtml = seated.map((i) => {
+  root._pkRows = Math.max(4, Math.ceil(n / 2));
+  sizeColumns(root);
+  if (!root._pkRO && window.ResizeObserver) { root._pkRO = new ResizeObserver(() => sizeColumns(root)); root._pkRO.observe(root); }
+  const seatHtml = (i) => {
     const p = players[i];
     const inHand = seatsInHand.has(i);
     const isTurn = poker.stage === 'betting' && poker.turn === i;
@@ -299,77 +234,80 @@ export function renderPokerView(root, s, ctx = {}) {
     const isWinner = poker.stage === 'showdown' && won[i] > 0;
     const out = p.chips <= 0 && !inHand && poker.handNo > 0;
     const cls = ['pk-seat', isTurn ? 'turn' : '', folded ? 'folded' : '', isWinner ? 'winner' : '', out ? 'out' : '', ctx.mySlot === i ? 'me' : ''].join(' ');
-    const badges = [];
-    if (isTurn) badges.push('<span class="pk-badge pk-b-turn">AM ZUG</span>');
-    if (folded) badges.push('<span class="pk-badge pk-b-fold">AUSGESTIEGEN</span>');
-    if (inHand && poker.allIn[i] && !folded) badges.push('<span class="pk-badge pk-b-allin">AUFS GANZE</span>');
-    if (inHand && poker.stage === 'answering') badges.push(poker.answered[i] ? '<span class="pk-badge pk-b-ok">✓ GETIPPT</span>' : '<span class="pk-badge">TIPPT …</span>');
-    if (inHand && ['answering', 'betting', 'roundDone'].includes(poker.stage)) {
-      if (poker.sbSlot === i) badges.push('<span class="pk-badge pk-b-blind">½ GRUNDEINSATZ</span>');
-      else if (poker.bbSlot === i) badges.push('<span class="pk-badge pk-b-blind">GRUNDEINSATZ</span>');
+    const top = [`<span class="pk-b">${fmt(p.chips)} Pkt</span>`];
+    if (isTurn) top.push('<span class="pk-b turn">Am Zug</span>');
+    if (inHand && poker.allIn[i] && !folded) top.push('<span class="pk-b allin">Alles riskiert</span>');
+    if (isWinner) top.push(`<span class="pk-b won">+${fmt(won[i])} 🏆</span>`);
+    if (poker.stage !== 'showdown' && !folded && inHand) {
+      if (ctx.showGuesses && poker.streamGuesses[i] !== undefined) top.push(`<span class="pk-b">🔒 ${escapeHtml(poker.streamGuesses[i])}</span>`);
+      else if (ctx.mySlot === i && ctx.myGuess !== undefined && ctx.myGuess !== null) top.push(`<span class="pk-b">Dein Tipp: ${escapeHtml(ctx.myGuess)}</span>`);
     }
-    if (out) badges.push('<span class="pk-badge pk-b-out">KEINE PUNKTE</span>');
-    let guessLine = '';
-    if (poker.stage === 'showdown' && poker.revealed[i] !== undefined) {
+    let right = '';
+    if (out) right = '<span class="pk-b off">Keine Punkte</span>';
+    else if (inHand && folded) right = '<span class="pk-b off">Aufgegeben</span>';
+    else if (inHand && poker.stage === 'answering') right = poker.answered[i] ? '<span class="pk-b ok">✓ Getippt</span>' : '<span class="pk-b off">Tippt …</span>';
+    else if (inHand && poker.stage === 'showdown' && poker.revealed[i] !== undefined) {
       const d = dist[i];
-      const distHtml = d !== null && d !== undefined && !folded
-        ? (Number(d) === 0 ? '<span class="pk-dist exact">🎯 Exakt!</span>' : `<span class="pk-dist">${escapeHtml(String(d))} daneben</span>`)
-        : '';
-      guessLine = `<div class="pk-guess">Tipp: ${escapeHtml(poker.revealed[i])}${distHtml}</div>`;
-    } else if (ctx.showGuesses && poker.streamGuesses[i] !== undefined && inHand) {
-      guessLine = `<div class="pk-guess">🔒 ${escapeHtml(poker.streamGuesses[i])}</div>`;
-    } else if (ctx.myGuess !== undefined && ctx.mySlot === i && inHand && ctx.myGuess !== null) {
-      guessLine = `<div class="pk-guess">Dein Tipp: ${escapeHtml(ctx.myGuess)} 🔒</div>`;
-    }
-    const bet = Number(poker.bets[i] || 0);
-    const betHtml = bet > 0 && poker.stage !== 'showdown' ? `<div class="pk-bet">${chipIcon()}${bet}</div>` : '';
-    const pct = Math.max(0, Math.min(100, Math.round(((Number(p.chips) || 0) / maxPts) * 100)));
-    return `
-      <div class="${cls}" data-seat="${i}" style="--pc:${playerColor(i)};">
-        ${betHtml}
-        <div class="pk-cam" data-cam-slot="${i}" data-mirror="1"><div class="pk-cam-empty">${initial(p.name)}</div></div>
-        <div class="pk-plate">
-          <div class="pk-plate-top">
-            <div class="pk-avatar">${initial(p.name)}</div>
-            <div class="pk-plate-names">
-              <div class="pk-name">${escapeHtml(p.name)}</div>
-              <div class="pk-chips">${chipIcon()}${p.chips}</div>
-            </div>
-          </div>
-          <div class="pk-meter"><i style="width:${pct}%"></i></div>
-          <div class="pk-badges">${badges.join('')}</div>
-          ${guessLine}
-          ${isWinner ? `<div class="pk-won">+${won[i]} ${chipIcon('gold')} 🏆</div>` : ''}
-        </div>
-      </div>`;
-  }).join('');
+      right = `<span class="pk-b">Tipp ${escapeHtml(poker.revealed[i])}${d !== null && d !== undefined ? (Number(d) === 0 ? ' · exakt!' : ` · ${escapeHtml(String(d))} daneben`) : ''}</span>`;
+    } else if (inHand && Number(poker.contrib[i] || 0) > 0) right = `<span class="pk-b risk">Riskiert ${fmt(poker.contrib[i])}</span>`;
+    return `<div class="${cls}" data-seat="${i}" style="--pc:${playerColor(i)};">
+      <div class="pk-cam" data-cam-slot="${i}" data-mirror="1"><div class="pk-cam-empty">${initial(p.name)}</div></div>
+      <div class="pk-tr">${top.join('')}</div>
+      <div class="pk-bot"><span class="pk-name">${escapeHtml(p.name)}${ctx.mySlot === i ? ' (DU)' : ''}</span>${right}</div>
+    </div>`;
+  };
+  const leftN = Math.ceil(n / 2);
+  root.querySelector('.pk-left').innerHTML = seated.slice(0, leftN).map(seatHtml).join('');
+  root.querySelector('.pk-right').innerHTML = seated.slice(leftN).map(seatHtml).join('');
 
-  const showAnswer = poker.stage === 'showdown' && poker.answer !== null;
+  // ---------- Mitte ----------
   const potAmount = poker.pot || (poker.stage === 'showdown' ? Object.values(won).reduce((a, b) => a + Number(b || 0), 0) : 0);
-  const bump = root._pkLastPot !== undefined && root._pkLastPot !== potAmount;
-  root._pkLastPot = potAmount;
-  const pw = camsOn ? (n <= 3 ? 400 : n <= 5 ? 320 : 260) : (n <= 4 ? 280 : 230);
-  root.classList.toggle('pk-cams-on', camsOn);
-  root.innerHTML = `
-    <div class="pk-banner">
-      ${timerLeft !== null ? `<div class="pk-timer ${timerLeft === 0 ? 'done' : ''}">${timerLeft === 0 ? '⏰ ZEIT!' : `⏱ ${timerLeft}s`}</div>` : ''}
-      <div class="pk-hand"><span class="tag">Schätz-Duell</span>${poker.handNo ? `<span>Runde ${poker.handNo}</span>` : ''}${poker.stage === 'betting' ? `<span>Phase ${poker.bettingRound} von ${poker.totalRounds}</span>` : ''}</div>
-      <div class="pk-question">${poker.question ? escapeHtml(poker.question) + (poker.unit ? ` <span class="pk-unit">(${escapeHtml(poker.unit)})</span>` : '') : 'Gleich geht’s los …'}</div>
-    </div>
-    <div class="pk-arena">
-      <div class="pk-center">
-        <div class="pk-side left">${showHints ? leftIdx.map(hintHtml).join('') : ''}</div>
-        <div class="pk-pool">
-          <div class="pk-pot ${bump ? 'bump' : ''}"><small>PUNKTE-POOL</small><div class="pk-core">${chipIcon()}${potAmount}</div></div>
-          ${showAnswer
-            ? `<div class="pk-answer"><div class="pk-ans-label">Antwort</div><div class="pk-ans-line">✔ ${escapeHtml(poker.answer)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''}</div></div>`
-            : `${poker.stage !== 'idle' ? trackHtml(poker, totalHints) : ''}<div class="pk-stage">${escapeHtml(stageText(poker, players))}</div>`}
-        </div>
-        <div class="pk-side right">${showHints ? rightIdx.map(hintHtml).join('') : ''}</div>
-      </div>
-      <div class="pk-podiums" style="--n:${n};--pw:${pw}px;">${seatsHtml}</div>
-    </div>
-    <div class="pk-last">${poker.lastAction && poker.stage === 'betting' ? escapeHtml(`${players[poker.lastAction.slot]?.name || ''} ${poker.lastAction.text}`) : ''}</div>
-  `;
+  const stats = `<div class="pk-card pk-stats">
+    <div class="pk-stat"><div class="pk-ic">#</div><div><small>Runde</small><b>${poker.handNo || '–'}${poker.stage === 'betting' ? `<em>Phase ${poker.bettingRound}/${poker.totalRounds}</em>` : ''}</b></div></div>
+    <div class="pk-stat"><div class="pk-ic">★</div><div><small>Zu gewinnen</small><b>${fmt(potAmount)}</b></div></div>
+    <div class="pk-stat"><div class="pk-ic">↑</div><div><small>Mithalten ab</small><b>${poker.stage === 'betting' ? fmt(poker.currentBet) : '–'}</b></div></div>
+    <div class="pk-stat"><div class="pk-ic">½</div><div><small>Pflichtpunkte</small><b>${fmt(poker.settings.smallBlind)} / ${fmt(poker.settings.bigBlind)}</b></div></div>
+  </div>`;
+  const question = `<div class="pk-card pk-question">${poker.question ? escapeHtml(poker.question) + (poker.unit ? ` <span class="pk-unit">(${escapeHtml(poker.unit)})</span>` : '') : 'Gleich geht’s los …'}</div>`;
+  let rowsHtml = '';
+  if (poker.stage !== 'idle') {
+    for (let i = 0; i < totalHints; i++) {
+      const h = poker.hints[i];
+      const age = seen.at[i] ? now - seen.at[i] : Infinity;
+      rowsHtml += h !== undefined
+        ? `<div class="pk-row open${age < 600 ? ' fresh' : ''}"${age < 600 ? ` style="animation-delay:-${age}ms"` : ''}><span class="lbl">Hinweis ${i + 1}</span><span class="txt">${escapeHtml(h)}</span></div>`
+        : `<div class="pk-row lock"><span class="lbl">Hinweis ${i + 1}</span><span class="txt">kommt nach Phase ${i + 1}</span></div>`;
+    }
+    rowsHtml += poker.stage === 'showdown' && poker.answer !== null
+      ? `<div class="pk-row ans"><span class="lbl">Antwort</span><span class="txt">✔ ${escapeHtml(poker.answer)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''}</span></div>`
+      : '<div class="pk-row lock"><span class="lbl">Antwort</span><span class="txt">wird am Ende aufgelöst</span></div>';
+  }
+
+  // Box mit der letzten Aktion bzw. dem aktuellen Stand
+  const nameOf = (sl) => players[sl]?.name || `Platz ${Number(sl) + 1}`;
+  const la = poker.lastAction;
+  let act;
+  if (poker.stage === 'betting' && la) {
+    const k = kindOf(la);
+    const amt = ((la.text || '').match(/(\d+)/) || [])[1];
+    act = `<div class="pk-card pk-act${actFresh ? ' fresh' : ''}"><div class="av" style="background:${playerColor(la.slot)}">${initial(nameOf(la.slot))}</div>
+      <div class="tx"><small>${escapeHtml(nameOf(la.slot))}</small><b>${VERB[k]}</b></div>${amt && k !== 'fold' && k !== 'check' ? `<span class="pill">${fmt(amt)}</span>` : ''}</div>`;
+  } else {
+    let small = 'Schätz-Duell', big = '', pill = '';
+    if (poker.stage === 'idle') big = 'Gleich geht’s los';
+    else if (poker.stage === 'answering') { big = 'Alle tippen geheim'; if (timerLeft !== null) pill = timerLeft === 0 ? 'Zeit!' : `⏱ ${timerLeft}s`; }
+    else if (poker.stage === 'betting') { small = `Phase ${poker.bettingRound}`; big = poker.turn !== null ? `${nameOf(poker.turn)} ist dran` : ''; }
+    else if (poker.stage === 'roundDone') {
+      const unc = poker.uncontested !== null && poker.uncontested !== undefined;
+      big = unc ? `${nameOf(poker.uncontested)} bleibt übrig` : (poker.bettingRound >= poker.totalRounds ? 'Gleich wird aufgelöst' : `Gleich kommt Hinweis ${poker.hints.length + 1}`);
+    } else if (poker.stage === 'showdown') {
+      const ws = Object.entries(won).filter(([, a]) => Number(a) > 0);
+      small = 'Auflösung';
+      big = ws.length ? `🏆 ${ws.map(([sl]) => nameOf(sl)).join(' & ')} ${ws.length > 1 ? 'teilen' : 'gewinnt'}` : 'Auflösung';
+      if (ws.length) pill = `+${fmt(ws.reduce((t, [, a]) => t + Number(a), 0))}`;
+    }
+    act = `<div class="pk-card pk-act"><div class="tx"><small>${escapeHtml(small)}</small><b>${escapeHtml(big)}</b></div>${pill ? `<span class="pill">${escapeHtml(pill)}</span>` : ''}</div>`;
+  }
+  root.querySelector('.pk-dyn').innerHTML = stats + question + (rowsHtml ? `<div class="pk-sec">HINWEISE &amp; ANTWORT</div><div class="pk-rows">${rowsHtml}</div>` : '') + act;
   if (ctx.getStream) mountCams(root, ctx.getStream);
 }

@@ -260,16 +260,16 @@ export function applyAction(pokerRaw, playersChips, count, slot, action) {
 
   if (type === 'fold') {
     poker.folded[slot] = true;
-    text = 'steigt aus';
+    text = 'gibt auf';
   } else if (type === 'check') {
-    if (toCall > 0) return { error: `Halten nicht möglich – ${toCall} zum Mitziehen.` };
-    text = 'hält';
+    if (toCall > 0) return { error: `Abwarten nicht möglich – ${toCall} zum Mithalten.` };
+    text = 'wartet ab';
   } else if (type === 'call') {
     if (toCall === 0) {
-      text = 'hält';
+      text = 'wartet ab';
     } else {
       const paid = pay(poker, chips, slot, toCall);
-      text = poker.allIn[slot] ? `geht aufs Ganze (${paid})` : `zieht mit (${paid})`;
+      text = poker.allIn[slot] ? `riskiert alles (${paid})` : `hält mit (${paid})`;
     }
   } else if (type === 'raise' || type === 'allin') {
     const maxTo = myBet + num(chips[slot]);
@@ -280,19 +280,19 @@ export function applyAction(pokerRaw, playersChips, count, slot, action) {
       // "All-in", das nicht einmal zum Mitgehen reicht
       if (type === 'allin') {
         const paid = pay(poker, chips, slot, target - myBet);
-        text = `geht aufs Ganze (${paid})`;
+        text = `riskiert alles (${paid})`;
       } else {
-        return { error: `Erhöhung muss über ${poker.currentBet} liegen.` };
+        return { error: `Steigern muss über ${poker.currentBet} gehen.` };
       }
     } else {
-      if (target < minTo && target < maxTo) return { error: `Mindestens auf ${minTo} erhöhen (oder aufs Ganze).` };
+      if (target < minTo && target < maxTo) return { error: `Mindestens auf ${minTo} steigern (oder alles riskieren).` };
       const raiseSize = target - poker.currentBet;
       pay(poker, chips, slot, target - myBet);
       if (raiseSize >= poker.minRaise) poker.minRaise = raiseSize;
       poker.currentBet = target;
       // Alle anderen müssen erneut handeln
       poker.acted = {};
-      text = poker.allIn[slot] ? `geht aufs Ganze: ${target}` : `erhöht auf ${target}`;
+      text = poker.allIn[slot] ? `riskiert alles: ${target}` : `steigert auf ${target}`;
     }
   } else {
     return { error: 'Unbekannte Aktion.' };

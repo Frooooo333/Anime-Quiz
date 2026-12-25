@@ -1126,33 +1126,18 @@
 
   /* v2: Poker-Modus & Spieler-Kameras */
   body.poker-mode .board, body.poker-mode .players-row, body.poker-mode .q-modal-overlay { display: none !important; }
-  body.poker-mode #pokerView { display: flex; }
+  body.poker-mode #pokerView { display: grid; }
   /* v2: Poker-Modus füllt genau den Bildschirm (kein Scrollen) */
   body.poker-mode { overflow: hidden; }
   body.poker-mode .page-wrap { height: calc(100vh - 36px); min-height: 0; justify-content: flex-start; gap: 12px; }
   body.poker-mode .top-row { min-height: calc(var(--cam-h) + 44px); flex: none; }
   body.poker-mode .title-card { min-height: 0; }
-  body.poker-mode .pk-banner { flex: none; padding: 8px 16px; }
-  body.poker-mode #pokerView { flex: 1; min-height: 0; gap: 8px; }
-  body.poker-mode .pk-last { flex: none; min-height: 18px; }
-  body.poker-mode .pk-question { font-size: clamp(18px, 2.2vw, 30px); }
-  @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } }
-  /* v2: Schätz-Duell – TV-Quizshow-Bühne (Scheinwerfer, warmes Gold), größere Moderator-Cam */
-  body.poker-mode {
-    --cam-w: clamp(300px, 25vw, 480px); --cam-h: calc(var(--cam-w) * 9 / 16);
-    background:
-      linear-gradient(105deg, rgba(0,0,0,0) 38%, rgba(255,236,190,.05) 44%, rgba(0,0,0,0) 50%),
-      linear-gradient(75deg, rgba(0,0,0,0) 50%, rgba(255,236,190,.05) 56%, rgba(0,0,0,0) 62%),
-      radial-gradient(ellipse at 50% 100%, rgba(251,191,36,.14) 0%, rgba(0,0,0,0) 45%),
-      radial-gradient(ellipse at 50% -10%, rgba(255,255,255,.08) 0%, rgba(0,0,0,0) 45%),
-      linear-gradient(180deg, #11121c 0%, #0a0b12 55%, #07070c 100%);
-    background-attachment: fixed;
-  }
-  body.poker-mode .cam-frame { border: 2px solid rgba(251,191,36,.75); box-shadow: 0 0 0 1px #000, 0 0 30px rgba(251,191,36,.18), 0 10px 24px rgba(0,0,0,.6); }
-  body.poker-mode .cam-label-box { border-color: rgba(251,191,36,.5); background: linear-gradient(180deg, #1d1e2c, #111219); color: #fde68a; }
-  body.poker-mode .title-card { border-color: rgba(255,255,255,.12); background: linear-gradient(180deg, rgba(22,24,38,.97), rgba(12,13,22,.97)); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
-  body.poker-mode .pov-switcher { border-color: rgba(255,255,255,.12); background: linear-gradient(180deg, rgba(22,24,38,.97), rgba(12,13,22,.97)); }
-  body.poker-mode .turn-card { border-color: rgba(251,191,36,.6); background: linear-gradient(180deg, rgba(22,24,38,.97), rgba(12,13,22,.97)); }
+  body.poker-mode #pokerView { flex: 1; min-height: 0; gap: 22px; }
+  @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } body.poker-mode #pokerView { display: flex; flex-direction: column; } }
+  /* v2: Schätz-Duell – gleicher schlichter Look wie das Quiz, nur größere Moderator-Cam */
+  /* v2: Schätz-Duell – Petrol & Orange, Spieler links/rechts, Moderator-Cam unten in der Mitte */
+  body.poker-mode { background: radial-gradient(ellipse at 50% 40%, #0f4c55 0%, #0a2f36 60%, #061c21 100%); background-attachment: fixed; }
+  body.poker-mode .top-row { display: none !important; }
 
 
   .players-row.pcams-on { grid-template-columns: repeat(var(--seats, 4), minmax(0, 1fr)); }
@@ -1375,7 +1360,7 @@
     playerSlots,
     getPlayerCount
   } from './shared.js';
-  import { injectPokerStyles, renderPokerView, mountCams, pokerTurnLabel } from './poker-ui.js';
+  import { injectPokerStyles, renderPokerView, mountCams, pokerTurnLabel, placeHostCam } from './poker-ui.js';
   import { PlayerCamViewer } from './playercams.js';
   import { createPokerSoundWatcher } from './poker-sounds.js';
   import { createPokerFx } from './poker-fx.js';
@@ -2318,6 +2303,7 @@
     playersRow.style.setProperty('--seats', String(getPlayerCount()));
     mountCams(playersRow, (slot) => camViewer.getStream(slot));
     if (s.mode === 'poker') renderStreamPoker(s);
+    placeHostCam(s.mode === 'poker');
 
     renderBo3Overlay(s);
   }
