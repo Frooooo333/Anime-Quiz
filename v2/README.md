@@ -30,22 +30,22 @@ Neue Version der Quiz-Show mit Quiz-Bibliothek (Anime, Allgemeinwissen, Fußball
 - Medien komprimiert (ca. 50 MB statt ca. 180 MB) mit sauberen Dateinamen in `media/anime/`.
 - Gemeinsamer Code in `shared.js`, damit Änderungen nur an einer Stelle nötig sind.
 
-## ⚡ Schätz-Duell (Energie-Arena)
+## ⚡ Schätz-Duell (Quizshow-Bühne)
 
 In der Regie oben auf **„⚡ Schätz-Duell“** klicken. Alle Spieler- und Stream-Seiten schalten automatisch um, mit **„🎯 Quiz-Modus“** geht es zurück.
 
-Jeder Spieler hat **Energie**. Wer sich bei einer Schätzfrage sicher ist, lädt mehr Energie in den **Energie-Kern** in der Mitte.
+Die Spieler stehen wie in einer TV-Show nebeneinander an Pulten. Jeder hat **Punkte**. Wer sich bei einer Schätzfrage sicher ist, setzt mehr Punkte in den **Punkte-Pool** in der Mitte.
 
 **Ablauf einer Runde**
-1. **Neue Runde starten.** Die Pflicht-Ladungen werden automatisch abgezogen.
+1. **Neue Runde starten.** Die Grundeinsätze werden automatisch abgezogen.
 2. Alle tippen **geheim** eine Zahl. Optional läuft dabei ein Timer.
-3. **Phase 1:** Jeder Spieler kann aussteigen, halten, mitziehen, erhöhen oder mit voller Ladung gehen.
-4. **Hinweis 1** entschlüsseln, dann Phase 2. **Hinweis 2** entschlüsseln, dann Phase 3.
-5. **Auflösen:** Wer am nächsten an der Lösung liegt und nicht ausgestiegen ist, bekommt die Energie aus dem Kern. Teilungen bei voller Ladung und bei Gleichstand werden automatisch berechnet.
+3. **Phase 1:** Jeder Spieler kann aussteigen, halten, mitziehen, erhöhen oder aufs Ganze gehen.
+4. **Hinweis 1** aufdecken, dann Phase 2. **Hinweis 2** aufdecken, dann Phase 3.
+5. **Auflösen:** Wer am nächsten an der Lösung liegt und nicht ausgestiegen ist, bekommt den Pool. Teilungen werden automatisch berechnet.
 
 - Die Regie rechnet alle Züge aus. Die Regie-Seite muss deshalb während des Spiels offen bleiben.
 - Die Tipps sind bis zur Auflösung geheim. Nur die Regie sieht sie (Tabelle im Tab „⚡ Schätz-Duell“).
-- Fragen stehen im Tab „⚡ Schätz-Duell“ oder in der Quiz-Datei unter `"poker"`. Das Anime-Quiz enthält schon 14 Fragen mit je 2 Hinweisen.
+- Fragen stehen im Tab „⚡ Schätz-Duell“ oder in der Quiz-Datei unter `"poker"`.
 
 ## 👥 Spieleranzahl & 📷 Spieler-Kameras
 

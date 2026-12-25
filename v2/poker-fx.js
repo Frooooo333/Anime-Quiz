@@ -1,6 +1,6 @@
 // =====================================================================
 //  Schätz-Duell – Animationen (Erhöhen, Mitziehen, Halten, Aussteigen,
-//  Volle Ladung, Gewinn, neue Runde). Läuft als eigene Ebene über der
+//  Aufs Ganze, Gewinn, neue Runde). Läuft als eigene Ebene über der
 //  Arena, damit das Neu-Zeichnen der Ansicht die Animationen nicht unterbricht.
 // =====================================================================
 import { normalizePoker } from './poker-engine.js';
@@ -10,34 +10,34 @@ const CSS = `
 .pkfx-layer { position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden; }
 .pkfx-abs { position:absolute; left:0; top:0; will-change:transform, opacity; }
 .pkfx-orb { width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%;
-  background:radial-gradient(circle at 40% 35%, #fff 0 20%, #a5f3fc 45%, #22d3ee 70%, rgba(34,211,238,0) 100%);
-  box-shadow:0 0 12px 3px rgba(34,211,238,.85), 0 0 26px 6px rgba(34,211,238,.35); }
+  background:radial-gradient(circle at 40% 35%, #fff 0 20%, #fde68a 45%, #f59e0b 70%, rgba(245,158,11,0) 100%);
+  box-shadow:0 0 12px 3px rgba(251,191,36,.85), 0 0 26px 6px rgba(251,191,36,.3); }
 .pkfx-orb.gold { background:radial-gradient(circle at 40% 35%, #fff 0 20%, #fde68a 45%, #f59e0b 70%, rgba(245,158,11,0) 100%);
   box-shadow:0 0 12px 3px rgba(251,191,36,.85), 0 0 26px 6px rgba(251,191,36,.35); }
 .pkfx-label { transform:translate(-50%,-50%); font-weight:900; font-size:clamp(18px, 2.1vw, 34px); letter-spacing:2px; white-space:nowrap;
   padding:.3em .9em; border-radius:10px; color:#fff; text-transform:uppercase; border:1.5px solid rgba(255,255,255,.6);
   box-shadow:0 8px 24px rgba(0,0,0,.6); text-shadow:0 2px 4px rgba(0,0,0,.5); }
 .pkfx-raise { background:linear-gradient(180deg,#f59e0b,#b45309); box-shadow:0 0 26px rgba(245,158,11,.6), 0 8px 24px rgba(0,0,0,.6); }
-.pkfx-call  { background:linear-gradient(180deg,#06b6d4,#0e7490); box-shadow:0 0 26px rgba(34,211,238,.6), 0 8px 24px rgba(0,0,0,.6); }
+.pkfx-call  { background:linear-gradient(180deg,#22c55e,#15803d); }
 .pkfx-check { background:linear-gradient(180deg,#3b82f6,#1e40af); }
 .pkfx-fold  { background:linear-gradient(180deg,#475569,#1e293b); color:#e2e8f0; }
 .pkfx-allin { background:linear-gradient(90deg,#f97316,#ef4444,#f97316); border-color:#fde68a; box-shadow:0 0 34px rgba(249,115,22,.8), 0 8px 24px rgba(0,0,0,.6); }
 .pkfx-win   { background:linear-gradient(180deg,#34d399,#047857); border-color:#d1fae5; box-shadow:0 0 30px rgba(52,211,153,.7), 0 8px 24px rgba(0,0,0,.6); }
-.pkfx-ring { width:20px; height:20px; border-radius:50%; border:3px solid #67e8f9; transform:translate(-50%,-50%); box-shadow:0 0 14px rgba(34,211,238,.7); }
+.pkfx-ring { width:20px; height:20px; border-radius:50%; border:3px solid #fde68a; transform:translate(-50%,-50%); box-shadow:0 0 14px rgba(251,191,36,.6); }
 .pkfx-ring.grey { border-color:#94a3b8; box-shadow:none; }
 .pkfx-ring.amber { border-color:#fbbf24; box-shadow:0 0 14px rgba(251,191,36,.7); }
-.pkfx-spark { width:4px; height:16px; margin:-8px 0 0 -2px; border-radius:3px; background:linear-gradient(180deg,#fff,#67e8f9); box-shadow:0 0 8px #22d3ee; }
+.pkfx-spark { width:4px; height:16px; margin:-8px 0 0 -2px; border-radius:3px; background:linear-gradient(180deg,#fff,#fbbf24); box-shadow:0 0 8px #f59e0b; }
 .pkfx-confetti { width:8px; height:14px; border-radius:2px; }
 .pkfx-banner { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); text-align:center; white-space:nowrap;
   font-weight:900; font-size:clamp(46px, 8.5vw, 140px); letter-spacing:6px; line-height:1;
-  -webkit-text-stroke:3px #020617; paint-order:stroke fill; text-shadow:0 0 30px rgba(34,211,238,.45), 0 10px 0 rgba(0,0,0,.35); }
+  -webkit-text-stroke:3px #020617; paint-order:stroke fill; text-shadow:0 0 30px rgba(251,191,36,.35), 0 10px 0 rgba(0,0,0,.35); }
 .pkfx-banner.allin { background:linear-gradient(180deg,#fff7ed,#fdba74 40%,#f97316 65%,#ef4444); -webkit-background-clip:text; background-clip:text; color:transparent;
   text-shadow:0 0 40px rgba(249,115,22,.55); }
 .pkfx-banner.win { color:#6ee7b7; font-size:clamp(34px, 5.5vw, 96px); text-shadow:0 0 40px rgba(52,211,153,.55), 0 10px 0 rgba(0,0,0,.35); }
-.pkfx-banner.round { color:#a5f3fc; font-size:clamp(30px, 4.5vw, 76px); }
+.pkfx-banner.round { color:#fde68a; font-size:clamp(30px, 4.5vw, 76px); }
 .pkfx-banner small { display:block; font-size:.42em; letter-spacing:3px; color:#fff; -webkit-text-stroke:2px #020617; margin-top:.25em; }
 .pkfx-flash { position:absolute; inset:0; background:radial-gradient(circle at 50% 45%, rgba(249,115,22,.42), rgba(0,0,0,0) 65%); }
-.pkfx-flash.cyan { background:radial-gradient(circle at 50% 45%, rgba(34,211,238,.32), rgba(0,0,0,0) 65%); }
+.pkfx-flash.cyan { background:radial-gradient(circle at 50% 45%, rgba(255,236,190,.22), rgba(0,0,0,0) 65%); }
 .pkfx-flash.green { background:radial-gradient(circle at 50% 45%, rgba(52,211,153,.35), rgba(0,0,0,0) 65%); }
 @keyframes pkfxShake { 10%,90% { transform:translate(-2px,0); } 20%,80% { transform:translate(4px,1px); } 30%,50%,70% { transform:translate(-7px,-1px); } 40%,60% { transform:translate(7px,1px); } }
 .pkfx-shake { animation:pkfxShake .55s cubic-bezier(.36,.07,.19,.97) both; }
@@ -45,7 +45,7 @@ const CSS = `
 .pkfx-flicker { animation:pkfxFlicker .6s steps(1) both; }
 `;
 
-const CONFETTI = ['#22d3ee', '#67e8f9', '#34d399', '#fbbf24', '#ffffff', '#3b82f6'];
+const CONFETTI = ['#fbbf24', '#f43f5e', '#22c55e', '#3b82f6', '#ffffff', '#a855f7', '#06b6d4'];
 const rand = (a, b) => a + Math.random() * (b - a);
 
 function center(rect) {
@@ -56,7 +56,7 @@ function center(rect) {
 function actionKind(a) {
   if (a.kind) return a.kind;
   const t = a.text || '';
-  if (a.type === 'allin' || t.includes('All-in') || t.includes('volle')) return 'allin';
+  if (a.type === 'allin' || t.includes('All-in') || t.includes('volle') || t.includes('Ganze')) return 'allin';
   if (a.type === 'fold') return 'fold';
   if (a.type === 'check' || t.includes('checkt') || t.includes('hält')) return 'check';
   return a.type === 'raise' ? 'raise' : 'call';
@@ -239,8 +239,8 @@ export function createPokerFx(rootOrGetter) {
     const kind = actionKind(a);
     const from = seatPos(a.slot);
     if (kind === 'allin') {
-      label(a.slot, `Volle Ladung${amount ? ` ${amount}` : ''}`, 'allin');
-      banner('VOLLE LADUNG!', 'allin', 1800);
+      label(a.slot, `Aufs Ganze${amount ? ` ${amount}` : ''}`, 'allin');
+      banner('AUFS GANZE!', 'allin', 1800);
       flash('');
       shake();
       sparks(from, 22);
@@ -280,7 +280,7 @@ export function createPokerFx(rootOrGetter) {
     const names = winners.map(([s]) => (players[s]?.name || `Platz ${s + 1}`));
     const total = winners.reduce((sum, [, amt]) => sum + amt, 0);
     const title = winners.length > 1 ? 'GETEILT!' : `${names[0]} GEWINNT!`;
-    const sub = winners.length > 1 ? names.join(' & ') : `+${total} Energie`;
+    const sub = winners.length > 1 ? names.join(' & ') : `+${total} Punkte`;
     const safe = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     setTimeout(() => banner(`🏆 ${safe(title)}<small>${safe(sub)}</small>`, 'win', 2600), 200);
   }

@@ -121,7 +121,7 @@ export function startHand(pokerRaw, playersChips, opts) {
   for (let i = 0; i < count; i++) {
     if (playersClaimed[i] && num(chips[i]) > 0) seats.push(i);
   }
-  if (seats.length < 2) return { error: 'Mindestens 2 Spieler mit Energie nötig.' };
+  if (seats.length < 2) return { error: 'Mindestens 2 Spieler mit Punkten nötig.' };
 
   const prevDealer = poker.dealer ?? -1;
   const dealer = nextSeat(prevDealer, seats);
@@ -269,7 +269,7 @@ export function applyAction(pokerRaw, playersChips, count, slot, action) {
       text = 'hält';
     } else {
       const paid = pay(poker, chips, slot, toCall);
-      text = poker.allIn[slot] ? `geht mit voller Ladung mit (${paid})` : `zieht mit (${paid})`;
+      text = poker.allIn[slot] ? `geht aufs Ganze (${paid})` : `zieht mit (${paid})`;
     }
   } else if (type === 'raise' || type === 'allin') {
     const maxTo = myBet + num(chips[slot]);
@@ -280,19 +280,19 @@ export function applyAction(pokerRaw, playersChips, count, slot, action) {
       // "All-in", das nicht einmal zum Mitgehen reicht
       if (type === 'allin') {
         const paid = pay(poker, chips, slot, target - myBet);
-        text = `geht mit voller Ladung mit (${paid})`;
+        text = `geht aufs Ganze (${paid})`;
       } else {
         return { error: `Erhöhung muss über ${poker.currentBet} liegen.` };
       }
     } else {
-      if (target < minTo && target < maxTo) return { error: `Mindestens auf ${minTo} erhöhen (oder volle Ladung).` };
+      if (target < minTo && target < maxTo) return { error: `Mindestens auf ${minTo} erhöhen (oder aufs Ganze).` };
       const raiseSize = target - poker.currentBet;
       pay(poker, chips, slot, target - myBet);
       if (raiseSize >= poker.minRaise) poker.minRaise = raiseSize;
       poker.currentBet = target;
       // Alle anderen müssen erneut handeln
       poker.acted = {};
-      text = poker.allIn[slot] ? `geht mit voller Ladung auf ${target}` : `erhöht auf ${target}`;
+      text = poker.allIn[slot] ? `geht aufs Ganze: ${target}` : `erhöht auf ${target}`;
     }
   } else {
     return { error: 'Unbekannte Aktion.' };

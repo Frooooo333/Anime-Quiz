@@ -912,31 +912,31 @@
   <div class="card purple-border">
     <h2>⚙️ Schätz-Duell-Einstellungen</h2>
     <div class="row">
-      <div style="width:140px;"><label>Start-Energie</label><input type="number" id="pkStartChips" min="100" step="100" value="1000"></div>
-      <div style="width:120px;"><label>½ Pflicht-Ladung</label><input type="number" id="pkSmallBlind" min="0" step="5" value="10"></div>
-      <div style="width:120px;"><label>Pflicht-Ladung</label><input type="number" id="pkBigBlind" min="1" step="5" value="20"></div>
+      <div style="width:140px;"><label>Start-Punkte</label><input type="number" id="pkStartChips" min="100" step="100" value="1000"></div>
+      <div style="width:120px;"><label>½ Grundeinsatz</label><input type="number" id="pkSmallBlind" min="0" step="5" value="10"></div>
+      <div style="width:120px;"><label>Grundeinsatz</label><input type="number" id="pkBigBlind" min="1" step="5" value="20"></div>
       <div style="width:160px;"><label>Tipp-Zeit (Sek., 0 = aus)</label><input type="number" id="pkAnswerSeconds" min="0" max="300" step="5" value="45"></div>
     </div>
     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:8px;">
       <input type="checkbox" id="pkShowGuessesStream" style="width:auto;"> Tipps der Spieler im Stream zeigen (nur wenn die Spieler den Stream nicht live sehen!)
     </label>
     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px;">
-      <input type="checkbox" id="pkSounds" checked style="width:auto;"> 🔊 Sounds (Laden, Hinweise, Volle Ladung, Gewinner) im Stream & bei den Spielern
+      <input type="checkbox" id="pkSounds" checked style="width:auto;"> 🔊 Sounds (Setzen, Hinweise, Aufs Ganze, Gewinner) im Stream & bei den Spielern
     </label>
     <div class="row" style="margin-top:6px;">
       <span style="font-size:12px;color:#a1a1aa;">Sounds testen:</span>
-      <button type="button" class="btn" data-sfx="charge">⚡ Laden</button>
+      <button type="button" class="btn" data-sfx="charge">⬆ Setzen</button>
       <button type="button" class="btn" data-sfx="hold">✋ Halten</button>
       <button type="button" class="btn" data-sfx="powerDown">🔌 Aussteigen</button>
-      <button type="button" class="btn" data-sfx="allIn">🔥 Volle Ladung</button>
+      <button type="button" class="btn" data-sfx="allIn">🔥 Aufs Ganze</button>
       <button type="button" class="btn" data-sfx="decrypt">💡 Hinweis</button>
-      <button type="button" class="btn" data-sfx="powerUp">⚡ Neue Runde</button>
+      <button type="button" class="btn" data-sfx="powerUp">▶ Neue Runde</button>
       <button type="button" class="btn" data-sfx="winFanfare">🏆 Gewinner</button>
       <button type="button" class="btn" data-sfx="yourTurn">🔔 Du bist dran</button>
     </div>
     <div class="row" style="margin-top:10px;">
       <button type="button" class="btn green" id="pkSaveSettingsBtn">💾 Einstellungen speichern</button>
-      <button type="button" class="btn gold" id="pkResetGameBtn">🔄 Neues Spiel (alle angemeldeten Spieler bekommen Start-Energie)</button>
+      <button type="button" class="btn gold" id="pkResetGameBtn">🔄 Neues Spiel (alle angemeldeten Spieler bekommen Start-Punkte)</button>
     </div>
   </div>
 
@@ -3643,7 +3643,7 @@
     players.forEach((p, i) => { updates[`players/${i}/chips`] = p.claimed ? settings.startChips : 0; });
     await remove(ref(db, `v2pokerPrivate/${roomId}`)).catch(() => {});
     await update(roomRef, updates);
-    roomStatusEl.textContent = `🔄 Neues Schätz-Duell – jeder hat ${settings.startChips} Energie`;
+    roomStatusEl.textContent = `🔄 Neues Schätz-Duell – jeder hat ${settings.startChips} Punkte`;
   });
 
   document.getElementById('pkNewHandBtn').addEventListener('click', async () => {
@@ -3664,7 +3664,7 @@
       playersClaimed: players.map((p) => p.claimed)
     });
     if (res.error) {
-      roomStatusEl.textContent = `⚠️ ${res.error} (Spiel mit „Neues Spiel“ starten, damit alle Energie haben)`;
+      roomStatusEl.textContent = `⚠️ ${res.error} (Spiel mit „Neues Spiel“ starten, damit alle Punkte haben)`;
       return;
     }
     const secs = normalizePoker(state.poker).settings.answerSeconds;
@@ -3872,8 +3872,8 @@
     const err = state.poker?.lastError;
     const left = getTimerRemaining(P.timer);
     document.getElementById('pkRegieInfo').textContent = [
-      `Kern: ${P.pot}`,
-      P.stage === 'betting' ? `Aktuelle Ladung: ${P.currentBet}` : '',
+      `Pool: ${P.pot}`,
+      P.stage === 'betting' ? `Aktueller Einsatz: ${P.currentBet}` : '',
       P.stage === 'answering' ? `Getippt: ${inHand.filter((s) => P.answered[s]).length}/${inHand.length}` : '',
       left !== null && P.stage === 'answering' ? (left === 0 ? '⏰ Tipp-Zeit vorbei' : `⏱ ${left}s`) : '',
       err && Date.now() - err.at < 8000 ? `⚠️ ${players[err.slot]?.name || ''}: ${err.text}` : ''
@@ -3881,8 +3881,8 @@
 
     const rows = players.map((p, i) => {
       if (!p.claimed && !P.inHand[i] && !p.chips) return '';
-      const st = !P.inHand[i] ? (p.chips <= 0 ? '🔋 leer' : '— nicht in Runde')
-        : P.folded[i] ? 'ausgestiegen' : P.allIn[i] ? '🔥 volle Ladung' : (P.turn === i ? '👉 AM ZUG' : (P.stage === 'answering' ? (P.answered[i] ? '✓ getippt' : '⏳ tippt') : 'im Spiel'));
+      const st = !P.inHand[i] ? (p.chips <= 0 ? 'keine Punkte' : '— nicht in Runde')
+        : P.folded[i] ? 'ausgestiegen' : P.allIn[i] ? '🔥 aufs Ganze' : (P.turn === i ? '👉 AM ZUG' : (P.stage === 'answering' ? (P.answered[i] ? '✓ getippt' : '⏳ tippt') : 'im Spiel'));
       const won = P.result?.won?.[i];
       return `<tr style="${P.turn === i ? 'background:rgba(250,204,21,.12);' : ''}">
         <td>${i + 1}</td><td><strong>${escapeHtml(p.name)}</strong></td>
@@ -3895,7 +3895,7 @@
     }).join('');
     document.getElementById('pkRegieTable').innerHTML = `
       <table style="width:100%;border-collapse:collapse;font-size:13px;">
-        <thead><tr style="text-align:left;color:#a1a1aa;"><th>#</th><th>Spieler</th><th>Energie</th><th>Geladen (Phase)</th><th>Geladen (Runde)</th><th>Tipp 🔒</th><th>Status</th><th></th></tr></thead>
+        <thead><tr style="text-align:left;color:#a1a1aa;"><th>#</th><th>Spieler</th><th>Punkte</th><th>Gesetzt (Phase)</th><th>Gesetzt (Runde)</th><th>Tipp 🔒</th><th>Status</th><th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table>`;
     document.querySelectorAll('[data-pkchips]').forEach((inp) => inp.addEventListener('change', () => {
