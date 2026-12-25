@@ -164,7 +164,7 @@ export function startHand(pokerRaw, playersChips, opts) {
   const sbPaid = pay(next, chips, sbSlot, next.settings.smallBlind);
   const bbPaid = pay(next, chips, bbSlot, next.settings.bigBlind);
   next.currentBet = Math.max(sbPaid, bbPaid);
-  addLog(next, `Hand ${next.handNo}: Blinds ${sbPaid}/${bbPaid}`);
+  addLog(next, `Runde ${next.handNo} gestartet – Pflichtpunkte ${sbPaid}/${bbPaid}`);
   return { poker: next, chips };
 }
 
@@ -175,7 +175,7 @@ export function beginBetting(pokerRaw, playersChips, count) {
   handSeats(poker, count).forEach((s) => {
     if (!poker.answered[s]) {
       poker.folded[s] = true;
-      addLog(poker, `Platz ${s + 1} hat nicht getippt → raus`);
+      addLog(poker, `Platz ${s + 1} hat nicht getippt und gibt auf`);
     }
   });
   poker.stage = 'betting';
@@ -411,7 +411,7 @@ export function showdown(pokerRaw, playersChips, count, guesses, answer, parseNu
   poker.bets = {};
   poker.uncontested = null;
   const names = Object.keys(won).map((s) => `Platz ${Number(s) + 1} (+${won[s]})`).join(', ');
-  addLog(poker, `Auflösung: ${answer} → ${names}`);
+  addLog(poker, `Lösung ${answer} → ${names}`);
   return { poker, chips, won };
 }
 
@@ -431,7 +431,7 @@ export function cancelHand(pokerRaw, playersChips, count) {
   poker.inHand = {};
   poker.answered = {};
   poker.uncontested = null;
-  addLog(poker, 'Hand abgebrochen – Einsätze zurück');
+  addLog(poker, 'Runde abgebrochen – Punkte zurück');
   return { poker, chips };
 }
 

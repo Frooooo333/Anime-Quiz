@@ -1136,7 +1136,11 @@
   @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } body.poker-mode #pokerView { display: flex; flex-direction: column; } }
   /* v2: Schätz-Duell – gleicher schlichter Look wie das Quiz, nur größere Moderator-Cam */
   /* v2: Schätz-Duell – Petrol & Orange, Spieler links/rechts, Moderator-Cam unten in der Mitte */
-  body.poker-mode { background: radial-gradient(ellipse at 50% 40%, #0f4c55 0%, #0a2f36 60%, #061c21 100%); background-attachment: fixed; }
+  body.poker-mode { background:
+      radial-gradient(ellipse at 50% 100%, rgba(244,162,89,.09) 0%, rgba(0,0,0,0) 40%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.015) 0 2px, transparent 2px 16px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.015) 0 2px, transparent 2px 16px),
+      radial-gradient(ellipse at 50% 40%, #0a343b 0%, #061f24 55%, #030e11 100%); background-attachment: fixed; }
   body.poker-mode .top-row { display: none !important; }
 
 

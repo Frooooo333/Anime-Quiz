@@ -1286,11 +1286,15 @@
   @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } body.poker-mode #pokerView { display: flex; flex-direction: column; } }
   /* v2: Schätz-Duell – gleicher schlichter Look wie das Quiz, nur größere Moderator-Cam */
   /* v2: Schätz-Duell – Petrol & Orange, Spieler links/rechts, Moderator-Cam unten in der Mitte */
-  body.poker-mode { background: radial-gradient(ellipse at 50% 40%, #0f4c55 0%, #0a2f36 60%, #061c21 100%); background-attachment: fixed; }
+  body.poker-mode { background:
+      radial-gradient(ellipse at 50% 100%, rgba(244,162,89,.09) 0%, rgba(0,0,0,0) 40%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.015) 0 2px, transparent 2px 16px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.015) 0 2px, transparent 2px 16px),
+      radial-gradient(ellipse at 50% 40%, #0a343b 0%, #061f24 55%, #030e11 100%); background-attachment: fixed; }
   body.poker-mode .title-card, body.poker-mode .turn-card { display: none !important; }
   body.poker-mode .top-row { min-height: 0 !important; padding-right: 0 !important; justify-content: flex-end; }
   body.poker-mode .right-stack { width: auto; }
-  body.poker-mode .player-session-bar { background: rgba(5,26,31,.92); border-color: #f4a259; }
+  body.poker-mode .player-session-bar { background: rgba(2,13,16,.95); border-color: #f4a259; }
   body.poker-mode .player-session-bar .mini-btn { background: #0f3a41; border-color: #f4a259; color: #f3efe8; }
   body.poker-mode .player-session-tag { color: #f8c58c; }
 
@@ -1298,7 +1302,7 @@
   .players-row.pcams-on { grid-template-columns: repeat(var(--seats, 4), minmax(0, 1fr)); }
   .players-row.pcams-on .pcam-box { aspect-ratio: 16 / 9; max-height: 30vh; width: 100%; }
   .pk-actions { display: none; margin-top: 0; flex: none; padding: 12px 16px; border-radius: 16px; color: #f3efe8;
-    background: rgba(5,26,31,.92); border: 2px solid #f4a259; }
+    background: rgba(2,13,16,.95); border: 2px solid #f4a259; }
   body.poker-mode .pk-actions { display: block; }
   .pk-actions h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: 1.5px; color: #f8c58c; text-transform: uppercase; }
   .pk-actions .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
