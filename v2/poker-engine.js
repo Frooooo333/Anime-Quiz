@@ -121,7 +121,7 @@ export function startHand(pokerRaw, playersChips, opts) {
   for (let i = 0; i < count; i++) {
     if (playersClaimed[i] && num(chips[i]) > 0) seats.push(i);
   }
-  if (seats.length < 2) return { error: 'Mindestens 2 Spieler mit Chips nötig.' };
+  if (seats.length < 2) return { error: 'Mindestens 2 Spieler mit Energie nötig.' };
 
   const prevDealer = poker.dealer ?? -1;
   const dealer = nextSeat(prevDealer, seats);
@@ -249,7 +249,7 @@ export function actionOptions(pokerRaw, playersChips, slot) {
 export function applyAction(pokerRaw, playersChips, count, slot, action) {
   const poker = clone(normalizePoker(pokerRaw));
   const chips = [...playersChips];
-  if (poker.stage !== 'betting') return { error: 'Gerade keine Setzrunde.' };
+  if (poker.stage !== 'betting') return { error: 'Gerade keine Einsatzphase.' };
   if (poker.turn !== slot) return { error: 'Nicht am Zug.' };
   if (!canAct(poker, chips, slot)) return { error: 'Spieler kann nicht handeln.' };
 
@@ -262,14 +262,14 @@ export function applyAction(pokerRaw, playersChips, count, slot, action) {
     poker.folded[slot] = true;
     text = 'steigt aus';
   } else if (type === 'check') {
-    if (toCall > 0) return { error: `Checken nicht möglich – ${toCall} zum Mitgehen.` };
-    text = 'checkt';
+    if (toCall > 0) return { error: `Halten nicht möglich – ${toCall} zum Mitziehen.` };
+    text = 'hält';
   } else if (type === 'call') {
     if (toCall === 0) {
-      text = 'checkt';
+      text = 'hält';
     } else {
       const paid = pay(poker, chips, slot, toCall);
-      text = poker.allIn[slot] ? `geht All-in (${paid})` : `geht mit (${paid})`;
+      text = poker.allIn[slot] ? `geht mit voller Ladung mit (${paid})` : `zieht mit (${paid})`;
     }
   } else if (type === 'raise' || type === 'allin') {
     const maxTo = myBet + num(chips[slot]);
@@ -280,26 +280,27 @@ export function applyAction(pokerRaw, playersChips, count, slot, action) {
       // "All-in", das nicht einmal zum Mitgehen reicht
       if (type === 'allin') {
         const paid = pay(poker, chips, slot, target - myBet);
-        text = `geht All-in (${paid})`;
+        text = `geht mit voller Ladung mit (${paid})`;
       } else {
         return { error: `Erhöhung muss über ${poker.currentBet} liegen.` };
       }
     } else {
-      if (target < minTo && target < maxTo) return { error: `Mindestens auf ${minTo} erhöhen (oder All-in).` };
+      if (target < minTo && target < maxTo) return { error: `Mindestens auf ${minTo} erhöhen (oder volle Ladung).` };
       const raiseSize = target - poker.currentBet;
       pay(poker, chips, slot, target - myBet);
       if (raiseSize >= poker.minRaise) poker.minRaise = raiseSize;
       poker.currentBet = target;
       // Alle anderen müssen erneut handeln
       poker.acted = {};
-      text = poker.allIn[slot] ? `geht All-in auf ${target}` : `erhöht auf ${target}`;
+      text = poker.allIn[slot] ? `geht mit voller Ladung auf ${target}` : `erhöht auf ${target}`;
     }
   } else {
     return { error: 'Unbekannte Aktion.' };
   }
 
   poker.acted[slot] = true;
-  poker.lastAction = { slot, type, text, at: Date.now() };
+  const kind = type === 'fold' ? 'fold' : (poker.allIn[slot] ? 'allin' : ((type === 'check' || (type === 'call' && toCall === 0)) ? 'check' : (type === 'call' ? 'call' : 'raise')));
+  poker.lastAction = { slot, type, kind, text, at: Date.now() };
   addLog(poker, `Platz ${slot + 1} ${text}`);
   poker.turn = slot;
   const res = finishIfNeeded(poker, chips, count);
@@ -315,7 +316,7 @@ export function applyAction(pokerRaw, playersChips, count, slot, action) {
 export function revealHintAndContinue(pokerRaw, playersChips, count, hintText) {
   const poker = clone(normalizePoker(pokerRaw));
   const chips = [...playersChips];
-  if (poker.stage !== 'roundDone') return { error: 'Die Setzrunde läuft noch.' };
+  if (poker.stage !== 'roundDone') return { error: 'Die Phase läuft noch.' };
   if (poker.uncontested !== undefined && poker.uncontested !== null) return { error: 'Nur noch ein Spieler übrig – direkt auflösen.' };
   if (poker.bettingRound >= poker.totalRounds) return { error: 'Alle Hinweise sind schon aufgedeckt – jetzt auflösen.' };
   poker.hints = [...poker.hints, hintText];
@@ -438,7 +439,7 @@ export function cancelHand(pokerRaw, playersChips, count) {
 export function forceFold(pokerRaw, playersChips, count, slot) {
   const poker = clone(normalizePoker(pokerRaw));
   const chips = [...playersChips];
-  if (!poker.inHand[slot] || poker.folded[slot]) return { error: 'Spieler ist nicht (mehr) in der Hand.' };
+  if (!poker.inHand[slot] || poker.folded[slot]) return { error: 'Spieler ist nicht (mehr) in der Runde.' };
   const wasTurn = poker.turn === slot;
   poker.folded[slot] = true;
   addLog(poker, `Platz ${slot + 1} wurde von der Regie rausgenommen`);

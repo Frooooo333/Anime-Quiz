@@ -30,24 +30,26 @@ Neue Version der Quiz-Show mit Quiz-Bibliothek (Anime, Allgemeinwissen, Fußball
 - Medien komprimiert (ca. 50 MB statt ca. 180 MB) mit sauberen Dateinamen in `media/anime/`.
 - Gemeinsamer Code in `shared.js`, damit Änderungen nur an einer Stelle nötig sind.
 
-## 🃏 Poker-Quiz
+## ⚡ Schätz-Duell (Energie-Arena)
 
-In der Regie oben auf **„🃏 Poker-Modus“** klicken. Alle Spieler- und Stream-Seiten schalten automatisch um, mit **„🎯 Quiz-Modus“** geht es zurück.
+In der Regie oben auf **„⚡ Schätz-Duell“** klicken. Alle Spieler- und Stream-Seiten schalten automatisch um, mit **„🎯 Quiz-Modus“** geht es zurück.
 
-**Ablauf einer Hand**
-1. **Neue Hand austeilen.** Small und Big Blind werden automatisch gesetzt.
+Jeder Spieler hat **Energie**. Wer sich bei einer Schätzfrage sicher ist, lädt mehr Energie in den **Energie-Kern** in der Mitte.
+
+**Ablauf einer Runde**
+1. **Neue Runde starten.** Die Pflicht-Ladungen werden automatisch abgezogen.
 2. Alle tippen **geheim** eine Zahl. Optional läuft dabei ein Timer.
-3. **Setzrunde 1:** Jeder Spieler kann aussteigen, checken, mitgehen, erhöhen oder All-in gehen.
-4. **Hinweis 1** aufdecken, dann Setzrunde 2. **Hinweis 2** aufdecken, dann Setzrunde 3.
-5. **Auflösen:** Wer am nächsten an der Lösung liegt und nicht ausgestiegen ist, gewinnt den Pot. Side-Pots bei All-in und Teilung bei Gleichstand werden automatisch berechnet.
+3. **Phase 1:** Jeder Spieler kann aussteigen, halten, mitziehen, erhöhen oder mit voller Ladung gehen.
+4. **Hinweis 1** entschlüsseln, dann Phase 2. **Hinweis 2** entschlüsseln, dann Phase 3.
+5. **Auflösen:** Wer am nächsten an der Lösung liegt und nicht ausgestiegen ist, bekommt die Energie aus dem Kern. Teilungen bei voller Ladung und bei Gleichstand werden automatisch berechnet.
 
 - Die Regie rechnet alle Züge aus. Die Regie-Seite muss deshalb während des Spiels offen bleiben.
-- Die Tipps sind bis zur Auflösung geheim. Nur die Regie sieht sie (Tabelle im Tab „🃏 Poker-Quiz“).
-- Poker-Fragen stehen im Tab „🃏 Poker-Quiz“ oder in der Quiz-Datei unter `"poker"`. Das Anime-Quiz enthält schon 14 Fragen mit je 2 Hinweisen.
+- Die Tipps sind bis zur Auflösung geheim. Nur die Regie sieht sie (Tabelle im Tab „⚡ Schätz-Duell“).
+- Fragen stehen im Tab „⚡ Schätz-Duell“ oder in der Quiz-Datei unter `"poker"`. Das Anime-Quiz enthält schon 14 Fragen mit je 2 Hinweisen.
 
 ## 👥 Spieleranzahl & 📷 Spieler-Kameras
 
-- **Spieleranzahl:** Im Tab „👥 Teilnehmer“ stellst du 2–10 Plätze ein. Das gilt für Quiz und Poker.
+- **Spieleranzahl:** Im Tab „👥 Teilnehmer“ stellst du 2–10 Plätze ein. Das gilt für Quiz und Schätz-Duell.
 - **Anzeige:** Unter „⚙️ Show → Spieler-Anzeige“ wählst du **Nur Namen** oder **Mit Spieler-Kameras**.
 - Mit Kameras klickt jeder Spieler auf seiner Seite auf **„📷 Kamera an“**, und das Bild erscheint im Stream und, wenn eingeschaltet, bei den anderen Spielern.
 - Für OBS gibt es zwei feste Links: `stream.html?room=RAUM&cams=1` (immer mit Kameras) und `stream.html?room=RAUM&cams=0` (immer nur Namen).

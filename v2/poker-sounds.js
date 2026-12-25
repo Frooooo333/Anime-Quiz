@@ -1,8 +1,9 @@
 // =====================================================================
-//  Poker-Quiz – Sounds (werden im Browser erzeugt, keine Audiodateien nötig)
+//  Schätz-Duell – Sounds (werden im Browser erzeugt, keine Audiodateien nötig)
 // =====================================================================
 import { normalizePoker } from './poker-engine.js';
 import { getTimerRemaining } from './shared.js';
+import { actionKind } from './poker-fx.js';
 
 let ctx = null;
 let noiseBuf = null;
@@ -38,56 +39,60 @@ function out(c, gainValue) {
   return g;
 }
 
-/** Ein Chip-Klicken (Keramik-Chip auf Chip). */
-function chipClick(c, t, strength = 1) {
-  const src = c.createBufferSource();
-  src.buffer = noise(c);
-  const bp = c.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.frequency.value = 3200 + Math.random() * 1800;
-  bp.Q.value = 6;
-  const g = c.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.9 * strength, t + 0.002);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-  src.connect(bp); bp.connect(g); g.connect(out(c, 0.55));
-  src.start(t, Math.random() * 0.5, 0.06);
-  // heller "Klang" darüber
+/** Kurzer Sinus-Sweep (Grundbaustein für Energie-Sounds). */
+function sweep(c, t, f0, f1, dur, type = 'sine', level = 0.3) {
   const o = c.createOscillator();
-  const og = c.createGain();
-  o.type = 'sine';
-  o.frequency.value = 2600 + Math.random() * 900;
-  og.gain.setValueAtTime(0.0001, t);
-  og.gain.exponentialRampToValueAtTime(0.12 * strength, t + 0.003);
-  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-  o.connect(og); og.connect(out(c, 0.5));
-  o.start(t); o.stop(t + 0.08);
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(1, t + Math.min(0.012, dur * 0.2));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(out(c, level));
+  o.start(t); o.stop(t + dur + 0.02);
 }
 
-function chips(count = 3, spacing = 0.055) {
+/** Energie wird geladen: aufsteigende „Zap“-Impulse. */
+function charge(count = 3, spacing = 0.06) {
   const c = audio(); if (!c) return;
   const t0 = c.currentTime + 0.01;
-  for (let i = 0; i < count; i++) chipClick(c, t0 + i * spacing * (0.8 + Math.random() * 0.4), 0.7 + Math.random() * 0.3);
-}
-
-function knock(times = 2) {
-  const c = audio(); if (!c) return;
-  const t0 = c.currentTime + 0.01;
-  for (let i = 0; i < times; i++) {
-    const t = t0 + i * 0.13;
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(190, t);
-    o.frequency.exponentialRampToValueAtTime(70, t + 0.09);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(1, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-    o.connect(g); g.connect(out(c, 0.7));
-    o.start(t); o.stop(t + 0.14);
+  for (let i = 0; i < count; i++) {
+    const t = t0 + i * spacing;
+    const base = 520 + i * 70 + Math.random() * 40;
+    sweep(c, t, base, base * 2.4, 0.09, 'sine', 0.22);
+    sweep(c, t, base * 1.5, base * 3.2, 0.05, 'triangle', 0.07);
   }
 }
 
+/** Halten: zwei weiche, tiefe Digital-Blips. */
+function hold() {
+  const c = audio(); if (!c) return;
+  const t0 = c.currentTime + 0.01;
+  [0, 0.12].forEach((d, i) => sweep(c, t0 + d, i ? 520 : 440, i ? 500 : 420, 0.09, 'square', 0.07));
+}
+
+/** Aussteigen: Energie fährt herunter. */
+function powerDown() {
+  const c = audio(); if (!c) return;
+  const t = c.currentTime + 0.01;
+  const o = c.createOscillator();
+  const lp = c.createBiquadFilter();
+  const g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(420, t);
+  o.frequency.exponentialRampToValueAtTime(45, t + 0.55);
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(2400, t);
+  lp.frequency.exponentialRampToValueAtTime(200, t + 0.55);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(1, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  o.connect(lp); lp.connect(g); g.connect(out(c, 0.16));
+  o.start(t); o.stop(t + 0.62);
+}
+
+/** Rauschen mit wanderndem Filter (Whoosh). */
 function swoosh(dur = 0.35, from = 2400, to = 300, level = 0.5) {
   const c = audio(); if (!c) return;
   const t = c.currentTime + 0.01;
@@ -106,42 +111,25 @@ function swoosh(dur = 0.35, from = 2400, to = 300, level = 0.5) {
   src.start(t, 0, dur + 0.05);
 }
 
-function cardFlip() {
+/** Hinweis wird entschlüsselt: Daten-Zirpen, dann ein heller Akkord. */
+function decrypt() {
   const c = audio(); if (!c) return;
-  [0, 0.07].forEach((d, i) => {
-    const t = c.currentTime + 0.01 + d;
-    const src = c.createBufferSource();
-    src.buffer = noise(c);
-    const f = c.createBiquadFilter();
-    f.type = 'highpass';
-    f.frequency.value = i ? 2500 : 1400;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(i ? 0.6 : 1, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + (i ? 0.05 : 0.08));
-    src.connect(f); f.connect(g); g.connect(out(c, 0.5));
-    src.start(t, Math.random() * 0.5, 0.1);
-  });
-  // kleiner "Ta-da"-Ton für den Hinweis
-  tones([[880, 0.12, 0.1], [1318.5, 0.22, 0.25]], 'triangle', 0.22);
+  const t0 = c.currentTime + 0.01;
+  for (let i = 0; i < 9; i++) {
+    const f = 900 + Math.random() * 1600;
+    sweep(c, t0 + i * 0.035, f, f * 1.02, 0.03, 'square', 0.05);
+  }
+  tones([[880, 0.34, 0.14], [1318.5, 0.42, 0.3], [1760, 0.5, 0.35]], 'sine', 0.2);
 }
 
-function shuffle() {
+/** Neue Runde: Energie fährt hoch. */
+function powerUp() {
   const c = audio(); if (!c) return;
-  for (let i = 0; i < 7; i++) {
-    const t = c.currentTime + 0.02 + i * 0.07;
-    const src = c.createBufferSource();
-    src.buffer = noise(c);
-    const f = c.createBiquadFilter();
-    f.type = 'highpass';
-    f.frequency.value = 1800 + Math.random() * 1200;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.7, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
-    src.connect(f); f.connect(g); g.connect(out(c, 0.45));
-    src.start(t, Math.random() * 0.5, 0.06);
-  }
+  const t = c.currentTime + 0.01;
+  sweep(c, t, 110, 880, 0.7, 'sawtooth', 0.06);
+  sweep(c, t, 220, 1760, 0.7, 'sine', 0.14);
+  swoosh(0.7, 300, 3600, 0.25);
+  tones([[1318.5, 0.68, 0.25]], 'triangle', 0.16);
 }
 
 /** Folge von Tönen: [[Frequenz, Start (s), Dauer (s)], …] */
@@ -162,33 +150,37 @@ function tones(list, type = 'triangle', level = 0.3) {
   });
 }
 
+/** Volle Ladung: steigende Überladung, dann ein tiefer Schlag. */
 function allIn() {
   const c = audio(); if (!c) return;
-  // Trommelwirbel
-  for (let i = 0; i < 14; i++) {
-    const t = c.currentTime + 0.01 + i * 0.045;
-    const src = c.createBufferSource();
-    src.buffer = noise(c);
-    const f = c.createBiquadFilter();
-    f.type = 'bandpass';
-    f.frequency.value = 900;
-    f.Q.value = 0.8;
-    const g = c.createGain();
-    const lvl = 0.25 + (i / 14) * 0.75;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(lvl, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-    src.connect(f); f.connect(g); g.connect(out(c, 0.55));
-    src.start(t, Math.random() * 0.5, 0.06);
-  }
-  // Chip-Lawine + tiefer Akkord
-  setTimeout(() => chips(9, 0.035), 600);
-  tones([[110, 0.62, 0.9], [164.8, 0.62, 0.9], [220, 0.62, 0.9]], 'sawtooth', 0.09);
+  const t = c.currentTime + 0.01;
+  // Aufladen mit Flattern
+  const o = c.createOscillator();
+  const lfo = c.createOscillator();
+  const lfoGain = c.createGain();
+  const g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(90, t);
+  o.frequency.exponentialRampToValueAtTime(900, t + 0.6);
+  lfo.frequency.setValueAtTime(8, t);
+  lfo.frequency.linearRampToValueAtTime(30, t + 0.6);
+  lfoGain.gain.value = 0.5;
+  lfo.connect(lfoGain); lfoGain.connect(g.gain);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.8, t + 0.5);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.66);
+  o.connect(g); g.connect(out(c, 0.09));
+  o.start(t); o.stop(t + 0.7); lfo.start(t); lfo.stop(t + 0.7);
+  // Schlag + Entladung
+  sweep(c, t + 0.62, 160, 38, 0.6, 'sine', 0.6);
+  setTimeout(() => swoosh(0.5, 4000, 400, 0.35), 620);
+  setTimeout(() => charge(8, 0.035), 680);
 }
 
 function winFanfare() {
-  tones([[523.25, 0, 0.16], [659.25, 0.14, 0.16], [783.99, 0.28, 0.16], [1046.5, 0.42, 0.5], [783.99, 0.62, 0.12], [1046.5, 0.74, 0.7]], 'triangle', 0.3);
-  setTimeout(() => chips(12, 0.04), 450);
+  tones([[523.25, 0, 0.16], [659.25, 0.13, 0.16], [783.99, 0.26, 0.16], [1046.5, 0.39, 0.5], [783.99, 0.6, 0.12], [1046.5, 0.72, 0.7]], 'triangle', 0.28);
+  tones([[2093, 0.4, 0.2], [2637, 0.5, 0.2], [3136, 0.6, 0.3]], 'sine', 0.06);
+  setTimeout(() => charge(10, 0.045), 450);
 }
 
 function yourTurn() {
@@ -200,7 +192,9 @@ function tick(last) {
 }
 
 /** Zum Ausprobieren (z. B. in der Regie). */
-export const pokerSfx = { chips, knock, swoosh, cardFlip, shuffle, allIn, winFanfare, yourTurn, tick };
+export const pokerSfx = { charge, hold, powerDown, swoosh, decrypt, powerUp, allIn, winFanfare, yourTurn, tick,
+  // alte Namen (Regie-Testknöpfe älterer Versionen)
+  chips: charge, knock: hold, cardFlip: decrypt, shuffle: powerUp };
 
 /**
  * Vergleicht den neuen Zustand mit dem vorherigen und spielt passende Sounds.
@@ -224,17 +218,16 @@ export function createPokerSoundWatcher(opts = {}) {
       };
       if (!prev) { prev = snap; return; }
       if (state.poker?.settings?.sounds === false) { prev = snap; return; }
-      if (snap.handNo > prev.handNo) shuffle();
+      if (snap.handNo > prev.handNo) powerUp();
       if (snap.actionKey && snap.actionKey !== prev.actionKey && snap.action) {
-        const a = snap.action;
-        const isAllIn = a.type === 'allin' || (a.text || '').includes('All-in');
-        if (isAllIn) allIn();
-        else if (a.type === 'fold') swoosh();
-        else if (a.type === 'check' || (a.type === 'call' && (a.text || '').includes('checkt'))) knock(2);
-        else if (a.type === 'raise') chips(6, 0.05);
-        else if (a.type === 'call') chips(3);
+        const kind = actionKind(snap.action);
+        if (kind === 'allin') allIn();
+        else if (kind === 'fold') powerDown();
+        else if (kind === 'check') hold();
+        else if (kind === 'raise') charge(6, 0.05);
+        else charge(3);
       }
-      if (snap.hints > prev.hints) cardFlip();
+      if (snap.hints > prev.hints) decrypt();
       if (snap.stage === 'showdown' && prev.stage !== 'showdown') setTimeout(winFanfare, 250);
       if (opts.yourTurn && mySlot !== null && snap.stage === 'betting' && snap.turn === mySlot &&
           (prev.turn !== mySlot || prev.stage !== 'betting' || snap.actionKey !== prev.actionKey)) {

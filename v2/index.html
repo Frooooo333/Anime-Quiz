@@ -1287,45 +1287,51 @@
   body.poker-mode .pk-last { flex: none; min-height: 18px; }
   body.poker-mode .pk-question { font-size: clamp(18px, 2.2vw, 30px); }
   @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } }
-  /* v2: Poker-Look – Casino statt Lila, größere Moderator-Cam */
+  /* v2: Schätz-Duell – Energie-Arena (dunkles Blau, Cyan-Leuchten), größere Moderator-Cam */
   body.poker-mode {
     --cam-w: clamp(300px, 25vw, 480px); --cam-h: calc(var(--cam-w) * 9 / 16);
     background:
-      radial-gradient(ellipse at 50% 55%, rgba(21,128,61,.28) 0%, rgba(0,0,0,0) 55%),
-      repeating-linear-gradient(45deg, rgba(250,204,21,.025) 0 2px, transparent 2px 22px),
-      repeating-linear-gradient(-45deg, rgba(250,204,21,.025) 0 2px, transparent 2px 22px),
-      radial-gradient(ellipse at 50% 0%, #10301f 0%, #07140d 45%, #020403 100%);
+      radial-gradient(ellipse at 50% 58%, rgba(34,211,238,.16) 0%, rgba(0,0,0,0) 50%),
+      radial-gradient(ellipse at 12% 10%, rgba(59,130,246,.16) 0%, rgba(0,0,0,0) 40%),
+      radial-gradient(ellipse at 88% 90%, rgba(251,191,36,.07) 0%, rgba(0,0,0,0) 40%),
+      repeating-linear-gradient(0deg, rgba(34,211,238,.035) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(90deg, rgba(34,211,238,.035) 0 1px, transparent 1px 44px),
+      linear-gradient(180deg, #050b1c 0%, #03060f 60%, #020409 100%);
     background-attachment: fixed;
   }
-  body.poker-mode .cam-frame { border: 3px solid #ca8a04; box-shadow: 0 0 0 1px #000, 0 0 30px rgba(250,204,21,.25), 0 10px 24px rgba(0,0,0,.6); }
-  body.poker-mode .cam-label-box { border-color: #a16207; background: linear-gradient(180deg, #1c1917, #0c0a09); color: #fde68a; }
-  body.poker-mode .title-card { border-color: #a16207; background: linear-gradient(180deg, rgba(28,25,23,.95), rgba(12,10,9,.95)); box-shadow: 0 0 24px rgba(250,204,21,.12); }
-  body.poker-mode .pk-banner { border-color: #ca8a04; }
-  body.poker-mode .pov-switcher { border-color: #a16207; background: linear-gradient(180deg, rgba(28,25,23,.96), rgba(12,10,9,.96)); }
-  body.poker-mode .turn-card { border-color: #ca8a04; background: linear-gradient(180deg, rgba(28,25,23,.96), rgba(12,10,9,.96)); }
+  body.poker-mode .cam-frame { border: 2px solid rgba(34,211,238,.7); box-shadow: 0 0 0 1px #000, 0 0 30px rgba(34,211,238,.22), 0 10px 24px rgba(0,0,0,.6); }
+  body.poker-mode .cam-label-box { border-color: rgba(34,211,238,.55); background: linear-gradient(180deg, #0b1a36, #050c1e); color: #a5f3fc; }
+  body.poker-mode .title-card { border-color: rgba(34,211,238,.55); background: linear-gradient(180deg, rgba(8,20,44,.95), rgba(4,10,24,.95)); box-shadow: 0 0 24px rgba(34,211,238,.12); }
+  body.poker-mode .pk-banner { border-color: rgba(34,211,238,.55); }
+  body.poker-mode .pov-switcher { border-color: rgba(34,211,238,.5); background: linear-gradient(180deg, rgba(8,20,44,.96), rgba(4,10,24,.96)); }
+  body.poker-mode .turn-card { border-color: rgba(34,211,238,.6); background: linear-gradient(180deg, rgba(8,20,44,.96), rgba(4,10,24,.96)); }
+  body.poker-mode .player-session-bar { border-color: rgba(34,211,238,.5); background: linear-gradient(180deg, rgba(8,20,44,.96), rgba(4,10,24,.96)); }
+  body.poker-mode .player-session-bar .mini-btn { background: rgba(14,116,144,.35); border-color: rgba(34,211,238,.6); color: #e0f2fe; }
+  body.poker-mode .player-session-tag { color: #67e8f9; }
 
 
   .players-row.pcams-on { grid-template-columns: repeat(var(--seats, 4), minmax(0, 1fr)); }
   .players-row.pcams-on .pcam-box { aspect-ratio: 16 / 9; max-height: 30vh; width: 100%; }
   body.poker-mode .cam-dock { position: absolute; }
-  .pk-actions { display: none; margin-top: 0; flex: none; padding: 10px 16px; border-radius: 18px; color: #f4f4f5;
-    background: linear-gradient(180deg, #1c1917, #0c0a09); border: 2px solid #a16207; box-shadow: 0 8px 22px rgba(0,0,0,.55); }
+  .pk-actions { display: none; margin-top: 0; flex: none; padding: 10px 16px; border-radius: 16px; color: #e0f2fe;
+    background: linear-gradient(180deg, rgba(8,20,44,.97), rgba(4,10,24,.97)); border: 1.5px solid rgba(34,211,238,.55); box-shadow: 0 0 22px rgba(34,211,238,.12), 0 8px 22px rgba(0,0,0,.55); }
   body.poker-mode .pk-actions { display: block; }
-  .pk-actions h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: 2px; color: #fbbf24; text-transform: uppercase; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .pk-actions h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: 2px; color: #67e8f9; text-transform: uppercase; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .pk-actions .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .pk-actions input { background: #0c0a09; border: 2px solid #a16207; color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 17px; font-weight: 900; }
-  .pk-btn { border: 2px solid rgba(255,255,255,.25); border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 900; cursor: pointer; color: #fff;
-    letter-spacing: .5px; text-transform: uppercase; box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25); transition: transform .08s; }
-  .pk-btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .pk-actions input { background: #030a18; border: 1.5px solid rgba(34,211,238,.55); color: #e0f2fe; border-radius: 10px; padding: 10px 12px; font-size: 17px; font-weight: 900; }
+  .pk-actions input:focus { outline: none; border-color: #67e8f9; box-shadow: 0 0 0 3px rgba(34,211,238,.18); }
+  .pk-btn { border: 1.5px solid rgba(255,255,255,.22); border-radius: 10px; padding: 9px 18px; font-size: 15px; font-weight: 900; cursor: pointer; color: #fff;
+    letter-spacing: .6px; text-transform: uppercase; box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.2); transition: transform .08s, filter .15s; }
+  .pk-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.12); }
   .pk-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
   .pk-btn:disabled { opacity: .4; cursor: not-allowed; }
-  .pk-fold { background: linear-gradient(180deg, #dc2626, #991b1b); }
-  .pk-check { background: linear-gradient(180deg, #0284c7, #075985); }
-  .pk-call { background: linear-gradient(180deg, #16a34a, #166534); }
-  .pk-raise { background: linear-gradient(180deg, #eab308, #a16207); color: #1c1917; }
-  .pk-allin { background: linear-gradient(180deg, #c026d3, #86198f); }
-  .pk-small { background: #3f3f46; padding: 8px 14px; font-size: 12px; }
-  .pk-info { font-size: 15px; font-weight: 800; color: #e7e5e4; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .pk-fold { background: linear-gradient(180deg, #475569, #1e293b); }
+  .pk-check { background: linear-gradient(180deg, #3b82f6, #1e40af); }
+  .pk-call { background: linear-gradient(180deg, #06b6d4, #0e7490); }
+  .pk-raise { background: linear-gradient(180deg, #fbbf24, #d97706); color: #1c1203; }
+  .pk-allin { background: linear-gradient(90deg, #f97316, #ef4444); box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 18px rgba(249,115,22,.45); }
+  .pk-small { background: rgba(30,58,95,.9); padding: 8px 14px; font-size: 12px; }
+  .pk-info { font-size: 15px; font-weight: 800; color: #e0f2fe; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .pk-err { color: #f87171; font-size: 13px; font-weight: 800; min-height: 18px; margin-top: 6px; }
 </style>
 </head>
@@ -1356,7 +1362,7 @@
         <span class="player-session-tag" id="sessionTag">Nicht angemeldet</span>
         <button type="button" class="mini-btn" id="openLoginBtn">Anmelden</button>
         <button type="button" class="mini-btn" id="camToggleBtn" style="display:none;">📷 Kamera an</button>
-        <button type="button" class="mini-btn" id="pokerSoundBtn" style="display:none;" title="Poker-Sounds an/aus">🔊</button>
+        <button type="button" class="mini-btn" id="pokerSoundBtn" style="display:none;" title="Sounds an/aus">🔊</button>
       </div>
     </div>
   </div>
@@ -3744,13 +3750,13 @@
     const nameOf = (i) => list[i]?.name || `Platz ${i + 1}`;
     if (poker.stage === 'idle' || !inHand) {
       panel.innerHTML = `<div class="pk-info">${poker.stage === 'idle'
-        ? `⏳ Warte auf die nächste Hand … Deine Chips: ${chipIcon()}${chips[me]}`
-        : (chips[me] <= 0 ? '💸 Du hast keine Chips mehr.' : '⏳ Du spielst diese Hand nicht mit – warte auf die nächste.')}</div>`;
+        ? `⏳ Warte auf die nächste Runde … Deine Energie: ${chipIcon()}${chips[me]}`
+        : (chips[me] <= 0 ? '🔋 Du hast keine Energie mehr.' : '⏳ Du spielst diese Runde nicht mit – warte auf die nächste.')}</div>`;
       return;
     }
     if (poker.stage === 'answering') {
       if (myPokerGuess !== null && poker.answered[me]) {
-        panel.innerHTML = `<h3>Dein Tipp</h3><div class="pk-info">🔒 ${escapeHtml(myPokerGuess)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''} – du kannst ihn ändern, bis die Setzrunde startet.</div>
+        panel.innerHTML = `<h3>Dein Tipp</h3><div class="pk-info">🔒 ${escapeHtml(myPokerGuess)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''} – du kannst ihn ändern, bis Phase 1 startet.</div>
           <div class="row" style="margin-top:8px;"><input id="pkGuessInput" autocomplete="off" placeholder="Neue Schätzung (z. B. 2k, 1,5m, 3b)…" style="width:260px;" ${timeUp ? 'disabled' : ''}>
           <button type="button" class="pk-btn pk-call" id="pkGuessBtn" ${timeUp ? 'disabled' : ''}>Ändern</button></div><div class="pk-err" id="pkErr"></div>`;
       } else {
@@ -3767,28 +3773,28 @@
       return;
     }
     if (poker.folded[me]) {
-      panel.innerHTML = `<div class="pk-info">🏳️ Du bist in dieser Hand ausgestiegen. Dein Tipp: ${escapeHtml(myPokerGuess ?? '—')}</div>`;
+      panel.innerHTML = `<div class="pk-info">Du bist in dieser Runde ausgestiegen. Dein Tipp: ${escapeHtml(myPokerGuess ?? '—')}</div>`;
       return;
     }
     if (poker.stage === 'betting' && poker.turn === me) {
       const o = actionOptions(s.poker, chips, me);
       const halfPot = Math.max(o.minRaiseTo, poker.currentBet + Math.floor(poker.pot / 2));
       const fullPot = Math.max(o.minRaiseTo, poker.currentBet + poker.pot);
-      panel.innerHTML = `<h3>🎲 Du bist dran! (Chips: ${chipIcon()}${o.myChips} · im Pot: ${chipIcon('gold')}${poker.pot})</h3>
+      panel.innerHTML = `<h3>⚡ Du bist dran! · Deine Energie: ${chipIcon()}${o.myChips} · im Kern: ${chipIcon()}${poker.pot}</h3>
         <div class="row">
-          <button type="button" class="pk-btn pk-fold" data-act="fold">🏳️ Aussteigen</button>
+          <button type="button" class="pk-btn pk-fold" data-act="fold">Aussteigen</button>
           ${o.canCheck
-            ? '<button type="button" class="pk-btn pk-check" data-act="check">✋ Checken</button>'
-            : `<button type="button" class="pk-btn pk-call" data-act="call">${o.callIsAllIn ? `🔥 All-in mitgehen (${o.toCall})` : `✅ Mitgehen (${o.toCall})`}</button>`}
-          <button type="button" class="pk-btn pk-allin" data-act="allin">🔥 All-in (${o.maxTo})</button>
+            ? '<button type="button" class="pk-btn pk-check" data-act="check">Halten</button>'
+            : `<button type="button" class="pk-btn pk-call" data-act="call">${o.callIsAllIn ? `⚡ Mit voller Ladung mitziehen (${o.toCall})` : `Mitziehen (${o.toCall})`}</button>`}
+          <button type="button" class="pk-btn pk-allin" data-act="allin">⚡ Volle Ladung (${o.maxTo})</button>
         </div>
         ${o.canRaise ? `<div class="row" style="margin-top:10px;">
           <span class="pk-info">Erhöhen auf</span>
           <input id="pkRaiseInput" autocomplete="off" value="${o.minRaiseTo}" title="Auch 2k = 2.000 möglich" style="width:140px;">
           <button type="button" class="pk-btn pk-small" data-quick="${o.minRaiseTo}">Min</button>
-          <button type="button" class="pk-btn pk-small" data-quick="${Math.min(halfPot, o.maxTo)}">½ Pot</button>
-          <button type="button" class="pk-btn pk-small" data-quick="${Math.min(fullPot, o.maxTo)}">Pot</button>
-          <button type="button" class="pk-btn pk-raise" data-act="raise">⬆️ Erhöhen</button>
+          <button type="button" class="pk-btn pk-small" data-quick="${Math.min(halfPot, o.maxTo)}">½ Kern</button>
+          <button type="button" class="pk-btn pk-small" data-quick="${Math.min(fullPot, o.maxTo)}">Kern</button>
+          <button type="button" class="pk-btn pk-raise" data-act="raise">Erhöhen</button>
         </div>` : ''}
         <div class="pk-err" id="pkErr"></div>`;
       panel.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
@@ -3813,9 +3819,9 @@
     else if (poker.stage === 'roundDone') info = '💡 Gleich geht’s weiter …';
     else if (poker.stage === 'showdown') {
       const w = poker.result?.won?.[me];
-      info = w ? `🏆 Du gewinnst ${w} Chips!` : '😬 Diesmal nicht – nächste Hand!';
+      info = w ? `🏆 Du gewinnst ${w} Energie!` : '😬 Diesmal nicht – nächste Runde!';
     }
-    panel.innerHTML = `<div class="pk-info">${info} · Deine Chips: ${chipIcon()}${chips[me]}${poker.bets[me] ? ` · Einsatz diese Runde: ${poker.bets[me]}` : ''} · Dein Tipp: ${escapeHtml(myPokerGuess ?? '—')}</div>`;
+    panel.innerHTML = `<div class="pk-info">${info} · Deine Energie: ${chipIcon()}${chips[me]}${poker.bets[me] ? ` · Geladen in dieser Phase: ${poker.bets[me]}` : ''} · Dein Tipp: ${escapeHtml(myPokerGuess ?? '—')}</div>`;
   }
 
 

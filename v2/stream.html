@@ -1137,22 +1137,24 @@
   body.poker-mode .pk-last { flex: none; min-height: 18px; }
   body.poker-mode .pk-question { font-size: clamp(18px, 2.2vw, 30px); }
   @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } }
-  /* v2: Poker-Look – Casino statt Lila, größere Moderator-Cam */
+  /* v2: Schätz-Duell – Energie-Arena (dunkles Blau, Cyan-Leuchten), größere Moderator-Cam */
   body.poker-mode {
     --cam-w: clamp(300px, 25vw, 480px); --cam-h: calc(var(--cam-w) * 9 / 16);
     background:
-      radial-gradient(ellipse at 50% 55%, rgba(21,128,61,.28) 0%, rgba(0,0,0,0) 55%),
-      repeating-linear-gradient(45deg, rgba(250,204,21,.025) 0 2px, transparent 2px 22px),
-      repeating-linear-gradient(-45deg, rgba(250,204,21,.025) 0 2px, transparent 2px 22px),
-      radial-gradient(ellipse at 50% 0%, #10301f 0%, #07140d 45%, #020403 100%);
+      radial-gradient(ellipse at 50% 58%, rgba(34,211,238,.16) 0%, rgba(0,0,0,0) 50%),
+      radial-gradient(ellipse at 12% 10%, rgba(59,130,246,.16) 0%, rgba(0,0,0,0) 40%),
+      radial-gradient(ellipse at 88% 90%, rgba(251,191,36,.07) 0%, rgba(0,0,0,0) 40%),
+      repeating-linear-gradient(0deg, rgba(34,211,238,.035) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(90deg, rgba(34,211,238,.035) 0 1px, transparent 1px 44px),
+      linear-gradient(180deg, #050b1c 0%, #03060f 60%, #020409 100%);
     background-attachment: fixed;
   }
-  body.poker-mode .cam-frame { border: 3px solid #ca8a04; box-shadow: 0 0 0 1px #000, 0 0 30px rgba(250,204,21,.25), 0 10px 24px rgba(0,0,0,.6); }
-  body.poker-mode .cam-label-box { border-color: #a16207; background: linear-gradient(180deg, #1c1917, #0c0a09); color: #fde68a; }
-  body.poker-mode .title-card { border-color: #a16207; background: linear-gradient(180deg, rgba(28,25,23,.95), rgba(12,10,9,.95)); box-shadow: 0 0 24px rgba(250,204,21,.12); }
-  body.poker-mode .pk-banner { border-color: #ca8a04; }
-  body.poker-mode .pov-switcher { border-color: #a16207; background: linear-gradient(180deg, rgba(28,25,23,.96), rgba(12,10,9,.96)); }
-  body.poker-mode .turn-card { border-color: #ca8a04; background: linear-gradient(180deg, rgba(28,25,23,.96), rgba(12,10,9,.96)); }
+  body.poker-mode .cam-frame { border: 2px solid rgba(34,211,238,.7); box-shadow: 0 0 0 1px #000, 0 0 30px rgba(34,211,238,.22), 0 10px 24px rgba(0,0,0,.6); }
+  body.poker-mode .cam-label-box { border-color: rgba(34,211,238,.55); background: linear-gradient(180deg, #0b1a36, #050c1e); color: #a5f3fc; }
+  body.poker-mode .title-card { border-color: rgba(34,211,238,.55); background: linear-gradient(180deg, rgba(8,20,44,.95), rgba(4,10,24,.95)); box-shadow: 0 0 24px rgba(34,211,238,.12); }
+  body.poker-mode .pk-banner { border-color: rgba(34,211,238,.55); }
+  body.poker-mode .pov-switcher { border-color: rgba(34,211,238,.5); background: linear-gradient(180deg, rgba(8,20,44,.96), rgba(4,10,24,.96)); }
+  body.poker-mode .turn-card { border-color: rgba(34,211,238,.6); background: linear-gradient(180deg, rgba(8,20,44,.96), rgba(4,10,24,.96)); }
 
 
   .players-row.pcams-on { grid-template-columns: repeat(var(--seats, 4), minmax(0, 1fr)); }

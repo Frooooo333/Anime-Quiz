@@ -516,7 +516,7 @@ export function getTimerRemaining(timerObj) {
 // ---------------------------------------------------------------------
 //  v2: Update-Hinweis – neue Version auf GitHub erkennen und frisch laden
 // ---------------------------------------------------------------------
-export const BUILD = '20261221204919';
+export const BUILD = '20261225201358';
 const APP_FILES = ['index.html', 'regie.html', 'stream.html', 'shared.js', 'poker-engine.js', 'poker-ui.js',
   'poker-sounds.js', 'poker-fx.js', 'playercams.js', 'duo-ui.js'];
 

@@ -587,7 +587,7 @@
     <button type="button" class="btn purple" id="testCatBtn">🐱 Schwarm testen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
     <button type="button" class="btn" id="modeQuizBtn">🎯 Quiz-Modus</button>
-    <button type="button" class="btn" id="modePokerBtn">🃏 Poker-Modus</button>
+    <button type="button" class="btn" id="modePokerBtn">⚡ Schätz-Duell</button>
     <button type="button" class="btn" id="duoToggleBtn">🤝 Duo: AUS</button>
     <span class="pill" id="adminWhoami">👮 Admin</span>
     <button type="button" class="btn red" id="lockAdminBtn">🔒 Abmelden</button>
@@ -616,7 +616,7 @@
     <span class="live-dot" id="bo3TabDot"></span>
     ⚔️ BO3 Zwischensequenz
   </button>
-  <button class="tab-btn" data-tab="pokerTab">🃏 Poker-Quiz</button>
+  <button class="tab-btn" data-tab="pokerTab">⚡ Schätz-Duell</button>
 </div>
 
 <!-- TAB 1: SPIELBRETT & FRAGEN -->
@@ -891,18 +891,18 @@
 <!-- TAB: POKER-QUIZ -->
 <div class="tab-panel" id="pokerTab">
   <div class="card gold-border">
-    <h2>🃏 Poker-Quiz steuern</h2>
-    <div id="pkRegieStage" style="font-size:15px;font-weight:900;color:#fbbf24;margin-bottom:8px;">Poker-Modus ist aus – oben auf „🃏 Poker-Modus“ klicken.</div>
+    <h2>⚡ Schätz-Duell steuern</h2>
+    <div id="pkRegieStage" style="font-size:15px;font-weight:900;color:#67e8f9;margin-bottom:8px;">Schätz-Duell ist aus – oben auf „⚡ Schätz-Duell“ klicken.</div>
     <div class="row" style="align-items:flex-end;">
       <div style="flex:1;min-width:260px;">
-        <label>Frage für die nächste Hand</label>
+        <label>Frage für die nächste Runde</label>
         <select id="pkQuestionSelect"></select>
       </div>
-      <button type="button" class="btn green" id="pkNewHandBtn">🃏 Neue Hand austeilen</button>
-      <button type="button" class="btn gold" id="pkStartBettingBtn">▶ Setzrunde starten</button>
+      <button type="button" class="btn green" id="pkNewHandBtn">⚡ Neue Runde starten</button>
+      <button type="button" class="btn gold" id="pkStartBettingBtn">▶ Phase starten</button>
       <button type="button" class="btn purple" id="pkNextHintBtn">💡 Nächsten Hinweis aufdecken</button>
       <button type="button" class="btn green" id="pkShowdownBtn">🏁 Auflösen</button>
-      <button type="button" class="btn red" id="pkCancelHandBtn">↩ Hand abbrechen</button>
+      <button type="button" class="btn red" id="pkCancelHandBtn">↩ Runde abbrechen</button>
     </div>
     <div id="pkRegieInfo" style="font-size:13px;color:#cbd5e1;margin-top:8px;"></div>
     <div id="pkRegieTable" style="margin-top:10px;"></div>
@@ -910,39 +910,39 @@
   </div>
 
   <div class="card purple-border">
-    <h2>⚙️ Poker-Einstellungen</h2>
+    <h2>⚙️ Schätz-Duell-Einstellungen</h2>
     <div class="row">
-      <div style="width:140px;"><label>Start-Chips</label><input type="number" id="pkStartChips" min="100" step="100" value="1000"></div>
-      <div style="width:120px;"><label>Small Blind</label><input type="number" id="pkSmallBlind" min="0" step="5" value="10"></div>
-      <div style="width:120px;"><label>Big Blind</label><input type="number" id="pkBigBlind" min="1" step="5" value="20"></div>
+      <div style="width:140px;"><label>Start-Energie</label><input type="number" id="pkStartChips" min="100" step="100" value="1000"></div>
+      <div style="width:120px;"><label>½ Pflicht-Ladung</label><input type="number" id="pkSmallBlind" min="0" step="5" value="10"></div>
+      <div style="width:120px;"><label>Pflicht-Ladung</label><input type="number" id="pkBigBlind" min="1" step="5" value="20"></div>
       <div style="width:160px;"><label>Tipp-Zeit (Sek., 0 = aus)</label><input type="number" id="pkAnswerSeconds" min="0" max="300" step="5" value="45"></div>
     </div>
     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:8px;">
       <input type="checkbox" id="pkShowGuessesStream" style="width:auto;"> Tipps der Spieler im Stream zeigen (nur wenn die Spieler den Stream nicht live sehen!)
     </label>
     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px;">
-      <input type="checkbox" id="pkSounds" checked style="width:auto;"> 🔊 Poker-Sounds (Chips, Karten, All-in, Gewinner) im Stream & bei den Spielern
+      <input type="checkbox" id="pkSounds" checked style="width:auto;"> 🔊 Sounds (Laden, Hinweise, Volle Ladung, Gewinner) im Stream & bei den Spielern
     </label>
     <div class="row" style="margin-top:6px;">
       <span style="font-size:12px;color:#a1a1aa;">Sounds testen:</span>
-      <button type="button" class="btn" data-sfx="chips">💰 Chips</button>
-      <button type="button" class="btn" data-sfx="knock">✋ Check</button>
-      <button type="button" class="btn" data-sfx="swoosh">🏳️ Fold</button>
-      <button type="button" class="btn" data-sfx="allIn">🔥 All-in</button>
-      <button type="button" class="btn" data-sfx="cardFlip">💡 Hinweis</button>
-      <button type="button" class="btn" data-sfx="shuffle">🃏 Neue Hand</button>
+      <button type="button" class="btn" data-sfx="charge">⚡ Laden</button>
+      <button type="button" class="btn" data-sfx="hold">✋ Halten</button>
+      <button type="button" class="btn" data-sfx="powerDown">🔌 Aussteigen</button>
+      <button type="button" class="btn" data-sfx="allIn">🔥 Volle Ladung</button>
+      <button type="button" class="btn" data-sfx="decrypt">💡 Hinweis</button>
+      <button type="button" class="btn" data-sfx="powerUp">⚡ Neue Runde</button>
       <button type="button" class="btn" data-sfx="winFanfare">🏆 Gewinner</button>
       <button type="button" class="btn" data-sfx="yourTurn">🔔 Du bist dran</button>
     </div>
     <div class="row" style="margin-top:10px;">
       <button type="button" class="btn green" id="pkSaveSettingsBtn">💾 Einstellungen speichern</button>
-      <button type="button" class="btn gold" id="pkResetGameBtn">🔄 Neues Spiel (alle angemeldeten Spieler bekommen Start-Chips)</button>
+      <button type="button" class="btn gold" id="pkResetGameBtn">🔄 Neues Spiel (alle angemeldeten Spieler bekommen Start-Energie)</button>
     </div>
   </div>
 
   <div class="card green-border">
-    <h2>📝 Poker-Fragen (nur Zahlen-Antworten) 🔒 nur für die Regie sichtbar</h2>
-    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Pro Frage: Lösung als Zahl, optional Einheit und genau 2 Hinweise (→ drei Setzrunden). Fragen kommen auch aus der Quiz-Bibliothek.</div>
+    <h2>📝 Schätz-Duell-Fragen (nur Zahlen-Antworten) 🔒 nur für die Regie sichtbar</h2>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Pro Frage: Lösung als Zahl, optional Einheit und genau 2 Hinweise (→ drei Phasen). Fragen kommen auch aus der Quiz-Bibliothek.</div>
     <div class="row" style="margin-bottom:10px;padding:10px;border:1px dashed #a16207;border-radius:10px;">
       <span style="font-weight:800;color:#fbbf24;">📚 Fragen aus der Bibliothek dazunehmen:</span>
       <select id="pkLibSelect" style="flex:1;min-width:200px;"></select>
@@ -3519,7 +3519,7 @@
     if (!state?.poker?.settings) updates['poker/settings'] = readPokerSettingsForm();
     update(roomRef, updates);
     switchTab('pokerTab');
-    roomStatusEl.textContent = '🃏 Poker-Modus aktiv';
+    roomStatusEl.textContent = '⚡ Schätz-Duell aktiv';
   });
   document.getElementById('displayCamsSelect').addEventListener('change', (e) => {
     update(roomRef, { 'display/playerCams': e.target.value === 'cams' });
@@ -3629,7 +3629,7 @@
 
   document.getElementById('pkSaveSettingsBtn').addEventListener('click', () => {
     update(roomRef, { 'poker/settings': readPokerSettingsForm() });
-    roomStatusEl.textContent = '💾 Poker-Einstellungen gespeichert';
+    roomStatusEl.textContent = '💾 Schätz-Duell-Einstellungen gespeichert';
   });
 
   document.getElementById('pkResetGameBtn').addEventListener('click', async () => {
@@ -3643,7 +3643,7 @@
     players.forEach((p, i) => { updates[`players/${i}/chips`] = p.claimed ? settings.startChips : 0; });
     await remove(ref(db, `v2pokerPrivate/${roomId}`)).catch(() => {});
     await update(roomRef, updates);
-    roomStatusEl.textContent = `🔄 Neues Poker-Spiel – jeder hat ${settings.startChips} Chips`;
+    roomStatusEl.textContent = `🔄 Neues Schätz-Duell – jeder hat ${settings.startChips} Energie`;
   });
 
   document.getElementById('pkNewHandBtn').addEventListener('click', async () => {
@@ -3651,7 +3651,7 @@
     const qIndex = parseInt(document.getElementById('pkQuestionSelect').value, 10);
     const q = qs[qIndex];
     if (!q || !q.question) {
-      roomStatusEl.textContent = '⚠️ Bitte zuerst eine Poker-Frage anlegen/auswählen.';
+      roomStatusEl.textContent = '⚠️ Bitte zuerst eine Schätz-Duell-Frage anlegen/auswählen.';
       return;
     }
     const players = normalizePlayers(state.players);
@@ -3664,14 +3664,14 @@
       playersClaimed: players.map((p) => p.claimed)
     });
     if (res.error) {
-      roomStatusEl.textContent = `⚠️ ${res.error} (Spiel mit „Neues Spiel“ starten, damit alle Chips haben)`;
+      roomStatusEl.textContent = `⚠️ ${res.error} (Spiel mit „Neues Spiel“ starten, damit alle Energie haben)`;
       return;
     }
     const secs = normalizePoker(state.poker).settings.answerSeconds;
     res.poker.timer = secs > 0 ? { secs, endsAt: serverNow() + secs * 1000 } : null;
     await remove(ref(db, `v2pokerPrivate/${roomId}`)).catch(() => {});
     await pokerCommit(res, { [`poker/played/${qIndex}`]: true, 'poker/req': null, 'poker/lastError': null, mode: 'poker' });
-    roomStatusEl.textContent = `🃏 Hand ${res.poker.handNo} ausgeteilt – Spieler tippen jetzt`;
+    roomStatusEl.textContent = `⚡ Runde ${res.poker.handNo} gestartet – Spieler tippen jetzt`;
   });
 
   document.getElementById('pkStartBettingBtn').addEventListener('click', () => {
@@ -3698,7 +3698,7 @@
   document.getElementById('pkShowdownBtn').addEventListener('click', () => {
     const P = normalizePoker(state?.poker);
     if (P.stage !== 'roundDone') {
-      roomStatusEl.textContent = 'Auflösen geht erst, wenn die Setzrunde vorbei ist.';
+      roomStatusEl.textContent = 'Auflösen geht erst, wenn die Phase vorbei ist.';
       return;
     }
     const q = pokerQuestions()[P.qIndex];
@@ -3732,7 +3732,7 @@
         <div class="row" style="margin-top:6px;">
           ${[0, 1].map((h) => `<input data-f="hint${h}" value="${escapeHtml(q.hints[h] || '')}" placeholder="Hinweis ${h + 1}" style="flex:1;min-width:180px;">`).join('')}
         </div>
-      </div>`).join('') || '<div style="font-size:12px;color:#a1a1aa;">Noch keine Poker-Fragen. Lade ein Quiz aus der Bibliothek oder füge Fragen hinzu.</div>';
+      </div>`).join('') || '<div style="font-size:12px;color:#a1a1aa;">Noch keine Schätz-Duell-Fragen. Lade ein Quiz aus der Bibliothek oder füge Fragen hinzu.</div>';
     box.querySelectorAll('input').forEach((inp) => inp.addEventListener('input', () => { pokerQuestionsDraft = readPokerQuestionEditor(); }));
     box.querySelectorAll('[data-pkdel]').forEach((b) => b.addEventListener('click', () => {
       const list = readPokerQuestionEditor();
@@ -3765,7 +3765,7 @@
     }
     await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/poker`), list.length ? list : null);
     pokerQuestionsDraft = null;
-    document.getElementById('pkQuestionsStatus').textContent = `✅ ${list.length} Poker-Fragen gespeichert`;
+    document.getElementById('pkQuestionsStatus').textContent = `✅ ${list.length} Schätz-Duell-Fragen gespeichert`;
   });
 
 
@@ -3784,8 +3784,8 @@
           if (n) withPoker.push({ ...it, n });
         } catch { /* Datei überspringen */ }
       }
-      sel.innerHTML = withPoker.map((it) => `<option value="${escapeHtml(it.file)}">${escapeHtml(it.emoji || '')} ${escapeHtml(it.title)} – ${it.n} Poker-Fragen</option>`).join('')
-        || '<option value="">Keine Poker-Fragen in der Bibliothek</option>';
+      sel.innerHTML = withPoker.map((it) => `<option value="${escapeHtml(it.file)}">${escapeHtml(it.emoji || '')} ${escapeHtml(it.title)} – ${it.n} Schätz-Fragen</option>`).join('')
+        || '<option value="">Keine Schätz-Duell-Fragen in der Bibliothek</option>';
       if (withPoker.some((it) => it.file === 'big3.json')) sel.value = 'big3.json';
     } catch {
       sel.innerHTML = '<option value="">Bibliothek nicht erreichbar</option>';
@@ -3813,7 +3813,7 @@
       await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/poker`), list);
       pokerQuestionsDraft = null;
       renderPokerQuestionEditor(true);
-      status.textContent = `✅ ${add.length} Fragen angehängt – jetzt ${list.length} Poker-Fragen`;
+      status.textContent = `✅ ${add.length} Fragen angehängt – jetzt ${list.length} Schätz-Duell-Fragen`;
     } catch (err) {
       status.textContent = `⚠️ Konnte nicht laden: ${err?.message || err}`;
     }
@@ -3852,18 +3852,18 @@
     }
     renderPokerQuestionEditor();
 
-    const stageNames = { idle: '⏸ Bereit', answering: '✍️ Spieler tippen', betting: `🎲 Setzrunde ${P.bettingRound}/${P.totalRounds}`, roundDone: '⏯ Setzrunde vorbei', showdown: '🏆 Aufgelöst' };
+    const stageNames = { idle: '⏸ Bereit', answering: '✍️ Spieler tippen', betting: `⚡ Phase ${P.bettingRound}/${P.totalRounds}`, roundDone: '⏯ Phase vorbei', showdown: '🏆 Aufgelöst' };
     const q = qs[P.qIndex];
     document.getElementById('pkRegieStage').textContent = state.mode !== 'poker'
-      ? 'Poker-Modus ist aus – oben auf „🃏 Poker-Modus“ klicken.'
-      : `${stageNames[P.stage] || P.stage}${P.handNo ? ` · Hand ${P.handNo}` : ''}${q && P.stage !== 'idle' ? ` · „${q.question}“ → Lösung: ${q.answer}${q.unit ? ' ' + q.unit : ''}` : ''}`;
+      ? 'Schätz-Duell ist aus – oben auf „⚡ Schätz-Duell“ klicken.'
+      : `${stageNames[P.stage] || P.stage}${P.handNo ? ` · Runde ${P.handNo}` : ''}${q && P.stage !== 'idle' ? ` · „${q.question}“ → Lösung: ${q.answer}${q.unit ? ' ' + q.unit : ''}` : ''}`;
 
     const inHand = handSeats(P, count);
     const answeredAll = inHand.length > 0 && inHand.every((s) => P.answered[s]);
     const btn = (id, on) => { document.getElementById(id).disabled = !on; };
     btn('pkNewHandBtn', state.mode === 'poker' && (P.stage === 'idle' || P.stage === 'showdown'));
     btn('pkStartBettingBtn', P.stage === 'answering');
-    document.getElementById('pkStartBettingBtn').textContent = P.stage === 'answering' && !answeredAll ? '▶ Setzrunde starten (Rest steigt aus)' : '▶ Setzrunde starten';
+    document.getElementById('pkStartBettingBtn').textContent = P.stage === 'answering' && !answeredAll ? '▶ Phase starten (Rest steigt aus)' : '▶ Phase starten';
     const uncontested = P.uncontested !== null && P.uncontested !== undefined;
     btn('pkNextHintBtn', P.stage === 'roundDone' && !uncontested && P.bettingRound < P.totalRounds);
     btn('pkShowdownBtn', P.stage === 'roundDone' && (uncontested || P.bettingRound >= P.totalRounds));
@@ -3872,8 +3872,8 @@
     const err = state.poker?.lastError;
     const left = getTimerRemaining(P.timer);
     document.getElementById('pkRegieInfo').textContent = [
-      `Pot: ${P.pot}`,
-      P.stage === 'betting' ? `Aktueller Einsatz: ${P.currentBet}` : '',
+      `Kern: ${P.pot}`,
+      P.stage === 'betting' ? `Aktuelle Ladung: ${P.currentBet}` : '',
       P.stage === 'answering' ? `Getippt: ${inHand.filter((s) => P.answered[s]).length}/${inHand.length}` : '',
       left !== null && P.stage === 'answering' ? (left === 0 ? '⏰ Tipp-Zeit vorbei' : `⏱ ${left}s`) : '',
       err && Date.now() - err.at < 8000 ? `⚠️ ${players[err.slot]?.name || ''}: ${err.text}` : ''
@@ -3881,11 +3881,11 @@
 
     const rows = players.map((p, i) => {
       if (!p.claimed && !P.inHand[i] && !p.chips) return '';
-      const st = !P.inHand[i] ? (p.chips <= 0 ? '💸 pleite' : '— nicht in Hand')
-        : P.folded[i] ? '🏳️ raus' : P.allIn[i] ? '🔥 all-in' : (P.turn === i ? '👉 AM ZUG' : (P.stage === 'answering' ? (P.answered[i] ? '✓ getippt' : '⏳ tippt') : 'im Spiel'));
+      const st = !P.inHand[i] ? (p.chips <= 0 ? '🔋 leer' : '— nicht in Runde')
+        : P.folded[i] ? 'ausgestiegen' : P.allIn[i] ? '🔥 volle Ladung' : (P.turn === i ? '👉 AM ZUG' : (P.stage === 'answering' ? (P.answered[i] ? '✓ getippt' : '⏳ tippt') : 'im Spiel'));
       const won = P.result?.won?.[i];
       return `<tr style="${P.turn === i ? 'background:rgba(250,204,21,.12);' : ''}">
-        <td>${i + 1}</td><td><strong>${escapeHtml(p.name)}</strong>${P.dealer === i && P.inHand[i] ? ' 🅳' : ''}</td>
+        <td>${i + 1}</td><td><strong>${escapeHtml(p.name)}</strong></td>
         <td><input type="number" data-pkchips="${i}" value="${p.chips}" style="width:90px;" ${['answering', 'betting', 'roundDone'].includes(P.stage) ? 'disabled' : ''}></td>
         <td>${P.bets[i] || 0}</td><td>${P.contrib[i] || 0}</td>
         <td>${escapeHtml(pokerGuesses[i] ?? (P.revealed[i] ?? '—'))}</td>
@@ -3895,7 +3895,7 @@
     }).join('');
     document.getElementById('pkRegieTable').innerHTML = `
       <table style="width:100%;border-collapse:collapse;font-size:13px;">
-        <thead><tr style="text-align:left;color:#a1a1aa;"><th>#</th><th>Spieler</th><th>Chips</th><th>Einsatz (Runde)</th><th>Einsatz (Hand)</th><th>Tipp 🔒</th><th>Status</th><th></th></tr></thead>
+        <thead><tr style="text-align:left;color:#a1a1aa;"><th>#</th><th>Spieler</th><th>Energie</th><th>Geladen (Phase)</th><th>Geladen (Runde)</th><th>Tipp 🔒</th><th>Status</th><th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table>`;
     document.querySelectorAll('[data-pkchips]').forEach((inp) => inp.addEventListener('change', () => {
