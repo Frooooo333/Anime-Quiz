@@ -60,17 +60,19 @@ body.poker-mode .pk-wrap { display:grid; flex:1; min-height:0; container-type:si
 .pk-sec { display:flex; align-items:center; gap:14px; color:var(--acc); font-weight:900; letter-spacing:3px; font-size:15px; }
 .pk-sec::before, .pk-sec::after { content:''; flex:1; height:2px; background:linear-gradient(90deg, transparent, var(--fr), transparent); }
 .pk-rows { display:flex; flex-direction:column; gap:10px; }
-.pk-row { display:grid; grid-template-columns:150px 1fr; align-items:center; border-radius:14px; padding:12px 22px; min-height:60px; gap:12px; }
+.pk-row { display:grid; grid-template-columns:150px 1fr 150px; align-items:center; border-radius:14px; padding:12px 22px; min-height:60px; gap:12px; }
 .pk-row .lbl { font-size:14px; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; }
 .pk-row .txt { font-size:clamp(16px, 2.3cqh, 23px); font-weight:800; text-align:center; }
+.pk-row::after { content:''; } /* leere rechte Spalte, damit der Text genau mittig steht */
 .pk-row.open { background:rgba(244,162,89,.1); border:2px solid var(--fr); } .pk-row.open .lbl { color:var(--fr); }
 .pk-row.open.fresh { animation:pkFade .6s ease both; }
 .pk-row.lock { background:var(--card); border:2px dashed #3f5d61; } .pk-row.lock .lbl, .pk-row.lock .txt { color:#6b8689; }
 .pk-row.ans { background:rgba(16,185,129,.12); border:2px solid #10b981; } .pk-row.ans .lbl { color:#34d399; } .pk-row.ans .txt { font-size:clamp(20px, 3cqh, 32px); font-weight:900; }
 @keyframes pkFade { from { opacity:0; } to { opacity:1; } }
 .pk-act { align-self:center; width:min(100%, 640px); padding:10px 16px; }
-.pk-act .top { display:flex; align-items:center; gap:14px; min-height:48px; }
-.pk-feed { margin-top:8px; padding-top:8px; border-top:1.5px solid rgba(244,162,89,.3); display:flex; flex-direction:column; gap:4px; }
+.pk-act .top { display:grid; grid-template-columns:110px 1fr 110px; align-items:center; gap:10px; min-height:48px; text-align:center; }
+.pk-act .top > .av { justify-self:start; } .pk-act .top > .pill { justify-self:end; }
+.pk-feed { margin-top:8px; padding-top:8px; border-top:1.5px solid rgba(244,162,89,.3); display:flex; flex-direction:column; gap:4px; text-align:center; }
 .pk-feed div { font-size:clamp(13px, 1.7cqh, 16px); font-weight:700; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pk-feed div b { display:inline; color:var(--tx); font-weight:800; font-size:inherit; text-transform:none; white-space:nowrap; }
 .pk-act .av { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:19px; flex:none; color:#fff; }
@@ -94,6 +96,7 @@ body.cam-hidden .pk-host { display:none; }
   .pk-stats { grid-template-columns:1fr 1fr; gap:10px; }
   .pk-stat:nth-child(3) { border-left:none; }
   .pk-row { grid-template-columns:1fr; text-align:center; }
+  .pk-row::after { display:none; }
   .pk-host { display:none; }
 }
 
@@ -305,7 +308,7 @@ export function renderPokerView(root, s, ctx = {}) {
     const k = kindOf(la);
     const amt = ((la.text || '').match(/(\d+)/) || [])[1];
     act = `<div class="top${actFresh ? ' fresh' : ''}"><div class="av" style="background:${playerColor(la.slot)}">${initial(nameOf(la.slot))}</div>
-      <div class="tx"><small>${escapeHtml(nameOf(la.slot))}</small><b>${VERB[k]}</b></div>${amt && k !== 'fold' && k !== 'check' ? `<span class="pill">${fmt(amt)}</span>` : ''}</div>`;
+      <div class="tx"><small>${escapeHtml(nameOf(la.slot))}</small><b>${VERB[k]}</b></div>${amt && k !== 'fold' && k !== 'check' ? `<span class="pill">${fmt(amt)}</span>` : '<span></span>'}</div>`;
   } else {
     let small = 'Schätz-Duell', big = '', pill = '';
     if (poker.stage === 'idle') big = 'Gleich geht’s los';
@@ -320,7 +323,7 @@ export function renderPokerView(root, s, ctx = {}) {
       big = ws.length ? `🏆 ${ws.map(([sl]) => nameOf(sl)).join(' & ')} ${ws.length > 1 ? 'teilen' : 'gewinnt'}` : 'Auflösung';
       if (ws.length) pill = `+${fmt(ws.reduce((t, [, a]) => t + Number(a), 0))}`;
     }
-    act = `<div class="top"><div class="tx"><small>${escapeHtml(small)}</small><b>${escapeHtml(big)}</b></div>${pill ? `<span class="pill">${escapeHtml(pill)}</span>` : ''}</div>`;
+    act = `<div class="top"><span></span><div class="tx"><small>${escapeHtml(small)}</small><b>${escapeHtml(big)}</b></div>${pill ? `<span class="pill">${escapeHtml(pill)}</span>` : '<span></span>'}</div>`;
   }
   // Verlauf: die letzten Ereignisse dieser Runde (ohne das oberste)
   const feed = (poker.log || []).slice(poker.stage === 'betting' && la ? -4 : -3);
