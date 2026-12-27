@@ -1286,9 +1286,15 @@
   @media (max-width: 900px) { body.poker-mode { overflow: auto; } body.poker-mode .page-wrap { height: auto; } body.poker-mode #pokerView { display: flex; flex-direction: column; } }
   /* v2: Schätz-Duell – gleicher schlichter Look wie das Quiz, nur größere Moderator-Cam */
   /* v2: Schätz-Duell – Petrol & Orange, Spieler links/rechts, Moderator-Cam unten in der Mitte */
+  /* Anime-Motive wandern in einer Endlosschleife schräg über den Hintergrund */
+  body.poker-mode::before { content: ''; position: fixed; left: -960px; top: -960px; width: calc(100vw + 1920px); height: calc(100vh + 1920px);
+    background: url('img/anime-bg.svg?v=3') 0 0 / 960px 960px repeat; pointer-events: none; z-index: 0;
+    animation: animeBgDrift 60s linear infinite; will-change: transform; }
+  @keyframes animeBgDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(960px, 960px, 0); } }
+  @media (prefers-reduced-motion: reduce) { body.poker-mode::before { animation: none; } }
+  body.poker-mode .page-wrap { position: relative; z-index: 1; }
   body.poker-mode { background:
       radial-gradient(ellipse at 50% 100%, rgba(244,162,89,.09) 0%, rgba(0,0,0,0) 40%),
-      url('img/anime-bg.svg?v=3') 0 0 / 960px 960px repeat,
       repeating-linear-gradient(45deg, rgba(255,255,255,.012) 0 2px, transparent 2px 16px),
       radial-gradient(ellipse at 50% 40%, #0a343b 0%, #061f24 55%, #030e11 100%); background-attachment: fixed; }
   body.poker-mode .title-card, body.poker-mode .turn-card { display: none !important; }
