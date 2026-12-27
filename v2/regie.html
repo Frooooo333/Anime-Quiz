@@ -3568,10 +3568,11 @@
   }
 
   function readPokerSettingsForm() {
+    const smallBlind = Math.max(0, parseInt(document.getElementById('pkSmallBlind').value, 10) || 0);
     return {
       startChips: Math.max(10, parseInt(document.getElementById('pkStartChips').value, 10) || 1000),
-      smallBlind: Math.max(0, parseInt(document.getElementById('pkSmallBlind').value, 10) || 0),
-      bigBlind: Math.max(1, parseInt(document.getElementById('pkBigBlind').value, 10) || 20),
+      smallBlind,
+      bigBlind: Math.max(1, smallBlind, parseInt(document.getElementById('pkBigBlind').value, 10) || 20), // groß ≥ klein
       answerSeconds: Math.max(0, Math.min(300, parseInt(document.getElementById('pkAnswerSeconds').value, 10) || 0)),
       showGuessesOnStream: document.getElementById('pkShowGuessesStream').checked,
       sounds: document.getElementById('pkSounds').checked
@@ -3616,6 +3617,7 @@
         extra['poker/lastError'] = { slot, text: res.error, at: Date.now() };
         update(roomRef, extra);
       } else {
+        extra['poker/lastError'] = null; // alter Fehler ist nach einem gültigen Zug erledigt
         pokerCommit(res, extra);
       }
       break;

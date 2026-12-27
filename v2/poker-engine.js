@@ -28,7 +28,7 @@ export function normalizePoker(raw) {
   return {
     settings: {
       startChips: num(p.settings?.startChips) || 1000,
-      smallBlind: num(p.settings?.smallBlind) || 10,
+      smallBlind: p.settings?.smallBlind !== undefined && p.settings?.smallBlind !== null && p.settings?.smallBlind !== '' ? Math.max(0, num(p.settings.smallBlind)) : 10, // 0 ist erlaubt
       bigBlind: num(p.settings?.bigBlind) || 20,
       showGuessesOnStream: !!p.settings?.showGuessesOnStream,
       answerSeconds: num(p.settings?.answerSeconds) || 0
