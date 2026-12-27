@@ -1880,8 +1880,13 @@
   document.getElementById('bo3PlayerBuzzBtn').addEventListener('click', triggerBo3Buzz);
 
   window.addEventListener('keydown', (e) => {
-    const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const act = document.activeElement;
+    const tag = act?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      // Nach dem Anmelden bleibt der Fokus oft im (jetzt unsichtbaren) Namensfeld – dann trotzdem buzzern
+      if (act.offsetParent !== null && !act.closest('.login-overlay:not(.open)')) return;
+      act.blur();
+    }
     if (e.code === 'Space' || e.key.toLowerCase() === 'b') {
       const bo3 = normalizeBo3State(latestState?.bo3);
       if (bo3.active && bo3.buzzerOpen) {
