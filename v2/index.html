@@ -2433,6 +2433,8 @@
         lastBo3WinnerTriggerId = bo3.winnerTrigger;
         openBo3WinnerAnimation(s);
       }
+      // Neues BO3 gestartet oder BO3 beendet: altes Sieger-Fenster schließen (verdeckt sonst den Buzzer)
+      if (!bo3.finished) document.getElementById('bo3WinnerMini')?.classList.remove('open');
 
       const bz = normalizeBuzzerState(s.buzzer);
       if (bz.lastBuzz && bz.lastBuzz.id && bz.lastBuzz.id !== lastBuzzDingId) {
