@@ -3089,6 +3089,10 @@
       statusEl.textContent = '👤 Du bist nicht als BO3-Teilnehmer angemeldet';
       buzzBtn.disabled = false;
       buzzBtn.textContent = '👤 JETZT ANMELDEN';
+    } else if (bo3.revealAnswer) {
+      statusEl.textContent = '✔ Frage aufgelöst – gleich geht es weiter';
+      buzzBtn.disabled = true;
+      buzzBtn.textContent = '✔ AUFGELÖST';
     } else if (firstBuzz) {
       const mine = canBuzz && firstBuzz.slot === myBo3Slot;
       const fName = iPlayers[firstBuzz.slot]?.name || firstBuzz.name;
