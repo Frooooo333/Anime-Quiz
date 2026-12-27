@@ -2653,8 +2653,14 @@
             answer: qAns,
             points: qPts
           });
+          [`bo3QText${i}`, `bo3QAns${i}`, `bo3QPts${i}`].forEach((id) => { delete document.getElementById(id).dataset.dirty; });
           roomStatusEl.textContent = `BO3-Frage ${i + 1} gespeichert`;
         });
+      });
+
+      // Ungespeicherte Eingaben nicht durch Live-Updates (z. B. Buzzer) überschreiben
+      container.querySelectorAll('textarea, input').forEach((el) => {
+        el.addEventListener('input', () => { el.dataset.dirty = '1'; });
       });
 
       container.querySelectorAll('[data-bo3-activate]').forEach((btn) => {
@@ -2679,9 +2685,9 @@
       const pEl = document.getElementById(`bo3QPts${i}`);
       const badgeEl = document.getElementById(`bo3QBadge${i}`);
       const cardEl = container.querySelector(`[data-bo3-qcard="${i}"]`);
-      if (tEl && document.activeElement !== tEl) tEl.value = item.question || '';
-      if (aEl && document.activeElement !== aEl) aEl.value = item.answer || '';
-      if (pEl && document.activeElement !== pEl) pEl.value = item.points ?? 1;
+      if (tEl && document.activeElement !== tEl && !tEl.dataset.dirty) tEl.value = item.question || '';
+      if (aEl && document.activeElement !== aEl && !aEl.dataset.dirty) aEl.value = item.answer || '';
+      if (pEl && document.activeElement !== pEl && !pEl.dataset.dirty) pEl.value = item.points ?? 1;
       if (badgeEl) badgeEl.textContent = bo3Obj.questionIndex === i ? '★ AKTIV' : `Frage ${i + 1}`;
       if (cardEl) cardEl.classList.toggle('active-q', bo3Obj.questionIndex === i);
     });
