@@ -448,7 +448,7 @@
   #mBuzzerStage .buzzer-top-bar { justify-content: center; }
   #mBuzzerStage .buzzer-status-text, #mBuzzerStage .buzzer-seq-strip { display: none !important; }
   #mBuzzerStage .buzzer-btn { min-width: min(420px, 90vw); padding: 18px 34px; font-size: 22px; border-radius: 16px; }
-  #mBuzzerStage .buzzer-btn.my-turn:disabled { opacity: 1; background: linear-gradient(180deg,#22c55e,#15803d); color: #fff; border-color: #bbf7d0; box-shadow: 0 0 30px rgba(34,197,94,.55); }
+  #mBuzzerStage .buzzer-btn.my-turn:disabled, #bo3PlayerBuzzerStage .buzzer-btn.my-turn:disabled { opacity: 1; background: linear-gradient(180deg,#22c55e,#15803d); color: #fff; border-color: #bbf7d0; box-shadow: 0 0 30px rgba(34,197,94,.55); }
   .buzzer-top-bar {
     display: flex;
     align-items: center;
@@ -1849,9 +1849,12 @@
   async function triggerBo3Buzz() {
     if (isBo3Buzzing || !latestState) return;
     const bo3 = normalizeBo3State(latestState.bo3);
-    if (!bo3.active || bo3.finished || !bo3.buzzerOpen) return;
-
     const iPlayers = normalizeIntermissionPlayers(latestState.intermissionPlayers);
+    if (isIntermissionInvite && bo3.active && (myBo3Slot === null || !ownsSlot(iPlayers[myBo3Slot], myBo3Slot))) {
+      openLoginDialog();
+      return;
+    }
+    if (!bo3.active || bo3.finished || !bo3.buzzerOpen) return;
     if (myBo3Slot === null || !ownsSlot(iPlayers[myBo3Slot], myBo3Slot)) {
       openLoginDialog();
       return;
@@ -2389,9 +2392,14 @@
           }
         }
         if (myBo3Slot !== null && !ownsSlot(iList[myBo3Slot], myBo3Slot)) {
+          const wasKicked = !iList[myBo3Slot]?.claimed;
           myBo3Slot = null;
           saveStoredBo3Slot(clean, null);
           reclaimTried.add(`${clean}|intermissionPlayers`);
+          if (wasKicked) {
+            pendingKickNotice = 'Du wurdest vom Game Master aus der BO3-Runde entfernt. Du kannst dich neu anmelden.';
+            setTimeout(() => { if (myBo3Slot === null && !loginOverlay.classList.contains('open')) openLoginDialog(); }, 0);
+          }
         }
       } else {
         const list = normalizePlayers(s.players);
@@ -3070,10 +3078,19 @@
     const alreadyTried = canBuzz && !!bo3.attemptedSlots?.[myBo3Slot];
     const alreadyBuzzed = canBuzz && bo3.buzzerSequence.some((x) => x.slot === myBo3Slot);
 
-    if (firstBuzz) {
-      statusEl.textContent = `🔔 ${firstBuzz.name} hat gebuzzert!`;
+    buzzBtn.classList.remove('my-turn');
+    if (isIntermissionInvite && !canBuzz && bo3.active) {
+      // Nicht (mehr) angemeldet, z. B. nach einem Kick: das BO3-Fenster verdeckt die normale Anmeldung
+      statusEl.textContent = '👤 Du bist nicht als BO3-Teilnehmer angemeldet';
+      buzzBtn.disabled = false;
+      buzzBtn.textContent = '👤 JETZT ANMELDEN';
+    } else if (firstBuzz) {
+      const mine = canBuzz && firstBuzz.slot === myBo3Slot;
+      const fName = iPlayers[firstBuzz.slot]?.name || firstBuzz.name;
+      statusEl.textContent = mine ? '🎤 Du bist dran – antworte jetzt!' : `🔔 ${fName} hat gebuzzert!`;
       buzzBtn.disabled = true;
-      buzzBtn.textContent = `🔔 ${firstBuzz.name}`;
+      buzzBtn.textContent = mine ? '🎤 DU BIST DRAN!' : `⏳ ${fName} ist dran`;
+      if (mine) buzzBtn.classList.add('my-turn');
     } else if (!bo3.buzzerOpen) {
       statusEl.textContent = '🔒 Buzzer aktuell gesperrt – warte auf Regie';
       buzzBtn.disabled = true;
