@@ -191,19 +191,9 @@ function sizeColumns(root) {
   root.style.setProperty('--cw', `${cw}px`);
   // Moderator-Cam ausblenden, wenn unten zu wenig Platz ist (z. B. auf kleinen Spieler-Bildschirmen)
   const host = root.querySelector('.pk-host');
-  if (host) host.classList.toggle('tiny', host.clientHeight < 120);
+  if (host) host.classList.toggle('tiny', host.clientHeight < 60);
 }
 
-/** Art der Aktion (auch für ältere Zustände ohne „kind“). */
-function kindOf(a) {
-  if (a.kind) return a.kind;
-  const t = a.text || '';
-  if (a.type === 'allin' || /All-in|volle|Ganze|alles/.test(t)) return 'allin';
-  if (a.type === 'fold') return 'fold';
-  if (a.type === 'check' || /checkt|hält$|wartet/.test(t)) return 'check';
-  return a.type === 'raise' ? 'raise' : 'call';
-}
-const VERB = { raise: 'steigert auf', call: 'hält mit', check: 'wartet ab', fold: 'gibt auf', allin: 'riskiert alles' };
 
 /**
  * Zeichnet das Schätz-Duell.
@@ -230,9 +220,6 @@ export function renderPokerView(root, s, ctx = {}) {
   poker.hints.forEach((_, i) => { if (seen.at[i] === undefined) seen.at[i] = seen.first ? 0 : now; });
   seen.first = false;
   root._pkHintSeen = seen;
-  const laKey = poker.lastAction ? `${poker.handNo}-${poker.lastAction.at}` : '';
-  if (root._pkLaKey !== laKey) { root._pkLaSeen = root._pkLaKey === undefined ? 0 : now; root._pkLaKey = laKey; }
-  const actFresh = root._pkLaSeen && now - root._pkLaSeen < 500;
 
   // ---------- Spieler (links und rechts) ----------
   const seated = players.map((p, i) => i);
@@ -282,7 +269,9 @@ export function renderPokerView(root, s, ctx = {}) {
   const stats = `<div class="pk-card pk-stats">
     <div class="pk-stat"><div class="pk-ic">#</div><div><small>Runde</small><b>${poker.handNo || '–'}${poker.stage === 'betting' ? `<em>Phase ${poker.bettingRound}/${poker.totalRounds}</em>` : ''}</b></div></div>
     <div class="pk-stat"><div class="pk-ic">★</div><div><small>Zu gewinnen</small><b>${fmt(potAmount)}</b></div></div>
-    <div class="pk-stat"><div class="pk-ic">↑</div><div><small>Mithalten ab</small><b>${poker.stage === 'betting' ? fmt(poker.currentBet) : '–'}</b></div></div>
+    ${poker.stage === 'answering' && timerLeft !== null
+      ? `<div class="pk-stat"><div class="pk-ic">⏱</div><div><small>Zeit zum Tippen</small><b>${timerLeft === 0 ? 'Zeit!' : `${timerLeft}s`}</b></div></div>`
+      : `<div class="pk-stat"><div class="pk-ic">↑</div><div><small>Mithalten ab</small><b>${poker.stage === 'betting' ? fmt(poker.currentBet) : '–'}</b></div></div>`}
   </div>`;
   const question = `<div class="pk-card pk-question">${poker.question ? escapeHtml(poker.question) + (poker.unit ? ` <span class="pk-unit">(${escapeHtml(poker.unit)})</span>` : '') : 'Gleich geht’s los …'}</div>`;
   let rowsHtml = '';
@@ -299,40 +288,7 @@ export function renderPokerView(root, s, ctx = {}) {
       : '<div class="pk-row lock"><span class="lbl">Antwort</span><span class="txt">wird am Ende aufgelöst</span></div>';
   }
 
-  // Box mit der letzten Aktion bzw. dem aktuellen Stand
-  const nameOf = (sl) => players[sl]?.name || `Platz ${Number(sl) + 1}`;
-  const la = poker.lastAction;
-  let act;
-  if (poker.stage === 'betting' && la) {
-    const k = kindOf(la);
-    const amt = ((la.text || '').match(/(\d+)/) || [])[1];
-    act = `<div class="top${actFresh ? ' fresh' : ''}"><div class="av" style="background:${playerColor(la.slot)}">${initial(nameOf(la.slot))}</div>
-      <div class="tx"><small>${escapeHtml(nameOf(la.slot))}</small><b>${VERB[k]}</b></div>${amt && k !== 'fold' && k !== 'check' ? `<span class="pill">${fmt(amt)}</span>` : '<span></span>'}</div>`;
-  } else {
-    let small = 'Schätz-Duell', big = '', pill = '';
-    if (poker.stage === 'idle') big = 'Gleich geht’s los';
-    else if (poker.stage === 'answering') { big = 'Alle tippen geheim'; if (timerLeft !== null) pill = timerLeft === 0 ? 'Zeit!' : `⏱ ${timerLeft}s`; }
-    else if (poker.stage === 'betting') { small = `Phase ${poker.bettingRound}`; big = poker.turn !== null ? `${nameOf(poker.turn)} ist dran` : ''; }
-    else if (poker.stage === 'roundDone') {
-      const unc = poker.uncontested !== null && poker.uncontested !== undefined;
-      big = unc ? `${nameOf(poker.uncontested)} bleibt übrig` : (poker.bettingRound >= poker.totalRounds ? 'Gleich wird aufgelöst' : `Gleich kommt Hinweis ${poker.hints.length + 1}`);
-    } else if (poker.stage === 'showdown') {
-      const ws = Object.entries(won).filter(([, a]) => Number(a) > 0);
-      small = 'Auflösung';
-      big = ws.length ? `🏆 ${ws.map(([sl]) => nameOf(sl)).join(' & ')} ${ws.length > 1 ? 'teilen' : 'gewinnt'}` : 'Auflösung';
-      if (ws.length) pill = `+${fmt(ws.reduce((t, [, a]) => t + Number(a), 0))}`;
-    }
-    act = `<div class="top"><span></span><div class="tx"><small>${escapeHtml(small)}</small><b>${escapeHtml(big)}</b></div>${pill ? `<span class="pill">${escapeHtml(pill)}</span>` : '<span></span>'}</div>`;
-  }
-  // Verlauf: die letzten Ereignisse dieser Runde (ohne das oberste)
-  const feed = (poker.log || []).slice(poker.stage === 'betting' && la ? -4 : -3);
-  if (poker.stage === 'betting' && la) feed.pop();
-  const feedHtml = feed.reverse().map((t) => {
-    const m = String(t).match(/^Platz (\d+) (.*)$/);
-    return m ? `<div><b>${escapeHtml(nameOf(Number(m[1]) - 1))}</b> ${escapeHtml(m[2])}</div>` : `<div>${escapeHtml(String(t).replace(/Platz (\d+)/g, (x, d) => nameOf(Number(d) - 1)))}</div>`;
-  }).join('');
-  act = `<div class="pk-card pk-act">${act}${feedHtml ? `<div class="pk-feed">${feedHtml}</div>` : ''}</div>`;
-  root.querySelector('.pk-dyn').innerHTML = stats + question + (rowsHtml ? `<div class="pk-sec">HINWEISE &amp; ANTWORT</div><div class="pk-rows">${rowsHtml}</div>` : '') + act;
+  root.querySelector('.pk-dyn').innerHTML = stats + question + (rowsHtml ? `<div class="pk-sec">HINWEISE &amp; ANTWORT</div><div class="pk-rows">${rowsHtml}</div>` : '');
   if (ctx.getStream) mountCams(root, ctx.getStream);
   requestAnimationFrame(() => sizeColumns(root));
 }
