@@ -3678,6 +3678,7 @@
     const P = normalizePoker(state?.poker);
     if (P.stage !== 'answering') return;
     const res = beginBetting(state.poker, pokerChips(), getPlayerCount());
+    if (res.error) { roomStatusEl.textContent = `⚠️ ${res.error}`; return; }
     res.poker.timer = null;
     pokerCommit(res);
   });
