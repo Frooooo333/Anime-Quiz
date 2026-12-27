@@ -993,6 +993,11 @@
     transition: margin-right 0.2s ease;
   }
   body.cam-hidden .bo3-panel { margin-right: 0; }
+  /* Handy: Buzzer direkt unter den Kopf, damit er auch bei langen Fragen ohne Scrollen erreichbar ist */
+  @media (max-width: 700px) {
+    .bo3-panel .q-center { justify-content: flex-start; }
+    .bo3-panel #bo3PlayerBuzzerStage { order: -1; margin: 0 0 14px; }
+  }
   .bo3-scores-strip {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
