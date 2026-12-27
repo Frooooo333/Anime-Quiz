@@ -2514,6 +2514,10 @@
   // Rückkehr auf den eigenen (offline) Platz mit dem gespeicherten Schlüssel.
   let reclaimBusy = false;
   const reclaimTried = new Set(); // pro Seitenaufruf nur einmal – verhindert Hin-und-her zwischen zwei Tabs
+  // Solange der Server den alten Platz noch für „online“ hält (bis ca. 1 Min. nach Neuladen/Absturz),
+  // wird im Hintergrund weiter versucht – statt den Spieler auf einen anderen Platz zu schicken.
+  let reclaimWaitUntil = 0;
+  let reclaimRetryTimer = null;
   async function tryReclaimSeat(targetRoom, coll, list) {
     if (reclaimBusy || isClaiming) return null;
     if (reclaimTried.has(`${targetRoom}|${coll}`)) return null;
@@ -2521,6 +2525,7 @@
     const keys = loadSeatKeys(targetRoom);
     if (!Object.keys(keys).length) return null;
     reclaimBusy = true;
+    let waiting = false;
     try {
     for (let i = 0; i < list.length; i++) {
       const old = keys[`${coll}:${i}`];
@@ -2535,13 +2540,41 @@
           [`v2seatKeys/${targetRoom}/${coll}/${i}`]: { key, prev: old }
         });
         saveSeatKey(targetRoom, coll, i, key);
+        reclaimWaitUntil = 0;
         return i;
       } catch (err) {
-        saveSeatKey(targetRoom, coll, i, null); // Schlüssel ungültig (z. B. neuer Spieler auf dem Platz)
+        if (p.online === true) {
+          // Platz gilt noch als online (alte Verbindung) – Schlüssel behalten und gleich erneut versuchen
+          waiting = true;
+        } else {
+          saveSeatKey(targetRoom, coll, i, null); // Schlüssel ungültig (z. B. neuer Spieler auf dem Platz)
+        }
       }
     }
     return null;
-    } finally { reclaimBusy = false; }
+    } finally {
+      reclaimBusy = false;
+      if (waiting) {
+        if (!reclaimWaitUntil) reclaimWaitUntil = Date.now() + 90000;
+        if (Date.now() < reclaimWaitUntil) {
+          clearTimeout(reclaimRetryTimer);
+          reclaimRetryTimer = setTimeout(() => {
+            reclaimTried.delete(`${targetRoom}|${coll}`);
+            const isBo3 = coll === 'intermissionPlayers';
+            const lst = isBo3 ? normalizeIntermissionPlayers(latestState?.intermissionPlayers) : normalizePlayers(latestState?.players);
+            if ((isBo3 ? myBo3Slot : mySlot) !== null || roomId !== targetRoom) { reclaimWaitUntil = 0; return; }
+            tryReclaimSeat(targetRoom, coll, lst).then((idx) => {
+              if (idx === null || roomId !== targetRoom) return;
+              if (isBo3) { myBo3Slot = idx; saveStoredBo3Slot(targetRoom, idx); } else { mySlot = idx; saveStoredSlot(targetRoom, idx); }
+              loginOverlay.classList.remove('open'); setupPresence(); if (latestState) renderAll(latestState);
+            });
+          }, 3000);
+        } else {
+          reclaimWaitUntil = 0;
+          if (latestState) maybePromptLogin();
+        }
+      }
+    }
   }
 
   async function attemptClaimSlot(targetRoom, name, selValue) {
@@ -2735,6 +2768,7 @@
 
   function maybePromptLogin() {
     if (!roomSynced) return;
+    if (reclaimWaitUntil && Date.now() < reclaimWaitUntil) return; // Platz wird gerade zurückgeholt
     if (isIntermissionInvite) {
       const iList = normalizeIntermissionPlayers(latestState?.intermissionPlayers);
       const validMine = myBo3Slot !== null && ownsSlot(iList[myBo3Slot], myBo3Slot);
