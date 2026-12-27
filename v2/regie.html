@@ -2782,8 +2782,9 @@
 
     const markCorrectBtn = document.getElementById('bo3MarkCorrectBtn');
     const markWrongBtn = document.getElementById('bo3MarkWrongBtn');
-    markCorrectBtn.disabled = !firstBuzzEntry;
-    markWrongBtn.disabled = !firstBuzzEntry;
+    const answerShown = !!state?.bo3?.revealAnswer;
+    markCorrectBtn.disabled = !firstBuzzEntry || answerShown;
+    markWrongBtn.disabled = !firstBuzzEntry || answerShown;
     if (firstBuzzEntry) {
       const fName = iPlayers[firstBuzzEntry.slot]?.name || firstBuzzEntry.name;
       markCorrectBtn.textContent = `✔ ${fName} richtig (+${curQ.points || 1} Pkt)`;
@@ -2951,11 +2952,21 @@
     });
   });
 
+  // Schutz gegen Doppelklicks: pro Frage nur eine Bewertung gleichzeitig, nach der Auflösung keine mehr
+  let bo3MarkBusy = false;
+  function bo3MarkGuard() {
+    if (!state || bo3MarkBusy || state.bo3?.revealAnswer) return false;
+    bo3MarkBusy = true;
+    setTimeout(() => { bo3MarkBusy = false; }, 600);
+    return true;
+  }
+
   document.getElementById('bo3MarkCorrectBtn').addEventListener('click', () => {
     if (!state) return;
     const bo3 = normalizeBo3State(state.bo3);
     const first = bo3.buzzerSequence[0];
     if (!first) return;
+    if (!bo3MarkGuard()) return;
     const iPlayers = normalizeIntermissionPlayers(state.intermissionPlayers);
     const curQ = bo3.questions[bo3.questionIndex] || { points: 1 };
     const pts = Math.max(1, Number(curQ.points || 1));
@@ -2979,6 +2990,7 @@
     const bo3 = normalizeBo3State(state.bo3);
     const first = bo3.buzzerSequence[0];
     if (!first) return;
+    if (!bo3MarkGuard()) return;
     const iPlayers = normalizeIntermissionPlayers(state.intermissionPlayers);
     const nextAttempted = { ...bo3.attemptedSlots, [first.slot]: true };
     const otherSlot = first.slot === 0 ? 1 : 0;
