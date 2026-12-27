@@ -161,10 +161,8 @@ export function startHand(pokerRaw, playersChips, opts) {
     log: [],
     timer: null
   };
-  const sbPaid = pay(next, chips, sbSlot, next.settings.smallBlind);
-  const bbPaid = pay(next, chips, bbSlot, next.settings.bigBlind);
-  next.currentBet = Math.max(sbPaid, bbPaid);
-  addLog(next, `Runde ${next.handNo} gestartet – Pflichtpunkte ${sbPaid}/${bbPaid}`);
+  // v2: Pflichtpunkte werden erst abgezogen, wenn Phase 1 startet (nicht schon beim Tippen)
+  addLog(next, `Runde ${next.handNo} gestartet`);
   return { poker: next, chips };
 }
 
@@ -180,6 +178,11 @@ export function beginBetting(pokerRaw, playersChips, count) {
       addLog(poker, `Platz ${s + 1} hat nicht getippt und gibt auf`);
     }
   });
+  // Pflichtpunkte jetzt abziehen – nur von Spielern, die getippt haben und noch dabei sind
+  const sbPaid = !poker.folded[poker.sbSlot] && poker.inHand[poker.sbSlot] ? pay(poker, chips, poker.sbSlot, poker.settings.smallBlind) : 0;
+  const bbPaid = !poker.folded[poker.bbSlot] && poker.inHand[poker.bbSlot] ? pay(poker, chips, poker.bbSlot, poker.settings.bigBlind) : 0;
+  poker.currentBet = Math.max(sbPaid, bbPaid);
+  if (sbPaid || bbPaid) addLog(poker, `Pflichtpunkte ${sbPaid}/${bbPaid}`);
   poker.stage = 'betting';
   poker.bettingRound = 1;
   poker.acted = {};

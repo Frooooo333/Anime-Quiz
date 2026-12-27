@@ -40,8 +40,8 @@ body.poker-mode .pk-wrap { display:grid; flex:1; min-height:0; container-type:si
 .pk-cam .pk-cam-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:clamp(28px, 5cqh, 60px); font-weight:900; color:rgba(255,255,255,.9);
   background:linear-gradient(160deg, color-mix(in srgb, var(--pc) 40%, #061f24), #030e11); }
 .pk-cam.has-cam .pk-cam-empty { display:none; }
-.pk-tr { position:absolute; top:8px; right:8px; left:8px; display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
-.pk-bot { position:absolute; left:8px; right:8px; bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.pk-tr { z-index:3; position:absolute; top:8px; right:8px; left:8px; display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+.pk-bot { z-index:3; position:absolute; left:8px; right:8px; bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:6px; }
 .pk-b { font-size:clamp(11px, 1.45cqh, 15px); font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(4,22,26,.9); border:1.5px solid var(--fr); white-space:nowrap; color:var(--tx); max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .pk-b.risk { border-color:#10b981; color:#6ee7b7; } .pk-b.off { border-color:#52525b; color:#a1a1aa; }
 .pk-b.turn { background:#fbbf24; border-color:#fbbf24; color:#1c1203; } .pk-b.allin { background:#dc2626; border-color:#dc2626; color:#fff; }
@@ -111,6 +111,49 @@ body.cam-hidden .pk-host { display:none; }
 @container (max-width: 200px) {
   .pk-tr .pk-b:not(:first-child):not(.turn) { display:none; }
 }
+
+/* ---------- Farb-Effekte (bleiben immer im eigenen Kasten) ---------- */
+.pk-seat .pk-fx { position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; pointer-events:none;
+  font-weight:900; text-transform:uppercase; letter-spacing:1px; text-align:center; padding:0 10%; color:#fff;
+  font-size:clamp(15px, 2.6cqh, 30px); text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.6);
+  animation:pkFxIn 1.9s ease-out both; }
+.pk-seat .pk-fx::before { content:''; position:absolute; inset:0; z-index:-1; background:radial-gradient(ellipse at center, var(--fxc) 0%, transparent 72%); opacity:.55; }
+.pk-seat .pk-fx.k-raise { --fxc:#f59e0b; } .pk-seat .pk-fx.k-call { --fxc:#10b981; } .pk-seat .pk-fx.k-check { --fxc:#0ea5e9; }
+.pk-seat .pk-fx.k-fold { --fxc:#64748b; } .pk-seat .pk-fx.k-allin { --fxc:#ef4444; } .pk-seat .pk-fx.k-plus { --fxc:#22c55e; } .pk-seat .pk-fx.k-minus { --fxc:#ef4444; }
+.pk-seat .pk-fx.k-win { --fxc:#fbbf24; }
+.pk-seat.has-fx .pk-cam-empty { color:transparent; }
+@keyframes pkFxIn { 0% { opacity:0; transform:scale(.6); } 12% { opacity:1; transform:scale(1.08); } 22% { transform:scale(1); } 78% { opacity:1; } 100% { opacity:0; } }
+.pk-seat.fx-raise { animation:pkGlowA 1.2s ease-out both; } .pk-seat.fx-call { animation:pkGlowG 1.2s ease-out both; }
+.pk-seat.fx-check { animation:pkGlowB 1.2s ease-out both; } .pk-seat.fx-allin { animation:pkGlowR .45s ease-in-out 4 both; }
+.pk-seat.fx-plus { animation:pkGlowG 1.2s ease-out both; } .pk-seat.fx-minus { animation:pkGlowR 1.2s ease-out both; }
+@keyframes pkGlowA { 0% { box-shadow:inset 0 0 0 4px #f59e0b, inset 0 0 60px rgba(245,158,11,.7); } 100% { box-shadow:inset 0 0 0 0 transparent; } }
+@keyframes pkGlowG { 0% { box-shadow:inset 0 0 0 4px #10b981, inset 0 0 60px rgba(16,185,129,.7); } 100% { box-shadow:inset 0 0 0 0 transparent; } }
+@keyframes pkGlowB { 0% { box-shadow:inset 0 0 0 4px #0ea5e9, inset 0 0 60px rgba(14,165,233,.6); } 100% { box-shadow:inset 0 0 0 0 transparent; } }
+@keyframes pkGlowR { 0%,100% { box-shadow:inset 0 0 0 2px rgba(239,68,68,.3); } 50% { box-shadow:inset 0 0 0 5px #ef4444, inset 0 0 70px rgba(239,68,68,.75); } }
+.pk-seat.turn { animation:pkTurn 1.4s ease-in-out infinite; }
+@keyframes pkTurn { 50% { box-shadow:inset 0 0 0 3px rgba(251,191,36,.9), inset 0 0 40px rgba(251,191,36,.35); } }
+.pk-seat.winner { animation:pkWin 1.2s ease-in-out infinite; }
+@keyframes pkWin { 50% { box-shadow:inset 0 0 0 4px #34d399, inset 0 0 60px rgba(16,185,129,.55); } }
+.pk-seat.winner::after { content:''; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(110deg, transparent 30%, rgba(255,236,170,.35) 48%, transparent 66%); background-size:250% 100%; animation:pkShine 2.2s linear infinite; }
+@keyframes pkShine { from { background-position:150% 0; } to { background-position:-100% 0; } }
+.pk-seat.newround { animation:pkNew .9s ease-out both; }
+@keyframes pkNew { 0% { box-shadow:inset 0 0 0 4px var(--fr), inset 0 0 50px rgba(244,162,89,.6); } 100% { box-shadow:none; } }
+.pk-stat.bump b { animation:pkPot 1s ease-out both; }
+@keyframes pkPot { 0% { color:#fbbf24; text-shadow:0 0 18px rgba(251,191,36,.9); } 100% { color:inherit; text-shadow:none; } }
+.pk-stat.hurry b { color:#f87171; animation:pkHurry .8s ease-in-out infinite; }
+@keyframes pkHurry { 50% { opacity:.45; } }
+.pk-row.open.fresh { position:relative; overflow:hidden; animation:pkHintIn 1s ease-out both; }
+.pk-row.open.fresh::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(100deg, transparent 20%, rgba(255,214,160,.45) 50%, transparent 80%);
+  background-size:250% 100%; animation:pkShine 1.1s ease-out 1 both; }
+@keyframes pkHintIn { 0% { box-shadow:inset 0 0 0 0 transparent; background:rgba(244,162,89,.45); } 100% { background:rgba(244,162,89,.1); } }
+.pk-row.ans.fresh { animation:pkAnsIn 1.4s ease-out both; }
+@keyframes pkAnsIn { 0% { background:rgba(16,185,129,.55); } 100% { background:rgba(16,185,129,.12); } }
+.pk-vignette { position:fixed; inset:0; pointer-events:none; z-index:5; opacity:0; }
+.pk-vignette.go-red { animation:pkVig 1.6s ease-out both; box-shadow:inset 0 0 160px 30px rgba(239,68,68,.75); }
+.pk-vignette.go-gold { animation:pkVig 2.2s ease-out both; box-shadow:inset 0 0 180px 40px rgba(251,191,36,.6); }
+@keyframes pkVig { 0% { opacity:0; } 15% { opacity:1; } 100% { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .pk-seat, .pk-seat .pk-fx, .pk-row, .pk-stat b, .pk-vignette { animation:none !important; } }
 @media (max-width: 900px) {
   body.poker-mode .pk-wrap { display:flex; flex-direction:column; container-type:normal; gap:14px; }
   .pk-col { grid-template-rows:none; grid-template-columns:1fr 1fr; }
@@ -244,6 +287,35 @@ export function renderPokerView(root, s, ctx = {}) {
   seen.first = false;
   root._pkHintSeen = seen;
 
+  // Ereignisse für die Farb-Effekte: beim ersten Zeichnen nichts abspielen, danach je Ereignis einmal
+  const ev = root._pkEv || (root._pkEv = { first: true, seen: {} });
+  const evAge = (key) => {
+    if (!key) return Infinity;
+    if (ev.seen[key] === undefined) ev.seen[key] = ev.first ? 0 : now;
+    return ev.seen[key] ? now - ev.seen[key] : Infinity;
+  };
+  const la = poker.lastAction;
+  const actAge = la ? evAge(`a${poker.handNo}-${la.at}`) : Infinity;
+  const award = s.pokerAward;
+  const awardAge = award && award.amount ? evAge(`w${award.id}`) : Infinity;
+  const roundAge = poker.handNo ? evAge(`h${poker.handNo}`) : Infinity;
+  const sdAge = poker.stage === 'showdown' ? evAge(`s${poker.handNo}`) : Infinity;
+  const potAge = evAge(`p${poker.handNo}-${poker.pot}`);
+  ev.first = false;
+  const kindOfAct = (a) => a.kind || (a.type === 'fold' ? 'fold' : a.type === 'check' ? 'check' : a.type === 'allin' ? 'allin' : a.type === 'raise' ? 'raise' : 'call');
+  const FX_TEXT = { raise: 'Steigert', call: 'Hält mit', check: 'Wartet ab', fold: 'Gibt auf', allin: 'Alles riskiert!' };
+  const fxDelay = (age) => (age > 0 ? ` style="animation-delay:-${age}ms"` : '');
+  // Rand-Leuchten bei „Alles riskiert“ und bei der Auflösung (einmal pro Ereignis)
+  let vig = document.querySelector('.pk-vignette');
+  if (!vig) { vig = document.createElement('div'); vig.className = 'pk-vignette'; document.body.appendChild(vig); }
+  const fireVig = (cls, key) => {
+    if (root._pkVigKey === key) return;
+    root._pkVigKey = key;
+    vig.className = 'pk-vignette'; void vig.offsetWidth; vig.className = `pk-vignette ${cls}`;
+  };
+  if (la && actAge < 300 && kindOfAct(la) === 'allin') fireVig('go-red', `a${la.at}`);
+  if (sdAge < 300) fireVig('go-gold', `s${poker.handNo}`);
+
   // ---------- Spieler (links und rechts) ----------
   const seated = players.map((p, i) => i);
   const n = Math.max(seated.length, 1);
@@ -260,7 +332,22 @@ export function renderPokerView(root, s, ctx = {}) {
     const folded = inHand && poker.folded[i];
     const isWinner = poker.stage === 'showdown' && won[i] > 0;
     const out = p.chips <= 0 && !inHand && poker.handNo > 0;
-    const cls = ['pk-seat', isTurn ? 'turn' : '', folded ? 'folded' : '', isWinner ? 'winner' : '', out ? 'out' : '', ctx.mySlot === i ? 'me' : ''].join(' ');
+    let fxCls = '', fxHtml = '';
+    if (la && la.slot === i && actAge < 1900 && poker.stage !== 'showdown') {
+      const k = kindOfAct(la);
+      const amt = ((la.text || '').match(/(\d+)/) || [])[1];
+      fxCls = actAge < 1200 ? `fx-${k}` : '';
+      fxHtml = `<div class="pk-fx k-${k}"${fxDelay(actAge)}>${FX_TEXT[k] || ''}${amt && k !== 'fold' && k !== 'check' ? ` ${fmt(amt)}` : ''}</div>`;
+    } else if (award && award.slot === i && awardAge < 1900) {
+      const plus = award.amount > 0;
+      fxCls = awardAge < 1200 ? (plus ? 'fx-plus' : 'fx-minus') : '';
+      fxHtml = `<div class="pk-fx ${plus ? 'k-plus' : 'k-minus'}"${fxDelay(awardAge)}>${plus ? '+' : '−'}${fmt(Math.abs(award.amount))} Punkte</div>`;
+    } else if (isWinner && sdAge < 1900) {
+      fxHtml = `<div class="pk-fx k-win"${fxDelay(sdAge)}>+${fmt(won[i])} 🏆</div>`;
+    } else if (roundAge < 900 && inHand && poker.stage === 'answering') {
+      fxCls = 'newround';
+    }
+    const cls = ['pk-seat', isTurn ? 'turn' : '', folded ? 'folded' : '', isWinner ? 'winner' : '', out ? 'out' : '', ctx.mySlot === i ? 'me' : '', fxCls, fxHtml ? 'has-fx' : ''].join(' ');
     const top = [`<span class="pk-b">${fmt(p.chips)} Pkt</span>`];
     if (isTurn) top.push('<span class="pk-b turn">Am Zug</span>');
     if (inHand && poker.allIn[i] && !folded) top.push('<span class="pk-b allin">Alles riskiert</span>');
@@ -278,10 +365,12 @@ export function renderPokerView(root, s, ctx = {}) {
       const distTxt = d !== null && d !== undefined ? (Number(d) === 0 ? 'exakt!' : `${escapeHtml(fmtShort(d))} daneben`) : '';
       right = `<span class="pk-b"><span class="tip">Tipp ${escapeHtml(fmtShort(poker.revealed[i]))}${distTxt ? ' · ' : ''}</span>${distTxt || `<span class="tip-only">Tipp ${escapeHtml(fmtShort(poker.revealed[i]))}</span>`}</span>`;
     } else if (inHand && Number(poker.contrib[i] || 0) > 0) right = `<span class="pk-b risk">Riskiert ${fmt(poker.contrib[i])}</span>`;
-    return `<div class="${cls}" data-seat="${i}" style="--pc:${playerColor(i)};">
+    const glowAge = fxCls === 'newround' ? roundAge : (fxCls.startsWith('fx-plus') || fxCls.startsWith('fx-minus') ? awardAge : actAge);
+    return `<div class="${cls}" data-seat="${i}" style="--pc:${playerColor(i)};${fxCls && glowAge > 0 && glowAge !== Infinity ? `animation-delay:-${glowAge}ms;` : ''}">
       <div class="pk-cam" data-cam-slot="${i}" data-mirror="1"><div class="pk-cam-empty">${initial(p.name)}</div></div>
       <div class="pk-tr">${top.join('')}</div>
       <div class="pk-bot"><span class="pk-name">${escapeHtml(p.name)}${ctx.mySlot === i ? ' (DU)' : ''}</span>${right}</div>
+      ${fxHtml}
     </div>`;
   };
   // abwechselnd links und rechts, damit beide Seiten gleich voll sind
@@ -292,9 +381,9 @@ export function renderPokerView(root, s, ctx = {}) {
   const potAmount = poker.pot || (poker.stage === 'showdown' ? Object.values(won).reduce((a, b) => a + Number(b || 0), 0) : 0);
   const stats = `<div class="pk-card pk-stats">
     <div class="pk-stat"><div class="pk-ic">#</div><div><small>Runde</small><b>${poker.handNo || '–'}${poker.stage === 'betting' ? `<em>Phase ${poker.bettingRound}/${poker.totalRounds}</em>` : ''}</b></div></div>
-    <div class="pk-stat"><div class="pk-ic">★</div><div><small>Zu gewinnen</small><b>${fmt(potAmount)}</b></div></div>
+    <div class="pk-stat${potAge < 1000 && poker.pot > 0 ? ' bump' : ''}"><div class="pk-ic">★</div><div><small>Zu gewinnen</small><b${fxDelay(potAge < 1000 ? potAge : 0)}>${fmt(potAmount)}</b></div></div>
     ${poker.stage === 'answering' && timerLeft !== null
-      ? `<div class="pk-stat"><div class="pk-ic">⏱</div><div><small>Zeit zum Tippen</small><b>${timerLeft === 0 ? 'Zeit!' : `${timerLeft}s`}</b></div></div>`
+      ? `<div class="pk-stat${timerLeft <= 5 ? ' hurry' : ''}"><div class="pk-ic">⏱</div><div><small>Zeit zum Tippen</small><b>${timerLeft === 0 ? 'Zeit!' : `${timerLeft}s`}</b></div></div>`
       : `<div class="pk-stat"><div class="pk-ic">↑</div><div><small>Mithalten ab</small><b>${poker.stage === 'betting' ? fmt(poker.currentBet) : '–'}</b></div></div>`}
   </div>`;
   const question = `<div class="pk-card pk-question">${poker.question ? escapeHtml(poker.question) + (poker.unit ? ` <span class="pk-unit">(${escapeHtml(poker.unit)})</span>` : '') : 'Gleich geht’s los …'}</div>`;
@@ -308,7 +397,7 @@ export function renderPokerView(root, s, ctx = {}) {
         : `<div class="pk-row lock"><span class="lbl">Hinweis ${i + 1}</span><span class="txt">kommt nach Phase ${i + 1}</span></div>`;
     }
     rowsHtml += poker.stage === 'showdown' && poker.answer !== null
-      ? `<div class="pk-row ans"><span class="lbl">Antwort</span><span class="txt">✔ ${escapeHtml(poker.answer)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''}</span></div>`
+      ? `<div class="pk-row ans${sdAge < 1400 ? ' fresh' : ''}"${fxDelay(sdAge < 1400 ? sdAge : 0)}><span class="lbl">Antwort</span><span class="txt">✔ ${escapeHtml(poker.answer)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''}</span></div>`
       : '<div class="pk-row lock"><span class="lbl">Antwort</span><span class="txt">wird am Ende aufgelöst</span></div>';
   }
 

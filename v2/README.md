@@ -37,15 +37,17 @@ In der Regie oben auf **„⚡ Schätz-Duell“** klicken. Alle Spieler- und Str
 Die Spieler-Cams stehen links und rechts, in der Mitte stehen Frage, Hinweise und Antwort, unten die Moderator-Cam. Jeder Spieler hat **Punkte** und riskiert einen Teil davon, wenn er sich bei seiner Schätzung sicher ist.
 
 **Ablauf einer Runde**
-1. **Neue Runde starten.** Die Pflichtpunkte werden automatisch abgezogen.
+1. **Neue Runde starten.**
 2. Alle tippen **geheim** eine Zahl. Optional läuft dabei ein Timer.
-3. **Phase 1:** Jeder Spieler kann aufgeben, abwarten, mithalten, steigern oder alles riskieren.
+3. **Phase 1:** Beim Start werden die Pflichtpunkte abgezogen (nur von Spielern, die getippt haben). Jeder Spieler kann aufgeben, abwarten, mithalten, steigern oder alles riskieren.
 4. **Hinweis 1** aufdecken, dann Phase 2. **Hinweis 2** aufdecken, dann Phase 3.
 5. **Auflösen:** Wer am nächsten an der Lösung liegt und nicht aufgegeben hat, bekommt alle riskierten Punkte („Zu gewinnen“). Teilungen werden automatisch berechnet.
 
 - Die Regie rechnet alle Züge aus. Die Regie-Seite muss deshalb während des Spiels offen bleiben.
 - Die Tipps sind bis zur Auflösung geheim. Nur die Regie sieht sie (Tabelle im Tab „⚡ Schätz-Duell“).
 - Fragen stehen im Tab „⚡ Schätz-Duell“ oder in der Quiz-Datei unter `"poker"`.
+- Punkte lassen sich in der Regie jederzeit von Hand vergeben (−100/−10/+10/+100 oder direkt eintippen).
+- „🏆 Sieger-Animation (Endstand)“ zeigt das Podest nach Punkten, „🙈 Sieger ausblenden“ blendet es im Stream und bei den Spielern wieder aus.
 
 ## 👥 Spieleranzahl & 📷 Spieler-Kameras
 

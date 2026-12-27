@@ -1672,7 +1672,11 @@
     clearKahootSequence();
     kahootSequenceActive = true;
 
-    const list = normalizePlayers(s?.players);
+    const isPokerWin = s?.mode === 'poker';
+    // Schätz-Duell: Rangliste nach Punkten (chips) der angemeldeten Spieler
+    const list = normalizePlayers(s?.players)
+      .map((p) => (isPokerWin ? { ...p, score: Number(p.chips) || 0 } : p))
+      .filter((p) => !isPokerWin || p.claimed);
     const sorted = list
       .map((p, idx) => ({ ...p, idx }))
       .sort((a, b) => b.score - a.score);
@@ -1682,7 +1686,7 @@
     const podiumSounds = s?.podiumSounds || {};
     const medals = ['🥇', '🥈', '🥉', '4.'];
 
-    winnerKickerEl.textContent = 'KAHOOT-PODEST • SPANNUNG STEIGT...';
+    winnerKickerEl.textContent = isPokerWin ? 'SCHÄTZ-DUELL • SPANNUNG STEIGT...' : 'KAHOOT-PODEST • SPANNUNG STEIGT...';
     winnerNamesEl.textContent = 'WER MACHT DAS RENNEN?';
     winnerScoreBadgeEl.textContent = 'AUFLÖSUNG LÄUFT';
 
@@ -1707,7 +1711,7 @@
       if (!kahootSequenceActive) return;
 
       if (stepIndex >= revealOrder.length) {
-        winnerKickerEl.textContent = 'ALLE FRAGEN BEANTWORTET • SIEGER STEHT FEST';
+        winnerKickerEl.textContent = isPokerWin ? 'SCHÄTZ-DUELL • SIEGER STEHT FEST' : 'ALLE FRAGEN BEANTWORTET • SIEGER STEHT FEST';
         winnerNamesEl.textContent = winners.map((w) => w.name).join(' & ');
         winnerScoreBadgeEl.textContent = `${topScore} PUNKTE`;
         spawnConfettiBurst(60);
@@ -2799,10 +2803,12 @@
       showCatSwarm(28);
     }
 
-    if (s.winnerTrigger && s.winnerTrigger !== lastWinnerTriggerId) {
+    const winnerHidden = !!s.winnerTrigger && s.winnerHidden === s.winnerTrigger;
+    if (s.winnerTrigger && s.winnerTrigger !== lastWinnerTriggerId && !winnerHidden) {
       lastWinnerTriggerId = s.winnerTrigger;
       openWinnerAnimation(s);
-    } else if (!s.modal && !bo3.active && !s.winnerTrigger && !areAllQuestionsUsed(s) && winnerOverlay.classList.contains('open')) {
+    } else if (winnerOverlay.classList.contains('open') && (winnerHidden || (!s.modal && !bo3.active && !s.winnerTrigger))) {
+      // v2: Die Regie kann die Sieger-Animation ausblenden („Sieger ausblenden“)
       clearKahootSequence();
       winnerOverlay.classList.remove('open');
     }

@@ -584,6 +584,7 @@
     <span class="pill" id="camStatusPill">📷 Cam: Aus</span>
     <span class="pill" id="viewerCountPill">👁 Zuschauer: 0</span>
     <button type="button" class="btn gold" id="triggerWinnerBtn">🏆 Sieger-Animation</button>
+    <button type="button" class="btn" id="hideWinnerBtn">🙈 Sieger ausblenden</button>
     <button type="button" class="btn purple" id="testCatBtn">🐱 Schwarm testen</button>
     <button type="button" class="btn gold" id="openShowBtn">📺 Show-Fenster öffnen</button>
     <button type="button" class="btn" id="modeQuizBtn">🎯 Quiz-Modus</button>
@@ -903,6 +904,10 @@
       <button type="button" class="btn purple" id="pkNextHintBtn">💡 Nächsten Hinweis aufdecken</button>
       <button type="button" class="btn green" id="pkShowdownBtn">🏁 Auflösen</button>
       <button type="button" class="btn red" id="pkCancelHandBtn">↩ Runde abbrechen</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <button type="button" class="btn gold" id="pkWinnerBtn">🏆 Sieger-Animation (Endstand)</button>
+      <button type="button" class="btn" id="pkHideWinnerBtn">🙈 Sieger ausblenden</button>
     </div>
     <div id="pkRegieInfo" style="font-size:13px;color:#cbd5e1;margin-top:8px;"></div>
     <div id="pkRegieTable" style="margin-top:10px;"></div>
@@ -3512,7 +3517,16 @@
   });
 
   document.getElementById('triggerWinnerBtn').addEventListener('click', () => {
-    update(roomRef, { modal: null, winnerTrigger: Date.now() });
+    update(roomRef, { modal: null, winnerTrigger: Date.now(), winnerHidden: null });
+  });
+  // v2: Sieger-Animation im Stream und bei den Spielern wieder ausblenden
+  function hideWinnerAnimation() {
+    update(roomRef, { winnerHidden: state?.winnerTrigger || Date.now(), winnerTrigger: state?.winnerTrigger || Date.now() });
+  }
+  document.getElementById('hideWinnerBtn').addEventListener('click', hideWinnerAnimation);
+  document.getElementById('pkHideWinnerBtn').addEventListener('click', hideWinnerAnimation);
+  document.getElementById('pkWinnerBtn').addEventListener('click', () => {
+    update(roomRef, { winnerTrigger: Date.now(), winnerHidden: null });
   });
 
   document.getElementById('testCatBtn').addEventListener('click', () => {
@@ -3953,25 +3967,45 @@
       const won = P.result?.won?.[i];
       return `<tr style="${P.turn === i ? 'background:rgba(250,204,21,.12);' : ''}">
         <td>${i + 1}</td><td><strong>${escapeHtml(p.name)}</strong></td>
-        <td><input type="number" data-pkchips="${i}" value="${p.chips}" style="width:90px;" ${['answering', 'betting', 'roundDone'].includes(P.stage) ? 'disabled' : ''}></td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn red" data-pkadd="${i}" data-amt="-100" style="padding:4px 7px;">−100</button>
+          <button type="button" class="btn red" data-pkadd="${i}" data-amt="-10" style="padding:4px 7px;">−10</button>
+          <input type="number" data-pkchips="${i}" value="${p.chips}" style="width:86px;">
+          <button type="button" class="btn green" data-pkadd="${i}" data-amt="10" style="padding:4px 7px;">+10</button>
+          <button type="button" class="btn green" data-pkadd="${i}" data-amt="100" style="padding:4px 7px;">+100</button>
+        </td>
         <td>${P.bets[i] || 0}</td><td>${P.contrib[i] || 0}</td>
         <td>${escapeHtml(pokerGuesses[i] ?? (P.revealed[i] ?? '—'))}</td>
         <td>${st}${won ? ` · +${won}` : ''}</td>
         <td>${P.inHand[i] && !P.folded[i] && ['answering', 'betting', 'roundDone'].includes(P.stage) ? `<button type="button" class="btn red" data-pkfold="${i}" style="padding:4px 8px;">Raus</button>` : ''}</td>
       </tr>`;
     }).join('');
-    document.getElementById('pkRegieTable').innerHTML = `
+    const typing = document.activeElement?.matches?.('[data-pkchips]');
+    if (!typing) document.getElementById('pkRegieTable').innerHTML = `
       <table style="width:100%;border-collapse:collapse;font-size:13px;">
         <thead><tr style="text-align:left;color:#a1a1aa;"><th>#</th><th>Spieler</th><th>Punkte</th><th>Riskiert (Phase)</th><th>Riskiert (Runde)</th><th>Tipp 🔒</th><th>Status</th><th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table>`;
+    if (!typing) {
     document.querySelectorAll('[data-pkchips]').forEach((inp) => inp.addEventListener('change', () => {
-      update(roomRef, { [`players/${inp.dataset.pkchips}/chips`]: Math.max(0, parseInt(inp.value, 10) || 0) });
+      const i = Number(inp.dataset.pkchips);
+      const before = Number(normalizePlayers(state.players)[i]?.chips) || 0;
+      const next = Math.max(0, parseInt(inp.value, 10) || 0);
+      update(roomRef, { [`players/${i}/chips`]: next, pokerAward: { slot: i, amount: next - before, id: Date.now() } });
+    }));
+    // v2: Punkte jederzeit von Hand vergeben oder abziehen (auch während einer Runde)
+    document.querySelectorAll('[data-pkadd]').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.pkadd);
+      const amt = Number(b.dataset.amt) || 0;
+      const before = Number(normalizePlayers(state.players)[i]?.chips) || 0;
+      const next = Math.max(0, before + amt);
+      update(roomRef, { [`players/${i}/chips`]: next, pokerAward: { slot: i, amount: next - before, id: Date.now() } });
     }));
     document.querySelectorAll('[data-pkfold]').forEach((b) => b.addEventListener('click', () => {
       const res = forceFold(state.poker, pokerChips(), count, Number(b.dataset.pkfold));
       if (!res.error) pokerCommit(res);
     }));
+    }
     document.getElementById('pkRegieLog').textContent = (P.log || []).slice(-6).join(' · ');
   }
 
