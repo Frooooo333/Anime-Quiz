@@ -2004,7 +2004,8 @@
       [`players/${idx}/eliminated`]: false,
       [`players/${idx}/score`]: 0,
       [`players/${idx}/name`]: `SPIELER ${idx + 1}`,
-      [`players/${idx}/kickedAt`]: Date.now()
+      [`players/${idx}/kickedAt`]: Date.now(),
+      [`players/${idx}/chips`]: null
     };
     if (state.modal) {
       updates[`modal/picks/${idx}`] = null;
@@ -2012,6 +2013,15 @@
       updates[`modal/lockedPicks/${idx}`] = null;
       updates[`modal/lockedGuesses/${idx}`] = null;
       updates[`modal/winners/${idx}`] = false;
+    }
+    // Schätz-Duell: wer mitten in einer Runde entfernt wird, gibt auf (sonst könnte er den Pool noch gewinnen)
+    const P = normalizePoker(state.poker);
+    if (['answering', 'betting', 'roundDone'].includes(P.stage) && P.inHand[idx] && !P.folded[idx]) {
+      const res = forceFold(state.poker, pokerChips(), getPlayerCount(), idx);
+      if (!res.error) {
+        Object.entries(res.poker).forEach(([k, v]) => { if (k !== 'settings') updates[`poker/${k}`] = cleanForDb(v); });
+        (res.chips || []).forEach((c, i) => { if (i !== idx) updates[`players/${i}/chips`] = Number(c) || 0; });
+      }
     }
     update(roomRef, updates);
     roomStatusEl.textContent = `Spieler ${idx + 1} aus Lobby entfernt – Platz frei`;
@@ -3137,6 +3147,7 @@
       renderLiveModalControls();
       renderBo3ControlUI();
       processPokerRequests(state);
+      releaseFreedSeatPoints(state);
       syncStreamGuesses();
       renderPokerRegie();
     });
@@ -3588,10 +3599,11 @@
   }
 
   function readPokerSettingsForm() {
+    const smallBlind = Math.max(0, parseInt(document.getElementById('pkSmallBlind').value, 10) || 0);
     return {
       startChips: Math.max(10, parseInt(document.getElementById('pkStartChips').value, 10) || 1000),
-      smallBlind: Math.max(0, parseInt(document.getElementById('pkSmallBlind').value, 10) || 0),
-      bigBlind: Math.max(1, parseInt(document.getElementById('pkBigBlind').value, 10) || 20),
+      smallBlind,
+      bigBlind: Math.max(1, smallBlind, parseInt(document.getElementById('pkBigBlind').value, 10) || 20), // groß ≥ klein
       answerSeconds: Math.max(0, Math.min(300, parseInt(document.getElementById('pkAnswerSeconds').value, 10) || 0)),
       showGuessesOnStream: document.getElementById('pkShowGuessesStream').checked,
       sounds: document.getElementById('pkSounds').checked
@@ -3620,6 +3632,33 @@
     update(roomRef, { 'poker/streamGuesses': Object.keys(want).length ? want : null });
   }
 
+  /** Freigewordene Plätze (Spieler hat verlassen): Punkte zurücksetzen, damit der Nächste nicht mit fremden Punkten startet. */
+  const releasingSeats = new Set();
+  function releaseFreedSeatPoints(st) {
+    const raw = st?.players;
+    if (!raw) return;
+    const P = normalizePoker(st.poker);
+    const active = ['answering', 'betting', 'roundDone'].includes(P.stage);
+    const updates = {};
+    for (let i = 0; i < getPlayerCount(); i++) {
+      const rp = raw[i];
+      if (!rp || rp.claimed) continue;
+      if (active && P.inHand[i]) {
+        // Spieler hat mitten in der Runde verlassen: aufgeben lassen, damit niemand auf ihn warten muss
+        if (!P.folded[i] && st.mode === 'poker' && !releasingSeats.has(`${P.handNo}-${i}`)) {
+          releasingSeats.add(`${P.handNo}-${i}`);
+          const res = forceFold(st.poker, pokerChips(st), getPlayerCount(), i);
+          if (!res.error) pokerCommit(res);
+          return; // nächster Platz beim nächsten Update
+        }
+        continue;
+      }
+      if (rp.chips === undefined || rp.chips === null) continue;
+      updates[`players/${i}/chips`] = null;
+    }
+    if (Object.keys(updates).length) update(roomRef, updates);
+  }
+
   /** Spieler-Züge abarbeiten (läuft bei jedem Update der Datenbank). */
   function processPokerRequests(st) {
     if (st?.mode !== 'poker' || !st.poker) return;
@@ -3636,6 +3675,7 @@
         extra['poker/lastError'] = { slot, text: res.error, at: Date.now() };
         update(roomRef, extra);
       } else {
+        extra['poker/lastError'] = null; // alter Fehler ist nach einem gültigen Zug erledigt
         pokerCommit(res, extra);
       }
       break;
@@ -3660,7 +3700,7 @@
       'poker': { settings, handNo: 0, stage: 'idle', log: ['Neues Spiel gestartet'] },
       'mode': 'poker'
     };
-    players.forEach((p, i) => { updates[`players/${i}/chips`] = p.claimed ? settings.startChips : 0; });
+    players.forEach((p, i) => { updates[`players/${i}/chips`] = p.claimed ? settings.startChips : null; });
     await remove(ref(db, `v2pokerPrivate/${roomId}`)).catch(() => {});
     await update(roomRef, updates);
     roomStatusEl.textContent = `🔄 Neues Schätz-Duell – jeder hat ${settings.startChips} Punkte`;
@@ -3675,7 +3715,13 @@
       return;
     }
     const players = normalizePlayers(state.players);
-    const res = startHand(state.poker, pokerChips(), {
+    // Wer neu dazugekommen ist (noch nie Punkte hatte), bekommt die Start-Punkte
+    const startPts = normalizePoker(state.poker).settings.startChips;
+    const chipsNow = pokerChips().map((c, i) => {
+      const rp = state.players?.[i];
+      return players[i]?.claimed && (rp?.chips === undefined || rp?.chips === null) ? startPts : c;
+    });
+    const res = startHand(state.poker, chipsNow, {
       count: getPlayerCount(),
       qIndex,
       question: q.question,
@@ -3698,6 +3744,7 @@
     const P = normalizePoker(state?.poker);
     if (P.stage !== 'answering') return;
     const res = beginBetting(state.poker, pokerChips(), getPlayerCount());
+    if (res.error) { roomStatusEl.textContent = `⚠️ ${res.error}`; return; }
     res.poker.timer = null;
     pokerCommit(res);
   });

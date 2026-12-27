@@ -28,7 +28,7 @@ export function normalizePoker(raw) {
   return {
     settings: {
       startChips: num(p.settings?.startChips) || 1000,
-      smallBlind: num(p.settings?.smallBlind) || 10,
+      smallBlind: p.settings?.smallBlind !== undefined && p.settings?.smallBlind !== null && p.settings?.smallBlind !== '' ? Math.max(0, num(p.settings.smallBlind)) : 10, // 0 ist erlaubt
       bigBlind: num(p.settings?.bigBlind) || 20,
       showGuessesOnStream: !!p.settings?.showGuessesOnStream,
       answerSeconds: num(p.settings?.answerSeconds) || 0
@@ -172,6 +172,8 @@ export function startHand(pokerRaw, playersChips, opts) {
 export function beginBetting(pokerRaw, playersChips, count) {
   const poker = clone(normalizePoker(pokerRaw));
   const chips = [...playersChips];
+  // Ohne einen einzigen Tipp würden alle aufgeben und die Punkte im Pool verschwinden
+  if (!handSeats(poker, count).some((s) => poker.answered[s])) return { error: 'Noch hat niemand getippt – warten oder Runde abbrechen.' };
   handSeats(poker, count).forEach((s) => {
     if (!poker.answered[s]) {
       poker.folded[s] = true;
@@ -376,7 +378,10 @@ export function showdown(pokerRaw, playersChips, count, guesses, answer, parseNu
   });
 
   const won = {};
-  if (alive.length === 1) {
+  if (alive.length === 0) {
+    // Alle haben aufgegeben (z. B. von der Regie rausgenommen): Punkte zurück statt verloren
+    handSeats(poker, count).forEach((s) => { if (num(poker.contrib[s]) > 0) won[s] = num(poker.contrib[s]); });
+  } else if (alive.length === 1) {
     won[alive[0]] = poker.pot;
   } else {
     buildPots(poker, count).forEach((pot) => {

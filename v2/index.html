@@ -3810,6 +3810,12 @@
     renderPokerActions(s, me);
   }
 
+  // Von der Regie abgelehnter Zug dieses Spielers (dann Knöpfe wieder freigeben und Grund zeigen)
+  function myPokerError(s, me) {
+    const e = s?.poker?.lastError;
+    return e && me !== null && Number(e.slot) === me ? e : null;
+  }
+
   function renderPokerActions(s, me) {
     const panel = document.getElementById('pokerActions');
     const poker = normalizePoker(s.poker);
@@ -3817,7 +3823,8 @@
     const chips = list.map((p) => p.chips);
     const timeUp = poker.stage === 'answering' && getTimerRemaining(poker.timer) === 0;
     const key = JSON.stringify([me, poker.handNo, poker.stage, poker.turn, poker.bettingRound, poker.currentBet,
-      poker.answered[me] || false, poker.folded[me] || false, me !== null ? chips[me] : null, poker.bets[me] || 0, myPokerGuess, timeUp, poker.pot]);
+      poker.answered[me] || false, poker.folded[me] || false, me !== null ? chips[me] : null, poker.bets[me] || 0, myPokerGuess, timeUp, poker.pot,
+      myPokerError(s, me)?.at || 0]);
     if (key === lastActionsKey) return;
     lastActionsKey = key;
 
@@ -3876,7 +3883,7 @@
           <button type="button" class="pk-btn pk-small" data-quick="${Math.min(fullPot, o.maxTo)}">1× Gewinn</button>
           <button type="button" class="pk-btn pk-raise" data-act="raise">Steigern</button>
         </div>` : ''}
-        <div class="pk-err" id="pkErr"></div>`;
+        <div class="pk-err" id="pkErr">${escapeHtml(myPokerError(s, me)?.text || '')}</div>`;
       panel.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
         panel.querySelector('#pkRaiseInput').value = b.dataset.quick;
         panel.querySelector('#pkRaiseInput').dispatchEvent(new Event('input'));
