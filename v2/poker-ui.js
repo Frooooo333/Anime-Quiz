@@ -30,17 +30,7 @@ body.poker-mode .pk-wrap { display:grid; flex:1; min-height:0; container-type:si
 /* Spieler-Spalten */
 .pk-col { display:grid; grid-auto-rows:max-content; gap:12px; min-height:0; align-content:center; }
 .pk-seat { position:relative; border-radius:14px; overflow:hidden; border:2px solid var(--fr); background:#020d10; aspect-ratio:16 / 9; }
-/* Kleine Kacheln (viele Spieler / kleiner Bildschirm): Zusatz-Infos ausblenden, Status in eine Zeile, damit nichts überlappt */
-.pk-seat { container-type:inline-size; }
-@container (max-width: 300px) {
-  .pk-tr { flex-direction:row; flex-wrap:nowrap; justify-content:flex-end; gap:4px; }
-  .pk-tr .pk-b.opt { display:none; }
-  .pk-b { font-size:11px; padding:3px 8px; }
-  .pk-name { font-size:12px; padding:4px 10px; }
-}
-@container (max-width: 200px) {
-  .pk-tr .pk-b:not(:first-child):not(.turn) { display:none; }
-}
+
 .pk-seat.turn { border:3px solid #fbbf24; box-shadow:inset 0 0 0 2px rgba(251,191,36,.35); }
 .pk-seat.winner { border:3px solid #10b981; box-shadow:inset 0 0 0 2px rgba(16,185,129,.35); }
 .pk-seat.folded .pk-cam, .pk-seat.out .pk-cam { filter:grayscale(1) brightness(.55); }
@@ -58,7 +48,7 @@ body.poker-mode .pk-wrap { display:grid; flex:1; min-height:0; container-type:si
 .pk-b.ok { border-color:#10b981; color:#6ee7b7; } .pk-b.won { background:#10b981; border-color:#10b981; color:#03241a; }
 .pk-name { font-size:clamp(12px, 1.7cqh, 18px); font-weight:900; letter-spacing:.8px; text-transform:uppercase; padding:5px 13px; border-radius:999px; background:rgba(4,22,26,.92);
   border:1.5px solid var(--fr); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
-.pk-bot .pk-b { flex:0 1 auto; } .pk-bot .pk-name { flex-shrink:4; } /* der Name kürzt sich zuerst, der Status bleibt möglichst lesbar */
+.pk-bot .pk-b { flex:0 1 auto; } .pk-bot .pk-name { flex-shrink:1; } /* der Name kürzt sich zuerst, der Status bleibt möglichst lesbar */
 .pk-seat.me .pk-name { border-color:#fbbf24; color:#fde68a; }
 .pk-seat.free { border:2px dashed rgba(244,162,89,.45); background:repeating-linear-gradient(135deg, rgba(244,162,89,.05) 0 10px, transparent 10px 20px), rgba(4,22,26,.6); }
 .pk-seat.free .pk-free { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:rgba(248,197,140,.55); font-weight:800; font-size:clamp(12px, 1.6cqh, 17px); letter-spacing:1.5px; text-transform:uppercase; }
@@ -108,6 +98,19 @@ body.cam-hidden .pk-host { display:none; }
 #pokerView .pk-host .cam-frame { height:100%; border:3px solid var(--fr); border-radius:16px; box-shadow:none; }
 #pokerView .pk-host .cam-label-box { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); background:var(--fr); color:#1c1203; border:none; border-radius:999px; padding:6px 18px; font-size:14px; }
 
+/* Kleine Kacheln (viele Spieler / kleiner Bildschirm): Zusatz-Infos ausblenden, Status in eine Zeile, damit nichts überlappt */
+.pk-seat { container-type:inline-size; }
+@container (max-width: 300px) {
+  .pk-tr { flex-direction:row; flex-wrap:wrap; justify-content:flex-end; gap:4px; }
+  .pk-tr .pk-b.opt { display:none; }
+  .pk-b .tip { display:none; }
+  .pk-bot .pk-b { max-width:60%; }
+  .pk-b { font-size:11px; padding:3px 8px; }
+  .pk-name { font-size:12px; padding:4px 10px; }
+}
+@container (max-width: 200px) {
+  .pk-tr .pk-b:not(:first-child):not(.turn) { display:none; }
+}
 @media (max-width: 900px) {
   body.poker-mode .pk-wrap { display:flex; flex-direction:column; container-type:normal; gap:14px; }
   .pk-col { grid-template-rows:none; grid-template-columns:1fr 1fr; }
@@ -285,7 +288,8 @@ export function renderPokerView(root, s, ctx = {}) {
     else if (inHand && poker.stage === 'answering') right = poker.answered[i] ? '<span class="pk-b ok">✓ Getippt</span>' : '<span class="pk-b off">Tippt …</span>';
     else if (inHand && poker.stage === 'showdown' && poker.revealed[i] !== undefined) {
       const d = dist[i];
-      right = `<span class="pk-b">Tipp ${escapeHtml(fmtShort(poker.revealed[i]))}${d !== null && d !== undefined ? (Number(d) === 0 ? ' · exakt!' : ` · ${escapeHtml(fmtShort(d))} daneben`) : ''}</span>`;
+      const distTxt = d !== null && d !== undefined ? (Number(d) === 0 ? 'exakt!' : `${escapeHtml(fmtShort(d))} daneben`) : '';
+      right = `<span class="pk-b"><span class="tip">Tipp ${escapeHtml(fmtShort(poker.revealed[i]))}${distTxt ? ' · ' : ''}</span>${distTxt || `<span class="tip-only">Tipp ${escapeHtml(fmtShort(poker.revealed[i]))}</span>`}</span>`;
     } else if (inHand && Number(poker.contrib[i] || 0) > 0) right = `<span class="pk-b risk">Riskiert ${fmt(poker.contrib[i])}</span>`;
     return `<div class="${cls}" data-seat="${i}" style="--pc:${playerColor(i)};">
       <div class="pk-cam" data-cam-slot="${i}" data-mirror="1"><div class="pk-cam-empty">${initial(p.name)}</div></div>
