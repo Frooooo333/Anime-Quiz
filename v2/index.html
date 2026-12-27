@@ -2376,6 +2376,7 @@
           if (found >= 0) {
             myBo3Slot = found;
             saveStoredBo3Slot(clean, found);
+            reclaimTried.add(`${clean}|intermissionPlayers`);
           } else {
             tryReclaimSeat(clean, 'intermissionPlayers', iList).then((i) => {
               if (i !== null && roomId === clean) { myBo3Slot = i; saveStoredBo3Slot(clean, i); loginOverlay.classList.remove('open'); setupPresence(); if (latestState) renderAll(latestState); }
@@ -2385,6 +2386,7 @@
         if (myBo3Slot !== null && !ownsSlot(iList[myBo3Slot], myBo3Slot)) {
           myBo3Slot = null;
           saveStoredBo3Slot(clean, null);
+          reclaimTried.add(`${clean}|intermissionPlayers`);
         }
       } else {
         const list = normalizePlayers(s.players);
@@ -2394,6 +2396,7 @@
           if (found >= 0) {
             mySlot = found;
             saveStoredSlot(clean, found);
+            reclaimTried.add(`${clean}|players`);
           } else {
             tryReclaimSeat(clean, 'players', list).then((i) => {
               if (i !== null && roomId === clean) { mySlot = i; saveStoredSlot(clean, i); loginOverlay.classList.remove('open'); setupPresence(); if (latestState) renderAll(latestState); }
@@ -2402,10 +2405,14 @@
         }
         if (mySlot !== null && !ownsSlot(list[mySlot], mySlot)) {
           const wasKicked = !list[mySlot]?.claimed && (list[mySlot]?.ownerId === null);
+          const takenOver = list[mySlot]?.claimed && list[mySlot]?.ownerId && list[mySlot].ownerId !== mySessionId;
           mySlot = null;
           saveStoredSlot(clean, null);
+          reclaimTried.add(`${clean}|players`); // nicht zurückholen – sonst springt der Platz hin und her
           if (wasKicked) {
             pendingKickNotice = 'Du wurdest vom Game Master aus der Lobby entfernt. Du kannst neu beitreten.';
+          } else if (takenOver) {
+            pendingKickNotice = 'Dein Platz wird jetzt in einem anderen Tab oder auf einem anderen Gerät gespielt.';
           }
         }
       }
@@ -2506,8 +2513,11 @@
 
   // Rückkehr auf den eigenen (offline) Platz mit dem gespeicherten Schlüssel.
   let reclaimBusy = false;
+  const reclaimTried = new Set(); // pro Seitenaufruf nur einmal – verhindert Hin-und-her zwischen zwei Tabs
   async function tryReclaimSeat(targetRoom, coll, list) {
     if (reclaimBusy || isClaiming) return null;
+    if (reclaimTried.has(`${targetRoom}|${coll}`)) return null;
+    reclaimTried.add(`${targetRoom}|${coll}`);
     const keys = loadSeatKeys(targetRoom);
     if (!Object.keys(keys).length) return null;
     reclaimBusy = true;
@@ -2515,7 +2525,7 @@
     for (let i = 0; i < list.length; i++) {
       const old = keys[`${coll}:${i}`];
       const p = list[i];
-      if (!old || !p?.claimed || p.online === true || p.ownerId === mySessionId) continue;
+      if (!old || !p?.claimed || p.ownerId === mySessionId) continue;
       const key = newSeatKey();
       const base = `${ROOMS_ROOT}/${targetRoom}/${coll}/${i}`;
       try {
@@ -2619,6 +2629,8 @@
   // v2: Online-Status – die Regie sieht, wer noch verbunden ist (⚫ = offline, kann gekickt werden).
   let presenceKey = '';
   let presenceDisconnect = null;
+  let presenceWatchOff = null;
+  let isConnected = false;
   function setupPresence() {
     if (isClaiming) return; // nicht während einer laufenden Platz-Transaktion schreiben
     const isBo3 = isIntermissionInvite;
@@ -2629,15 +2641,24 @@
       presenceDisconnect.cancel().catch(() => {});
       presenceDisconnect = null;
     }
+    if (presenceWatchOff) { presenceWatchOff(); presenceWatchOff = null; }
     presenceKey = key;
     if (!key) return;
     const onlineRef = ref(db, `${ROOMS_ROOT}/${roomId}/${isBo3 ? 'intermissionPlayers' : 'players'}/${idx}/online`);
     presenceDisconnect = onDisconnect(onlineRef);
     presenceDisconnect.set(false).catch(() => {});
     set(onlineRef, true).catch(() => {});
+    // Wird der Platz verspätet auf „offline“ gesetzt (z. B. alte Verbindung nach dem Neuladen), sofort wieder online melden
+    if (presenceWatchOff) presenceWatchOff();
+    const watchKey = key;
+    presenceWatchOff = onValue(onlineRef, (snap) => {
+      if (presenceKey !== watchKey || !isConnected) return;
+      if (snap.val() === false) set(onlineRef, true).catch(() => {});
+    });
   }
 
   onValue(ref(db, '.info/connected'), (snap) => {
+    isConnected = snap.val() === true;
     if (snap.val() === true && presenceKey) {
       const keep = presenceKey;
       presenceKey = '';
