@@ -283,7 +283,6 @@ export function renderPokerView(root, s, ctx = {}) {
     <div class="pk-stat"><div class="pk-ic">#</div><div><small>Runde</small><b>${poker.handNo || '–'}${poker.stage === 'betting' ? `<em>Phase ${poker.bettingRound}/${poker.totalRounds}</em>` : ''}</b></div></div>
     <div class="pk-stat"><div class="pk-ic">★</div><div><small>Zu gewinnen</small><b>${fmt(potAmount)}</b></div></div>
     <div class="pk-stat"><div class="pk-ic">↑</div><div><small>Mithalten ab</small><b>${poker.stage === 'betting' ? fmt(poker.currentBet) : '–'}</b></div></div>
-    <div class="pk-stat"><div class="pk-ic">½</div><div><small>Pflichtpunkte</small><b>${fmt(poker.settings.smallBlind)} / ${fmt(poker.settings.bigBlind)}</b></div></div>
   </div>`;
   const question = `<div class="pk-card pk-question">${poker.question ? escapeHtml(poker.question) + (poker.unit ? ` <span class="pk-unit">(${escapeHtml(poker.unit)})</span>` : '') : 'Gleich geht’s los …'}</div>`;
   let rowsHtml = '';
