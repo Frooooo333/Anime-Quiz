@@ -2994,7 +2994,8 @@
     const iPlayers = normalizeIntermissionPlayers(state.intermissionPlayers);
     const nextAttempted = { ...bo3.attemptedSlots, [first.slot]: true };
     const otherSlot = first.slot === 0 ? 1 : 0;
-    const otherAlreadyTried = !!nextAttempted[otherSlot];
+    // Ist der andere Platz leer (nur ein BO3-Spieler da), gibt es niemanden zum Nachbuzzern → Lösung zeigen
+    const otherAlreadyTried = !!nextAttempted[otherSlot] || !iPlayers[otherSlot]?.claimed;
 
     if (!otherAlreadyTried) {
       update(ref(db, `${ROOMS_ROOT}/${roomId}/bo3`), {
@@ -3011,7 +3012,7 @@
         buzzerOpen: false,
         fx: { kind: 'wrong', id: Date.now() },
         revealAnswer: bo3AnswerText(bo3.questionIndex, curQ),
-        lastOutcomeText: '✖ Beide falsch'
+        lastOutcomeText: nextAttempted[otherSlot] ? '✖ Beide falsch' : `✖ ${iPlayers[first.slot]?.name || first.name} falsch`
       });
       roomStatusEl.textContent = 'Beide falsch – Lösung wird angezeigt. Weiter mit „⏭ Nächste Frage / Sieger“.';
     }
