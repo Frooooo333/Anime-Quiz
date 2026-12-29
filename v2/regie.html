@@ -548,6 +548,16 @@
     .player-row { grid-template-columns: 1fr 80px auto auto; }
     .monitor-grid, .buzzer-queue-list, .bo3-grid-2 { grid-template-columns: 1fr; }
   }
+  .bid-sol { border:1px solid rgba(255,255,255,.14); border-radius:12px; background:rgba(0,0,0,.28); padding:12px; margin-bottom:12px; }
+  .bid-sol-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+  .bid-sol-sub { font-size:13px; opacity:.75; margin-top:3px; }
+  .bid-sol input[type=text], .bid-sol textarea { width:100%; box-sizing:border-box; }
+  .bid-sol-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; max-height:340px; overflow-y:auto; }
+  .bid-sol-list button { font:inherit; font-size:14px; font-weight:700; color:#fff; background:#1b1b26; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:7px 11px; text-align:left; cursor:default; }
+  .bid-sol-list.live button { cursor:pointer; }
+  .bid-sol-list.live button:hover { border-color:#fbbf24; }
+  .bid-sol-list button.next { border-color:#fbbf24; box-shadow:0 0 0 1px #fbbf24; }
+  .bid-sol-list button.done { background:#065f46; border-color:#10b981; }
 </style>
 </head>
 <body>
@@ -1105,6 +1115,23 @@
       <button type="button" class="btn green" id="bidSuccessBtn">✔ Geschafft</button>
       <button type="button" class="btn red" id="bidFailBtn">✖ Nicht geschafft</button>
     </div>
+    <div class="bid-sol">
+      <div class="bid-sol-head">
+        <div><b id="bidSolTitle"></b><div class="bid-sol-sub" id="bidSolSub"></div></div>
+        <button type="button" class="btn" id="bidSolEditBtn">✏️ Liste bearbeiten</button>
+      </div>
+      <div id="bidSolView">
+        <input type="text" id="bidSolSearch" placeholder="🔍 Tippen und Enter = abhaken" autocomplete="off">
+        <div class="bid-sol-list" id="bidSolList"></div>
+      </div>
+      <div id="bidSolEditor" style="display:none;">
+        <textarea id="bidSolInput" rows="12" placeholder="Eine Lösung pro Zeile"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button type="button" class="btn green" id="bidSolSaveBtn">💾 Liste speichern</button>
+          <button type="button" class="btn" id="bidSolCancelBtn">Abbrechen</button>
+        </div>
+      </div>
+    </div>
     <div class="row">
       <button type="button" class="btn gold" id="bidNextBtn">⏭ Nächste Runde</button>
       <button type="button" class="btn" id="bidUndoBtn">↩ Letztes Gebot zurück</button>
@@ -1200,6 +1227,7 @@
   import { pokerSfx } from './poker-sounds.js';
   import { normalizePoker, handSeats, startHand, beginBetting, applyAction, revealHintAndContinue, showdown, cancelHand, forceFold } from './poker-engine.js';
   import { normalizeBid, doubtSlot, DEFAULT_BID_CATEGORIES } from './bid-ui.js';
+  import { solutionsFor, matchesSolution } from './bid-solutions.js';
 
   const params = new URLSearchParams(location.search);
   let roomId = sanitizeRoom(params.get('room') || 'default');
@@ -2989,7 +3017,88 @@
     const done = bid.stage === 'result' && winner !== undefined;
     document.getElementById('bidNextBtn').classList.toggle('gold', !done);
     document.getElementById('bidWinnerBtn').classList.toggle('gold', done);
+    // Wechselt die Kategorie, während der Editor offen ist, bleibt er bei seiner Kategorie
+    document.getElementById('bidSolTitle').textContent = `💡 Mögliche Lösungen: ${solEditCat || solCategory() || '–'}`;
+    if (!solEditCat) renderBidSolutions();
   }
+
+  // ---- Mögliche Lösungen (nur in der Regie sichtbar) ----
+  const solSearch = document.getElementById('bidSolSearch');
+  let solShown = '';
+  let solEditCat = null;
+  function solCategory() {
+    const { bo3, bid } = currentBid();
+    return bo3.active && bid.category ? bid.category : (document.getElementById('bidCatSelect').value || bid.category);
+  }
+  const customSolutions = () => toList(secretsCache?.bidSols).filter(Boolean);
+  function renderBidSolutions() {
+    const { bo3, bid } = currentBid();
+    const cat = solCategory();
+    const all = solutionsFor(cat, customSolutions());
+    const live = bo3.active && bid.stage === 'prove';
+    const running = bo3.active && bid.category === cat;
+    const named = running ? bid.named : [];
+    const q = solSearch.value.trim();
+    const list = q ? all.filter((x) => matchesSolution(x, q)) : all;
+    const next = live && q ? list.find((x) => !named.includes(x)) : null;
+    const sig = JSON.stringify([cat, list, named, live, next, all.length]);
+    if (sig === solShown) return;
+    solShown = sig;
+    document.getElementById('bidSolTitle').textContent = `💡 Mögliche Lösungen: ${cat || '–'}`;
+    document.getElementById('bidSolSub').textContent = all.length
+      ? `${all.length} Lösungen, nur du siehst sie. ${live ? 'Anklicken = abhaken und mitzählen. Fehlt eine richtige Antwort, „＋1 genannt“ nehmen.' : 'Abhaken geht, sobald die Zeit läuft.'}`
+      : 'Für diese Kategorie gibt es noch keine Liste. Über „Liste bearbeiten“ kannst du eine eintragen.';
+    solSearch.style.display = all.length ? '' : 'none';
+    const box = document.getElementById('bidSolList');
+    box.classList.toggle('live', live);
+    box.innerHTML = list.map((x) => `<button type="button" data-sol="${escapeHtml(x)}" class="${named.includes(x) ? 'done' : ''}${x === next ? ' next' : ''}">${named.includes(x) ? '✓ ' : ''}${escapeHtml(x)}</button>`).join('')
+      || (all.length ? '<span style="opacity:.7;">Nicht in der Liste. Wenn es trotzdem stimmt: „＋1 genannt“.</span>' : '');
+  }
+  function toggleSolution(item) {
+    const { bid } = currentBid();
+    if (bid.stage !== 'prove' || !item) return;
+    const had = bid.named.includes(item);
+    setBidCount(had ? -1 : 1, had ? bid.named.filter((x) => x !== item) : [...bid.named, item]);
+  }
+  document.getElementById('bidSolList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sol]');
+    if (b) toggleSolution(b.dataset.sol);
+  });
+  solSearch.addEventListener('input', renderBidSolutions);
+  solSearch.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { solSearch.value = ''; renderBidSolutions(); }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const item = document.querySelector('#bidSolList .next')?.dataset.sol;
+    if (!item) return;
+    solSearch.value = '';
+    toggleSolution(item);
+    renderBidSolutions();
+  });
+  document.getElementById('bidCatSelect').addEventListener('change', renderBidSolutions);
+  function showSolEditor(cat) {
+    solEditCat = cat;
+    document.getElementById('bidSolEditor').style.display = cat ? '' : 'none';
+    document.getElementById('bidSolView').style.display = cat ? 'none' : '';
+    document.getElementById('bidSolEditBtn').style.display = cat ? 'none' : '';
+    if (cat) document.getElementById('bidSolInput').value = solutionsFor(cat, customSolutions()).join('\n');
+  }
+  document.getElementById('bidSolEditBtn').addEventListener('click', () => { const c = solCategory(); if (c) { showSolEditor(c); document.getElementById('bidSolInput').focus(); } });
+  document.getElementById('bidSolCancelBtn').addEventListener('click', () => showSolEditor(null));
+  document.getElementById('bidSolSaveBtn').addEventListener('click', async () => {
+    const cat = solEditCat;
+    const items = [...new Set(document.getElementById('bidSolInput').value.split('\n').map((x) => x.trim().slice(0, 120)).filter(Boolean))].slice(0, 400);
+    const rest = customSolutions().filter((e) => e.cat !== cat);
+    try {
+      // Leere Liste = wieder die mitgelieferte Liste
+      await fbSet(ref(db, `${SECRETS_ROOT}/${roomId}/bidSols`), items.length ? [...rest, { cat, items }] : (rest.length ? rest : null));
+      showSolEditor(null);
+      renderBidSolutions();
+      roomStatusEl.textContent = items.length ? `💾 ${items.length} Lösungen gespeichert: ${cat}` : `💾 Eigene Liste gelöscht: ${cat}`;
+    } catch (err) {
+      roomStatusEl.textContent = `⚠️ Speichern fehlgeschlagen: ${err?.code || err}`;
+    }
+  });
 
   /** Neues Gebot eintragen; danach darf nur der Gegner „Beweis es!“ drücken. */
   function placeBid(slot, amount) {
@@ -3037,16 +3146,18 @@
   document.getElementById('bidProveBtn').addEventListener('click', () => {
     const { bo3, bid } = currentBid();
     if (!bo3.active || bid.stage !== 'bid' || bid.bidder === null) return;
-    update(bo3Ref(), { buzzerOpen: false, 'bid/stage': 'prove', 'bid/count': 0, 'bid/timer': { secs: bid.secs, endsAt: serverNow() + bid.secs * 1000 } });
+    update(bo3Ref(), { buzzerOpen: false, 'bid/stage': 'prove', 'bid/count': 0, 'bid/named': null, 'bid/timer': { secs: bid.secs, endsAt: serverNow() + bid.secs * 1000 } });
+    solSearch.value = '';
+    solSearch.focus({ preventScroll: true });
   });
-  function setBidCount(delta) {
+  function setBidCount(delta, named) {
     const { bid } = currentBid();
     if (bid.stage !== 'prove') return;
     const count = Math.max(0, bid.count + delta);
-    if (count >= bid.amount) finishBidRound(true, count);
-    else update(bo3Ref(), { 'bid/count': count });
+    if (count >= bid.amount) finishBidRound(true, count, named);
+    else update(bo3Ref(), { 'bid/count': count, 'bid/named': named || bid.named });
   }
-  function finishBidRound(success, count) {
+  function finishBidRound(success, count, named) {
     const { bid, players } = currentBid();
     if (bid.stage !== 'prove') return; // verhindert doppelte Punkte bei Doppelklick
     const slot = success ? bid.bidder : 1 - bid.bidder;
@@ -3055,6 +3166,7 @@
       'bo3/bid/stage': 'result',
       'bo3/bid/success': success,
       'bo3/bid/count': count ?? (success ? bid.amount : bid.count),
+      'bo3/bid/named': named || bid.named,
       'bo3/bid/timer': null,
       'bo3/buzzerSequence': [],
       'bo3/fx': { kind: success ? 'correct' : 'wrong', id: Date.now() }

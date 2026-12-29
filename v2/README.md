@@ -58,6 +58,7 @@ Im Tab **„⚔️ Zwischensequenz“** oben das Spiel wählen. Beide Spiele nut
 2. Die beiden bieten laut, wie viele Begriffe sie nennen können. Die Regie trägt die Gebote ein (+1, +2, +5 oder Zahl).
 3. Der Gegner drückt **„Beweis es!“** (oder die Leertaste). Die Regie klickt **„▶ Zeit starten“**.
 4. Für jeden richtigen Begriff **„＋1 genannt“** klicken. Ist das Gebot erreicht, gibt es automatisch den Punkt. Sonst **„✖ Nicht geschafft“**, dann bekommt der Gegner den Punkt.
+   Unter den Knöpfen stehen die **möglichen Lösungen** (nur in der Regie): Anklicken oder tippen + Enter hakt ab und zählt mit. „✏️ Liste bearbeiten“ ändert die Liste oder legt für eigene Kategorien eine an.
 5. **„⏭ Nächste Runde“** bzw. am Ende **„🏆 Sieger zeigen“**.
 
 Kategorien, Zeit und nötige Siege stehen in der Karte darunter.

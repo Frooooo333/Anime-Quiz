@@ -31,7 +31,8 @@ export function normalizeBid(raw) {
     bidder: last ? last.slot : null,
     count: int(r.count, 0, 0, 999),
     timer: r.timer || null,
-    success: !!r.success
+    success: !!r.success,
+    named: Object.values(r.named || {}).map(String)
   };
 }
 
