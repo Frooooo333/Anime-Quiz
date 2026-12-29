@@ -49,6 +49,19 @@ Die Spieler-Cams stehen links und rechts, in der Mitte stehen Frage, Hinweise un
 - Punkte lassen sich in der Regie jederzeit von Hand vergeben (−100/−10/+10/+100 oder direkt eintippen).
 - „🏆 Sieger-Animation (Endstand)“ zeigt das Podest nach Punkten, „🙈 Sieger ausblenden“ blendet es im Stream und bei den Spielern wieder aus.
 
+## ⚔️ Zwischensequenz: BO3-Quiz oder „Ich biete mehr“
+
+Im Tab **„⚔️ Zwischensequenz“** oben das Spiel wählen. Beide Spiele nutzen denselben Link und dieselben 2 Plätze, umschalten geht auch mittendrin.
+
+**Ich biete mehr**
+1. **Starten.** Die erste Kategorie erscheint.
+2. Die beiden bieten laut, wie viele Begriffe sie nennen können. Die Regie trägt die Gebote ein (+1, +2, +5 oder Zahl).
+3. Der Gegner drückt **„Beweis es!“** (oder die Leertaste). Die Regie klickt **„▶ Zeit starten“**.
+4. Für jeden richtigen Begriff **„＋1 genannt“** klicken. Ist das Gebot erreicht, gibt es automatisch den Punkt. Sonst **„✖ Nicht geschafft“**, dann bekommt der Gegner den Punkt.
+5. **„⏭ Nächste Runde“** bzw. am Ende **„🏆 Sieger zeigen“**.
+
+Kategorien, Zeit und nötige Siege stehen in der Karte darunter.
+
 ## 👥 Spieleranzahl & 📷 Spieler-Kameras
 
 - **Spieleranzahl:** Im Tab „👥 Teilnehmer“ stellst du 2–10 Plätze ein. Das gilt für Quiz und Schätz-Duell.

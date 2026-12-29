@@ -382,6 +382,7 @@ export function normalizeBuzzerState(rawBuzzer) {
 export function normalizeBo3State(rawBo3) {
   const cleanSeq = normalizeBuzzList(rawBo3?.buzzerSequence, 'BO3-SPIELER');
   return {
+    game: rawBo3?.game === 'bid' ? 'bid' : 'bo3', // welches Spiel läuft: BO3-Quiz oder „Ich biete mehr“
     active: !!rawBo3?.active,
     finished: !!rawBo3?.finished,
     pausedNormalQuiz: !!rawBo3?.pausedNormalQuiz,
@@ -516,8 +517,8 @@ export function getTimerRemaining(timerObj) {
 // ---------------------------------------------------------------------
 //  v2: Update-Hinweis – neue Version auf GitHub erkennen und frisch laden
 // ---------------------------------------------------------------------
-export const BUILD = '20261227062545';
-const APP_FILES = ['index.html', 'regie.html', 'stream.html', 'shared.js', 'poker-engine.js', 'poker-ui.js',
+export const BUILD = '20261229025442';
+const APP_FILES = ['index.html', 'regie.html', 'stream.html', 'shared.js', 'poker-engine.js', 'poker-ui.js', 'bid-ui.js',
   'poker-sounds.js', 'poker-fx.js', 'playercams.js', 'duo-ui.js'];
 
 async function freshReload() {

@@ -1494,7 +1494,7 @@
     <div class="q-head">
       <div class="q-head-left">
         <div class="q-cat-title" id="bo3QCounter">⚔️ ZWISCHENSEQUENZ • FRAGE 1 / 3</div>
-        <div class="all-play-badge visible">BEST OF 3</div>
+        <div class="all-play-badge visible" id="bo3Badge">BEST OF 3</div>
       </div>
       <div class="q-badges">
         <div class="q-pts-box" id="bo3QPtsBox">1 PUNKT</div>
@@ -1507,6 +1507,7 @@
       <div class="bo3-answer-reveal" id="bo3AnswerReveal"><div class="bo3-ans-lbl">ANTWORT</div><div class="bo3-ans-val" id="bo3AnswerVal"></div></div>
 
       <div class="bo3-scores-strip" id="bo3ScoresStrip"></div>
+      <div class="bid-stage" id="bidStage"></div>
 
       <div class="buzzer-stage visible" id="bo3PlayerBuzzerStage">
         <div class="buzzer-top-bar">
@@ -1524,11 +1525,11 @@
 <div class="bo3-winner-mini" id="bo3WinnerMini">
   <div class="bo3-winner-box">
     <div style="font-size:48px;line-height:1;">🏆</div>
-    <div class="winner-kicker" style="margin-top:8px;">BO3 ZWISCHENSEQUENZ • SIEGER</div>
+    <div class="winner-kicker" id="bo3MiniKicker" style="margin-top:8px;">BO3 ZWISCHENSEQUENZ • SIEGER</div>
     <div class="winner-names" id="bo3MiniWinnerName" style="font-size:32px;min-height:40px;">SIEGER</div>
     <div class="winner-score-badge" id="bo3MiniWinnerScore">0 : 0</div>
     <div style="margin-top:12px;font-size:12px;color:#a1a1aa;" id="bo3MiniLockNotice">
-      Zwischensequenz beendet – BO3-Teilnehmer sind gesperrt.
+      Zwischensequenz beendet – Teilnehmer sind gesperrt.
     </div>
     <div style="margin-top:16px;">
       <button type="button" class="send-ans-btn" id="closeBo3MiniBtn">Schließen</button>
@@ -1586,6 +1587,7 @@
   } from './shared.js';
   import { normalizePoker, actionOptions } from './poker-engine.js';
   import { injectPokerStyles, renderPokerView, mountCams, pokerTurnLabel, chipIcon, placeHostCam } from './poker-ui.js';
+  import { renderBidOverlay, bidButtonState } from './bid-ui.js';
   import { PlayerCamPublisher, PlayerCamViewer } from './playercams.js';
   import { createPokerSoundWatcher } from './poker-sounds.js';
   import { createPokerFx } from './poker-fx.js';
@@ -1927,10 +1929,11 @@
       winName = s0 > s1 ? (iPlayers[0]?.name || 'BO3-SPIELER 1') : (iPlayers[1]?.name || 'BO3-SPIELER 2');
     }
 
+    document.getElementById('bo3MiniKicker').textContent = bo3.game === 'bid' ? 'ICH BIETE MEHR • SIEGER' : 'BO3 ZWISCHENSEQUENZ • SIEGER';
     document.getElementById('bo3MiniWinnerName').textContent = winName;
     document.getElementById('bo3MiniWinnerScore').textContent = `${s0} : ${s1}`;
     document.getElementById('bo3MiniLockNotice').textContent =
-      'BO3 beendet – Zwischensequenz-Teilnehmer sind gesperrt und können nichts mehr machen.';
+      'Zwischensequenz beendet – Teilnehmer sind gesperrt und können nichts mehr machen.';
     bo3WinnerMiniEl.classList.add('open');
 
     playRankSoundAndWait(1, bo3.winnerSound || '', () => {});
@@ -2317,8 +2320,8 @@
     loginRoomInput.value = roomId;
 
     if (isIntermissionInvite) {
-      document.getElementById('loginBoxTitle').textContent = '⚔️ BO3-Zwischensequenz • 2 Teilnehmer';
-      document.getElementById('loginSlotLabel').textContent = 'BO3-Platz wählen (nur Zwischensequenz)';
+      document.getElementById('loginBoxTitle').textContent = '⚔️ Zwischensequenz • 2 Teilnehmer';
+      document.getElementById('loginSlotLabel').textContent = 'Platz wählen (nur Zwischensequenz)';
       const list = normalizeIntermissionPlayers(latestState?.intermissionPlayers);
       if (myBo3Slot !== null && list[myBo3Slot] && ownsSlot(list[myBo3Slot], myBo3Slot)) {
         loginNameInput.value = list[myBo3Slot].name || '';
@@ -3062,6 +3065,21 @@
     }
 
     overlay.classList.add('open');
+    const isBid = bo3.game === 'bid';
+    overlay.classList.toggle('is-bid', isBid);
+    document.getElementById('bo3Badge').textContent = isBid ? 'BIETEN' : 'BEST OF 3';
+    if (isBid) {
+      const meIn = isIntermissionInvite && myBo3Slot !== null && ownsSlot(iPlayers[myBo3Slot], myBo3Slot);
+      const { bid } = renderBidOverlay(bo3, s.bo3.bid, iPlayers, { mySlot: meIn ? myBo3Slot : null });
+      const btn = document.getElementById('bo3PlayerBuzzBtn');
+      const st = meIn ? bidButtonState(bo3, bid, iPlayers, myBo3Slot) : { text: '👤 JETZT ANMELDEN', disabled: false };
+      document.getElementById('bo3PlayerBuzzerStage').style.display = meIn || isIntermissionInvite ? '' : 'none'; // Zuschauer und Quiz-Spieler brauchen keinen Knopf
+      btn.textContent = st.text;
+      btn.disabled = st.disabled;
+      btn.classList.toggle('my-turn', !!st.myTurn);
+      return;
+    }
+    document.getElementById('bo3PlayerBuzzerStage').style.display = '';
     const curQ = bo3.questions[bo3.questionIndex] || { question: '', answer: '', points: 1 };
     document.getElementById('bo3QCounter').textContent = `⚔️ ZWISCHENSEQUENZ • FRAGE ${bo3.questionIndex + 1} / 3`;
     document.getElementById('bo3QPtsBox').textContent = `${curQ.points || 1} ${(curQ.points || 1) === 1 ? 'PUNKT' : 'PUNKTE'}`;

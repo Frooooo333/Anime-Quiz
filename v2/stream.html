@@ -1289,7 +1289,7 @@
     <div class="q-head">
       <div class="q-head-left">
         <div class="q-cat-title" id="bo3QCounter">⚔️ ZWISCHENSEQUENZ • FRAGE 1 / 3</div>
-        <div class="all-play-badge visible">BEST OF 3</div>
+        <div class="all-play-badge visible" id="bo3Badge">BEST OF 3</div>
       </div>
       <div class="q-badges">
         <div class="q-pts-box" id="bo3QPtsBox">1 PUNKT</div>
@@ -1301,6 +1301,7 @@
       <div class="bo3-outcome-banner" id="bo3OutcomeBanner"></div>
 
       <div class="bo3-scores-strip" id="bo3ScoresStrip"></div>
+      <div class="bid-stage" id="bidStage"></div>
 
       <div class="bs" id="bo3Spot"><div class="bs-inner"><div class="bs-label" id="bo3SpotLabel"></div><div class="bs-name" id="bo3SpotName"></div></div></div>
       <div class="bo3-answer-reveal" id="bo3AnswerReveal"><div class="bo3-ans-lbl">ANTWORT</div><div class="bo3-ans-val" id="bo3AnswerVal"></div></div>
@@ -1318,11 +1319,11 @@
 <div class="bo3-winner-mini" id="bo3WinnerMini">
   <div class="bo3-winner-box">
     <div style="font-size:48px;line-height:1;">🏆</div>
-    <div class="winner-kicker" style="margin-top:8px;">BO3 ZWISCHENSEQUENZ • SIEGER</div>
+    <div class="winner-kicker" id="bo3MiniKicker" style="margin-top:8px;">BO3 ZWISCHENSEQUENZ • SIEGER</div>
     <div class="winner-names" id="bo3MiniWinnerName" style="font-size:32px;min-height:40px;">SIEGER</div>
     <div class="winner-score-badge" id="bo3MiniWinnerScore">0 : 0</div>
     <div style="margin-top:12px;font-size:12px;color:#a1a1aa;" id="bo3MiniLockNotice">
-      Zwischensequenz beendet – BO3-Teilnehmer sind gesperrt.
+      Zwischensequenz beendet – Teilnehmer sind gesperrt.
     </div>
   </div>
 </div>
@@ -1371,6 +1372,7 @@
     getPlayerCount
   } from './shared.js';
   import { injectPokerStyles, renderPokerView, mountCams, pokerTurnLabel, placeHostCam } from './poker-ui.js';
+  import { renderBidOverlay } from './bid-ui.js';
   import { PlayerCamViewer } from './playercams.js';
   import { createPokerSoundWatcher } from './poker-sounds.js';
   import { createPokerFx } from './poker-fx.js';
@@ -1608,10 +1610,11 @@
       winName = s0 > s1 ? (iPlayers[0]?.name || 'BO3-SPIELER 1') : (iPlayers[1]?.name || 'BO3-SPIELER 2');
     }
 
+    document.getElementById('bo3MiniKicker').textContent = bo3.game === 'bid' ? 'ICH BIETE MEHR • SIEGER' : 'BO3 ZWISCHENSEQUENZ • SIEGER';
     document.getElementById('bo3MiniWinnerName').textContent = winName;
     document.getElementById('bo3MiniWinnerScore').textContent = `${s0} : ${s1}`;
     document.getElementById('bo3MiniLockNotice').textContent =
-      'BO3 beendet – Zwischensequenz-Teilnehmer sind gesperrt.';
+      'Zwischensequenz beendet – Teilnehmer sind gesperrt.';
     bo3WinnerMiniEl.classList.add('open');
 
     playRankSoundAndWait(1, bo3.winnerSound || '', () => {
@@ -2120,6 +2123,37 @@
   }
 
   let lastBo3FxId = null;
+  function playBo3Fx(s) {
+    // v2: Sound + Blitz bei Richtig/Falsch in der Zwischensequenz
+    const fx = s?.bo3?.fx;
+    if (fx && fx.id) {
+      if (lastBo3FxId !== null && fx.id !== lastBo3FxId) {
+        triggerFlash(fx.kind === 'correct' ? 'correct' : 'wrong');
+        if (fx.kind === 'correct') playCorrectSfx(); else playWrongSfx();
+      }
+      lastBo3FxId = fx.id;
+    } else if (lastBo3FxId === null) {
+      lastBo3FxId = 0;
+    }
+  }
+
+  /** „Ich biete mehr“: Ton in den letzten 5 Sekunden und beim Ablauf der Zeit */
+  function bidTickSfx(left) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    const t = ctx.currentTime;
+    const len = left === 0 ? 0.9 : 0.12;
+    o.type = left === 0 ? 'sawtooth' : 'square';
+    o.frequency.value = left === 0 ? 160 : 880;
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + len);
+  }
+
   function renderBo3Overlay(s) {
     const bo3 = normalizeBo3State(s?.bo3);
     const iPlayers = normalizeIntermissionPlayers(s?.intermissionPlayers);
@@ -2131,6 +2165,14 @@
     }
 
     overlay.classList.add('open');
+    const isBid = bo3.game === 'bid';
+    overlay.classList.toggle('is-bid', isBid);
+    document.getElementById('bo3Badge').textContent = isBid ? 'BIETEN' : 'BEST OF 3';
+    if (isBid) {
+      renderBidOverlay(bo3, s.bo3.bid, iPlayers, { onTick: bidTickSfx });
+      playBo3Fx(s);
+      return;
+    }
     const curQ = bo3.questions[bo3.questionIndex] || { question: '', answer: '', points: 1 };
     document.getElementById('bo3QCounter').textContent = `⚔️ ZWISCHENSEQUENZ • FRAGE ${bo3.questionIndex + 1} / 3`;
     document.getElementById('bo3QPtsBox').textContent = `${curQ.points || 1} ${(curQ.points || 1) === 1 ? 'PUNKT' : 'PUNKTE'}`;
@@ -2151,17 +2193,7 @@
       `;
     }).join('');
 
-    // v2: Sound + Blitz bei Richtig/Falsch in der Zwischensequenz
-    const fx = s?.bo3?.fx;
-    if (fx && fx.id) {
-      if (lastBo3FxId !== null && fx.id !== lastBo3FxId) {
-        triggerFlash(fx.kind === 'correct' ? 'correct' : 'wrong');
-        if (fx.kind === 'correct') playCorrectSfx(); else playWrongSfx();
-      }
-      lastBo3FxId = fx.id;
-    } else if (lastBo3FxId === null) {
-      lastBo3FxId = 0;
-    }
+    playBo3Fx(s);
 
     // v2: gleiche Buzzer-Anzeige wie im Quiz – wer gebuzzert hat, groß in der Mitte
     const spot = document.getElementById('bo3Spot');
@@ -2255,7 +2287,7 @@
 
     if (bo3.active) {
       turnSubEl.textContent = 'QUIZ PAUSIERT';
-      turnPlayerEl.textContent = 'BO3 AKTIV';
+      turnPlayerEl.textContent = bo3.game === 'bid' ? 'ICH BIETE MEHR' : 'BO3 AKTIV';
     } else if (s.mode === 'poker') {
       const t = pokerTurnLabel(s);
       turnSubEl.textContent = t.sub;
