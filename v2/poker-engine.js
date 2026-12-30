@@ -2,7 +2,8 @@
 //  Poker-Quiz – Spiellogik (reine Funktionen, ohne Datenbank)
 //  Ablauf pro Hand:
 //    Schätzfrage → alle tippen geheim → Setzrunde 1 → Hinweis 1 →
-//    Setzrunde 2 → Hinweis 2 → Setzrunde 3 → Auflösung (Showdown)
+//    Setzrunde 2 → Hinweis 2 → Setzrunde 3 → Lösung zeigen →
+//    letzte Setzrunde → Tipps aufdecken (Showdown)
 //  Wer am nächsten an der Lösung liegt (und nicht ausgestiegen ist),
 //  gewinnt den Pot. Mit Side-Pots für All-ins, Gleichstand = Teilung.
 // =====================================================================
@@ -336,6 +337,32 @@ export function revealHintAndContinue(pokerRaw, playersChips, count, hintText) {
   return finishIfNeeded(poker, chips, count);
 }
 
+/** Lösung zeigen (Tipps bleiben geheim) und die letzte Setzrunde starten. */
+export function revealAnswerAndContinue(pokerRaw, playersChips, count, answer) {
+  const poker = clone(normalizePoker(pokerRaw));
+  const chips = [...playersChips];
+  if (poker.stage !== 'roundDone') return { error: 'Die Phase läuft noch.' };
+  if (poker.uncontested !== null) return { error: 'Nur noch ein Spieler übrig – direkt auflösen.' };
+  if (poker.bettingRound < poker.totalRounds) return { error: 'Erst alle Hinweise aufdecken.' };
+  if (poker.answer !== null) return { error: 'Die Lösung ist schon zu sehen – jetzt Tipps aufdecken.' };
+  poker.answer = String(answer);
+  poker.bettingRound = poker.totalRounds + 1;
+  poker.bets = {};
+  poker.currentBet = 0;
+  poker.minRaise = poker.settings.bigBlind;
+  poker.acted = {};
+  addLog(poker, `Lösung gezeigt: ${answer}`);
+  // Kann höchstens noch einer setzen (Rest hat alles riskiert), entfällt die letzte Setzrunde
+  if (activeSlots(poker, count).filter((s) => canAct(poker, chips, s)).length <= 1) {
+    poker.stage = 'roundDone';
+    poker.turn = null;
+    return { poker, chips };
+  }
+  poker.stage = 'betting';
+  poker.turn = nextSeat(poker.dealer, handSeats(poker, count), (s) => canAct(poker, chips, s));
+  return finishIfNeeded(poker, chips, count);
+}
+
 /**
  * Pots berechnen (Haupt- und Side-Pots) aus den Einsätzen.
  * Gibt [{ amount, eligible:[slots] }] zurück.
@@ -431,6 +458,7 @@ export function cancelHand(pokerRaw, playersChips, count) {
     chips[i] = num(chips[i]) + num(poker.contrib[i]);
   }
   poker.stage = 'idle';
+  poker.answer = null;
   poker.pot = 0;
   poker.contrib = {};
   poker.bets = {};

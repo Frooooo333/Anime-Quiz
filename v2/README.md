@@ -41,10 +41,12 @@ Die Spieler-Cams stehen links und rechts, in der Mitte stehen Frage, Hinweise un
 2. Alle tippen **geheim** eine Zahl. Optional läuft dabei ein Timer.
 3. **Phase 1:** Beim Start werden die Pflichtpunkte abgezogen (nur von Spielern, die getippt haben). Jeder Spieler kann aufgeben, abwarten, mithalten, steigern oder alles riskieren.
 4. **Hinweis 1** aufdecken, dann Phase 2. **Hinweis 2** aufdecken, dann Phase 3.
-5. **Auflösen:** Wer am nächsten an der Lösung liegt und nicht aufgegeben hat, bekommt alle riskierten Punkte („Zu gewinnen“). Teilungen werden automatisch berechnet.
+5. **Lösung zeigen:** Alle sehen die richtige Antwort, die Tipps bleiben geheim. Danach kommt die **letzte Phase**.
+6. **Tipps aufdecken:** Wer am nächsten an der Lösung liegt und nicht aufgegeben hat, bekommt alle riskierten Punkte („Zu gewinnen“). Teilungen werden automatisch berechnet.
 
 - Die Regie rechnet alle Züge aus. Die Regie-Seite muss deshalb während des Spiels offen bleiben.
-- Die Tipps sind bis zur Auflösung geheim. Nur die Regie sieht sie (Tabelle im Tab „⚡ Schätz-Duell“).
+- Haben alle anderen aufgegeben, kann direkt aufgelöst werden. Haben alle bis auf höchstens einen alles riskiert, entfällt die letzte Phase.
+- Die Tipps sind bis zum Aufdecken geheim. Nur die Regie sieht sie (Tabelle im Tab „⚡ Schätz-Duell“).
 - Fragen stehen im Tab „⚡ Schätz-Duell“ oder in der Quiz-Datei unter `"poker"`.
 - Punkte lassen sich in der Regie jederzeit von Hand vergeben (−100/−10/+10/+100 oder direkt eintippen).
 - „🏆 Sieger-Animation (Endstand)“ zeigt das Podest nach Punkten, „🙈 Sieger ausblenden“ blendet es im Stream und bei den Spielern wieder aus.

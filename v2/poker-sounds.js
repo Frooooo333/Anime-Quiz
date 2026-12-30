@@ -211,6 +211,7 @@ export function createPokerSoundWatcher(opts = {}) {
         handNo: p.handNo,
         stage: p.stage,
         hints: p.hints.length,
+        answer: p.answer !== null,
         actionKey: p.lastAction ? `${p.handNo}-${p.lastAction.at}` : '',
         action: p.lastAction,
         turn: p.turn,
@@ -227,7 +228,7 @@ export function createPokerSoundWatcher(opts = {}) {
         else if (kind === 'raise') charge(6, 0.05);
         else charge(3);
       }
-      if (snap.hints > prev.hints) decrypt();
+      if (snap.hints > prev.hints || (snap.answer && !prev.answer && snap.stage !== 'showdown')) decrypt();
       if (snap.stage === 'showdown' && prev.stage !== 'showdown') setTimeout(winFanfare, 250);
       if (opts.yourTurn && mySlot !== null && snap.stage === 'betting' && snap.turn === mySlot &&
           (prev.turn !== mySlot || prev.stage !== 'betting' || snap.actionKey !== prev.actionKey)) {

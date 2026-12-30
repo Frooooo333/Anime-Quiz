@@ -3929,7 +3929,7 @@
     }
     let info = '';
     if (poker.stage === 'betting') info = `⏳ ${escapeHtml(nameOf(poker.turn))} ist dran …`;
-    else if (poker.stage === 'roundDone') info = '💡 Gleich geht’s weiter …';
+    else if (poker.stage === 'roundDone') info = poker.answer !== null ? '👀 Gleich werden die Tipps aufgedeckt …' : '💡 Gleich geht’s weiter …';
     else if (poker.stage === 'showdown') {
       const w = poker.result?.won?.[me];
       info = w ? `🏆 Du gewinnst ${w} Punkte!` : '😬 Diesmal nicht – nächste Runde!';

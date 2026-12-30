@@ -94,7 +94,7 @@ body.poker-mode .pk-wrap { display:grid; flex:1; min-height:0; container-type:si
 .pk-host { flex:1; min-height:0; display:flex; justify-content:center; align-items:flex-end; }
 body.cam-hidden .pk-host { display:none; }
 .pk-host.tiny { visibility:hidden; }
-#pokerView .pk-host .cam-dock { position:relative; top:auto; right:auto; width:auto; height:100%; max-width:100%; aspect-ratio:16 / 9; display:block; z-index:auto; }
+#pokerView .pk-host .cam-dock { position:relative; top:auto; right:auto; width:auto; height:var(--hh, 40vh); max-width:100%; aspect-ratio:16 / 9; display:block; z-index:auto; }
 #pokerView .pk-host .cam-frame { height:100%; border:3px solid var(--fr); border-radius:16px; box-shadow:none; }
 #pokerView .pk-host .cam-label-box { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); background:var(--fr); color:#1c1203; border:none; border-radius:999px; padding:6px 18px; font-size:14px; }
 
@@ -257,7 +257,11 @@ function sizeColumns(root) {
   root.style.setProperty('--cw', `${cw}px`);
   // Moderator-Cam ausblenden, wenn unten zu wenig Platz ist (z. B. auf kleinen Spieler-Bildschirmen)
   const host = root.querySelector('.pk-host');
-  if (host) host.classList.toggle('tiny', host.clientHeight < 60);
+  if (host) {
+    host.classList.toggle('tiny', host.clientHeight < 60);
+    // immer 16:9 und höchstens so groß wie während einer Runde (sonst füllt sie vor dem Start die ganze Mitte)
+    host.style.setProperty('--hh', `${Math.floor(Math.min(host.clientHeight, host.clientWidth * 9 / 16, h * 0.45))}px`);
+  }
 }
 
 
@@ -300,6 +304,7 @@ export function renderPokerView(root, s, ctx = {}) {
   const awardAge = award && award.amount ? evAge(`w${award.id}`) : Infinity;
   const roundAge = poker.handNo ? evAge(`h${poker.handNo}`) : Infinity;
   const sdAge = poker.stage === 'showdown' ? evAge(`s${poker.handNo}`) : Infinity;
+  const ansAge = poker.answer !== null ? evAge(`l${poker.handNo}`) : Infinity;
   const potAge = evAge(`p${poker.handNo}-${poker.pot}`);
   ev.first = false;
   const kindOfAct = (a) => a.kind || (a.type === 'fold' ? 'fold' : a.type === 'check' ? 'check' : a.type === 'allin' ? 'allin' : a.type === 'raise' ? 'raise' : 'call');
@@ -380,7 +385,7 @@ export function renderPokerView(root, s, ctx = {}) {
   // ---------- Mitte ----------
   const potAmount = poker.pot || (poker.stage === 'showdown' ? Object.values(won).reduce((a, b) => a + Number(b || 0), 0) : 0);
   const stats = `<div class="pk-card pk-stats">
-    <div class="pk-stat"><div class="pk-ic">#</div><div><small>Runde</small><b>${poker.handNo || '–'}${poker.stage === 'betting' ? `<em>Phase ${poker.bettingRound}/${poker.totalRounds}</em>` : ''}</b></div></div>
+    <div class="pk-stat"><div class="pk-ic">#</div><div><small>Runde</small><b>${poker.handNo || '–'}${poker.stage === 'betting' ? `<em>Phase ${poker.bettingRound}/${poker.totalRounds + 1}</em>` : ''}</b></div></div>
     <div class="pk-stat${potAge < 1000 && poker.pot > 0 ? ' bump' : ''}"><div class="pk-ic">★</div><div><small>Zu gewinnen</small><b${fxDelay(potAge < 1000 ? potAge : 0)}>${fmt(potAmount)}</b></div></div>
     ${poker.stage === 'answering' && timerLeft !== null
       ? `<div class="pk-stat${timerLeft <= 5 ? ' hurry' : ''}"><div class="pk-ic">⏱</div><div><small>Zeit zum Tippen</small><b>${timerLeft === 0 ? 'Zeit!' : `${timerLeft}s`}</b></div></div>`
@@ -396,9 +401,9 @@ export function renderPokerView(root, s, ctx = {}) {
         ? `<div class="pk-row open${age < 600 ? ' fresh' : ''}"${age < 600 ? ` style="animation-delay:-${age}ms"` : ''}><span class="lbl">Hinweis ${i + 1}</span><span class="txt">${escapeHtml(h)}</span></div>`
         : `<div class="pk-row lock"><span class="lbl">Hinweis ${i + 1}</span><span class="txt">kommt nach Phase ${i + 1}</span></div>`;
     }
-    rowsHtml += poker.stage === 'showdown' && poker.answer !== null
-      ? `<div class="pk-row ans${sdAge < 1400 ? ' fresh' : ''}"${fxDelay(sdAge < 1400 ? sdAge : 0)}><span class="lbl">Antwort</span><span class="txt">✔ ${escapeHtml(poker.answer)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''}</span></div>`
-      : '<div class="pk-row lock"><span class="lbl">Antwort</span><span class="txt">wird am Ende aufgelöst</span></div>';
+    rowsHtml += poker.answer !== null
+      ? `<div class="pk-row ans${ansAge < 1400 ? ' fresh' : ''}"${fxDelay(ansAge < 1400 ? ansAge : 0)}><span class="lbl">Antwort</span><span class="txt">✔ ${escapeHtml(poker.answer)}${poker.unit ? ' ' + escapeHtml(poker.unit) : ''}</span></div>`
+      : `<div class="pk-row lock"><span class="lbl">Antwort</span><span class="txt">kommt nach Phase ${poker.totalRounds}</span></div>`;
   }
 
   root.querySelector('.pk-dyn').innerHTML = stats + question + (rowsHtml ? `<div class="pk-sec">HINWEISE &amp; ANTWORT</div><div class="pk-rows">${rowsHtml}</div>` : '');

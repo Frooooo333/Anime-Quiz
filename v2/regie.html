@@ -912,7 +912,8 @@
       <button type="button" class="btn green" id="pkNewHandBtn">⚡ Neue Runde starten</button>
       <button type="button" class="btn gold" id="pkStartBettingBtn">▶ Phase starten</button>
       <button type="button" class="btn purple" id="pkNextHintBtn">💡 Nächsten Hinweis aufdecken</button>
-      <button type="button" class="btn green" id="pkShowdownBtn">🏁 Auflösen</button>
+      <button type="button" class="btn gold" id="pkShowAnswerBtn">✔ Lösung zeigen + letzte Phase</button>
+      <button type="button" class="btn green" id="pkShowdownBtn">🏁 Tipps aufdecken</button>
       <button type="button" class="btn red" id="pkCancelHandBtn">↩ Runde abbrechen</button>
     </div>
     <div class="row" style="margin-top:8px;">
@@ -1225,7 +1226,7 @@
     MAX_PLAYERS
   } from './shared.js';
   import { pokerSfx } from './poker-sounds.js';
-  import { normalizePoker, handSeats, startHand, beginBetting, applyAction, revealHintAndContinue, showdown, cancelHand, forceFold } from './poker-engine.js';
+  import { normalizePoker, handSeats, startHand, beginBetting, applyAction, revealHintAndContinue, revealAnswerAndContinue, showdown, cancelHand, forceFold } from './poker-engine.js';
   import { normalizeBid, doubtSlot, DEFAULT_BID_CATEGORIES } from './bid-ui.js';
   import { solutionsFor, matchesSolution } from './bid-solutions.js';
 
@@ -4147,10 +4148,20 @@
     const q = pokerQuestions()[P.qIndex];
     const hint = q?.hints?.[P.hints.length];
     if (hint === undefined) {
-      roomStatusEl.textContent = 'Keine weiteren Hinweise – jetzt auflösen.';
+      roomStatusEl.textContent = 'Keine weiteren Hinweise – jetzt die Lösung zeigen.';
       return;
     }
     const res = revealHintAndContinue(state.poker, pokerChips(), getPlayerCount(), hint);
+    if (res.error) { roomStatusEl.textContent = `⚠️ ${res.error}`; return; }
+    pokerCommit(res);
+  });
+
+  // Lösung zeigen, Tipps bleiben geheim: danach kommt noch eine letzte Phase
+  document.getElementById('pkShowAnswerBtn').addEventListener('click', () => {
+    const P = normalizePoker(state?.poker);
+    const q = pokerQuestions()[P.qIndex];
+    if (!q) return;
+    const res = revealAnswerAndContinue(state.poker, pokerChips(), getPlayerCount(), q.answer);
     if (res.error) { roomStatusEl.textContent = `⚠️ ${res.error}`; return; }
     pokerCommit(res);
   });
@@ -4159,6 +4170,10 @@
     const P = normalizePoker(state?.poker);
     if (P.stage !== 'roundDone') {
       roomStatusEl.textContent = 'Auflösen geht erst, wenn die Phase vorbei ist.';
+      return;
+    }
+    if (P.answer === null && P.uncontested === null) {
+      roomStatusEl.textContent = 'Erst die Lösung zeigen – danach kommt noch eine Phase.';
       return;
     }
     const q = pokerQuestions()[P.qIndex];
@@ -4312,7 +4327,7 @@
     }
     renderPokerQuestionEditor();
 
-    const stageNames = { idle: '⏸ Bereit', answering: '✍️ Spieler tippen', betting: `⚡ Phase ${P.bettingRound}/${P.totalRounds}`, roundDone: '⏯ Phase vorbei', showdown: '🏆 Aufgelöst' };
+    const stageNames = { idle: '⏸ Bereit', answering: '✍️ Spieler tippen', betting: `⚡ Phase ${P.bettingRound}/${P.totalRounds + 1}`, roundDone: P.answer !== null ? '⏯ Jetzt Tipps aufdecken' : '⏯ Phase vorbei', showdown: '🏆 Aufgelöst' };
     const q = qs[P.qIndex];
     document.getElementById('pkRegieStage').textContent = state.mode !== 'poker'
       ? 'Schätz-Duell ist aus – oben auf „⚡ Schätz-Duell“ klicken.'
@@ -4326,7 +4341,8 @@
     document.getElementById('pkStartBettingBtn').textContent = P.stage === 'answering' && !answeredAll ? '▶ Phase starten (Rest gibt auf)' : '▶ Phase starten';
     const uncontested = P.uncontested !== null && P.uncontested !== undefined;
     btn('pkNextHintBtn', P.stage === 'roundDone' && !uncontested && P.bettingRound < P.totalRounds);
-    btn('pkShowdownBtn', P.stage === 'roundDone' && (uncontested || P.bettingRound >= P.totalRounds));
+    btn('pkShowAnswerBtn', P.stage === 'roundDone' && !uncontested && P.answer === null && P.bettingRound >= P.totalRounds);
+    btn('pkShowdownBtn', P.stage === 'roundDone' && (uncontested || P.answer !== null));
     btn('pkCancelHandBtn', ['answering', 'betting', 'roundDone'].includes(P.stage));
 
     const err = state.poker?.lastError;
