@@ -1845,6 +1845,7 @@
       await pc.setLocalDescription(offer);
       await set(peerRef, {
         offer: { type: offer.type, sdp: offer.sdp },
+        role: 'stream', // volle Kamera-Qualität anfordern
         createdAt: Date.now()
       });
 
@@ -2768,7 +2769,7 @@
   const camViewer = new PlayerCamViewer(() => roomId, () => {
     mountCams(document.getElementById('playersRow'), (slot) => camViewer.getStream(slot));
     mountCams(document.getElementById('pokerView'), (slot) => camViewer.getStream(slot));
-  });
+  }, 'stream');
 
   const pokerSounds = createPokerSoundWatcher({ yourTurn: false });
   const pokerFx = createPokerFx(() => document.getElementById('pokerView'));

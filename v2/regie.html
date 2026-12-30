@@ -1226,6 +1226,7 @@
     MAX_PLAYERS
   } from './shared.js';
   import { pokerSfx } from './poker-sounds.js';
+  import { tuneCamSender } from './playercams.js';
   import { normalizePoker, handSeats, startHand, beginBetting, applyAction, revealHintAndContinue, revealAnswerAndContinue, showdown, cancelHand, forceFold } from './poker-engine.js';
   import { normalizeBid, doubtSlot, DEFAULT_BID_CATEGORIES } from './bid-ui.js';
   import { solutionsFor, matchesSolution } from './bid-solutions.js';
@@ -1678,6 +1679,7 @@
         await pc.setRemoteDescription(new RTCSessionDescription(peerData.offer));
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
+        await tuneCamSender(pc, 'host', peerData.role === 'stream');
         await update(ref(db, `${ROOMS_ROOT}/${roomId}/webrtc/${hostSessionId}/peers/${viewerId}`), {
           answer: { type: answer.type, sdp: answer.sdp }
         });

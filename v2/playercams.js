@@ -9,9 +9,35 @@ import { ref, onValue, set, update, push, remove } from 'https://www.gstatic.com
 import { db, rtcConfig, ROOMS_ROOT, tabSessionId } from './shared.js';
 
 const CAM_CONSTRAINTS = {
-  video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 20, max: 24 } },
+  video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } },
   audio: false
 };
+
+// Qualität je Empfänger: Der Stream (OBS) bekommt volle Qualität, die Mitspieler ein
+// kleineres Bild (Größe passend zur Anzeige) – sonst reicht der Upload bei vielen Spielern nicht.
+const CAM_QUALITY = {
+  player: { stream: { height: 540, bitrate: 2_000_000 }, other: { height: 360, bitrate: 1_200_000 } },
+  host: { stream: { height: 720, bitrate: 5_000_000 }, other: { height: 720, bitrate: 2_500_000 } }
+};
+
+/** Bildgröße und Bitrate einer Kamera-Verbindung einstellen (nach dem Verbindungsaufbau aufrufen). */
+export async function tuneCamSender(pc, kind, isStream) {
+  const q = CAM_QUALITY[kind][isStream ? 'stream' : 'other'];
+  for (const sender of pc.getSenders()) {
+    if (sender.track?.kind !== 'video') continue;
+    try {
+      const params = sender.getParameters();
+      if (!params.encodings?.length) continue;
+      const h = sender.track.getSettings().height || q.height;
+      params.encodings[0].maxBitrate = q.bitrate;
+      params.encodings[0].scaleResolutionDownBy = Math.max(1, h / q.height);
+      if (isStream) params.encodings[0].priority = 'high';
+      await sender.setParameters(params);
+    } catch (err) {
+      console.warn('Kamera-Qualität konnte nicht gesetzt werden', err);
+    }
+  }
+}
 
 // ---------------------------------------------------------------------
 //  Senden (Spieler)
@@ -97,6 +123,7 @@ export class PlayerCamPublisher {
         await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
+        await tuneCamSender(pc, 'player', data.role === 'stream');
         await update(ref(db, base), { answer: { type: answer.type, sdp: answer.sdp } });
         for (const c of this.pendingIce.get(viewerId) || []) {
           await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
@@ -129,8 +156,10 @@ export class PlayerCamViewer {
   /**
    * @param getRoomId  Funktion, die den Raum-Code liefert
    * @param onStream   (slot, MediaStream|null) => void
+   * @param role       'stream' = volle Qualität (OBS), sonst kleineres Bild
    */
-  constructor(getRoomId, onStream) {
+  constructor(getRoomId, onStream, role = 'player') {
+    this.role = role;
     this.getRoomId = getRoomId;
     this.onStream = onStream;
     this.viewerId = `v_${tabSessionId}`;
@@ -199,7 +228,7 @@ export class PlayerCamViewer {
       await remove(ref(db, base)).catch(() => {});
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      await set(ref(db, base), { offer: { type: offer.type, sdp: offer.sdp }, createdAt: Date.now() });
+      await set(ref(db, base), { offer: { type: offer.type, sdp: offer.sdp }, role: this.role, createdAt: Date.now() });
       c.unsub = onValue(ref(db, base), async (snap) => {
         const val = snap.val();
         if (!val || this.conns.get(slot) !== c) return;
